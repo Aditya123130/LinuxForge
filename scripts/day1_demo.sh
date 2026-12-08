@@ -4,8 +4,8 @@
 #   bash scripts/day1_demo.sh [WHEEL]        (default: newest dist/linuxforge-*.whl)
 #
 # 1. creates a throwaway venv under a mktemp directory and installs ONLY the built wheel;
-# 2. runs --version, doctor, list, inspect, dry run, EXP-001 and EXP-002 from outside the repo;
-# 3. verifies both evidence bundles, then tampers with a COPY and shows verification failing;
+# 2. runs --version, doctor, list, inspect, dry run, EXP-001, EXP-002 and EXP-009 from outside the repo;
+# 3. verifies every new evidence bundle, then tampers with a COPY and shows verification failing;
 # 4. runs controlled negative checks (unknown experiment, unsafe YAML, traversal in SHA256SUMS);
 # 5. prints every exit code. Evidence is written to ./evidence/ in the repository (git-ignored).
 # Output is redacted (home path, user, host). Nothing outside the temp dir and ./evidence is written;
@@ -37,6 +37,7 @@ mkdir -p "$EVID"
 before=$(find "$EVID" -maxdepth 1 -name '2*' | sort)
 run "$LF" run EXP-001 --evidence-dir "$EVID"
 run "$LF" run EXP-002 --evidence-dir "$EVID"
+run "$LF" run EXP-009 --evidence-dir "$EVID"
 new=$(comm -13 <(echo "$before") <(find "$EVID" -maxdepth 1 -name '2*' | sort))
 for b in $new; do run "$LF" verify-evidence "$b"; done
 

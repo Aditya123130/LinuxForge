@@ -17,12 +17,17 @@ pytestmark = pytest.mark.security
 SRC = REPO / "src" / "linuxforge"
 
 
-def test_production_registry_is_minimal_and_read_only() -> None:
+def test_production_registry_is_minimal() -> None:
     reg = default_registry()
-    assert {s.name for s in reg} == {"read_os_release", "read_kernel_identity", "run_uname"}
+    read_only = {"read_os_release", "read_kernel_identity", "run_uname"}
+    workspace = {"ws_create_file", "ws_chmod", "ws_stat", "ws_probe_access", "ws_remove"}
+    assert {s.name for s in reg} == read_only | workspace
     for spec in reg:
-        assert spec.side_effect == "read_only" and spec.backends == frozenset({"native"})
-        assert spec.params.model_fields == {}  # no operation accepts a path, command or pid
+        assert spec.backends == frozenset({"native"})
+        if spec.name in read_only:
+            assert spec.side_effect == "read_only" and spec.params.model_fields == {}
+        else:  # only a plain file name and permission bits inside the owned workspace
+            assert spec.side_effect == "workspace" and set(spec.params.model_fields) <= {"name", "mode"}
 
 
 @pytest.mark.parametrize(

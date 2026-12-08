@@ -77,16 +77,35 @@ class Workspace:
         validate_plain_name(name, "workspace file name")
         return os.stat(name, dir_fd=self.fd, follow_symlinks=False)
 
+    def probe_access(self, name: str) -> tuple[bool, bool]:
+        """Can this process open the entry for reading / for writing? Opens are not followed by any I/O,
+        never truncate, never follow symlinks, and are closed immediately."""
+        validate_plain_name(name, "workspace file name")
+        if name not in self.ledger:
+            raise SafetyViolation(f"{name!r} is not owned by this run")
+        result = []
+        for flags in (os.O_RDONLY, os.O_WRONLY):
+            try:
+                fd = os.open(name, flags | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=self.fd)
+            except PermissionError:
+                result.append(False)
+                continue
+            os.close(fd)
+            result.append(True)
+        return result[0], result[1]
+
     def chmod(self, name: str, mode: int) -> None:
         validate_plain_name(name, "workspace file name")
         if name not in self.ledger:
             raise SafetyViolation(f"{name!r} is not owned by this run")
-        st = os.stat(name, dir_fd=self.fd, follow_symlinks=False)
-        if not stat.S_ISREG(st.st_mode):
-            raise SafetyViolation(f"{name!r} is not a regular file")
-        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=self.fd)
+        # O_PATH needs no read permission (a 0000 file can still be changed by its owner) and with
+        # O_NOFOLLOW never resolves a symlink. The descriptor pins the inode that was checked; the
+        # mode is applied through /proc/self/fd, which refers to exactly that inode.
+        fd = os.open(name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self.fd)
         try:
-            os.fchmod(fd, mode & 0o777)
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise SafetyViolation(f"{name!r} is not a regular file")
+            os.chmod(f"/proc/self/fd/{fd}", mode & 0o777)
         finally:
             os.close(fd)
 

@@ -132,3 +132,39 @@ def test_redactor() -> None:
     text = "alice@labhost:/home/alice/x 192.168.1.7 192.168.1.70 fe80::1:2:3 aa:bb:cc:dd:ee:ff s3cr3t malice"
     out = r(text)
     assert out == ("<user>@<host>:<home>/x <host-ipv4> 192.168.1.70 fe80::<redacted> <mac> <redacted-secret> malice")
+
+
+def test_chmod_can_restore_a_mode_0000_file(tmp_path: Path) -> None:
+    """D1-DEF-003 regression: chmod must not need read permission on the file."""
+    ws = Workspace.create(tmp_path, RID)
+    ws.write_file("f", b"x")
+    ws.chmod("f", 0o000)
+    ws.chmod("f", 0o600)
+    assert oct(ws.stat_entry("f").st_mode & 0o777) == "0o600"
+    assert ws.teardown() == []
+
+
+def test_chmod_refuses_a_file_swapped_for_a_symlink(tmp_path: Path) -> None:
+    outside = tmp_path / "outside"
+    outside.write_text("x")
+    outside.chmod(0o644)
+    ws = Workspace.create(tmp_path, RID)
+    ws.write_file("f", b"x")
+    (ws.root / "f").unlink()
+    os.symlink(outside, ws.root / "f")
+    with pytest.raises(SafetyViolation, match="regular file"):
+        ws.chmod("f", 0o777)
+    assert oct(outside.stat().st_mode & 0o777) == "0o644"
+    ws.teardown()
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root bypasses permission checks")
+def test_probe_access_follows_permission_bits(tmp_path: Path) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    ws.write_file("f", b"x")
+    for mode, expected in ((0o600, (True, True)), (0o400, (True, False)), (0o200, (False, True)), (0, (False, False))):
+        ws.chmod("f", mode)
+        assert ws.probe_access("f") == expected, oct(mode)
+    with pytest.raises(SafetyViolation):
+        ws.probe_access("not-mine")
+    assert ws.teardown() == []

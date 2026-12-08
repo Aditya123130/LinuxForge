@@ -33,7 +33,8 @@ def test_list_json() -> None:
     rows = json.loads(r.stdout)
     assert r.exit_code == 0 and len(rows) == 60
     states = {row["id"]: row["state"] for row in rows}
-    assert states["EXP-001"] == states["EXP-002"] == "implemented" and states["EXP-060"] == "planned"
+    assert states["EXP-001"] == states["EXP-002"] == states["EXP-009"] == "implemented"
+    assert states["EXP-060"] == "planned"
 
 
 def test_inspect_json() -> None:
@@ -117,7 +118,7 @@ def test_doctor_json_no_docker() -> None:
 @pytest.mark.parametrize(
     ("cmd", "expected"),
     [
-        (["list"], "2 implemented"),
+        (["list"], "3 implemented"),
         (["inspect", "EXP-001"], "read_os_release"),
         (["run", "EXP-002", "--dry-run"], "would run operation uname"),
         (["doctor", "--no-docker"], "never runs an experiment"),

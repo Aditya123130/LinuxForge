@@ -16,7 +16,7 @@ from linuxforge.operations import default_registry
 pytestmark = pytest.mark.integration
 
 
-@pytest.mark.parametrize("exp_id", ["EXP-001", "EXP-002"])
+@pytest.mark.parametrize("exp_id", ["EXP-001", "EXP-002", "EXP-009"])
 def test_real_run_passes_with_verified_evidence(tmp_path: Path, exp_id: str) -> None:
     rec = Runner(default_registry(), evidence_root=tmp_path / "ev", state_dir=tmp_path / "state").run(exp_id)
     assert rec.status == Status.PASS, (rec.reason, [a.to_dict() for a in rec.assertions if a.outcome == "fail"])
@@ -69,3 +69,12 @@ def test_installed_package_records_no_commit(tmp_path: Path) -> None:
 
     info = source_revision(root=tmp_path)
     assert info["git_commit"] is None and "installed package" in info["git_reason"]
+
+
+def test_exp009_leaves_no_workspace_behind(tmp_path: Path) -> None:
+    state = tmp_path / "state"
+    rec = Runner(default_registry(), evidence_root=tmp_path / "ev", state_dir=state).run("EXP-009")
+    assert rec.status == Status.PASS
+    assert rec.cleanup["steps"] == [{"id": "remove_probe", "op": "ws_remove", "outcome": "ok"}]
+    assert rec.cleanup["workspace"] == {"created": True, "removed": True, "leftovers": []}
+    assert list((state / "work").iterdir()) == []
