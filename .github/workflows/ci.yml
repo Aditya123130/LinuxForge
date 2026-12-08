@@ -1,0 +1,48 @@
+# LinuxForge CI. Status: written on Day 1, NOT RUN on hosted runners (push is not approved).
+# Hosted runners have no rootless Docker context and no KVM, so Docker tests skip with a reason
+# (LINUXFORGE_SKIP_DOCKER) and VM tests are never selected.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    env:
+      LINUXFORGE_SKIP_DOCKER: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install pinned dependencies and the package
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.lock
+          .venv/bin/pip install -e . --no-deps
+      - name: Lint
+        run: make lint
+      - name: Type check
+        run: make typecheck
+      - name: ShellCheck and shell regression test
+        run: make shellcheck
+      - name: Matrices are generated and current
+        run: make matrices
+      - name: Tests (no Docker, no VM)
+        run: .venv/bin/python -m pytest -m "not docker and not vm" --cov=linuxforge --cov-report=term
+      - name: Build and clean install
+        run: make clean-install
+      - name: Whitespace (whole tree against the empty tree; .gitattributes exemptions apply)
+        run: git diff --check 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD
