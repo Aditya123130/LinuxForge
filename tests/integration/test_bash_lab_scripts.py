@@ -86,6 +86,8 @@ def test_shellcheck_clean(name: str) -> None:
         ("disk_monitor.sh", ["/", "abc"]),
         ("connectivity_check.sh", ["8.8.8.8", "53"]),
         ("connectivity_check.sh", ["127.0.0.1", "99999"]),
+        ("connectivity_check.sh", ["10.0.0.1", "22"]),  # D2-DEF-002: no LAN probing from the host
+        ("connectivity_check.sh", ["172.16.0.1", "80"]),
         ("service_health.sh", ["bad unit;"]),
         ("permission_check.sh", []),
         ("integrity_check.sh", ["explode", "m"]),
@@ -318,3 +320,24 @@ def test_scripts_cannot_be_named_outside_the_package(tmp_path: Path) -> None:
     link.symlink_to(bash_lab_dir() / "even_odd.sh")
     with pytest.raises(SafetyViolation):
         BoundedExecutor().run_packaged_script(link, ["2"], tmp_path, timeout=5)
+
+
+def test_scr16_connectivity_reachable_local_listener(tmp_path: Path) -> None:
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
+        srv.bind(("127.0.0.1", 0))
+        srv.listen(1)
+        port = str(srv.getsockname()[1])
+        res = run("connectivity_check.sh", "127.0.0.1", port, "2", cwd=tmp_path)
+    assert res.returncode == 0 and kv(res)["reachable"] == "yes" and kv(res)["target"] == f"127.0.0.1:{port}"
+
+
+def test_scr17_service_health_reports_an_active_unit(tmp_path: Path) -> None:
+    if shutil.which("systemctl") is None:
+        pytest.skip("systemctl not available")
+    probe = subprocess.run(["systemctl", "is-active", "dbus"], capture_output=True, text=True, timeout=10)
+    if probe.stdout.strip() != "active":
+        pytest.skip("no active dbus unit to observe on this host")
+    r = kv(run("service_health.sh", "dbus", cwd=tmp_path))
+    assert (r["active"], r["healthy"]) == ("active", "yes")

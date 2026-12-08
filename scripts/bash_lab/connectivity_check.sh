@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # SCR-16 TCP connectivity check. Usage: connectivity_check.sh HOST PORT [TIMEOUT_SECONDS(1-10)]
-# HOST is restricted to localhost / 127.0.0.1 / ::1 or a lab address 10.x.x.x / 172.16-31.x.x:
-# this script never probes the public internet. Uses bash's /dev/tcp with a timeout.
+# HOST is restricted to localhost / 127.0.0.1 / ::1. Private lab addresses (10.x.x.x, 172.16-31.x.x)
+# are accepted only inside the LinuxForge lab container (/lab exists), where they can only reach
+# lab networks; on the host they could reach machines LinuxForge does not own, so they are refused.
+# The public internet is never probed. Uses bash's /dev/tcp with a timeout.
 # Prints: target=HOST:PORT, reachable=yes|no, elapsed_ms=N. Exit 0 if reachable, 1 if not, 2 on bad input.
 set -euo pipefail
 
@@ -15,6 +17,10 @@ case "$host" in
     *)
         if [[ ! "$host" =~ ^(10\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
             echo "refused: only loopback or private lab addresses are checked" >&2
+            exit 2
+        fi
+        if [[ ! -d /lab ]]; then
+            echo "refused: private lab addresses are only checked inside the lab container" >&2
             exit 2
         fi ;;
 esac

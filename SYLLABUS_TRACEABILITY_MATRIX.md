@@ -89,7 +89,7 @@ move some to class A/B **only if approved**.
 |---|---|---|---|---|---|---|---|---|---|
 | U1-01 | 2 | Need of open sources |  | EXP-003 | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
 | U1-02 | 2 | Advantages and applications of open source |  |  | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
-| U1-03 | 2 | Free open-source software usage | EXP-003 | EXP-003 | IMPL | A | docs/syllabus/u1_open_source.md; experiments/opensource/EXP-003.yaml | NOT_STARTED |  |
+| U1-03 | 2 | Free open-source software usage | EXP-003 | EXP-003 | IMPL | A | docs/syllabus/u1_open_source.md; experiments/opensource/EXP-003.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
 | U1-04 | 2 | Free Software Movement |  |  | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
 | U1-05 | 2 | Open-source software development model |  |  | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
 | U1-06 | 2 | Comparison with closed-source/proprietary software |  |  | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
@@ -99,24 +99,24 @@ move some to class A/B **only if approved**.
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| U2-01 | 2 | Installing software on Debian | SYS-014 | EXP-003 | IMPL | A | experiments/opensource/EXP-003.yaml | NOT_STARTED |  |
-| U2-02 | 2 | Installing software on Ubuntu | SYS-014 | EXP-003 | IMPL | A | experiments/opensource/EXP-003.yaml | NOT_STARTED | Read-only package query; installs only in containers/VM |
+| U2-01 | 2 | Installing software on Debian | SYS-014 | EXP-003 | IMPL | A | experiments/opensource/EXP-003.yaml | IN_PROGRESS | EXP-003 read-only package query verified; installation shown only in disposable env (pending) |
+| U2-02 | 2 | Installing software on Ubuntu | SYS-014 | EXP-003 | IMPL | A | experiments/opensource/EXP-003.yaml | IN_PROGRESS | Read-only package query; installs only in containers/VM; EXP-003 read-only package query verified; installation shown only in disposable env (pending) |
 | U2-03 | 2 | Installing software on Kali Linux |  |  | DEMO | D | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Guided installation document; no Kali VM planned |
 | U2-04 | 2 | Installing software on Red Hat Linux (RPM/DNF) | SYS-013;SYS-014 |  | DEMO | C | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Rocky/Fedora VM or container; distinct package ecosystem |
 | U2-05 | 2 | Overview of Unix and Linux architectures |  | EXP-002 | CASE | E | experiments/system/EXP-002.yaml | NOT_STARTED | Architecture document + kernel inspection |
-| U2-06 | 2 | Linux file system | FS-011 | EXP-005;EXP-020 | IMPL | A | experiments/filesystem/EXP-005.yaml; experiments/system/EXP-020.yaml | NOT_STARTED |  |
-| U2-07 | 2 | Linux standard directories |  | EXP-005 | IMPL | A | experiments/filesystem/EXP-005.yaml | NOT_STARTED |  |
-| U2-08 | 2 | Linux directory structure (FHS) |  | EXP-005 | IMPL | A | experiments/filesystem/EXP-005.yaml | NOT_STARTED |  |
-| U2-09 | 2 | Basic Linux commands | SYS-001;SYS-002;SYS-012 | EXP-001;EXP-002;EXP-004 | IMPL | A | experiments/system/EXP-001.yaml; experiments/system/EXP-002.yaml; experiments/system/EXP-004.yaml | IN_PROGRESS | EXP-001, EXP-002 verified; EXP-004 pending |
+| U2-06 | 2 | Linux file system | FS-011 | EXP-005;EXP-020 | IMPL | A | experiments/filesystem/EXP-005.yaml; experiments/system/EXP-020.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U2-07 | 2 | Linux standard directories |  | EXP-005 | IMPL | A | experiments/filesystem/EXP-005.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U2-08 | 2 | Linux directory structure (FHS) |  | EXP-005 | IMPL | A | experiments/filesystem/EXP-005.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U2-09 | 2 | Basic Linux commands | SYS-001;SYS-002;SYS-012 | EXP-001;EXP-002;EXP-004 | IMPL | A | experiments/system/EXP-001.yaml; experiments/system/EXP-002.yaml; experiments/system/EXP-004.yaml | VERIFIED | EXP-001, EXP-002 (Day 1), EXP-004 (Day 2) verified |
 | U2-10 | 2 | Linux networking commands | NET-001;NET-002;NET-007 | EXP-028 | IMPL | B | experiments/network/EXP-028.yaml | NOT_STARTED |  |
 | U2-11 | 2 | Viewing files and the Nano editor |  |  | DEMO | D | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Interactive editor: guided demonstration |
 | U2-12 | 2 | Editing files in Vi |  |  | DEMO | D | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Interactive editor: guided demonstration |
 | U2-13 | 2 | Graphical editors |  |  | DEMO | D | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | GUI (WSLg) guided demonstration only |
-| U2-14 | 2 | Deleting, copying, moving and renaming files | FS-001;FS-002 | EXP-006 | IMPL | A | experiments/filesystem/EXP-006.yaml | NOT_STARTED |  |
-| U2-15 | 2 | Process management | SYS-006;SYS-007;SYS-008;SYS-009 | EXP-015;EXP-016;EXP-017 | IMPL | A | experiments/system/EXP-015.yaml; experiments/system/EXP-016.yaml; experiments/system/EXP-017.yaml | NOT_STARTED |  |
-| U2-16 | 2 | Memory management | SYS-004;SYS-005 | EXP-018 | IMPL | A | experiments/system/EXP-018.yaml | NOT_STARTED |  |
-| U2-17 | 2 | User and group management | SEC-001;SEC-002 | EXP-011 | IMPL | B | experiments/system/EXP-011.yaml | NOT_STARTED | Container only; host accounts never modified |
-| U2-18 | 2 | Device management | SYS-011 | EXP-019 | IMPL | A | experiments/system/EXP-019.yaml | NOT_STARTED | WSL exposes virtual devices only |
+| U2-14 | 2 | Deleting, copying, moving and renaming files | FS-001;FS-002 | EXP-006 | IMPL | A | experiments/filesystem/EXP-006.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U2-15 | 2 | Process management | SYS-006;SYS-007;SYS-008;SYS-009 | EXP-015;EXP-016;EXP-017 | IMPL | A | experiments/system/EXP-015.yaml; experiments/system/EXP-016.yaml; experiments/system/EXP-017.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U2-16 | 2 | Memory management | SYS-004;SYS-005 | EXP-018 | IMPL | A | experiments/system/EXP-018.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U2-17 | 2 | User and group management | SEC-001;SEC-002 | EXP-011 | IMPL | B | experiments/system/EXP-011.yaml | VERIFIED | Container only; host accounts never modified; Day 2 experiment(s) PASS with verified evidence |
+| U2-18 | 2 | Device management | SYS-011 | EXP-019 | IMPL | A | experiments/system/EXP-019.yaml | VERIFIED | WSL exposes virtual devices only; Day 2 experiment(s) PASS with verified evidence |
 
 ### U3 - U3 Network and Servers
 
@@ -146,27 +146,27 @@ move some to class A/B **only if approved**.
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| U4-01 | 2 | Basics of shell programming | SCR-COV | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml | NOT_STARTED |  |
-| U4-02 | 2 | Various types of shell available in Linux | SCR-COV | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml | NOT_STARTED |  |
-| U4-03 | 2 | Shell programming in bash | SCR-COV | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml | NOT_STARTED |  |
-| U4-04 | 2 | Conditional statements | SCR-COV;SCR-06 | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml; scripts/bash_lab/scr-06.sh | NOT_STARTED |  |
-| U4-05 | 2 | Looping statements | SCR-COV | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml | NOT_STARTED |  |
-| U4-06 | 2 | Case statements | SCR-COV;SCR-12 | EXP-043;EXP-046 | IMPL | A | experiments/bash/EXP-043.yaml; experiments/bash/EXP-046.yaml; scripts/bash_lab/scr-12.sh | NOT_STARTED |  |
-| U4-07 | 2 | Parameter passing and arguments | SCR-COV | EXP-044 | IMPL | A | experiments/bash/EXP-044.yaml | NOT_STARTED |  |
-| U4-08 | 2 | Temporary disabling of user accounts | SEC-003;SCR-04 | EXP-012 | IMPL | B | experiments/system/EXP-012.yaml; scripts/bash_lab/scr-04.sh | NOT_STARTED | Container only |
+| U4-01 | 2 | Basics of shell programming | SCR-COV | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-02 | 2 | Various types of shell available in Linux | SCR-COV | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-03 | 2 | Shell programming in bash | SCR-COV | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-04 | 2 | Conditional statements | SCR-COV;SCR-06 | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml; scripts/bash_lab/scr-06.sh | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-05 | 2 | Looping statements | SCR-COV | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-06 | 2 | Case statements | SCR-COV;SCR-12 | EXP-043;EXP-046 | IMPL | A | experiments/bash/EXP-043.yaml; experiments/bash/EXP-046.yaml; scripts/bash_lab/scr-12.sh | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-07 | 2 | Parameter passing and arguments | SCR-COV | EXP-044 | IMPL | A | experiments/bash/EXP-044.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-08 | 2 | Temporary disabling of user accounts | SEC-003;SCR-04 | EXP-012 | IMPL | B | experiments/system/EXP-012.yaml; scripts/bash_lab/scr-04.sh | VERIFIED | Container only; Day 2 experiment(s) PASS with verified evidence |
 | U4-09 | 2 | Creating and mounting file system | FS-013;FS-014 | EXP-022 | IMPL | C | experiments/filesystem/EXP-022.yaml | NOT_STARTED | VM only |
-| U4-10 | 2 | Becoming super user using su | SEC-004 | EXP-011 | IMPL | B | experiments/system/EXP-011.yaml | NOT_STARTED | Container only; host sudo never automated |
-| U4-11 | 2 | System information: username, host name | SYS-001;SYS-015 | EXP-001;EXP-059 | IMPL | A | experiments/system/EXP-001.yaml; experiments/system/EXP-059.yaml | IN_PROGRESS | EXP-001 verified (distribution); user/host name via EXP-059 pending |
-| U4-12 | 2 | Disk partitions and sizes | FS-011;FS-012 | EXP-020;EXP-021 | IMPL | A | experiments/system/EXP-020.yaml; experiments/filesystem/EXP-021.yaml | NOT_STARTED | Inspection A; partitioning C |
-| U4-13 | 2 | Users (information) | SYS-015;SCR-01 | EXP-059 | IMPL | A | experiments/system/EXP-059.yaml; scripts/bash_lab/scr-01.sh | NOT_STARTED |  |
+| U4-10 | 2 | Becoming super user using su | SEC-004 | EXP-011 | IMPL | B | experiments/system/EXP-011.yaml | IN_PROGRESS | Container only; host sudo never automated; EXP-011: su between lab accounts verified; su to root needs a TTY prompt (guided later) |
+| U4-11 | 2 | System information: username, host name | SYS-001;SYS-015 | EXP-001;EXP-059 | IMPL | A | experiments/system/EXP-001.yaml; experiments/system/EXP-059.yaml | VERIFIED | EXP-001 (Day 1), EXP-059 (Day 2) verified; host/user names redacted in evidence |
+| U4-12 | 2 | Disk partitions and sizes | FS-011;FS-012 | EXP-020;EXP-021 | IMPL | A | experiments/system/EXP-020.yaml; experiments/filesystem/EXP-021.yaml | IN_PROGRESS | Inspection A; partitioning C; EXP-020 inspection verified; partitioning EXP-021 BLOCKED (owner authorization) |
+| U4-13 | 2 | Users (information) | SYS-015;SCR-01 | EXP-059 | IMPL | A | experiments/system/EXP-059.yaml; scripts/bash_lab/scr-01.sh | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
 | U4-14 | 2 | Kernel (information) | SYS-002 | EXP-002 | IMPL | A | experiments/system/EXP-002.yaml | VERIFIED | EXP-002 PASS with verified evidence (Day 1) |
-| U4-15 | 2 | Installing and removing packages | SYS-014;SCR-24 | EXP-003 | IMPL | B | experiments/opensource/EXP-003.yaml; scripts/bash_lab/scr-24.sh | NOT_STARTED | Install/remove only in containers |
+| U4-15 | 2 | Installing and removing packages | SYS-014;SCR-24 | EXP-003 | IMPL | B | experiments/opensource/EXP-003.yaml; scripts/bash_lab/scr-24.sh | IN_PROGRESS | Install/remove only in containers; EXP-003 query verified; install/remove needs a networked disposable container (Day 3) |
 | U4-16 | 2 | rpm command | SYS-013 |  | DEMO | C | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Rocky/Fedora container or VM |
-| U4-17 | 2 | System shell variables | SCR-COV | EXP-004;EXP-044 | IMPL | A | experiments/system/EXP-004.yaml; experiments/bash/EXP-044.yaml | NOT_STARTED |  |
-| U4-18 | 2 | Shell variables | SCR-COV | EXP-044 | IMPL | A | experiments/bash/EXP-044.yaml | NOT_STARTED |  |
-| U4-19 | 2 | Shell keywords | SCR-COV | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml | NOT_STARTED |  |
-| U4-20 | 2 | Shell programs automating system tasks | SCR-13;SCR-22;SCR-25 | EXP-059 | IMPL | A | experiments/system/EXP-059.yaml; scripts/bash_lab/scr-13.sh; scripts/bash_lab/scr-22.sh; scripts/bash_lab/scr-25.sh | NOT_STARTED |  |
-| U4-21 | 2 | Scheduling repetitive jobs using cron | SCR-23 | EXP-047 | IMPL | B | experiments/bash/EXP-047.yaml; scripts/bash_lab/scr-23.sh | NOT_STARTED | Cron in container; host crontab untouched |
+| U4-17 | 2 | System shell variables | SCR-COV | EXP-004;EXP-044 | IMPL | A | experiments/system/EXP-004.yaml; experiments/bash/EXP-044.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-18 | 2 | Shell variables | SCR-COV | EXP-044 | IMPL | A | experiments/bash/EXP-044.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-19 | 2 | Shell keywords | SCR-COV | EXP-043 | IMPL | A | experiments/bash/EXP-043.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-20 | 2 | Shell programs automating system tasks | SCR-13;SCR-22;SCR-25 | EXP-059 | IMPL | A | experiments/system/EXP-059.yaml; scripts/bash_lab/scr-13.sh; scripts/bash_lab/scr-22.sh; scripts/bash_lab/scr-25.sh | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| U4-21 | 2 | Scheduling repetitive jobs using cron | SCR-23 | EXP-047 | IMPL | B | experiments/bash/EXP-047.yaml; scripts/bash_lab/scr-23.sh | VERIFIED | Cron in container; host crontab untouched; Day 2 experiment(s) PASS with verified evidence |
 
 ### U5 - U5 Security and Virtualization
 
@@ -237,26 +237,26 @@ move some to class A/B **only if approved**.
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| LAB02-01 | 4 | a. BASH shell and built-in shell variables | SYS-012;SCR-COV | EXP-004;EXP-044 | IMPL | A | experiments/system/EXP-004.yaml; experiments/bash/EXP-044.yaml | NOT_STARTED |  |
-| LAB02-02 | 4 | b. Navigation | FS-002 | EXP-005 | IMPL | A | experiments/filesystem/EXP-005.yaml | NOT_STARTED |  |
-| LAB02-03 | 4 | c. File and directory management | FS-001;FS-002 | EXP-006 | IMPL | A | experiments/filesystem/EXP-006.yaml | NOT_STARTED |  |
-| LAB02-04 | 4 | d. Working with links | FS-003;FS-004 | EXP-007 | IMPL | A | experiments/filesystem/EXP-007.yaml | NOT_STARTED |  |
-| LAB02-05 | 4 | e. Searching files | FS-005 | EXP-008 | IMPL | A | experiments/filesystem/EXP-008.yaml | NOT_STARTED |  |
-| LAB02-06 | 4 | f. Users, groups, permissions, software selection/installation, GRUB changes; create/modify/delete users and groups | SEC-001;SEC-002;SYS-014 | EXP-011 | IMPL | B | experiments/system/EXP-011.yaml | NOT_STARTED | GRUB part is guided (D); accounts container-only |
-| LAB02-07 | 4 | g. File permissions, attributes and ownership | FS-006;FS-007;FS-010 | EXP-009;EXP-010 | IMPL | A | experiments/filesystem/EXP-009.yaml; experiments/filesystem/EXP-010.yaml | IN_PROGRESS | EXP-009 permissions verified; attributes/ownership (EXP-010) pending |
-| LAB02-08 | 4 | h. Default permissions with umask | FS-008 | EXP-014 | IMPL | B | experiments/filesystem/EXP-014.yaml | NOT_STARTED |  |
-| LAB02-09 | 4 | i. Access control lists | FS-009 | EXP-013 | IMPL | B | experiments/filesystem/EXP-013.yaml | NOT_STARTED |  |
+| LAB02-01 | 4 | a. BASH shell and built-in shell variables | SYS-012;SCR-COV | EXP-004;EXP-044 | IMPL | A | experiments/system/EXP-004.yaml; experiments/bash/EXP-044.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB02-02 | 4 | b. Navigation | FS-002 | EXP-005 | IMPL | A | experiments/filesystem/EXP-005.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB02-03 | 4 | c. File and directory management | FS-001;FS-002 | EXP-006 | IMPL | A | experiments/filesystem/EXP-006.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB02-04 | 4 | d. Working with links | FS-003;FS-004 | EXP-007 | IMPL | A | experiments/filesystem/EXP-007.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB02-05 | 4 | e. Searching files | FS-005 | EXP-008 | IMPL | A | experiments/filesystem/EXP-008.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB02-06 | 4 | f. Users, groups, permissions, software selection/installation, GRUB changes; create/modify/delete users and groups | SEC-001;SEC-002;SYS-014 | EXP-011 | IMPL | B | experiments/system/EXP-011.yaml | IN_PROGRESS | GRUB part is guided (D); accounts container-only; EXP-011 users/groups verified; software installation and GRUB part pending/guided |
+| LAB02-07 | 4 | g. File permissions, attributes and ownership | FS-006;FS-007;FS-010 | EXP-009;EXP-010 | IMPL | A | experiments/filesystem/EXP-009.yaml; experiments/filesystem/EXP-010.yaml | VERIFIED | EXP-009 (Day 1), EXP-010 (Day 2) verified |
+| LAB02-08 | 4 | h. Default permissions with umask | FS-008 | EXP-014 | IMPL | B | experiments/filesystem/EXP-014.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB02-09 | 4 | i. Access control lists | FS-009 | EXP-013 | IMPL | B | experiments/filesystem/EXP-013.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
 
 ### LAB03 - LAB03 Process management
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| LAB03-01 | 4 | a. Executing a process | SYS-008 | EXP-015 | IMPL | A | experiments/system/EXP-015.yaml | NOT_STARTED |  |
-| LAB03-02 | 4 | b. Getting process info | SYS-006 | EXP-015 | IMPL | A | experiments/system/EXP-015.yaml | NOT_STARTED |  |
-| LAB03-03 | 4 | c. Killing a process | SYS-008 | EXP-015 | IMPL | A | experiments/system/EXP-015.yaml | NOT_STARTED | Owned processes only |
-| LAB03-04 | 4 | d. Changing process attributes | SYS-007 | EXP-016 | IMPL | A | experiments/system/EXP-016.yaml | NOT_STARTED |  |
-| LAB03-05 | 4 | e. Foreground and background processes | SYS-009 | EXP-017 | IMPL | A | experiments/system/EXP-017.yaml | NOT_STARTED |  |
-| LAB03-06 | 4 | f. Scheduling automated jobs using cron | SCR-23 | EXP-047 | IMPL | B | experiments/bash/EXP-047.yaml; scripts/bash_lab/scr-23.sh | NOT_STARTED |  |
+| LAB03-01 | 4 | a. Executing a process | SYS-008 | EXP-015 | IMPL | A | experiments/system/EXP-015.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB03-02 | 4 | b. Getting process info | SYS-006 | EXP-015 | IMPL | A | experiments/system/EXP-015.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB03-03 | 4 | c. Killing a process | SYS-008 | EXP-015 | IMPL | A | experiments/system/EXP-015.yaml | VERIFIED | Owned processes only; Day 2 experiment(s) PASS with verified evidence |
+| LAB03-04 | 4 | d. Changing process attributes | SYS-007 | EXP-016 | IMPL | A | experiments/system/EXP-016.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB03-05 | 4 | e. Foreground and background processes | SYS-009 | EXP-017 | IMPL | A | experiments/system/EXP-017.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB03-06 | 4 | f. Scheduling automated jobs using cron | SCR-23 | EXP-047 | IMPL | B | experiments/bash/EXP-047.yaml; scripts/bash_lab/scr-23.sh | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
 
 ### LAB04 - LAB04 Storage drives
 
@@ -271,7 +271,7 @@ move some to class A/B **only if approved**.
 | LAB04-07 | 5 | f. LVM | FS-017 | EXP-024 | IMPL | C | experiments/filesystem/EXP-024.yaml | NOT_STARTED |  |
 | LAB04-08 | 5 | f. RAID | FS-018 | EXP-025 | IMPL | C | experiments/filesystem/EXP-025.yaml | NOT_STARTED |  |
 | LAB04-09 | 5 | f. Primary and extended partitions | FS-012 | EXP-021 | IMPL | C | experiments/filesystem/EXP-021.yaml | NOT_STARTED | MBR covered in storage guide |
-| LAB04-10 | 5 | f. Linux file systems | FS-011;FS-013 | EXP-020;EXP-022 | IMPL | A | experiments/system/EXP-020.yaml; experiments/filesystem/EXP-022.yaml | NOT_STARTED | Inspection A; creation C |
+| LAB04-10 | 5 | f. Linux file systems | FS-011;FS-013 | EXP-020;EXP-022 | IMPL | A | experiments/system/EXP-020.yaml; experiments/filesystem/EXP-022.yaml | IN_PROGRESS | Inspection A; creation C; EXP-020 inspection verified; mkfs EXP-022 BLOCKED (owner authorization) |
 
 ### LAB05 - LAB05 Networking
 
@@ -322,9 +322,9 @@ move some to class A/B **only if approved**.
 | LAB10-04 | 5 | d. Even or odd | SCR-06 |  | IMPL | A | scripts/bash_lab/scr-06.sh | NOT_STARTED |  |
 | LAB10-05 | 5 | e. Variable attributes of files and processes | SCR-07;SCR-08 |  | IMPL | A | scripts/bash_lab/scr-07.sh; scripts/bash_lab/scr-08.sh | NOT_STARTED |  |
 | LAB10-06 | 5 | f. List attributes of processes | SCR-08 |  | IMPL | A | scripts/bash_lab/scr-08.sh | NOT_STARTED |  |
-| LAB10-07 | 5 | g. AWK: characters, words, lines | SCR-09 | EXP-045 | IMPL | A | experiments/bash/EXP-045.yaml; scripts/bash_lab/scr-09.sh | NOT_STARTED |  |
-| LAB10-08 | 5 | h. AWK: Fibonacci series | SCR-10 | EXP-045 | IMPL | A | experiments/bash/EXP-045.yaml; scripts/bash_lab/scr-10.sh | NOT_STARTED |  |
-| LAB10-09 | 5 | i. AWK: pattern of string or number | SCR-11 | EXP-045 | IMPL | A | experiments/bash/EXP-045.yaml; scripts/bash_lab/scr-11.sh | NOT_STARTED |  |
+| LAB10-07 | 5 | g. AWK: characters, words, lines | SCR-09 | EXP-045 | IMPL | A | experiments/bash/EXP-045.yaml; scripts/bash_lab/scr-09.sh | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB10-08 | 5 | h. AWK: Fibonacci series | SCR-10 | EXP-045 | IMPL | A | experiments/bash/EXP-045.yaml; scripts/bash_lab/scr-10.sh | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
+| LAB10-09 | 5 | i. AWK: pattern of string or number | SCR-11 | EXP-045 | IMPL | A | experiments/bash/EXP-045.yaml; scripts/bash_lab/scr-11.sh | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
 
 ### LAB11 - LAB11 Security
 
@@ -352,7 +352,7 @@ move some to class A/B **only if approved**.
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| CP-01 | 6 | Scientific calculator in shell | SCR-12 | EXP-046 | IMPL | A | experiments/bash/EXP-046.yaml; scripts/bash_lab/scr-12.sh | NOT_STARTED | Optional list ('changes can be done') |
+| CP-01 | 6 | Scientific calculator in shell | SCR-12 | EXP-046 | IMPL | A | experiments/bash/EXP-046.yaml; scripts/bash_lab/scr-12.sh | VERIFIED | Optional list ('changes can be done'); Day 2 experiment(s) PASS with verified evidence |
 | CP-02 | 6 | Installation of Contiki/RIOT | ADV-06;ADV-07 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | NOT_STARTED | Optional list ('changes can be done') |
 | CP-03 | 6 | KVM isolated OS instances | ADV-02 | EXP-056 | DEMO | C | experiments/virtualization/EXP-056.yaml; docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Optional list ('changes can be done') |
 | CP-04 | 6 | Network bridge | NET-012 | EXP-031 | IMPL | C | experiments/network/EXP-031.yaml | NOT_STARTED | Optional list ('changes can be done') |

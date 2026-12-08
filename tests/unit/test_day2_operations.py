@@ -216,3 +216,21 @@ def test_no_shell_strings_in_the_package() -> None:
         if isinstance(node, ast.keyword) and node.arg == "shell"
     ]
     assert offenders == [], offenders
+
+
+def test_bash_lab_run_never_uses_the_callers_working_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Review finding D2-DEF-001: without ``workdir`` a script must not see LinuxForge's own cwd."""
+    victim = tmp_path / "victim"
+    victim.mkdir()
+    (victim / "notes.txt").write_text("keep\ndrop\n")
+    monkeypatch.chdir(victim)
+    ctx = make_ctx(tmp_path, seconds=10)
+    r = call(ctx, "bash_lab_run", script="delete_lines.sh", args=["drop", "notes.txt"])
+    assert r["exit_code"] == 1  # no such file in the run-owned scratch directory
+    assert (victim / "notes.txt").read_text() == "keep\ndrop\n"
+    r = call(ctx, "bash_lab_run", script="cleanup.sh", args=[".", "*.txt", "--apply"])
+    assert r["results"]["matched"] == "0" and (victim / "notes.txt").exists()
+    ws = ctx.ensure_workspace()
+    assert ws.kinds["bash-lab-scratch"] == "dir"
+    ws.teardown()
+    assert not ws.root.exists()

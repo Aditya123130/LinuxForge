@@ -2,8 +2,9 @@
 
 YAML names one of LinuxForge's *own* packaged scripts (``scripts/bash_lab/*.sh``) and passes plain
 string arguments as separate argv entries; it can never supply script text. Natively the script runs
-with the bounded executor (minimal environment, timeout, output cap) inside an owned workspace
-directory, and whatever it creates there is adopted so cleanup removes it. In the lab container the
+with the bounded executor (minimal environment, timeout, output cap) and *always* inside an owned
+workspace directory (the named ``workdir`` or a run-owned scratch directory; never LinuxForge's own
+working directory), and whatever it creates there is adopted so cleanup removes it. In the lab container the
 script text is streamed to ``bash -s`` over stdin (no host mount is needed).
 
 Scripts print ``key=value`` result lines; they are returned as ``results`` so assertions can check
@@ -27,6 +28,7 @@ ScriptName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,40}\.s
 Arg = Annotated[str, StringConstraints(max_length=256)]
 KV_RE = re.compile(r"^([a-z][a-z0-9_]{0,40})=(.*)$")
 CONTAINER_WORKDIR = "/lab"
+DEFAULT_WORKDIR = "bash-lab-scratch"  # run-owned cwd for scripts that name no workdir
 
 
 def bash_lab_dir() -> Path:
@@ -105,21 +107,22 @@ def register(reg: OperationRegistry) -> None:
     )
     def bash_lab_run(ctx: OpContext, p: RunP) -> dict[str, Any]:
         path = script_path(p.script)
-        cwd = None
-        ws = None
-        if p.workdir is not None:
-            ws = ctx.ensure_workspace()
-            ws._require_owned(p.workdir)
-            if ws.kinds[p.workdir] != "dir":
-                raise SafetyViolation(f"workdir {p.workdir!r} is not a directory of this run")
-            cwd = str(ws.root / p.workdir)
+        # A script always runs inside an owned directory, never in LinuxForge's own working
+        # directory: without ``workdir`` it gets a fresh run-owned scratch directory.
+        ws = ctx.ensure_workspace()
+        workdir = p.workdir if p.workdir is not None else DEFAULT_WORKDIR
+        if p.workdir is None and DEFAULT_WORKDIR not in ws.kinds:
+            ws.mkdir(DEFAULT_WORKDIR)
+        ws._require_owned(workdir)
+        if ws.kinds[workdir] != "dir":
+            raise SafetyViolation(f"workdir {workdir!r} is not a directory of this run")
+        cwd = str(ws.root / workdir)
         stdin = p.stdin.encode() if p.stdin is not None else None
         res = ctx.executor.run_packaged_script(
             path, p.args, bash_lab_dir(), timeout=ctx.remaining(), cwd=cwd, stdin_data=stdin
         )
         ctx.exec_log.append(res)
-        if ws is not None and p.workdir is not None:
-            ws.adopt(p.workdir)  # files the script created belong to this run and are cleaned up
+        ws.adopt(workdir)  # files the script created belong to this run and are cleaned up
         return {"script": p.script, **_summary(res)}
 
     @reg.operation(

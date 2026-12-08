@@ -1,11 +1,11 @@
 req_id,category,subsystem,title,source,priority,env_class,coverage_planned,planned_day,verification,status,evidence,notes
-SUB-S01,Subsystem,S01,Core orchestration (CORE-001..020),MDP p.5,MIN,-,IMPL,D1,All child requirements traced; subsystem has tests,IN_PROGRESS,Day 1 2026-12-08: 17 of 20 CORE requirements verified; CORE-004/015/016 later days,
-SUB-S02,Subsystem,S02,System inspection (SYS-001..015),MDP p.5,MIN,-,IMPL,D2,All child requirements traced; subsystem has tests,NOT_STARTED,,
-SUB-S03,Subsystem,S03,Filesystem and storage (FS-001..021),MDP p.5,MIN,-,IMPL,D2,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S01,Subsystem,S01,Core orchestration (CORE-001..020),MDP p.5,MIN,-,IMPL,D1,All child requirements traced; subsystem has tests,IN_PROGRESS,Day 2 2026-12-08: 19 of 20 CORE requirements verified (CORE-015/016 on Day 2); CORE-004 not re-evaluated,
+SUB-S02,Subsystem,S02,System inspection (SYS-001..015),MDP p.5,MIN,-,IMPL,D2,All child requirements traced; subsystem has tests,VERIFIED,"Day 2 2026-12-08: SYS-001..015 verified (EXP-001..004, 015..019, 059)",
+SUB-S03,Subsystem,S03,Filesystem and storage (FS-001..021),MDP p.5,MIN,-,IMPL,D2,All child requirements traced; subsystem has tests,IN_PROGRESS,"Day 2 2026-12-08: FS-001..011, FS-020, FS-021 verified; FS-012..019 are class C storage (BLOCKED, owner authorization)",
 SUB-S04,Subsystem,S04,Networking (NET-001..018),MDP p.6,MIN,-,IMPL,D3,All child requirements traced; subsystem has tests,NOT_STARTED,,
 SUB-S05,Subsystem,S05,Service catalogue (SVC-01..11),MDP p.6,MIN,-,IMPL,D3,All child requirements traced; subsystem has tests,NOT_STARTED,,
-SUB-S06,Subsystem,S06,Bash script catalogue (SCR-01..25),MDP p.7,MIN,-,IMPL,D2,All child requirements traced; subsystem has tests,NOT_STARTED,,
-SUB-S07,Subsystem,S07,Security validation (SEC-001..020),MDP p.7,MIN,-,IMPL,D4,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S06,Subsystem,S06,Bash script catalogue (SCR-01..25),MDP p.7,MIN,-,IMPL,D2,All child requirements traced; subsystem has tests,VERIFIED,"Day 2 2026-12-08: SCR-01..25 implemented and tested; SCR-QA, SCR-COV verified",
+SUB-S07,Subsystem,S07,Security validation (SEC-001..020),MDP p.7,MIN,-,IMPL,D4,All child requirements traced; subsystem has tests,IN_PROGRESS,Day 2 2026-12-08: SEC-001/002/003/005/019 verified; SEC-004 partial; SELinux/firewalld are Day 4 (VM),
 SUB-S08,Subsystem,S08,Fault injection (FLT-01..10),MDP p.8,MIN,-,IMPL,D4,All child requirements traced; subsystem has tests,NOT_STARTED,,
 SUB-S09,Subsystem,S09,Recovery contract (REC-001..012),MDP p.8,MIN,-,IMPL,D4,All child requirements traced; subsystem has tests,NOT_STARTED,,
 SUB-S10,Subsystem,S10,"Virtualization, cloud and IoT (ADV-01..12)",MDP p.9,MIN,-,IMPL,D5,All child requirements traced; subsystem has tests,NOT_STARTED,,S10 label inferred: MDP section 08 carries no S-number; S08/S09 and S11/S12 are explicit.
@@ -25,38 +25,38 @@ CORE-011,Core,S01,Interrupt (SIGINT/SIGTERM) handling,"MDP p.4-5,13",MIN,-,IMPL,
 CORE-012,Core,S01,Cleanup runs after errors and interrupts,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,VERIFIED,"tests/integration/test_lifecycle.py (interrupt, error and cleanup-failure cases)",
 CORE-013,Core,S01,Status classification PASS/FAIL/ERROR/TIMEOUT/BLOCKED/SKIP,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,VERIFIED,tests/integration/test_lifecycle.py; unit/test_registry_status.py,
 CORE-014,Core,S01,Dry run never mutates,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,VERIFIED,tests/integration/test_lifecycle.py::test_dry_run_executes_nothing,
-CORE-015,Core,S01,Run history (SQLite),"MDP p.4-5,13",MIN,-,IMPL,D2,Unit + negative tests,NOT_STARTED,,
-CORE-016,Core,S01,Suite selection,"MDP p.4-5,13",MIN,-,IMPL,D2,Unit + negative tests,NOT_STARTED,,
+CORE-015,Core,S01,Run history (SQLite),"MDP p.4-5,13",MIN,-,IMPL,D2,Unit + negative tests,VERIFIED,"tests/unit/test_history_suites.py; cli/test_cli.py (history); suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored)",
+CORE-016,Core,S01,Suite selection,"MDP p.4-5,13",MIN,-,IMPL,D2,Unit + negative tests,VERIFIED,"tests/unit/test_history_suites.py; experiments/suites.yaml; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored)",
 CORE-017,Core,S01,Unknown operation rejection,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,VERIFIED,tests/unit/test_yaml_and_schema.py::test_resolve_fails_closed,
 CORE-018,Core,S01,Privilege detection,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,VERIFIED,tests/integration/test_lifecycle.py::test_root_is_blocked; cli/test_cli.py::test_root_refused,
 CORE-019,Core,S01,Host protection guards,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,VERIFIED,tests/unit/test_workspace_guards.py,
 CORE-020,Core,S01,Run summaries,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,VERIFIED,tests/cli/test_cli.py; result.json in every bundle,
 SYS-001,System,S02,/etc/os-release inspection,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-001; tests/unit/test_system_operations.py,
 SYS-002,System,S02,uname kernel/architecture,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-002; tests/unit/test_system_operations.py,
-SYS-003,System,S02,lscpu CPU inspection,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-SYS-004,System,S02,/proc/meminfo inspection,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-SYS-005,System,S02,free memory summary,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-SYS-006,System,S02,ps process listing,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-SYS-007,System,S02,nice/renice on owned process,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,Unprivileged users may only lower priority (raise nice value).
-SYS-008,System,S02,Owned process termination,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-SYS-009,System,S02,jobs/fg/bg job control,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-SYS-010,System,S02,uptime,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-SYS-011,System,S02,lsusb/lspci/lsblk device discovery,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,lsusb/lspci absent on WSL host; use /sys or Docker image; WSL exposes virtual devices only.
-SYS-012,System,S02,env/printenv,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-SYS-013,System,S02,dpkg/rpm package query,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback).
-SYS-014,System,S02,apt/dnf read-only query,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback).
-SYS-015,System,S02,who/w and journalctl,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-FS-001,Filesystem,S03,File lifecycle,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-FS-002,Filesystem,S03,Directory lifecycle,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-FS-003,Filesystem,S03,Hard links,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-FS-004,Filesystem,S03,Symbolic links,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-FS-005,Filesystem,S03,find/grep search,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-FS-006,Filesystem,S03,chown/chgrp ownership,MDP p.5,MIN,B,IMPL,D2,Integration test + evidence,NOT_STARTED,,chown to another user needs root: run in Docker lab container.
+SYS-003,System,S02,lscpu CPU inspection,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-018,
+SYS-004,System,S02,/proc/meminfo inspection,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-018,
+SYS-005,System,S02,free memory summary,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-018,
+SYS-006,System,S02,ps process listing,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-015; tests/unit/test_day2_operations.py,
+SYS-007,System,S02,nice/renice on owned process,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-016; tests/unit/test_day2_operations.py,Unprivileged users may only lower priority (raise nice value).
+SYS-008,System,S02,Owned process termination,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-015 (owned processes only; PID-reuse guard tested in unit/test_day2_operations.py),
+SYS-009,System,S02,jobs/fg/bg job control,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-017,
+SYS-010,System,S02,uptime,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-018,
+SYS-011,System,S02,lsusb/lspci/lsblk device discovery,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-019,lsusb/lspci absent on WSL host; use /sys or Docker image; WSL exposes virtual devices only.
+SYS-012,System,S02,env/printenv,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-004,
+SYS-013,System,S02,dpkg/rpm package query,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-003,rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback).
+SYS-014,System,S02,apt/dnf read-only query,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-003 (read-only apt-cache policy query; nothing installed),rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback).
+SYS-015,System,S02,who/w and journalctl,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-059 (who; journalctl --user),
+FS-001,Filesystem,S03,File lifecycle,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-006,
+FS-002,Filesystem,S03,Directory lifecycle,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,"EXP-005, EXP-006",
+FS-003,Filesystem,S03,Hard links,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-007,
+FS-004,Filesystem,S03,Symbolic links,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-007,
+FS-005,Filesystem,S03,find/grep search,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-008,
+FS-006,Filesystem,S03,chown/chgrp ownership,MDP p.5,MIN,B,IMPL,D2,Integration test + evidence,VERIFIED,"EXP-013 (chown in the lab container); EXP-010 (chgrp to own group, chown EPERM)",chown to another user needs root: run in Docker lab container.
 FS-007,Filesystem,S03,chmod permissions,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,"EXP-009; tests/unit/test_workspace_guards.py, unit/test_workspace_operations.py",
-FS-008,Filesystem,S03,umask defaults,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-FS-009,Filesystem,S03,POSIX ACL,MDP p.5,MIN,B,IMPL,D2,Integration test + evidence,NOT_STARTED,,setfacl/getfacl not installed on host; run in Docker lab container.
-FS-010,Filesystem,S03,File attributes lsattr/chattr,MDP p.5,TGT,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,lsattr is class A; chattr +i needs CAP_LINUX_IMMUTABLE: VM only.
-FS-011,Filesystem,S03,df/du usage,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-008,Filesystem,S03,umask defaults,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-014,
+FS-009,Filesystem,S03,POSIX ACL,MDP p.5,MIN,B,IMPL,D2,Integration test + evidence,VERIFIED,EXP-013,setfacl/getfacl not installed on host; run in Docker lab container.
+FS-010,Filesystem,S03,File attributes lsattr/chattr,MDP p.5,TGT,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-010 (lsattr),lsattr is class A; chattr +i needs CAP_LINUX_IMMUTABLE: VM only.
+FS-011,Filesystem,S03,df/du usage,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-020,
 FS-012,Filesystem,S03,"Partitioning (GPT, MBR primary/extended)",MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,Never physical disks: virtual disk images/loop devices inside disposable VM. GPT and MBR also in storage guide (D).
 FS-013,Filesystem,S03,mkfs filesystem creation,MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
 FS-014,Filesystem,S03,mount/unmount,MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
@@ -65,8 +65,8 @@ FS-016,Filesystem,S03,Swap management,MDP p.5,STR,C,IMPL,D2,VM evidence or guide
 FS-017,Filesystem,S03,LVM,MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
 FS-018,Filesystem,S03,RAID (md),MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
 FS-019,Filesystem,S03,LUKS encryption,MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
-FS-020,Filesystem,S03,SHA-256 integrity,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
-FS-021,Filesystem,S03,Backup and restore,MDP p.5,TGT,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-020,Filesystem,S03,SHA-256 integrity,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-058,
+FS-021,Filesystem,S03,Backup and restore,MDP p.5,TGT,A,IMPL,D2,Integration test + evidence,VERIFIED,EXP-048,
 NET-001,Networking,S04,Interface inspection,MDP p.6,MIN,A,IMPL,D3,Integration test + evidence,NOT_STARTED,,
 NET-002,Networking,S04,IPv4/IPv6 addressing inspection,MDP p.6,MIN,A,IMPL,D3,Integration test + evidence,NOT_STARTED,,
 NET-003,Networking,S04,Static addressing,MDP p.6,STR,C,IMPL,D3,Integration test + evidence,NOT_STARTED,,
@@ -96,38 +96,38 @@ SVC-08,Service,S05,TELNET: isolated legacy protocol comparison,MDP p.6,TGT,B,IMP
 SVC-09,Service,S05,"LAMP Experiment Registry app (registration, history, filtering)",MDP p.6,MIN,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
 SVC-10,Service,S05,Local CA / explicit trust; never disable TLS verification,MDP p.6,MIN,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
 SVC-11,Service,S05,Legacy services and DHCP never reach home/campus/public networks,MDP p.6,MIN,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
-SCR-01,Bash script,S06,Logged-in users,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-a.
-SCR-02,Bash script,S06,Create test user (with password),MDP p.7; SYL p.5,MIN,B,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-b. Account scripts run only in disposable container.
-SCR-03,Bash script,S06,Modify test user,MDP p.7; SYL p.5,MIN,B,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Account scripts run only in disposable container.
-SCR-04,Bash script,S06,Lock/unlock account,MDP p.7; SYL p.5,MIN,B,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Account scripts run only in disposable container.
-SCR-05,Bash script,S06,Delete matching lines,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-c.
-SCR-06,Bash script,S06,Even/odd checker,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-d.
-SCR-07,Bash script,S06,File attributes,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-e.
-SCR-08,Bash script,S06,Process attributes,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,"Syllabus LAB10-e,f."
-SCR-09,Bash script,S06,AWK count (chars/words/lines),MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-g.
-SCR-10,Bash script,S06,AWK Fibonacci,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-h.
-SCR-11,Bash script,S06,AWK patterns,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-i.
-SCR-12,Bash script,S06,Scientific calculator,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus CP-01.
-SCR-13,Bash script,S06,CPU monitoring,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-14,Bash script,S06,Memory monitoring,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-15,Bash script,S06,Disk monitoring,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-16,Bash script,S06,Connectivity check,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-17,Bash script,S06,Service health,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-18,Bash script,S06,Permission check,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-19,Bash script,S06,Integrity check,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-20,Bash script,S06,Backup,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-21,Bash script,S06,Restore,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-22,Bash script,S06,Health report,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-23,Bash script,S06,Cron demo,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB03-f.
-SCR-24,Bash script,S06,Package report,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-25,Bash script,S06,Cleanup,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
-SCR-COV,Bash script,S06,"Cover shell types, variables, keywords, positional args, functions, conditionals, for/while/until, case, pipes, redirection, sed, AWK, cron, su, system info",MDP p.7,MIN,A,IMPL,D2,Topic checklist in traceability,NOT_STARTED,,
-SCR-QA,Bash script,S06,All scripts pass bash -n and ShellCheck,"MDP p.7,17",MIN,A,IMPL,D2,CI job,NOT_STARTED,,
-SEC-001,Security,S07,User management,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
-SEC-002,Security,S07,Group management,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
-SEC-003,Security,S07,Account lock/unlock,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
-SEC-004,Security,S07,su/sudo,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
-SEC-005,Security,S07,Permissions/ACL,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
+SCR-01,Bash script,S06,Logged-in users,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",Syllabus LAB10-a.
+SCR-02,Bash script,S06,Create test user (with password),MDP p.7; SYL p.5,MIN,B,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative); positive path in the lab container: tests/docker/test_lab_session.py",Syllabus LAB10-b. Account scripts run only in disposable container.
+SCR-03,Bash script,S06,Modify test user,MDP p.7; SYL p.5,MIN,B,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative); positive path in the lab container: tests/docker/test_lab_session.py",Account scripts run only in disposable container.
+SCR-04,Bash script,S06,Lock/unlock account,MDP p.7; SYL p.5,MIN,B,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative); positive path in the lab container: tests/docker/test_lab_session.py",Account scripts run only in disposable container.
+SCR-05,Bash script,S06,Delete matching lines,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",Syllabus LAB10-c.
+SCR-06,Bash script,S06,Even/odd checker,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",Syllabus LAB10-d.
+SCR-07,Bash script,S06,File attributes,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",Syllabus LAB10-e.
+SCR-08,Bash script,S06,Process attributes,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)","Syllabus LAB10-e,f."
+SCR-09,Bash script,S06,AWK count (chars/words/lines),MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",Syllabus LAB10-g.
+SCR-10,Bash script,S06,AWK Fibonacci,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",Syllabus LAB10-h.
+SCR-11,Bash script,S06,AWK patterns,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",Syllabus LAB10-i.
+SCR-12,Bash script,S06,Scientific calculator,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",Syllabus CP-01.
+SCR-13,Bash script,S06,CPU monitoring,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-14,Bash script,S06,Memory monitoring,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-15,Bash script,S06,Disk monitoring,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-16,Bash script,S06,Connectivity check,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-17,Bash script,S06,Service health,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-18,Bash script,S06,Permission check,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-19,Bash script,S06,Integrity check,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-20,Bash script,S06,Backup,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-21,Bash script,S06,Restore,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-22,Bash script,S06,Health report,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-23,Bash script,S06,Cron demo,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative); positive path in the lab container: tests/docker/test_lab_session.py",Syllabus LAB03-f.
+SCR-24,Bash script,S06,Package report,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-25,Bash script,S06,Cleanup,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,VERIFIED,"scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SCR-COV,Bash script,S06,"Cover shell types, variables, keywords, positional args, functions, conditionals, for/while/until, case, pipes, redirection, sed, AWK, cron, su, system info",MDP p.7,MIN,A,IMPL,D2,Topic checklist in traceability,VERIFIED,"EXP-043, EXP-044 (scripts/bash_lab/bash_constructs.sh)",
+SCR-QA,Bash script,S06,All scripts pass bash -n and ShellCheck,"MDP p.7,17",MIN,A,IMPL,D2,CI job,VERIFIED,"27 scripts: make shellcheck (ShellCheck + bash -n); tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)",
+SEC-001,Security,S07,User management,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,VERIFIED,EXP-011 (lab container),
+SEC-002,Security,S07,Group management,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,VERIFIED,EXP-011 (lab container),
+SEC-003,Security,S07,Account lock/unlock,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,VERIFIED,EXP-012 (lab container),
+SEC-004,Security,S07,su/sudo,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,IN_PROGRESS,EXP-011: su between lab accounts verified (root -> user; user without password refused); becoming root via su needs a TTY password prompt and sudo is not configured: guided later,
+SEC-005,Security,S07,Permissions/ACL,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,VERIFIED,EXP-013 (lab container),
 SEC-006,Security,S07,SELinux modes,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement.
 SEC-007,Security,S07,SELinux contexts,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement.
 SEC-008,Security,S07,restorecon,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement.
@@ -141,7 +141,7 @@ SEC-015,Security,S07,Firewalld service assignment to zone,MDP p.7,TGT,C,IMPL,D4,
 SEC-016,Security,S07,Firewalld rich rules for network range,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,
 SEC-017,Security,S07,SSH keys,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
 SEC-018,Security,S07,TLS,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
-SEC-019,Security,S07,File integrity,MDP p.7,MIN,A,IMPL,D4,Integration test + evidence,NOT_STARTED,,
+SEC-019,Security,S07,File integrity,MDP p.7,MIN,A,IMPL,D4,Integration test + evidence,VERIFIED,EXP-058,
 SEC-020,Security,S07,Audit events,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,
 FLT-01,Fault,S08,Stop test web service -> HTTP health restored,MDP p.8,MIN,B,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
 FLT-02,Fault,S08,Terminate owned process -> Replacement process responds,MDP p.8,MIN,A,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
@@ -212,30 +212,30 @@ EVD-014,Evidence,S12,Missing evidence recorded explicitly,MDP p.10,MIN,-,IMPL,D1
 EVD-015,Evidence,S12,"HTML viewer escapes all untrusted content (offline, no server)",MDP p.10,MIN,-,IMPL,D5,Unit tests + verify-evidence,NOT_STARTED,,
 EXP-001,Experiment,-,Linux distribution detection,MDP p.11-12,MIN,A,IMPL,D1,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T122618Z-65158834 verified (local, git-ignored); docs/day1/clean_install_demo_2026-12-08_r3.txt",plan_env=Native / Docker; fallback=B; dir=experiments/system/
 EXP-002,Experiment,-,Kernel and architecture inspection,MDP p.11-12,MIN,A,IMPL,D1,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T122618Z-5545ce39 verified (local, git-ignored); docs/day1/clean_install_demo_2026-12-08_r3.txt",plan_env=Native / Docker; fallback=B; dir=experiments/system/
-EXP-003,Experiment,-,Open-source package inventory,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/opensource/
-EXP-004,Experiment,-,Environment variables,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
-EXP-005,Experiment,-,Directory structure,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
-EXP-006,Experiment,-,File lifecycle operations,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
-EXP-007,Experiment,-,Hard and symbolic links,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
-EXP-008,Experiment,-,File search and filtering,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
+EXP-003,Experiment,-,Open-source package inventory,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092419Z-1b186001 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/opensource/
+EXP-004,Experiment,-,Environment variables,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092419Z-d2a4b4de verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-005,Experiment,-,Directory structure,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092419Z-a80f512d verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
+EXP-006,Experiment,-,File lifecycle operations,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092419Z-762a2512 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
+EXP-007,Experiment,-,Hard and symbolic links,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092420Z-bfa74e6c verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
+EXP-008,Experiment,-,File search and filtering,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092420Z-2b9643e7 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
 EXP-009,Experiment,-,File permissions,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS in owned workspace, bundle 20261208T122619Z-9376010e verified (local, git-ignored); docs/day1/clean_install_demo_2026-12-08_r3.txt; delivered on Day 1 per DAY_01 plan step 13",plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
-EXP-010,Experiment,-,File ownership,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/; chgrp to own groups is class A; chown to another user runs in Docker (B).
-EXP-011,Experiment,-,User and group lifecycle,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=C; dir=experiments/system/
-EXP-012,Experiment,-,Account locking,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=C; dir=experiments/system/
-EXP-013,Experiment,-,File ACLs,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=C; dir=experiments/filesystem/
-EXP-014,Experiment,-,Default permissions / umask,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=A; dir=experiments/filesystem/; umask is per-process; class A in owned workspace is also safe (PCR-03).
-EXP-015,Experiment,-,Process creation and termination,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
-EXP-016,Experiment,-,Process priority,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
-EXP-017,Experiment,-,Foreground and background jobs,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
-EXP-018,Experiment,-,CPU and memory inspection,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
-EXP-019,Experiment,-,Device discovery,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
-EXP-020,Experiment,-,Disk usage,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
-EXP-021,Experiment,-,Virtual disk partitioning,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
-EXP-022,Experiment,-,Filesystem creation and mounting,MDP p.11-12,TGT,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
-EXP-023,Experiment,-,Swap management,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
-EXP-024,Experiment,-,LVM verification,MDP p.11-12,TGT,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
-EXP-025,Experiment,-,RAID verification,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
-EXP-026,Experiment,-,LUKS encryption,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-010,Experiment,-,File ownership,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092420Z-af934dc4 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/; chgrp to own groups is class A; chown to another user runs in Docker (B).
+EXP-011,Experiment,-,User and group lifecycle,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"rootless lab container PASS, bundle 20261208T092420Z-2822fb58 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/docker/test_day2_lab_experiments.py",plan_env=Docker; fallback=C; dir=experiments/system/
+EXP-012,Experiment,-,Account locking,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"rootless lab container PASS, bundle 20261208T092428Z-d2d3688b verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/docker/test_day2_lab_experiments.py",plan_env=Docker; fallback=C; dir=experiments/system/
+EXP-013,Experiment,-,File ACLs,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"rootless lab container PASS, bundle 20261208T092434Z-3c7f9c36 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/docker/test_day2_lab_experiments.py",plan_env=Docker; fallback=C; dir=experiments/filesystem/
+EXP-014,Experiment,-,Default permissions / umask,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"rootless lab container PASS, bundle 20261208T092440Z-f03ec134 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/docker/test_day2_lab_experiments.py",plan_env=Docker; fallback=A; dir=experiments/filesystem/; umask is per-process; class A in owned workspace is also safe (PCR-03).
+EXP-015,Experiment,-,Process creation and termination,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092443Z-9a7848e6 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-016,Experiment,-,Process priority,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092443Z-7563bd46 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-017,Experiment,-,Foreground and background jobs,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092443Z-57949799 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-018,Experiment,-,CPU and memory inspection,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092444Z-b2071ef0 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-019,Experiment,-,Device discovery,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092446Z-d42ff01f verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-020,Experiment,-,Disk usage,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092446Z-ff694ba1 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-021,Experiment,-,Virtual disk partitioning,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",BLOCKED,class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-022,Experiment,-,Filesystem creation and mounting,MDP p.11-12,TGT,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",BLOCKED,class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-023,Experiment,-,Swap management,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",BLOCKED,class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-024,Experiment,-,LVM verification,MDP p.11-12,TGT,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",BLOCKED,class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-025,Experiment,-,RAID verification,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",BLOCKED,class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-026,Experiment,-,LUKS encryption,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",BLOCKED,class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
 EXP-027,Experiment,-,Network interfaces and IP configuration,MDP p.11-12,STR,C,IMPL,D3,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/network/; PCR-01 candidate: unprivileged user+net namespace (class A).
 EXP-028,Experiment,-,TCP/IP connectivity,MDP p.11-12,MIN,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/network/
 EXP-029,Experiment,-,DNS resolution,MDP p.11-12,MIN,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/network/
@@ -252,12 +252,12 @@ EXP-039,Experiment,-,TFTP transfer,MDP p.11-12,TGT,B,IMPL,D3,Executed run with P
 EXP-040,Experiment,-,Squid proxy,MDP p.11-12,TGT,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
 EXP-041,Experiment,-,Local SMTP,MDP p.11-12,TGT,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
 EXP-042,Experiment,-,TELNET comparison,MDP p.11-12,TGT,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
-EXP-043,Experiment,-,Bash control structures,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/bash/
-EXP-044,Experiment,-,Bash arguments and variables,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/bash/
-EXP-045,Experiment,-,AWK processing,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/bash/
-EXP-046,Experiment,-,Scientific calculator,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/bash/
-EXP-047,Experiment,-,Cron scheduling,MDP p.11-12,TGT,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/bash/
-EXP-048,Experiment,-,Backup and restore,MDP p.11-12,TGT,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=A; dir=experiments/bash/
+EXP-043,Experiment,-,Bash control structures,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092446Z-d3691699 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/bash/
+EXP-044,Experiment,-,Bash arguments and variables,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092446Z-21cda6ce verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/bash/
+EXP-045,Experiment,-,AWK processing,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092446Z-cf4876c5 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/bash/
+EXP-046,Experiment,-,Scientific calculator,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092446Z-858bdd41 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/bash/
+EXP-047,Experiment,-,Cron scheduling,MDP p.11-12,TGT,B,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"rootless lab container PASS, bundle 20261208T092446Z-c4b8861f verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/docker/test_day2_lab_experiments.py",plan_env=Docker; fallback=-; dir=experiments/bash/
+EXP-048,Experiment,-,Backup and restore,MDP p.11-12,TGT,B,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092502Z-941a9606 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Docker; fallback=A; dir=experiments/bash/
 EXP-049,Experiment,-,SELinux contexts and Booleans,MDP p.11-12,TGT,C,IMPL,D4,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/
 EXP-050,Experiment,-,SELinux port policy,MDP p.11-12,TGT,C,IMPL,D4,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/
 EXP-051,Experiment,-,Firewalld zones and services,MDP p.11-12,TGT,C,IMPL,D4,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/
@@ -267,9 +267,9 @@ EXP-054,Experiment,-,Docker resource limits,MDP p.11-12,TGT,B,IMPL,D5,Executed r
 EXP-055,Experiment,-,Network namespace isolation,MDP p.11-12,STR,C,IMPL,D5,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/; PCR-01 candidate: unprivileged user+net namespace verified working in Phase 0.
 EXP-056,Experiment,-,VM isolation,MDP p.11-12,STR,C,IMPL,D5,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/
 EXP-057,Experiment,-,Kubernetes deployment,MDP p.11-12,STR,C,IMPL,D5,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/; kind/minikube not installed; manifests + guided run unless approved.
-EXP-058,Experiment,-,File integrity verification,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/security/
-EXP-059,Experiment,-,System health reporting,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
-EXP-060,Experiment,-,Evidence generation and verification,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-058,Experiment,-,File integrity verification,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092502Z-045c853d verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/security/
+EXP-059,Experiment,-,System health reporting,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092503Z-95f10432 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-060,Experiment,-,Evidence generation and verification,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,VERIFIED,"native PASS, bundle 20261208T092503Z-b1357a88 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py",plan_env=Native / Docker; fallback=B; dir=experiments/system/
 CLI-01,CLI,S01,linuxforge --help,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,VERIFIED,tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt,
 CLI-02,CLI,S01,linuxforge --version,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,VERIFIED,tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt,
 CLI-03,CLI,S01,linuxforge doctor,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,VERIFIED,tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt,
@@ -277,8 +277,8 @@ CLI-04,CLI,S01,linuxforge list,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + man
 CLI-05,CLI,S01,linuxforge inspect EXP-ID,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,VERIFIED,tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt,
 CLI-06,CLI,S01,linuxforge lab up,MDP p.13,MIN,-,IMPL,D3,CLI test (CliRunner) + manual run,NOT_STARTED,,
 CLI-07,CLI,S01,linuxforge run EXP-ID,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,VERIFIED,tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt,
-CLI-08,CLI,S01,linuxforge run --suite NAME,MDP p.13,MIN,-,IMPL,D2,CLI test (CliRunner) + manual run,NOT_STARTED,,
-CLI-09,CLI,S01,linuxforge run --all,MDP p.13,MIN,-,IMPL,D2,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-08,CLI,S01,linuxforge run --suite NAME,MDP p.13,MIN,-,IMPL,D2,CLI test (CliRunner) + manual run,VERIFIED,"tests/cli/test_cli.py; unit/test_history_suites.py; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored)",
+CLI-09,CLI,S01,linuxforge run --all,MDP p.13,MIN,-,IMPL,D2,CLI test (CliRunner) + manual run,VERIFIED,tests/cli/test_cli.py; unit/test_history_suites.py (run --all),
 CLI-10,CLI,S01,linuxforge run EXP-ID --dry-run,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,VERIFIED,tests/cli/test_cli.py::test_dry_run_exit_0_and_writes_nothing,
 CLI-11,CLI,S01,linuxforge fault FLT-ID,MDP p.13,MIN,-,IMPL,D4,CLI test (CliRunner) + manual run,NOT_STARTED,,
 CLI-12,CLI,S01,linuxforge benchmark BENCH-ID --repeat N,MDP p.13,MIN,-,IMPL,D5,CLI test (CliRunner) + manual run,NOT_STARTED,,
@@ -301,13 +301,13 @@ PKG-08,Packaging,-,"Run artifacts, credentials, disk images kept out of Git","MD
 PKG-09,Packaging,-,Apache-2.0 license,"MDP p.3,14",MIN,-,IMPL,D1,Review,DONE,.gitignore; LICENSE (sha256 cfc7749b...),
 PKG-10,Packaging,-,"README, ARCHITECTURE, SECURITY, CONTRIBUTING, LIMITATIONS, CHANGELOG, RELEASE_NOTES","MDP p.3,14",MIN,-,IMPL,D6,Review,NOT_STARTED,,
 PKG-11,Packaging,-,"pyproject.toml, requirements.lock, compose.yaml, Makefile","MDP p.3,14",MIN,-,IMPL,D1,Review,IN_PROGRESS,"pyproject.toml, requirements.lock, Makefile done; compose.yaml is Day 3 lab work",
-TST-01,Testing,-,Unit tests (stretch 50),MDP p.17,MIN,-,IMPL,D1,pytest report / CI log,VERIFIED,"Day 1 2026-12-08: 174 unit-marked cases passing (299 total, 149 test functions)",
-TST-02,Testing,-,Integration tests (stretch 30),MDP p.17,MIN,-,IMPL,D2,pytest report / CI log,IN_PROGRESS,Day 1 2026-12-08: 43 integration-marked cases passing (stretch 30 is a D2 item),
-TST-03,Testing,-,Security tests (stretch 25),MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
+TST-01,Testing,-,Unit tests (stretch 50),MDP p.17,MIN,-,IMPL,D1,pytest report / CI log,VERIFIED,Day 2 2026-12-08: 276 unit-marked cases (590 collected in total),
+TST-02,Testing,-,Integration tests (stretch 30),MDP p.17,MIN,-,IMPL,D2,pytest report / CI log,VERIFIED,Day 2 2026-12-08: 197 integration-marked cases (stretch 30),
+TST-03,Testing,-,Security tests (stretch 25),MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,VERIFIED,Day 2 2026-12-08: 152 security-marked cases (stretch 25),
 TST-04,Testing,-,Recovery tests (stretch 20),MDP p.17,MIN,-,IMPL,D4,pytest report / CI log,NOT_STARTED,,
-TST-05,Testing,-,Regression tests (stretch 15),MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
-TST-06,Testing,-,Packaging/CLI tests (stretch 10),MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
-TST-07,Testing,-,Total meaningful tests: min 70 / target 120 / stretch 150+,MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
+TST-05,Testing,-,Regression tests (stretch 15),MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,IN_PROGRESS,Day 2 2026-12-08: 9 regression-marked cases (stretch 15); review-finding regressions added,
+TST-06,Testing,-,Packaging/CLI tests (stretch 10),MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,VERIFIED,Day 2 2026-12-08: 34 cli-marked cases (stretch 10),
+TST-07,Testing,-,Total meaningful tests: min 70 / target 120 / stretch 150+,MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,IN_PROGRESS,Day 2 2026-12-08: 590 collected / 590 passed (make check); counted again at G7,
 TST-08,Testing,-,Report real collected/executed/pass/fail/skip counts,MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
 TST-09,Testing,-,Failed recovery and failed cleanup can never PASS,MDP p.17,MIN,-,IMPL,D4,pytest report / CI log,NOT_STARTED,,
 TST-10,Testing,-,Interrupted runs and repeatability tested,MDP p.17,MIN,-,IMPL,D4,pytest report / CI log,NOT_STARTED,,
@@ -320,7 +320,7 @@ NEG-02,Negative test,-,Malformed YAML rejected,MDP p.17,MIN,-,IMPL,D1,Negative t
 NEG-03,Negative test,-,Path traversal rejected,MDP p.17,MIN,-,IMPL,D1,Negative test must fail closed,VERIFIED,tests/unit/test_workspace_guards.py; security/test_evidence_tamper.py,
 NEG-04,Negative test,-,Symlink escapes rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,VERIFIED,tests/unit/test_workspace_guards.py; security/test_evidence_tamper.py; catalogue tests,
 NEG-05,Negative test,-,Arbitrary host process termination rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,VERIFIED,tests/security/test_allowlist.py; unit/test_executor.py (ledger-only signalling),
-NEG-06,Negative test,-,Physical disk targets rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,VERIFIED,tests/unit/test_workspace_guards.py::test_dangerous_targets,
+NEG-06,Negative test,-,Physical disk targets rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,VERIFIED,"tests/security/test_storage_guard.py (definitions naming /dev/sd*, /dev/nvme*, /mnt/c rejected at load; disks resolved by serial and size only); unit/test_workspace_guards.py",
 NEG-07,Negative test,-,Unbounded workloads rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,VERIFIED,tests/unit/test_executor.py; docker/test_docker_enforcement.py,
 NEG-08,Negative test,-,Unapproved privileges rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,VERIFIED,tests/cli/test_cli.py::test_root_refused; integration/test_lifecycle.py::test_root_is_blocked,
 NEG-09,Negative test,-,Command interpolation impossible,MDP p.17,MIN,-,IMPL,D1,Negative test must fail closed,VERIFIED,"tests/unit/test_system_operations.py; security/test_allowlist.py (no shell=, eval, os.system)",
@@ -336,7 +336,7 @@ SAFE-07,Safety,-,Clean only owned resources; never global Docker prune or kill a
 SAFE-08,Safety,-,Preserve failure and cleanup evidence,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,VERIFIED,tests/integration/test_lifecycle.py (FAIL/ERROR/BLOCKED runs keep bundles; cleanup.json),
 SAFE-09,Safety,-,Redact secrets; escape HTML; verify checksum manifests; publish no private host details,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,IN_PROGRESS,redaction + checksum verification verified; HTML escaping is Day 5,
 SAFE-10,Safety,-,Educational software; not production-ready or a hardened sandbox,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,IMPLEMENTED,stated in SAFETY_BOUNDARIES.md and safety/guards.py; README limitations on Day 6,
-SAFE-11,Safety,-,"Never target physical drives, Windows partitions or unspecified devices","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,VERIFIED,tests/unit/test_workspace_guards.py::test_dangerous_targets; evidence writer test,
+SAFE-11,Safety,-,"Never target physical drives, Windows partitions or unspecified devices","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,VERIFIED,tests/security/test_storage_guard.py; unit/test_workspace_guards.py::test_dangerous_targets,
 SAFE-12,Safety,-,"Stop if ownership/isolation unproven, external impact possible, or cleanup failed unsafely","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,IMPLEMENTED,unverified cleanup forces FAIL; missing capability -> BLOCKED before execution (tests),
 SAFE-13,Safety,-,"Human approval before privileged VM setup, system installation, publication or destructive lab operation","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,IMPLEMENTED,owner approvals A3-A5 recorded in PROGRESS_TRACKER.md before VM/Docker work,
 SAFE-14,Safety,-,Local CA or explicit trust; never silently disable TLS verification,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,applies from Day 3 (HTTPS lab with local CA); no Day 1 TLS code path,
@@ -358,7 +358,7 @@ PROC-13,Process,-,Evaluate A01-A20 independently of implementation claims,"MDP p
 PROC-14,Process,-,"If blocked, deliver a labeled safe partial snapshot","MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
 PROC-15,Process,-,Reduce optional scope before safety or verification,"MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
 GATE-G1,Daily gate,-,"install, list, execute one real experiment and inspect evidence",MDP p.19,MIN,-,PROC,D1,ACCEPTANCE_CRITERIA.md gate checks,DONE,"G1 PASS after final qualification 2026-12-08 (internal self-review, not external): docs/day1/g1_verification_2026-12-08.txt; DAY_01_FINAL_REPORT.md sections 11 and 14",
-GATE-G2,Daily gate,-,system and Bash tests pass; unsafe storage rejected,MDP p.19,MIN,-,PROC,D2,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,
+GATE-G2,Daily gate,-,system and Bash tests pass; unsafe storage rejected,MDP p.19,MIN,-,PROC,D2,ACCEPTANCE_CRITERIA.md gate checks,DONE,"G2 PASS 2026-12-08 (internal self-review, not external): DAY_02_FINAL_REPORT.md; docs/day2/g2_verification_2026-12-08.txt",
 GATE-G3,Daily gate,-,default lab deploys; core services verified,MDP p.19,MIN,-,PROC,D3,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,
 GATE-G4,Daily gate,-,five verified fault/recovery scenarios,MDP p.19,MIN,-,PROC,D4,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,
 GATE-G5,Daily gate,-,feature freeze; scope and exclusions recorded,MDP p.19,MIN,-,PROC,D5,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,

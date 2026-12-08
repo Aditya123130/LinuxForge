@@ -767,11 +767,103 @@ STATUS_UPDATES: dict[str, tuple[str, str]] = {
                 "support and enforcement separately (tests/regression/test_selinux_semantics.py)"),
     "ADV-02": ("IN_PROGRESS", "doctor KVM probe; Rocky 9 guest boot verified: docs/day1/rocky_vm_qualification_2026-12-08.txt"),
 }
+# ---- Day 2 (2026-12-08) ------------------------------------------------------------------
+D2 = "Day 2 2026-12-08: "
+D2_SUITE = "suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored)"
+D2_BUNDLES = {
+    "EXP-003": "20261208T092419Z-1b186001", "EXP-004": "20261208T092419Z-d2a4b4de",
+    "EXP-005": "20261208T092419Z-a80f512d", "EXP-006": "20261208T092419Z-762a2512",
+    "EXP-007": "20261208T092420Z-bfa74e6c", "EXP-008": "20261208T092420Z-2b9643e7",
+    "EXP-010": "20261208T092420Z-af934dc4", "EXP-011": "20261208T092420Z-2822fb58",
+    "EXP-012": "20261208T092428Z-d2d3688b", "EXP-013": "20261208T092434Z-3c7f9c36",
+    "EXP-014": "20261208T092440Z-f03ec134", "EXP-015": "20261208T092443Z-9a7848e6",
+    "EXP-016": "20261208T092443Z-7563bd46", "EXP-017": "20261208T092443Z-57949799",
+    "EXP-018": "20261208T092444Z-b2071ef0", "EXP-019": "20261208T092446Z-d42ff01f",
+    "EXP-020": "20261208T092446Z-ff694ba1", "EXP-043": "20261208T092446Z-d3691699",
+    "EXP-044": "20261208T092446Z-21cda6ce", "EXP-045": "20261208T092446Z-cf4876c5",
+    "EXP-046": "20261208T092446Z-858bdd41", "EXP-047": "20261208T092446Z-c4b8861f",
+    "EXP-048": "20261208T092502Z-941a9606", "EXP-058": "20261208T092502Z-045c853d",
+    "EXP-059": "20261208T092503Z-95f10432", "EXP-060": "20261208T092503Z-b1357a88",
+}  # fmt: skip
+_CLASS_B = {"EXP-011", "EXP-012", "EXP-013", "EXP-014", "EXP-047"}
+for _exp, _run in D2_BUNDLES.items():
+    _where = "rootless lab container" if _exp in _CLASS_B else "native"
+    STATUS_UPDATES[_exp] = ("VERIFIED", f"{_where} PASS, bundle {_run} verified; {D2_SUITE}; "
+                            + _T + ("docker/test_day2_lab_experiments.py" if _exp in _CLASS_B
+                                    else "integration/test_day2_experiments.py"))
+for _exp in ("EXP-021", "EXP-022", "EXP-023", "EXP-024", "EXP-025", "EXP-026"):
+    STATUS_UPDATES[_exp] = ("BLOCKED", "class C destructive storage in the Rocky VM: needs owner authorization and the "
+                            "VM storage backend; safety gate implemented (safety/storage.py); procedure draft "
+                            "docs/experiments/vm_storage.md")
+_SCRIPT_TESTS = _T + "integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative)"
+for _n in range(1, 26):
+    _sid = f"SCR-{_n:02d}"
+    _extra = "; positive path in the lab container: tests/docker/test_lab_session.py" if _n in (2, 3, 4, 23) else ""
+    STATUS_UPDATES[_sid] = ("VERIFIED", f"scripts/bash_lab/*.sh; {_SCRIPT_TESTS}{_extra}")
+STATUS_UPDATES.update({
+    "SCR-QA": ("VERIFIED", "27 scripts: make shellcheck (ShellCheck + bash -n); " + _SCRIPT_TESTS),
+    "SCR-COV": ("VERIFIED", "EXP-043, EXP-044 (scripts/bash_lab/bash_constructs.sh)"),
+    "SUB-S02": ("VERIFIED", D2 + "SYS-001..015 verified (EXP-001..004, 015..019, 059)"),
+    "SUB-S03": ("IN_PROGRESS", D2 + "FS-001..011, FS-020, FS-021 verified; FS-012..019 are class C storage (BLOCKED, "
+                "owner authorization)"),
+    "SUB-S06": ("VERIFIED", D2 + "SCR-01..25 implemented and tested; SCR-QA, SCR-COV verified"),
+    "SUB-S07": ("IN_PROGRESS", D2 + "SEC-001/002/003/005/019 verified; SEC-004 partial; SELinux/firewalld are Day 4 (VM)"),
+    "SUB-S01": ("IN_PROGRESS", D2 + "19 of 20 CORE requirements verified (CORE-015/016 on Day 2); CORE-004 not "
+                "re-evaluated"),
+    "CORE-015": ("VERIFIED", _T + "unit/test_history_suites.py; cli/test_cli.py (history); " + D2_SUITE),
+    "CORE-016": ("VERIFIED", _T + "unit/test_history_suites.py; experiments/suites.yaml; " + D2_SUITE),
+    "CLI-08": ("VERIFIED", _T + "cli/test_cli.py; unit/test_history_suites.py; " + D2_SUITE),
+    "CLI-09": ("VERIFIED", _T + "cli/test_cli.py; unit/test_history_suites.py (run --all)"),
+    "SYS-003": ("VERIFIED", "EXP-018"), "SYS-004": ("VERIFIED", "EXP-018"), "SYS-005": ("VERIFIED", "EXP-018"),
+    "SYS-006": ("VERIFIED", "EXP-015; " + _T + "unit/test_day2_operations.py"),
+    "SYS-007": ("VERIFIED", "EXP-016; " + _T + "unit/test_day2_operations.py"),
+    "SYS-008": ("VERIFIED", "EXP-015 (owned processes only; PID-reuse guard tested in unit/test_day2_operations.py)"),
+    "SYS-009": ("VERIFIED", "EXP-017"), "SYS-010": ("VERIFIED", "EXP-018"), "SYS-011": ("VERIFIED", "EXP-019"),
+    "SYS-012": ("VERIFIED", "EXP-004"), "SYS-013": ("VERIFIED", "EXP-003"),
+    "SYS-014": ("VERIFIED", "EXP-003 (read-only apt-cache policy query; nothing installed)"),
+    "SYS-015": ("VERIFIED", "EXP-059 (who; journalctl --user)"),
+    "FS-001": ("VERIFIED", "EXP-006"), "FS-002": ("VERIFIED", "EXP-005, EXP-006"),
+    "FS-003": ("VERIFIED", "EXP-007"), "FS-004": ("VERIFIED", "EXP-007"), "FS-005": ("VERIFIED", "EXP-008"),
+    "FS-006": ("VERIFIED", "EXP-013 (chown in the lab container); EXP-010 (chgrp to own group, chown EPERM)"),
+    "FS-008": ("VERIFIED", "EXP-014"), "FS-009": ("VERIFIED", "EXP-013"), "FS-010": ("VERIFIED", "EXP-010 (lsattr)"),
+    "FS-011": ("VERIFIED", "EXP-020"), "FS-020": ("VERIFIED", "EXP-058"), "FS-021": ("VERIFIED", "EXP-048"),
+    "SEC-001": ("VERIFIED", "EXP-011 (lab container)"), "SEC-002": ("VERIFIED", "EXP-011 (lab container)"),
+    "SEC-003": ("VERIFIED", "EXP-012 (lab container)"), "SEC-005": ("VERIFIED", "EXP-013 (lab container)"),
+    "SEC-019": ("VERIFIED", "EXP-058"),
+    "SEC-004": ("IN_PROGRESS", "EXP-011: su between lab accounts verified (root -> user; user without password "
+                "refused); becoming root via su needs a TTY password prompt and sudo is not configured: guided later"),
+    "NEG-06": ("VERIFIED", _T + "security/test_storage_guard.py (definitions naming /dev/sd*, /dev/nvme*, /mnt/c "
+               "rejected at load; disks resolved by serial and size only); unit/test_workspace_guards.py"),
+    "SAFE-11": ("VERIFIED", _T + "security/test_storage_guard.py; unit/test_workspace_guards.py::test_dangerous_targets"),
+    "TST-01": ("VERIFIED", D2 + "276 unit-marked cases (590 collected in total)"),
+    "TST-02": ("VERIFIED", D2 + "197 integration-marked cases (stretch 30)"),
+    "TST-03": ("VERIFIED", D2 + "152 security-marked cases (stretch 25)"),
+    "TST-05": ("IN_PROGRESS", D2 + "9 regression-marked cases (stretch 15); review-finding regressions added"),
+    "TST-06": ("VERIFIED", D2 + "34 cli-marked cases (stretch 10)"),
+    "TST-07": ("IN_PROGRESS", D2 + "590 collected / 590 passed (make check); counted again at G7"),
+    "GATE-G2": ("DONE", "G2 PASS 2026-12-08 (internal self-review, not external): DAY_02_FINAL_REPORT.md; "
+                "docs/day2/g2_verification_2026-12-08.txt"),
+})
+
 TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "U4-14": ("VERIFIED", "EXP-002 PASS with verified evidence (Day 1)"),
-    "U2-09": ("IN_PROGRESS", "EXP-001, EXP-002 verified; EXP-004 pending"),
-    "U4-11": ("IN_PROGRESS", "EXP-001 verified (distribution); user/host name via EXP-059 pending"),
-    "LAB02-07": ("IN_PROGRESS", "EXP-009 permissions verified; attributes/ownership (EXP-010) pending"),
+    "U2-09": ("VERIFIED", "EXP-001, EXP-002 (Day 1), EXP-004 (Day 2) verified"),
+    "U4-11": ("VERIFIED", "EXP-001 (Day 1), EXP-059 (Day 2) verified; host/user names redacted in evidence"),
+    "LAB02-07": ("VERIFIED", "EXP-009 (Day 1), EXP-010 (Day 2) verified"),
+    # Day 2: experiment coverage verified with evidence (suite run 20261208T092419Z-5767810a)
+    **{tid: ("VERIFIED", "Day 2 experiment(s) PASS with verified evidence") for tid in (
+        "U1-03", "U2-06", "U2-07", "U2-08", "U2-14", "U2-15", "U2-16", "U2-17", "U2-18", "U4-01", "U4-02",
+        "U4-03", "U4-04", "U4-05", "U4-06", "U4-07", "U4-08", "U4-13", "U4-17", "U4-18", "U4-19", "U4-20",
+        "U4-21", "LAB02-01", "LAB02-02", "LAB02-03", "LAB02-04", "LAB02-05", "LAB02-08", "LAB02-09",
+        "LAB03-01", "LAB03-02", "LAB03-03", "LAB03-04", "LAB03-05", "LAB03-06", "LAB10-07", "LAB10-08",
+        "LAB10-09", "CP-01")},
+    "U2-01": ("IN_PROGRESS", "EXP-003 read-only package query verified; installation shown only in disposable env (pending)"),
+    "U2-02": ("IN_PROGRESS", "EXP-003 read-only package query verified; installation shown only in disposable env (pending)"),
+    "U4-15": ("IN_PROGRESS", "EXP-003 query verified; install/remove needs a networked disposable container (Day 3)"),
+    "U4-10": ("IN_PROGRESS", "EXP-011: su between lab accounts verified; su to root needs a TTY prompt (guided later)"),
+    "LAB02-06": ("IN_PROGRESS", "EXP-011 users/groups verified; software installation and GRUB part pending/guided"),
+    "U4-12": ("IN_PROGRESS", "EXP-020 inspection verified; partitioning EXP-021 BLOCKED (owner authorization)"),
+    "LAB04-10": ("IN_PROGRESS", "EXP-020 inspection verified; mkfs EXP-022 BLOCKED (owner authorization)"),
 }
 
 

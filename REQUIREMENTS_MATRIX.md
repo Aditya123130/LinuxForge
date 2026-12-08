@@ -40,32 +40,32 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 <!-- BEGIN GENERATED:req-summary -->
 | Category | Count | MIN | TGT | STR | Verified | Implemented | In progress | Done (process) |
 |---|---|---|---|---|---|---|---|---|
-| Subsystem | 12 | 12 | 0 | 0 | 0 | 0 | 2 | 0 |
-| Core | 20 | 20 | 0 | 0 | 17 | 0 | 0 | 0 |
-| System | 15 | 15 | 0 | 0 | 2 | 0 | 0 | 0 |
-| Filesystem | 21 | 11 | 2 | 8 | 1 | 0 | 0 | 0 |
+| Subsystem | 12 | 12 | 0 | 0 | 2 | 0 | 4 | 0 |
+| Core | 20 | 20 | 0 | 0 | 19 | 0 | 0 | 0 |
+| System | 15 | 15 | 0 | 0 | 15 | 0 | 0 | 0 |
+| Filesystem | 21 | 11 | 2 | 8 | 13 | 0 | 0 | 0 |
 | Networking | 18 | 7 | 4 | 7 | 0 | 0 | 0 | 0 |
 | Service | 11 | 6 | 5 | 0 | 0 | 0 | 0 | 0 |
-| Bash script | 27 | 17 | 10 | 0 | 0 | 0 | 0 | 0 |
-| Security | 20 | 8 | 12 | 0 | 0 | 0 | 0 | 0 |
+| Bash script | 27 | 17 | 10 | 0 | 27 | 0 | 0 | 0 |
+| Security | 20 | 8 | 12 | 0 | 5 | 0 | 1 | 0 |
 | Fault | 10 | 5 | 3 | 2 | 0 | 0 | 0 | 0 |
 | Recovery | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Advanced OS | 12 | 9 | 3 | 0 | 0 | 0 | 1 | 0 |
 | Benchmark | 8 | 3 | 2 | 3 | 0 | 0 | 0 | 0 |
 | Benchmark method | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Evidence | 15 | 15 | 0 | 0 | 10 | 0 | 0 | 0 |
-| Experiment | 60 | 32 | 15 | 13 | 3 | 0 | 0 | 0 |
-| CLI | 20 | 20 | 0 | 0 | 11 | 0 | 0 | 0 |
+| Experiment | 60 | 32 | 15 | 13 | 29 | 0 | 0 | 0 |
+| CLI | 20 | 20 | 0 | 0 | 13 | 0 | 0 | 0 |
 | Packaging | 11 | 11 | 0 | 0 | 3 | 0 | 2 | 2 |
-| Testing | 14 | 14 | 0 | 0 | 1 | 1 | 1 | 0 |
+| Testing | 14 | 14 | 0 | 0 | 4 | 1 | 2 | 0 |
 | Negative test | 11 | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Safety | 16 | 16 | 0 | 0 | 6 | 6 | 1 | 0 |
 | Process | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 4 |
-| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 1 |
+| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 2 |
 | Acceptance gate | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Release | 16 | 14 | 1 | 1 | 0 | 0 | 0 | 1 |
 | Release metric | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **409** | **318** | **57** | **34** | **65** | **7** | **7** | **8** |
+| **Total** | **409** | **318** | **57** | **34** | **157** | **7** | **11** | **9** |
 <!-- END GENERATED:req-summary -->
 
 ## Full matrix
@@ -74,13 +74,13 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SUB-S01 | Core orchestration (CORE-001..020) | MDP p.5 | MIN | - | IMPL | D1 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 1 2026-12-08: 17 of 20 CORE requirements verified; CORE-004/015/016 later days |  |
-| SUB-S02 | System inspection (SYS-001..015) | MDP p.5 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
-| SUB-S03 | Filesystem and storage (FS-001..021) | MDP p.5 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
+| SUB-S01 | Core orchestration (CORE-001..020) | MDP p.5 | MIN | - | IMPL | D1 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: 19 of 20 CORE requirements verified (CORE-015/016 on Day 2); CORE-004 not re-evaluated |  |
+| SUB-S02 | System inspection (SYS-001..015) | MDP p.5 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | VERIFIED | Day 2 2026-12-08: SYS-001..015 verified (EXP-001..004, 015..019, 059) |  |
+| SUB-S03 | Filesystem and storage (FS-001..021) | MDP p.5 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: FS-001..011, FS-020, FS-021 verified; FS-012..019 are class C storage (BLOCKED, owner authorization) |  |
 | SUB-S04 | Networking (NET-001..018) | MDP p.6 | MIN | - | IMPL | D3 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
 | SUB-S05 | Service catalogue (SVC-01..11) | MDP p.6 | MIN | - | IMPL | D3 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
-| SUB-S06 | Bash script catalogue (SCR-01..25) | MDP p.7 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
-| SUB-S07 | Security validation (SEC-001..020) | MDP p.7 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
+| SUB-S06 | Bash script catalogue (SCR-01..25) | MDP p.7 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | VERIFIED | Day 2 2026-12-08: SCR-01..25 implemented and tested; SCR-QA, SCR-COV verified |  |
+| SUB-S07 | Security validation (SEC-001..020) | MDP p.7 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: SEC-001/002/003/005/019 verified; SEC-004 partial; SELinux/firewalld are Day 4 (VM) |  |
 | SUB-S08 | Fault injection (FLT-01..10) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
 | SUB-S09 | Recovery contract (REC-001..012) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
 | SUB-S10 | Virtualization, cloud and IoT (ADV-01..12) | MDP p.9 | MIN | - | IMPL | D5 | All child requirements traced; subsystem has tests | NOT_STARTED |  | S10 label inferred: MDP section 08 carries no S-number; S08/S09 and S11/S12 are explicit. |
@@ -105,8 +105,8 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | CORE-012 | Cleanup runs after errors and interrupts | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/integration/test_lifecycle.py (interrupt, error and cleanup-failure cases) |  |
 | CORE-013 | Status classification PASS/FAIL/ERROR/TIMEOUT/BLOCKED/SKIP | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/integration/test_lifecycle.py; unit/test_registry_status.py |  |
 | CORE-014 | Dry run never mutates | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/integration/test_lifecycle.py::test_dry_run_executes_nothing |  |
-| CORE-015 | Run history (SQLite) | MDP p.4-5,13 | MIN | - | IMPL | D2 | Unit + negative tests | NOT_STARTED |  |  |
-| CORE-016 | Suite selection | MDP p.4-5,13 | MIN | - | IMPL | D2 | Unit + negative tests | NOT_STARTED |  |  |
+| CORE-015 | Run history (SQLite) | MDP p.4-5,13 | MIN | - | IMPL | D2 | Unit + negative tests | VERIFIED | tests/unit/test_history_suites.py; cli/test_cli.py (history); suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored) |  |
+| CORE-016 | Suite selection | MDP p.4-5,13 | MIN | - | IMPL | D2 | Unit + negative tests | VERIFIED | tests/unit/test_history_suites.py; experiments/suites.yaml; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored) |  |
 | CORE-017 | Unknown operation rejection | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/unit/test_yaml_and_schema.py::test_resolve_fails_closed |  |
 | CORE-018 | Privilege detection | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/integration/test_lifecycle.py::test_root_is_blocked; cli/test_cli.py::test_root_refused |  |
 | CORE-019 | Host protection guards | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/unit/test_workspace_guards.py |  |
@@ -118,35 +118,35 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 |---|---|---|---|---|---|---|---|---|---|---|
 | SYS-001 | /etc/os-release inspection | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-001; tests/unit/test_system_operations.py |  |
 | SYS-002 | uname kernel/architecture | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-002; tests/unit/test_system_operations.py |  |
-| SYS-003 | lscpu CPU inspection | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| SYS-004 | /proc/meminfo inspection | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| SYS-005 | free memory summary | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| SYS-006 | ps process listing | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| SYS-007 | nice/renice on owned process | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  | Unprivileged users may only lower priority (raise nice value). |
-| SYS-008 | Owned process termination | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| SYS-009 | jobs/fg/bg job control | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| SYS-010 | uptime | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| SYS-011 | lsusb/lspci/lsblk device discovery | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  | lsusb/lspci absent on WSL host; use /sys or Docker image; WSL exposes virtual devices only. |
-| SYS-012 | env/printenv | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| SYS-013 | dpkg/rpm package query | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  | rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback). |
-| SYS-014 | apt/dnf read-only query | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  | rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback). |
-| SYS-015 | who/w and journalctl | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
+| SYS-003 | lscpu CPU inspection | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-018 |  |
+| SYS-004 | /proc/meminfo inspection | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-018 |  |
+| SYS-005 | free memory summary | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-018 |  |
+| SYS-006 | ps process listing | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-015; tests/unit/test_day2_operations.py |  |
+| SYS-007 | nice/renice on owned process | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-016; tests/unit/test_day2_operations.py | Unprivileged users may only lower priority (raise nice value). |
+| SYS-008 | Owned process termination | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-015 (owned processes only; PID-reuse guard tested in unit/test_day2_operations.py) |  |
+| SYS-009 | jobs/fg/bg job control | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-017 |  |
+| SYS-010 | uptime | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-018 |  |
+| SYS-011 | lsusb/lspci/lsblk device discovery | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-019 | lsusb/lspci absent on WSL host; use /sys or Docker image; WSL exposes virtual devices only. |
+| SYS-012 | env/printenv | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-004 |  |
+| SYS-013 | dpkg/rpm package query | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-003 | rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback). |
+| SYS-014 | apt/dnf read-only query | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-003 (read-only apt-cache policy query; nothing installed) | rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback). |
+| SYS-015 | who/w and journalctl | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-059 (who; journalctl --user) |  |
 
 ### Filesystem
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| FS-001 | File lifecycle | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| FS-002 | Directory lifecycle | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| FS-003 | Hard links | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| FS-004 | Symbolic links | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| FS-005 | find/grep search | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| FS-006 | chown/chgrp ownership | MDP p.5 | MIN | B | IMPL | D2 | Integration test + evidence | NOT_STARTED |  | chown to another user needs root: run in Docker lab container. |
+| FS-001 | File lifecycle | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-006 |  |
+| FS-002 | Directory lifecycle | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-005, EXP-006 |  |
+| FS-003 | Hard links | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-007 |  |
+| FS-004 | Symbolic links | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-007 |  |
+| FS-005 | find/grep search | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-008 |  |
+| FS-006 | chown/chgrp ownership | MDP p.5 | MIN | B | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-013 (chown in the lab container); EXP-010 (chgrp to own group, chown EPERM) | chown to another user needs root: run in Docker lab container. |
 | FS-007 | chmod permissions | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-009; tests/unit/test_workspace_guards.py, unit/test_workspace_operations.py |  |
-| FS-008 | umask defaults | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| FS-009 | POSIX ACL | MDP p.5 | MIN | B | IMPL | D2 | Integration test + evidence | NOT_STARTED |  | setfacl/getfacl not installed on host; run in Docker lab container. |
-| FS-010 | File attributes lsattr/chattr | MDP p.5 | TGT | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  | lsattr is class A; chattr +i needs CAP_LINUX_IMMUTABLE: VM only. |
-| FS-011 | df/du usage | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
+| FS-008 | umask defaults | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-014 |  |
+| FS-009 | POSIX ACL | MDP p.5 | MIN | B | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-013 | setfacl/getfacl not installed on host; run in Docker lab container. |
+| FS-010 | File attributes lsattr/chattr | MDP p.5 | TGT | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-010 (lsattr) | lsattr is class A; chattr +i needs CAP_LINUX_IMMUTABLE: VM only. |
+| FS-011 | df/du usage | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-020 |  |
 | FS-012 | Partitioning (GPT, MBR primary/extended) | MDP p.5 | STR | C | IMPL | D2 | VM evidence or guided demo (class C) | NOT_STARTED |  | Never physical disks: virtual disk images/loop devices inside disposable VM. GPT and MBR also in storage guide (D). |
 | FS-013 | mkfs filesystem creation | MDP p.5 | STR | C | IMPL | D2 | VM evidence or guided demo (class C) | NOT_STARTED |  |  |
 | FS-014 | mount/unmount | MDP p.5 | STR | C | IMPL | D2 | VM evidence or guided demo (class C) | NOT_STARTED |  |  |
@@ -155,8 +155,8 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | FS-017 | LVM | MDP p.5 | STR | C | IMPL | D2 | VM evidence or guided demo (class C) | NOT_STARTED |  |  |
 | FS-018 | RAID (md) | MDP p.5 | STR | C | IMPL | D2 | VM evidence or guided demo (class C) | NOT_STARTED |  |  |
 | FS-019 | LUKS encryption | MDP p.5 | STR | C | IMPL | D2 | VM evidence or guided demo (class C) | NOT_STARTED |  |  |
-| FS-020 | SHA-256 integrity | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
-| FS-021 | Backup and restore | MDP p.5 | TGT | A | IMPL | D2 | Integration test + evidence | NOT_STARTED |  |  |
+| FS-020 | SHA-256 integrity | MDP p.5 | MIN | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-058 |  |
+| FS-021 | Backup and restore | MDP p.5 | TGT | A | IMPL | D2 | Integration test + evidence | VERIFIED | EXP-048 |  |
 
 ### Networking
 
@@ -201,43 +201,43 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SCR-01 | Logged-in users | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus LAB10-a. |
-| SCR-02 | Create test user (with password) | MDP p.7; SYL p.5 | MIN | B | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus LAB10-b. Account scripts run only in disposable container. |
-| SCR-03 | Modify test user | MDP p.7; SYL p.5 | MIN | B | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Account scripts run only in disposable container. |
-| SCR-04 | Lock/unlock account | MDP p.7; SYL p.5 | MIN | B | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Account scripts run only in disposable container. |
-| SCR-05 | Delete matching lines | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus LAB10-c. |
-| SCR-06 | Even/odd checker | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus LAB10-d. |
-| SCR-07 | File attributes | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus LAB10-e. |
-| SCR-08 | Process attributes | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus LAB10-e,f. |
-| SCR-09 | AWK count (chars/words/lines) | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus LAB10-g. |
-| SCR-10 | AWK Fibonacci | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus LAB10-h. |
-| SCR-11 | AWK patterns | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus LAB10-i. |
-| SCR-12 | Scientific calculator | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus CP-01. |
-| SCR-13 | CPU monitoring | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-14 | Memory monitoring | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-15 | Disk monitoring | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-16 | Connectivity check | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-17 | Service health | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-18 | Permission check | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-19 | Integrity check | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-20 | Backup | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-21 | Restore | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-22 | Health report | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-23 | Cron demo | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  | Syllabus LAB03-f. |
-| SCR-24 | Package report | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-25 | Cleanup | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | NOT_STARTED |  |  |
-| SCR-COV | Cover shell types, variables, keywords, positional args, functions, conditionals, for/while/until, case, pipes, redirection, sed, AWK, cron, su, system info | MDP p.7 | MIN | A | IMPL | D2 | Topic checklist in traceability | NOT_STARTED |  |  |
-| SCR-QA | All scripts pass bash -n and ShellCheck | MDP p.7,17 | MIN | A | IMPL | D2 | CI job | NOT_STARTED |  |  |
+| SCR-01 | Logged-in users | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) | Syllabus LAB10-a. |
+| SCR-02 | Create test user (with password) | MDP p.7; SYL p.5 | MIN | B | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative); positive path in the lab container: tests/docker/test_lab_session.py | Syllabus LAB10-b. Account scripts run only in disposable container. |
+| SCR-03 | Modify test user | MDP p.7; SYL p.5 | MIN | B | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative); positive path in the lab container: tests/docker/test_lab_session.py | Account scripts run only in disposable container. |
+| SCR-04 | Lock/unlock account | MDP p.7; SYL p.5 | MIN | B | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative); positive path in the lab container: tests/docker/test_lab_session.py | Account scripts run only in disposable container. |
+| SCR-05 | Delete matching lines | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) | Syllabus LAB10-c. |
+| SCR-06 | Even/odd checker | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) | Syllabus LAB10-d. |
+| SCR-07 | File attributes | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) | Syllabus LAB10-e. |
+| SCR-08 | Process attributes | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) | Syllabus LAB10-e,f. |
+| SCR-09 | AWK count (chars/words/lines) | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) | Syllabus LAB10-g. |
+| SCR-10 | AWK Fibonacci | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) | Syllabus LAB10-h. |
+| SCR-11 | AWK patterns | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) | Syllabus LAB10-i. |
+| SCR-12 | Scientific calculator | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) | Syllabus CP-01. |
+| SCR-13 | CPU monitoring | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-14 | Memory monitoring | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-15 | Disk monitoring | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-16 | Connectivity check | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-17 | Service health | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-18 | Permission check | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-19 | Integrity check | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-20 | Backup | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-21 | Restore | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-22 | Health report | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-23 | Cron demo | MDP p.7; SYL p.5 | MIN | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative); positive path in the lab container: tests/docker/test_lab_session.py | Syllabus LAB03-f. |
+| SCR-24 | Package report | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-25 | Cleanup | MDP p.7; SYL p.5 | TGT | A | IMPL | D2 | bats-style pytest + bash -n + ShellCheck | VERIFIED | scripts/bash_lab/*.sh; tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
+| SCR-COV | Cover shell types, variables, keywords, positional args, functions, conditionals, for/while/until, case, pipes, redirection, sed, AWK, cron, su, system info | MDP p.7 | MIN | A | IMPL | D2 | Topic checklist in traceability | VERIFIED | EXP-043, EXP-044 (scripts/bash_lab/bash_constructs.sh) |  |
+| SCR-QA | All scripts pass bash -n and ShellCheck | MDP p.7,17 | MIN | A | IMPL | D2 | CI job | VERIFIED | 27 scripts: make shellcheck (ShellCheck + bash -n); tests/integration/test_bash_lab_scripts.py (bash -n, ShellCheck, positive + negative) |  |
 
 ### Security
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SEC-001 | User management | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
-| SEC-002 | Group management | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
-| SEC-003 | Account lock/unlock | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
-| SEC-004 | su/sudo | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
-| SEC-005 | Permissions/ACL | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
+| SEC-001 | User management | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | VERIFIED | EXP-011 (lab container) |  |
+| SEC-002 | Group management | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | VERIFIED | EXP-011 (lab container) |  |
+| SEC-003 | Account lock/unlock | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | VERIFIED | EXP-012 (lab container) |  |
+| SEC-004 | su/sudo | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | IN_PROGRESS | EXP-011: su between lab accounts verified (root -> user; user without password refused); becoming root via su needs a TTY password prompt and sudo is not configured: guided later |  |
+| SEC-005 | Permissions/ACL | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | VERIFIED | EXP-013 (lab container) |  |
 | SEC-006 | SELinux modes | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  | SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement. |
 | SEC-007 | SELinux contexts | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  | SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement. |
 | SEC-008 | restorecon | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  | SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement. |
@@ -251,7 +251,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SEC-016 | Firewalld rich rules for network range | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  |  |
 | SEC-017 | SSH keys | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
 | SEC-018 | TLS | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
-| SEC-019 | File integrity | MDP p.7 | MIN | A | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
+| SEC-019 | File integrity | MDP p.7 | MIN | A | IMPL | D4 | Integration test + evidence | VERIFIED | EXP-058 |  |
 | SEC-020 | Audit events | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  |  |
 
 ### Fault
@@ -357,30 +357,30 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 |---|---|---|---|---|---|---|---|---|---|---|
 | EXP-001 | Linux distribution detection | MDP p.11-12 | MIN | A | IMPL | D1 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T122618Z-65158834 verified (local, git-ignored); docs/day1/clean_install_demo_2026-12-08_r3.txt | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
 | EXP-002 | Kernel and architecture inspection | MDP p.11-12 | MIN | A | IMPL | D1 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T122618Z-5545ce39 verified (local, git-ignored); docs/day1/clean_install_demo_2026-12-08_r3.txt | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
-| EXP-003 | Open-source package inventory | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/opensource/ |
-| EXP-004 | Environment variables | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
-| EXP-005 | Directory structure | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/ |
-| EXP-006 | File lifecycle operations | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/ |
-| EXP-007 | Hard and symbolic links | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/ |
-| EXP-008 | File search and filtering | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/ |
+| EXP-003 | Open-source package inventory | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092419Z-1b186001 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/opensource/ |
+| EXP-004 | Environment variables | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092419Z-d2a4b4de verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
+| EXP-005 | Directory structure | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092419Z-a80f512d verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/ |
+| EXP-006 | File lifecycle operations | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092419Z-762a2512 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/ |
+| EXP-007 | Hard and symbolic links | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092420Z-bfa74e6c verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/ |
+| EXP-008 | File search and filtering | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092420Z-2b9643e7 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/ |
 | EXP-009 | File permissions | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS in owned workspace, bundle 20261208T122619Z-9376010e verified (local, git-ignored); docs/day1/clean_install_demo_2026-12-08_r3.txt; delivered on Day 1 per DAY_01 plan step 13 | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/ |
-| EXP-010 | File ownership | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/; chgrp to own groups is class A; chown to another user runs in Docker (B). |
-| EXP-011 | User and group lifecycle | MDP p.11-12 | MIN | B | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=C; dir=experiments/system/ |
-| EXP-012 | Account locking | MDP p.11-12 | MIN | B | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=C; dir=experiments/system/ |
-| EXP-013 | File ACLs | MDP p.11-12 | MIN | B | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=C; dir=experiments/filesystem/ |
-| EXP-014 | Default permissions / umask | MDP p.11-12 | MIN | B | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=A; dir=experiments/filesystem/; umask is per-process; class A in owned workspace is also safe (PCR-03). |
-| EXP-015 | Process creation and termination | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
-| EXP-016 | Process priority | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
-| EXP-017 | Foreground and background jobs | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
-| EXP-018 | CPU and memory inspection | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
-| EXP-019 | Device discovery | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
-| EXP-020 | Disk usage | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
-| EXP-021 | Virtual disk partitioning | MDP p.11-12 | STR | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
-| EXP-022 | Filesystem creation and mounting | MDP p.11-12 | TGT | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
-| EXP-023 | Swap management | MDP p.11-12 | STR | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
-| EXP-024 | LVM verification | MDP p.11-12 | TGT | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
-| EXP-025 | RAID verification | MDP p.11-12 | STR | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
-| EXP-026 | LUKS encryption | MDP p.11-12 | STR | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
+| EXP-010 | File ownership | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092420Z-af934dc4 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/; chgrp to own groups is class A; chown to another user runs in Docker (B). |
+| EXP-011 | User and group lifecycle | MDP p.11-12 | MIN | B | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | rootless lab container PASS, bundle 20261208T092420Z-2822fb58 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/docker/test_day2_lab_experiments.py | plan_env=Docker; fallback=C; dir=experiments/system/ |
+| EXP-012 | Account locking | MDP p.11-12 | MIN | B | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | rootless lab container PASS, bundle 20261208T092428Z-d2d3688b verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/docker/test_day2_lab_experiments.py | plan_env=Docker; fallback=C; dir=experiments/system/ |
+| EXP-013 | File ACLs | MDP p.11-12 | MIN | B | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | rootless lab container PASS, bundle 20261208T092434Z-3c7f9c36 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/docker/test_day2_lab_experiments.py | plan_env=Docker; fallback=C; dir=experiments/filesystem/ |
+| EXP-014 | Default permissions / umask | MDP p.11-12 | MIN | B | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | rootless lab container PASS, bundle 20261208T092440Z-f03ec134 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/docker/test_day2_lab_experiments.py | plan_env=Docker; fallback=A; dir=experiments/filesystem/; umask is per-process; class A in owned workspace is also safe (PCR-03). |
+| EXP-015 | Process creation and termination | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092443Z-9a7848e6 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
+| EXP-016 | Process priority | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092443Z-7563bd46 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
+| EXP-017 | Foreground and background jobs | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092443Z-57949799 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
+| EXP-018 | CPU and memory inspection | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092444Z-b2071ef0 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
+| EXP-019 | Device discovery | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092446Z-d42ff01f verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
+| EXP-020 | Disk usage | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092446Z-ff694ba1 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
+| EXP-021 | Virtual disk partitioning | MDP p.11-12 | STR | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | BLOCKED | class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
+| EXP-022 | Filesystem creation and mounting | MDP p.11-12 | TGT | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | BLOCKED | class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
+| EXP-023 | Swap management | MDP p.11-12 | STR | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | BLOCKED | class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
+| EXP-024 | LVM verification | MDP p.11-12 | TGT | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | BLOCKED | class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
+| EXP-025 | RAID verification | MDP p.11-12 | STR | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | BLOCKED | class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
+| EXP-026 | LUKS encryption | MDP p.11-12 | STR | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | BLOCKED | class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
 | EXP-027 | Network interfaces and IP configuration | MDP p.11-12 | STR | C | IMPL | D3 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/network/; PCR-01 candidate: unprivileged user+net namespace (class A). |
 | EXP-028 | TCP/IP connectivity | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/network/ |
 | EXP-029 | DNS resolution | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/network/ |
@@ -397,12 +397,12 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | EXP-040 | Squid proxy | MDP p.11-12 | TGT | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/services/ |
 | EXP-041 | Local SMTP | MDP p.11-12 | TGT | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/services/ |
 | EXP-042 | TELNET comparison | MDP p.11-12 | TGT | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/services/ |
-| EXP-043 | Bash control structures | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/bash/ |
-| EXP-044 | Bash arguments and variables | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/bash/ |
-| EXP-045 | AWK processing | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/bash/ |
-| EXP-046 | Scientific calculator | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/bash/ |
-| EXP-047 | Cron scheduling | MDP p.11-12 | TGT | B | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/bash/ |
-| EXP-048 | Backup and restore | MDP p.11-12 | TGT | B | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=A; dir=experiments/bash/ |
+| EXP-043 | Bash control structures | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092446Z-d3691699 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/bash/ |
+| EXP-044 | Bash arguments and variables | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092446Z-21cda6ce verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/bash/ |
+| EXP-045 | AWK processing | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092446Z-cf4876c5 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/bash/ |
+| EXP-046 | Scientific calculator | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092446Z-858bdd41 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/bash/ |
+| EXP-047 | Cron scheduling | MDP p.11-12 | TGT | B | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | rootless lab container PASS, bundle 20261208T092446Z-c4b8861f verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/docker/test_day2_lab_experiments.py | plan_env=Docker; fallback=-; dir=experiments/bash/ |
+| EXP-048 | Backup and restore | MDP p.11-12 | TGT | B | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092502Z-941a9606 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Docker; fallback=A; dir=experiments/bash/ |
 | EXP-049 | SELinux contexts and Booleans | MDP p.11-12 | TGT | C | IMPL | D4 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/ |
 | EXP-050 | SELinux port policy | MDP p.11-12 | TGT | C | IMPL | D4 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/ |
 | EXP-051 | Firewalld zones and services | MDP p.11-12 | TGT | C | IMPL | D4 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/ |
@@ -412,9 +412,9 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | EXP-055 | Network namespace isolation | MDP p.11-12 | STR | C | IMPL | D5 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/; PCR-01 candidate: unprivileged user+net namespace verified working in Phase 0. |
 | EXP-056 | VM isolation | MDP p.11-12 | STR | C | IMPL | D5 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/ |
 | EXP-057 | Kubernetes deployment | MDP p.11-12 | STR | C | IMPL | D5 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/; kind/minikube not installed; manifests + guided run unless approved. |
-| EXP-058 | File integrity verification | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/security/ |
-| EXP-059 | System health reporting | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
-| EXP-060 | Evidence generation and verification | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
+| EXP-058 | File integrity verification | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092502Z-045c853d verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/security/ |
+| EXP-059 | System health reporting | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092503Z-95f10432 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
+| EXP-060 | Evidence generation and verification | MDP p.11-12 | MIN | A | IMPL | D2 | Executed run with PASS + evidence bundle | VERIFIED | native PASS, bundle 20261208T092503Z-b1357a88 verified; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored); tests/integration/test_day2_experiments.py | plan_env=Native / Docker; fallback=B; dir=experiments/system/ |
 
 ### CLI
 
@@ -427,8 +427,8 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | CLI-05 | linuxforge inspect EXP-ID | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
 | CLI-06 | linuxforge lab up | MDP p.13 | MIN | - | IMPL | D3 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
 | CLI-07 | linuxforge run EXP-ID | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
-| CLI-08 | linuxforge run --suite NAME | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
-| CLI-09 | linuxforge run --all | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
+| CLI-08 | linuxforge run --suite NAME | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; unit/test_history_suites.py; suite run 20261208T092419Z-5767810a (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored) |  |
+| CLI-09 | linuxforge run --all | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; unit/test_history_suites.py (run --all) |  |
 | CLI-10 | linuxforge run EXP-ID --dry-run | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py::test_dry_run_exit_0_and_writes_nothing |  |
 | CLI-11 | linuxforge fault FLT-ID | MDP p.13 | MIN | - | IMPL | D4 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
 | CLI-12 | linuxforge benchmark BENCH-ID --repeat N | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
@@ -461,13 +461,13 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TST-01 | Unit tests (stretch 50) | MDP p.17 | MIN | - | IMPL | D1 | pytest report / CI log | VERIFIED | Day 1 2026-12-08: 174 unit-marked cases passing (299 total, 149 test functions) |  |
-| TST-02 | Integration tests (stretch 30) | MDP p.17 | MIN | - | IMPL | D2 | pytest report / CI log | IN_PROGRESS | Day 1 2026-12-08: 43 integration-marked cases passing (stretch 30 is a D2 item) |  |
-| TST-03 | Security tests (stretch 25) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
+| TST-01 | Unit tests (stretch 50) | MDP p.17 | MIN | - | IMPL | D1 | pytest report / CI log | VERIFIED | Day 2 2026-12-08: 276 unit-marked cases (590 collected in total) |  |
+| TST-02 | Integration tests (stretch 30) | MDP p.17 | MIN | - | IMPL | D2 | pytest report / CI log | VERIFIED | Day 2 2026-12-08: 197 integration-marked cases (stretch 30) |  |
+| TST-03 | Security tests (stretch 25) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 2 2026-12-08: 152 security-marked cases (stretch 25) |  |
 | TST-04 | Recovery tests (stretch 20) | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | NOT_STARTED |  |  |
-| TST-05 | Regression tests (stretch 15) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
-| TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
-| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
+| TST-05 | Regression tests (stretch 15) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 2 2026-12-08: 9 regression-marked cases (stretch 15); review-finding regressions added |  |
+| TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 2 2026-12-08: 34 cli-marked cases (stretch 10) |  |
+| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 2 2026-12-08: 590 collected / 590 passed (make check); counted again at G7 |  |
 | TST-08 | Report real collected/executed/pass/fail/skip counts | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
 | TST-09 | Failed recovery and failed cleanup can never PASS | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | NOT_STARTED |  |  |
 | TST-10 | Interrupted runs and repeatability tested | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | NOT_STARTED |  |  |
@@ -485,7 +485,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | NEG-03 | Path traversal rejected | MDP p.17 | MIN | - | IMPL | D1 | Negative test must fail closed | VERIFIED | tests/unit/test_workspace_guards.py; security/test_evidence_tamper.py |  |
 | NEG-04 | Symlink escapes rejected | MDP p.17 | MIN | - | IMPL | D6 | Negative test must fail closed | VERIFIED | tests/unit/test_workspace_guards.py; security/test_evidence_tamper.py; catalogue tests |  |
 | NEG-05 | Arbitrary host process termination rejected | MDP p.17 | MIN | - | IMPL | D6 | Negative test must fail closed | VERIFIED | tests/security/test_allowlist.py; unit/test_executor.py (ledger-only signalling) |  |
-| NEG-06 | Physical disk targets rejected | MDP p.17 | MIN | - | IMPL | D6 | Negative test must fail closed | VERIFIED | tests/unit/test_workspace_guards.py::test_dangerous_targets |  |
+| NEG-06 | Physical disk targets rejected | MDP p.17 | MIN | - | IMPL | D6 | Negative test must fail closed | VERIFIED | tests/security/test_storage_guard.py (definitions naming /dev/sd*, /dev/nvme*, /mnt/c rejected at load; disks resolved by serial and size only); unit/test_workspace_guards.py |  |
 | NEG-07 | Unbounded workloads rejected | MDP p.17 | MIN | - | IMPL | D6 | Negative test must fail closed | VERIFIED | tests/unit/test_executor.py; docker/test_docker_enforcement.py |  |
 | NEG-08 | Unapproved privileges rejected | MDP p.17 | MIN | - | IMPL | D6 | Negative test must fail closed | VERIFIED | tests/cli/test_cli.py::test_root_refused; integration/test_lifecycle.py::test_root_is_blocked |  |
 | NEG-09 | Command interpolation impossible | MDP p.17 | MIN | - | IMPL | D1 | Negative test must fail closed | VERIFIED | tests/unit/test_system_operations.py; security/test_allowlist.py (no shell=, eval, os.system) |  |
@@ -506,7 +506,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SAFE-08 | Preserve failure and cleanup evidence | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/integration/test_lifecycle.py (FAIL/ERROR/BLOCKED runs keep bundles; cleanup.json) |  |
 | SAFE-09 | Redact secrets; escape HTML; verify checksum manifests; publish no private host details | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IN_PROGRESS | redaction + checksum verification verified; HTML escaping is Day 5 |  |
 | SAFE-10 | Educational software; not production-ready or a hardened sandbox | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | stated in SAFETY_BOUNDARIES.md and safety/guards.py; README limitations on Day 6 |  |
-| SAFE-11 | Never target physical drives, Windows partitions or unspecified devices | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/unit/test_workspace_guards.py::test_dangerous_targets; evidence writer test |  |
+| SAFE-11 | Never target physical drives, Windows partitions or unspecified devices | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/security/test_storage_guard.py; unit/test_workspace_guards.py::test_dangerous_targets |  |
 | SAFE-12 | Stop if ownership/isolation unproven, external impact possible, or cleanup failed unsafely | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | unverified cleanup forces FAIL; missing capability -> BLOCKED before execution (tests) |  |
 | SAFE-13 | Human approval before privileged VM setup, system installation, publication or destructive lab operation | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | owner approvals A3-A5 recorded in PROGRESS_TRACKER.md before VM/Docker work |  |
 | SAFE-14 | Local CA or explicit trust; never silently disable TLS verification | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED | applies from Day 3 (HTTPS lab with local CA); no Day 1 TLS code path |  |
@@ -538,7 +538,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | GATE-G1 | install, list, execute one real experiment and inspect evidence | MDP p.19 | MIN | - | PROC | D1 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G1 PASS after final qualification 2026-12-08 (internal self-review, not external): docs/day1/g1_verification_2026-12-08.txt; DAY_01_FINAL_REPORT.md sections 11 and 14 |  |
-| GATE-G2 | system and Bash tests pass; unsafe storage rejected | MDP p.19 | MIN | - | PROC | D2 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
+| GATE-G2 | system and Bash tests pass; unsafe storage rejected | MDP p.19 | MIN | - | PROC | D2 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G2 PASS 2026-12-08 (internal self-review, not external): DAY_02_FINAL_REPORT.md; docs/day2/g2_verification_2026-12-08.txt |  |
 | GATE-G3 | default lab deploys; core services verified | MDP p.19 | MIN | - | PROC | D3 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 | GATE-G4 | five verified fault/recovery scenarios | MDP p.19 | MIN | - | PROC | D4 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 | GATE-G5 | feature freeze; scope and exclusions recorded | MDP p.19 | MIN | - | PROC | D5 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
