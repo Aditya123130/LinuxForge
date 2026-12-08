@@ -1,0 +1,60 @@
+# EXP-002 - Kernel and architecture inspection (environment class A, native backend, read-only)
+schema_version: 1
+id: EXP-002
+name: Kernel and architecture inspection
+description: >
+  Report the kernel name, release and machine architecture from three independent sources
+  (the uname(2) system call, /proc/sys/kernel and the uname binary run with fixed argv) and
+  cross-check that they agree. No architecture is assumed: x86_64, aarch64 and others are
+  all valid as long as the sources are consistent.
+backend: native
+requires: [linux, uname_binary]
+timeout_seconds: 30
+syllabus: [U2-09, U4-14]
+requirements: [EXP-002, SYS-002]
+operations:
+  - id: kernel
+    op: read_kernel_identity
+  - id: uname
+    op: run_uname
+assertions:
+  - id: sysname_linux
+    ref: kernel.sysname
+    check: equals
+    expected: Linux
+  - id: release_non_empty
+    ref: kernel.release
+    check: non_empty
+  - id: machine_non_empty
+    ref: kernel.machine
+    check: non_empty
+  - id: proc_release_matches
+    ref: kernel.proc_osrelease
+    check: equals
+    expected_ref: kernel.release
+  - id: proc_ostype_linux
+    ref: kernel.proc_ostype
+    check: equals
+    expected: Linux
+  - id: uname_exit_zero
+    ref: uname.exit_code
+    check: equals
+    expected: 0
+  - id: uname_sysname_matches
+    ref: uname.sysname
+    check: equals
+    expected_ref: kernel.sysname
+  - id: uname_release_matches
+    ref: uname.release
+    check: equals
+    expected_ref: kernel.release
+  - id: uname_machine_matches
+    ref: uname.machine
+    check: equals
+    expected_ref: kernel.machine
+  - id: word_size
+    ref: kernel.pointer_bits
+    check: one_of
+    expected: [32, 64]
+evidence:
+  capture_output: true

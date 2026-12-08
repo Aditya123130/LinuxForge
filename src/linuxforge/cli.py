@@ -1,0 +1,311 @@
+"""`linuxforge` command-line interface (CLI-01..CLI-0x; exit codes per ADR-10).
+
+Human output goes to stdout; errors go to stderr. ``--json`` prints one JSON document to stdout.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Annotated, Any
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from linuxforge import __version__
+from linuxforge.core import catalogue
+from linuxforge.core.errors import DefinitionError, LinuxForgeError, SafetyViolation, UnknownExperimentError
+from linuxforge.core.status import STATUS_EXIT, ExitCode, Status
+from linuxforge.core.workspace import default_state_dir, find_stale_workspaces, remove_stale_workspace
+from linuxforge.operations import default_registry
+from linuxforge.safety.guards import running_as_root
+
+app = typer.Typer(
+    name="linuxforge",
+    help="LinuxForge 1.0 - educational Linux experimentation, fault-injection, recovery-benchmarking "
+    "and validation tool (ETL403 Skill Lab Linux).",
+    no_args_is_help=True,
+    add_completion=False,
+    pretty_exceptions_enable=False,
+)
+out = Console(highlight=False, soft_wrap=True)
+err = Console(stderr=True, highlight=False, soft_wrap=True)
+
+JsonOpt = Annotated[bool, typer.Option("--json", help="Print machine-readable JSON.")]
+
+
+def _emit_json(obj: Any) -> None:
+    sys.stdout.write(json.dumps(obj, indent=2, sort_keys=True, default=str) + "\n")
+
+
+def _fail(message: str, code: int) -> typer.Exit:
+    err.print(f"[bold red]error:[/] {message}", markup=True)
+    return typer.Exit(code)
+
+
+def _version(value: bool) -> None:
+    if value:
+        out.print(f"linuxforge {__version__}")
+        raise typer.Exit(0)
+
+
+@app.callback()
+def main_callback(
+    version: Annotated[
+        bool, typer.Option("--version", callback=_version, is_eager=True, help="Show the version and exit.")
+    ] = False,
+) -> None:
+    """LinuxForge command group."""
+
+
+@app.command()
+def doctor(
+    as_json: JsonOpt = False,
+    no_docker: Annotated[bool, typer.Option("--no-docker", help="Skip the rootless Docker probe.")] = False,
+) -> None:
+    """Read-only capability discovery. Never installs, changes settings or escalates privileges."""
+    from linuxforge.core.capabilities import doctor as run_doctor
+
+    checks = run_doctor(include_docker=not no_docker)
+    if as_json:
+        _emit_json(
+            {
+                "linuxforge": __version__,
+                "checks": [c.to_dict() for c in checks],
+                "note": "doctor reports installed/accessible/supported/configured facts; it never claims "
+                "verified behaviour",
+            }
+        )
+        return
+    t = Table(title=f"linuxforge doctor ({__version__})", show_lines=False)
+    for col in ("capability", "kind", "state", "detail"):
+        t.add_column(col, overflow="fold")
+    colours = {"available": "green", "limited": "yellow", "unavailable": "red", "unknown": "magenta"}
+    for c in checks:
+        t.add_row(c.name, c.kind, f"[{colours[c.state]}]{c.state}[/]", c.detail)
+    out.print(t)
+    out.print(
+        "Kinds: installed / accessible / supported / configured. 'verified' is only ever established by "
+        "executed experiments and tests, never by doctor."
+    )
+
+
+@app.command("list")
+def list_cmd(as_json: JsonOpt = False) -> None:
+    """List the fixed experiment plan with each experiment's honest implementation state."""
+    rows = catalogue.entries(default_registry())
+    if as_json:
+        _emit_json(
+            [{"id": e.id, "title": e.title, "env_class": e.env_class, "state": e.state, "error": e.error} for e in rows]
+        )
+        return
+    t = Table(title="LinuxForge experiment catalogue")
+    for col in ("id", "title", "class", "state"):
+        t.add_column(col)
+    for e in rows:
+        colour = {"implemented": "green", "invalid": "red", "planned": "dim"}[e.state]
+        t.add_row(e.id, e.title, e.env_class, f"[{colour}]{e.state}[/]")
+    out.print(t)
+    impl = sum(e.state == "implemented" for e in rows)
+    out.print(
+        f"{impl} implemented, {sum(e.state == 'invalid' for e in rows)} invalid, "
+        f"{sum(e.state == 'planned' for e in rows)} planned. 'implemented' means a valid definition "
+        "exists; it is not a claim that the experiment has been verified on this host."
+    )
+    for e in rows:
+        if e.state == "invalid":
+            err.print(f"[red]{e.id}[/]: {e.error}")
+
+
+def _load(exp_id: str) -> catalogue.LoadedExperiment:
+    try:
+        return catalogue.load(exp_id.upper(), default_registry())
+    except UnknownExperimentError as exc:
+        raise _fail(str(exc), ExitCode.USAGE) from None
+    except DefinitionError as exc:
+        raise _fail(f"invalid definition: {exc}", ExitCode.USAGE) from None
+
+
+@app.command()
+def inspect(
+    exp_id: Annotated[str, typer.Argument(help="Experiment ID, e.g. EXP-001")], as_json: JsonOpt = False
+) -> None:
+    """Validate and describe an experiment without executing anything."""
+    loaded = _load(exp_id)
+    exp = loaded.experiment
+    steps = [
+        {
+            "kind": kind,
+            "id": r.step.id,
+            "op": r.spec.name,
+            "description": r.spec.description,
+            "side_effect": r.spec.side_effect,
+            "timeout_seconds": r.timeout,
+            "args": r.params.model_dump(),
+            "requires": sorted(r.spec.requires),
+            "outputs": sorted(r.spec.outputs),
+        }
+        for kind, group in (("operation", loaded.operations), ("cleanup", loaded.cleanup))
+        for r in group
+    ]
+    requires = sorted(set(exp.requires).union(*(r.spec.requires for r in loaded.operations)))
+    info = {
+        "id": exp.id,
+        "name": exp.name,
+        "description": exp.description.strip(),
+        "backend": exp.backend,
+        "schema_version": exp.schema_version,
+        "timeout_seconds": exp.timeout_seconds,
+        "requires": requires,
+        "syllabus": list(exp.syllabus),
+        "requirements": list(exp.requirements),
+        "steps": steps,
+        "assertions": [a.model_dump(exclude_defaults=True) | {"mandatory": a.mandatory} for a in exp.assertions],
+        "definition": f"{loaded.path.parent.name}/{loaded.path.name}",
+        "valid": True,
+    }
+    if as_json:
+        _emit_json(info)
+        return
+    out.print(f"[bold]{exp.id}[/] {exp.name}  (backend={exp.backend}, timeout={exp.timeout_seconds:g}s, valid)")
+    out.print(exp.description.strip())
+    out.print(f"syllabus: {', '.join(exp.syllabus)}\nrequirements: {', '.join(exp.requirements)}")
+    out.print(f"capabilities: {', '.join(requires) or 'none'}")
+    for s in steps:
+        out.print(f"  {s['kind']:9} {s['id']:<12} {s['op']:<22} {s['side_effect']:<9} {s['timeout_seconds']:g}s")
+    for a in exp.assertions:
+        exp_txt = a.expected_ref or (a.expected if "expected" in a.model_fields_set else "")
+        extra = a.type or (f"[{a.min},{a.max}]" if a.check == "int_range" else exp_txt)
+        out.print(f"  assert    {a.id:<12} {a.ref} {a.check} {extra}{'' if a.mandatory else '  (advisory)'}")
+
+
+@app.command()
+def run(
+    exp_id: Annotated[str, typer.Argument(help="Experiment ID, e.g. EXP-001")],
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="Validate and preflight only; execute nothing.")] = False,
+    evidence_dir: Annotated[
+        Path | None, typer.Option("--evidence-dir", help="Evidence root (default: ./evidence).")
+    ] = None,
+    as_json: JsonOpt = False,
+) -> None:
+    """Run one experiment through the full lifecycle and write an evidence bundle."""
+    from linuxforge.core.lifecycle import Runner
+    from linuxforge.evidence.writer import default_evidence_root
+
+    if running_as_root():
+        raise _fail("refusing to run as root (SAFE-01); run LinuxForge as an unprivileged user", ExitCode.BLOCKED)
+    _load(exp_id)  # surface definition errors with exit code 2 before the lifecycle starts
+    runner = Runner(default_registry(), evidence_root=(evidence_dir or default_evidence_root()).absolute())
+    try:
+        rec = runner.run(exp_id.upper(), dry_run=dry_run)
+    except (UnknownExperimentError, DefinitionError) as exc:
+        raise _fail(str(exc), ExitCode.USAGE) from None
+    except LinuxForgeError as exc:
+        raise _fail(str(exc), ExitCode.ERROR) from None
+    code = ExitCode.INTERRUPTED if rec.interrupted else STATUS_EXIT[rec.status]
+    if as_json:
+        _emit_json(rec.summary() | {"plan": rec.plan} if dry_run else rec.summary())
+        raise typer.Exit(code)
+    colour = {Status.PASS: "green", Status.SKIP: "cyan", Status.BLOCKED: "yellow"}.get(rec.status, "red")
+    out.print(f"[bold]{rec.experiment_id}[/] {rec.experiment_name}: [bold {colour}]{rec.status}[/]")
+    out.print(f"run id: {rec.run_id}\nreason: {rec.reason}")
+    if dry_run:
+        for p in rec.plan:
+            out.print(f"  would run {p['kind']} {p['id']} -> {p['op']} ({p['side_effect']}, {p['timeout_seconds']:g}s)")
+    for a in rec.assertions:
+        mark = "[green]pass[/]" if a.outcome == "pass" else "[red]FAIL[/]"
+        out.print(f"  {mark} {a.id}: {a.reason}")
+    for s in rec.steps:
+        if s.error:
+            out.print(f"  step {s.id}: {s.outcome}: {s.error}")
+    if rec.cleanup.get("applicable"):
+        out.print(f"cleanup verified: {rec.cleanup.get('verified')}")
+    if rec.evidence_path:
+        out.print(f"evidence: {rec.evidence_path}")
+    if rec.evidence_error:
+        err.print(f"[red]evidence error:[/] {rec.evidence_error}")
+    raise typer.Exit(code)
+
+
+@app.command("verify-evidence")
+def verify_evidence(
+    path: Annotated[Path, typer.Argument(help="Path to an evidence bundle directory")],
+    as_json: JsonOpt = False,
+) -> None:
+    """Verify an evidence bundle's integrity (read-only; never modifies the bundle)."""
+    from linuxforge.evidence.verify import verify_bundle
+
+    if not path.exists() and not path.is_symlink():
+        raise _fail(f"no such bundle: {path}", ExitCode.USAGE)
+    rep = verify_bundle(path)
+    if as_json:
+        _emit_json(rep.to_dict())
+    else:
+        if rep.ok:
+            out.print(
+                f"[green]OK[/] {path}: {rep.files_checked} files match SHA256SUMS; run {rep.run_id} "
+                f"status {rep.status} (integrity only, not authenticity)"
+            )
+        else:
+            out.print(f"[red]INVALID[/] {path}")
+            for prob in rep.problems:
+                out.print(f"  - {prob}")
+        for w in rep.warnings:
+            out.print(f"  warning: {w}")
+    raise typer.Exit(ExitCode.OK if rep.ok else ExitCode.FAIL)
+
+
+@app.command()
+def cleanup(
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="Only report what would be removed.")] = False,
+    docker: Annotated[
+        bool, typer.Option("--docker/--no-docker", help="Also remove labelled rootless containers.")
+    ] = True,
+    as_json: JsonOpt = False,
+) -> None:
+    """Remove leftovers that LinuxForge owns (marked workspaces, labelled containers). Never prunes."""
+    if running_as_root():
+        raise _fail("refusing to run as root (SAFE-01)", ExitCode.BLOCKED)
+    report: dict[str, Any] = {"dry_run": dry_run, "workspaces": [], "docker": None, "problems": []}
+    for ws in find_stale_workspaces(default_state_dir()):
+        if dry_run:
+            report["workspaces"].append({"path": ws.name, "action": "would remove"})
+            continue
+        left = remove_stale_workspace(ws)
+        report["workspaces"].append(
+            {"path": ws.name, "action": "removed" if not left else "partial", "leftovers": left}
+        )
+        report["problems"].extend(left)
+    if docker:
+        from linuxforge.backends.docker import DockerBackend
+
+        try:
+            be = DockerBackend("cleanup")
+            if dry_run:
+                report["docker"] = {"would_remove": [c["name"] for c in be.list_owned()]}
+            else:
+                report["docker"] = be.cleanup()
+                report["problems"].extend(report["docker"]["failed"])
+        except (SafetyViolation, LinuxForgeError, FileNotFoundError) as exc:
+            report["docker"] = {"skipped": str(exc)}
+    ok = not report["problems"]
+    if as_json:
+        _emit_json(report | {"ok": ok})
+    else:
+        out.print(f"workspaces: {len(report['workspaces'])} {'found' if dry_run else 'processed'}")
+        for w in report["workspaces"]:
+            out.print(f"  {w['action']}: {w['path']}")
+        out.print(f"docker: {report['docker']}")
+        for prob in report["problems"]:
+            err.print(f"[red]problem:[/] {prob}")
+    raise typer.Exit(ExitCode.OK if ok else ExitCode.FAIL)
+
+
+def main() -> None:
+    try:
+        app()
+    except KeyboardInterrupt:
+        err.print("interrupted")
+        sys.exit(ExitCode.INTERRUPTED)
