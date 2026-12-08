@@ -1,0 +1,18 @@
+# LinuxForge lab sshd: public-key only, one disposable account, no forwarding.
+Port 2222
+HostKey /etc/ssh/lab/ssh_host_ed25519_key
+AuthorizedKeysFile /etc/ssh/lab/authorized_keys/%u
+AllowUsers lflab
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+StrictModes yes
+AllowTcpForwarding no
+AllowAgentForwarding no
+AllowStreamLocalForwarding no
+X11Forwarding no
+PermitTunnel no
+PermitUserEnvironment no
+PidFile /run/sshd.pid
+LogLevel VERBOSE

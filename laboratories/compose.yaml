@@ -1,0 +1,105 @@
+# LinuxForge default lab (ADR-06/07, SAFE-03/05/06). Driven only by `linuxforge lab up|down` through
+# the rootless Docker context; the variables below are computed at `lab up` (collision-checked
+# subnets, free 127.0.0.1 ports) and passed in the environment of `docker compose`.
+#
+# Invariants (enforced by tests/security/test_lab_compose.py):
+#   * every service: cap_drop ALL, no-new-privileges, init, memory/pids/cpu limits, LinuxForge labels,
+#     image built locally (pull_policy never), no volumes/bind mounts, no devices, no host namespaces;
+#   * published ports bind to 127.0.0.1 only; db and dns are never published;
+#   * `backend` is internal (no egress); secrets are copied in with `docker compose cp`, never mounted.
+name: linuxforge
+
+x-limits: &limits
+  init: true
+  restart: "no"
+  pull_policy: never
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  memswap_limit: 256m
+  pids_limit: 128
+  cpus: 1.0
+
+services:
+  db:
+    <<: *limits
+    image: linuxforge/lab-db:1.0
+    build: {context: docker/lab-db}
+    labels: {io.linuxforge.owned: "true", io.linuxforge.lab: "default", io.linuxforge.service: "db"}
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
+    networks:
+      backend: {ipv4_address: "${LF_LAB_DB_IP:?run linuxforge lab up}"}
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "--socket=/run/mysqld/mysqld.sock", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  dns:
+    <<: *limits
+    image: linuxforge/lab-dns:1.0
+    build: {context: docker/lab-dns}
+    mem_limit: 64m
+    memswap_limit: 64m
+    labels: {io.linuxforge.owned: "true", io.linuxforge.lab: "default", io.linuxforge.service: "dns"}
+    cap_add: [NET_BIND_SERVICE, SETUID, SETGID]
+    command:
+      - "--host-record=web.lab.linuxforge.test,${LF_LAB_WEB_IP:?}"
+      - "--host-record=db.lab.linuxforge.test,${LF_LAB_DB_IP:?}"
+      - "--host-record=ssh.lab.linuxforge.test,${LF_LAB_SSH_IP:?}"
+      - "--host-record=dns.lab.linuxforge.test,${LF_LAB_DNS_IP:?}"
+      - "--cname=www.lab.linuxforge.test,web.lab.linuxforge.test"
+    networks:
+      backend: {ipv4_address: "${LF_LAB_DNS_IP:?}"}
+
+  web:
+    <<: *limits
+    image: linuxforge/lab-web:1.0
+    build: {context: docker/lab-web}
+    labels: {io.linuxforge.owned: "true", io.linuxforge.lab: "default", io.linuxforge.service: "web"}
+    cap_add: [CHOWN, SETUID, SETGID]
+    depends_on:
+      db: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${LF_LAB_HTTP_PORT:?}:8080"
+      - "127.0.0.1:${LF_LAB_HTTPS_PORT:?}:8443"
+    networks:
+      frontend: {}
+      backend: {ipv4_address: "${LF_LAB_WEB_IP:?}"}
+
+  ssh:
+    <<: *limits
+    image: linuxforge/lab-ssh:1.0
+    build: {context: docker/lab-ssh}
+    mem_limit: 64m
+    memswap_limit: 64m
+    labels: {io.linuxforge.owned: "true", io.linuxforge.lab: "default", io.linuxforge.service: "ssh"}
+    cap_add: [SETUID, SETGID, SYS_CHROOT, CHOWN, KILL]
+    ports:
+      - "127.0.0.1:${LF_LAB_SSH_PORT:?}:2222"
+    networks:
+      frontend: {}
+      backend: {ipv4_address: "${LF_LAB_SSH_IP:?}"}
+
+  client:
+    <<: *limits
+    image: linuxforge/lab-client:1.0
+    build: {context: docker/lab-client}
+    mem_limit: 64m
+    memswap_limit: 64m
+    labels: {io.linuxforge.owned: "true", io.linuxforge.lab: "default", io.linuxforge.service: "client"}
+    dns: ["${LF_LAB_DNS_IP:?}"]
+    dns_search: [lab.linuxforge.test]
+    networks:
+      backend: {ipv4_address: "${LF_LAB_CLIENT_IP:?}"}
+
+networks:
+  frontend:
+    labels: {io.linuxforge.owned: "true", io.linuxforge.lab: "default"}
+    ipam:
+      config: [{subnet: "${LF_LAB_FRONTEND_SUBNET:?}"}]
+  backend:
+    internal: true
+    labels: {io.linuxforge.owned: "true", io.linuxforge.lab: "default"}
+    ipam:
+      config: [{subnet: "${LF_LAB_BACKEND_SUBNET:?}"}]

@@ -43,6 +43,8 @@ DEFAULT_ALLOWED_PROGRAMS = frozenset(
         # Day 2 read-only inspection and workspace tools (each used with argv fixed in code)
         "lscpu", "free", "ps", "uptime", "lsblk", "dpkg-query", "apt-cache", "who", "journalctl",
         "find", "grep", "df", "du", "sha256sum", "tar", "lsattr", "stat", "printenv", "sleep", "nice",
+        # Day 3 lab credentials and the SSH client (argv fixed in linuxforge/lab; ssh -F /dev/null)
+        "openssl", "ssh-keygen", "ssh",
     }
 )  # fmt: skip
 MAX_STDIN = 60 * 1024  # below the 64 KiB pipe buffer: writing it can never block
