@@ -1,0 +1,147 @@
+"""CLI behaviour and exit codes (CLI-01.., ADR-10). Runs in-process via Typer's CliRunner."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from linuxforge import __version__
+from linuxforge.cli import app
+
+pytestmark = pytest.mark.cli
+runner = CliRunner()
+
+
+def test_help_lists_day1_commands() -> None:
+    r = runner.invoke(app, ["--help"])
+    assert r.exit_code == 0
+    for cmd in ("doctor", "list", "inspect", "run", "verify-evidence", "cleanup"):
+        assert cmd in r.stdout
+
+
+def test_version() -> None:
+    r = runner.invoke(app, ["--version"])
+    assert r.exit_code == 0 and r.stdout.strip() == f"linuxforge {__version__}"
+
+
+def test_list_json() -> None:
+    r = runner.invoke(app, ["list", "--json"])
+    rows = json.loads(r.stdout)
+    assert r.exit_code == 0 and len(rows) == 60
+    states = {row["id"]: row["state"] for row in rows}
+    assert states["EXP-001"] == states["EXP-002"] == "implemented" and states["EXP-060"] == "planned"
+
+
+def test_inspect_json() -> None:
+    r = runner.invoke(app, ["inspect", "EXP-002", "--json"])
+    info = json.loads(r.stdout)
+    assert (
+        r.exit_code == 0 and info["valid"] and [s["op"] for s in info["steps"]] == ["read_kernel_identity", "run_uname"]
+    )
+    assert all(s["side_effect"] == "read_only" for s in info["steps"])
+
+
+@pytest.mark.parametrize(
+    "cmd", [["inspect", "EXP-003"], ["inspect", "EXP-999"], ["run", "EXP-003"], ["inspect", "../../etc/passwd"]]
+)
+def test_unknown_experiments_exit_2(cmd: list[str]) -> None:
+    r = runner.invoke(app, cmd)
+    assert r.exit_code == 2 and "unknown" in r.stderr
+
+
+def test_invalid_definition_exit_2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "system").mkdir()
+    (tmp_path / "system/EXP-001.yaml").write_text("schema_version: 1\nid: EXP-001\nshell: rm -rf /\n")
+    monkeypatch.setenv("LINUXFORGE_CATALOG", str(tmp_path))
+    r = runner.invoke(app, ["run", "EXP-001"])
+    assert r.exit_code == 2 and "invalid definition" in r.stderr
+
+
+def test_dry_run_exit_0_and_writes_nothing(tmp_path: Path) -> None:
+    r = runner.invoke(app, ["run", "EXP-001", "--dry-run", "--evidence-dir", str(tmp_path / "ev"), "--json"])
+    out = json.loads(r.stdout)
+    assert r.exit_code == 0 and out["status"] == "SKIP" and out["plan"][0]["op"] == "read_os_release"
+    assert not (tmp_path / "ev").exists()
+
+
+def test_run_then_verify_then_tamper(tmp_path: Path) -> None:
+    r = runner.invoke(app, ["run", "EXP-002", "--evidence-dir", str(tmp_path / "ev"), "--json"])
+    out = json.loads(r.stdout)
+    assert r.exit_code == 0 and out["status"] == "PASS" and out["cleanup_verified"] is True
+    bundle = out["evidence"]
+    v = runner.invoke(app, ["verify-evidence", bundle, "--json"])
+    assert v.exit_code == 0 and json.loads(v.stdout)["ok"] is True
+    with open(os.path.join(bundle, "metrics.csv"), "a") as fh:
+        fh.write("forged,1,ms\n")
+    v = runner.invoke(app, ["verify-evidence", bundle])
+    assert v.exit_code == 1 and "INVALID" in v.stdout and "metrics.csv" in v.stdout
+
+
+def test_verify_missing_path_exit_2(tmp_path: Path) -> None:
+    assert runner.invoke(app, ["verify-evidence", str(tmp_path / "nope")]).exit_code == 2
+
+
+def test_root_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("linuxforge.cli.running_as_root", lambda: True)
+    for cmd in (["run", "EXP-001"], ["cleanup", "--no-docker"]):
+        r = runner.invoke(app, cmd)
+        assert r.exit_code == 5 and "root" in r.stderr
+
+
+def test_cleanup_only_owned_workspaces(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from linuxforge.core.workspace import Workspace, default_state_dir
+
+    state = default_state_dir()
+    ws = Workspace.create(state, "20261208T000000Z-0000abcd")
+    ws.write_file("a", b"1")
+    foreign = state / "work" / "not-ours"
+    foreign.mkdir()
+    r = runner.invoke(app, ["cleanup", "--no-docker", "--dry-run", "--json"])
+    assert r.exit_code == 0 and json.loads(r.stdout)["workspaces"] == [{"path": ws.root.name, "action": "would remove"}]
+    assert ws.root.exists()
+    r = runner.invoke(app, ["cleanup", "--no-docker", "--json"])
+    assert r.exit_code == 0 and not ws.root.exists() and foreign.exists()
+
+
+def test_doctor_json_no_docker() -> None:
+    r = runner.invoke(app, ["doctor", "--json", "--no-docker"])
+    data = json.loads(r.stdout)
+    assert r.exit_code == 0 and {c["name"] for c in data["checks"]} >= {"linux", "kernel", "selinux_enabled"}
+    assert not any(c["name"].startswith("docker") for c in data["checks"])
+
+
+@pytest.mark.parametrize(
+    ("cmd", "expected"),
+    [
+        (["list"], "2 implemented"),
+        (["inspect", "EXP-001"], "read_os_release"),
+        (["run", "EXP-002", "--dry-run"], "would run operation uname"),
+        (["doctor", "--no-docker"], "never by doctor"),
+        (["cleanup", "--no-docker", "--dry-run"], "workspaces: 0 found"),
+    ],
+)
+def test_human_output(cmd: list[str], expected: str) -> None:
+    r = runner.invoke(app, cmd)
+    assert r.exit_code == 0 and expected in r.stdout
+
+
+def test_human_run_and_verify(tmp_path: Path) -> None:
+    r = runner.invoke(app, ["run", "EXP-001", "--evidence-dir", str(tmp_path)])
+    assert r.exit_code == 0 and "PASS" in r.stdout and "cleanup verified: True" in r.stdout
+    bundle = next(tmp_path.iterdir())
+    v = runner.invoke(app, ["verify-evidence", str(bundle)])
+    assert v.exit_code == 0 and v.stdout.startswith("OK")
+
+
+def test_module_entry_point() -> None:
+    import subprocess
+    import sys
+
+    r = subprocess.run(
+        [sys.executable, "-m", "linuxforge", "--version"], capture_output=True, text=True, timeout=60, check=False
+    )
+    assert r.returncode == 0 and r.stdout.strip() == f"linuxforge {__version__}"
