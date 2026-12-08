@@ -52,5 +52,13 @@ try {
         lab_json(405, ['error' => 'method not allowed']);
     }
 } catch (mysqli_sql_exception $e) {
-    lab_json(503, ['error' => 'database unavailable']);
+    // Constraint violations are the client's error, not an outage (HRD-022); nothing internal is echoed.
+    $code = $e->getCode();
+    if ($code === 1062) {
+        lab_json(409, ['error' => 'run id already registered']);
+    } elseif ($code === 1452) {
+        lab_json(400, ['error' => 'unknown experiment']);
+    } else {
+        lab_json(503, ['error' => 'database unavailable']);
+    }
 }
