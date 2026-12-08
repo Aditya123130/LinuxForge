@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import signal
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -36,12 +37,14 @@ class _P(BaseModel):
 
 class FaultP(_P):
     confirm: bool = True
-    mode: str = "down"  # down | silent (no visible effect) | crash (probe raises)
+    mode: str = "down"  # down | silent | crash (probe raises) | garbage (probe breaks its contract) | raise
 
 
 class RecoverP(_P):
     works: bool = True
     succeed_on_attempt: int = Field(default=1, ge=1, le=5)
+    corrupt: bool = False  # comes back "up" but with different data: must not count as recovered
+    sleep: float = 0.0
 
 
 class CleanupP(_P):
@@ -54,7 +57,7 @@ class Target:
 
     def reset(self) -> None:
         self.up, self.crash, self.value, self.recover_calls, self.restored_by_cleanup = True, False, "v1", 0, False
-        self.injected = False
+        self.injected, self.garbage = False, False
 
 
 def fault_registry(t: Target, *, signal_on_probe: int | None = None) -> OperationRegistry:
@@ -79,11 +82,17 @@ def fault_registry(t: Target, *, signal_on_probe: int | None = None) -> Operatio
             os.kill(os.getpid(), signal.SIGINT)
         if t.crash:
             raise OperationError("connection refused")
+        if t.garbage:  # a lying probe: "yes" is not a bool and must never read as healthy
+            return {"up": "yes", "value": t.value}
         return {"up": t.up, "value": t.value}
 
     @reg.operation("t_fault", description="inject", params=FaultP, outputs={"confirmed": bool}, **common)
     def t_fault(ctx: OpContext, p: FaultP) -> dict[str, Any]:
+        if p.mode == "raise":
+            raise OperationError("injector refused")
         t.injected = True
+        if p.mode == "garbage":
+            t.garbage = True
         if p.mode == "down":
             t.up = False
         elif p.mode == "crash":
@@ -93,20 +102,28 @@ def fault_registry(t: Target, *, signal_on_probe: int | None = None) -> Operatio
     @reg.operation("t_recover", description="recover", params=RecoverP, outputs={"calls": int}, **common)
     def t_recover(ctx: OpContext, p: RecoverP) -> dict[str, Any]:
         t.recover_calls += 1
+        if p.sleep:
+            time.sleep(p.sleep)
         if p.works and t.recover_calls >= p.succeed_on_attempt:
-            t.up, t.crash = True, False
+            t.up, t.crash, t.garbage = True, False, False
+            if p.corrupt:
+                t.value = "v2"
         return {"calls": t.recover_calls}
 
     @reg.operation("t_restore", description="cleanup: restore config", params=CleanupP, outputs={"ok": bool}, **common)
     def t_restore(ctx: OpContext, p: CleanupP) -> dict[str, Any]:
         if p.fail:
             raise OperationError("could not restore")
-        t.up, t.crash, t.restored_by_cleanup = True, False, True
+        t.up, t.crash, t.garbage, t.restored_by_cleanup = True, False, False, True
         return {"ok": True}
 
     @reg.operation("t_value", description="verify step", outputs={"value": str}, probe=True, **common)
     def t_value(ctx: OpContext, p: NoParams) -> dict[str, Any]:
         return {"value": t.value}
+
+    @reg.operation("t_value_broken", description="verify step that fails", outputs={"value": str}, probe=True, **common)
+    def t_value_broken(ctx: OpContext, p: NoParams) -> dict[str, Any]:
+        raise OperationError("checksum file unreadable")
 
     @reg.operation("t_readonly_bad_fault", description="no confirmed output", outputs={"x": bool}, **common)
     def t_readonly_bad_fault(ctx: OpContext, p: NoParams) -> dict[str, Any]:
@@ -125,6 +142,10 @@ def write_flt(
     extra: str = "",
     probe_op: str = "t_probe",
     assertions: str = "",
+    timeout: float = 30,
+    detect: float = 1,
+    restore: float = 1,
+    verify_op: str = "t_value",
 ) -> None:
     d = root / "faults"
     d.mkdir(parents=True, exist_ok=True)
@@ -135,7 +156,7 @@ id: FLT-07
 name: Synthetic fault scenario
 description: A synthetic fault scenario used by the test suite.
 backend: native
-timeout_seconds: 30
+timeout_seconds: {timeout}
 syllabus: [U2-09]
 requirements: [FLT-07, REC-001]
 operations:
@@ -150,11 +171,11 @@ recovery:
   recover: {recover}
   verify:
     - id: after
-      op: t_value
+      op: {verify_op}
   max_attempts: 3
   poll_interval_seconds: 0.1
-  detect_timeout_seconds: 1
-  restore_timeout_seconds: 1
+  detect_timeout_seconds: {detect}
+  restore_timeout_seconds: {restore}
 {extra}
 assertions:
   - {{id: value_kept, ref: after.value, check: equals, expected_ref: baseline.value}}
@@ -283,6 +304,99 @@ def test_failed_setup_never_injects(make_runner: MakeRunner, catalogue_dir: Path
     rec = make_runner(registry=fault_registry(target)).run("FLT-07")
     assert rec.status == Status.ERROR and target.injected is False
     assert _recovery_json(rec)["executed"] is False
+
+
+# ---------------------------------------------------------------------------- D4 adversarial cases
+def test_d4_injection_error_is_error_and_cleanup_still_runs(
+    make_runner: MakeRunner, catalogue_dir: Path, target: Target
+) -> None:
+    write_flt(catalogue_dir, fault="{op: t_fault, args: {mode: raise}}")
+    rec = make_runner(registry=fault_registry(target)).run("FLT-07")
+    assert rec.status == Status.ERROR and "fault injection failed" in rec.reason
+    r = _recovery_json(rec)
+    assert r["fault"]["outcome"] == "error" and r["fault"]["confirmed"] is False and "detected" not in r
+    assert target.restored_by_cleanup and rec.cleanup["verified"]
+
+
+def test_d4_lying_probe_output_is_never_healthy(make_runner: MakeRunner, catalogue_dir: Path, target: Target) -> None:
+    """A probe answering "yes" for a boolean breaks its output contract: that is an unhealthy
+    (detected) state, never a healthy one, and recovery must clear it before PASS."""
+    write_flt(catalogue_dir, fault="{op: t_fault, args: {mode: garbage}}")
+    rec = make_runner(registry=fault_registry(target)).run("FLT-07")
+    assert rec.status == Status.PASS, rec.reason
+    r = _recovery_json(rec)
+    assert r["detection"]["detected_by"] == "probe_error"
+    assert r["attempts"][0]["healthy"] is True
+
+
+def test_d4_lying_probe_at_baseline_is_error(make_runner: MakeRunner, catalogue_dir: Path, target: Target) -> None:
+    write_flt(catalogue_dir, setup="  - id: s\n    op: t_fault\n    args: {mode: garbage}")
+    rec = make_runner(registry=fault_registry(target)).run("FLT-07")
+    assert rec.status == Status.ERROR and "not healthy before the fault" in rec.reason
+    assert "probe error" in _recovery_json(rec)["baseline"]["failed_checks"][0]
+
+
+def test_d4_recovery_that_changes_data_is_not_recovered(
+    make_runner: MakeRunner, catalogue_dir: Path, target: Target
+) -> None:
+    """Restart is not recovery: the service comes back up but with different data."""
+    write_flt(catalogue_dir, recover="{op: t_recover, args: {corrupt: true}}")
+    rec = make_runner(registry=fault_registry(target)).run("FLT-07")
+    assert rec.status == Status.FAIL and "recovery failed" in rec.reason
+    r = _recovery_json(rec)
+    assert r["recovered"] is False and all(a["healthy"] is False for a in r["attempts"])
+
+
+def test_d4_detection_at_experiment_deadline_is_timeout(
+    make_runner: MakeRunner, catalogue_dir: Path, target: Target
+) -> None:
+    write_flt(catalogue_dir, fault="{op: t_fault, args: {mode: silent}}", timeout=1.5, detect=10)
+    t0 = time.monotonic()
+    rec = make_runner(registry=fault_registry(target)).run("FLT-07")
+    assert rec.status == Status.TIMEOUT and "waiting for detection" in rec.reason
+    assert time.monotonic() - t0 < 8
+    assert target.restored_by_cleanup and rec.cleanup["verified"]
+
+
+def test_d4_recovery_at_experiment_deadline_is_timeout(
+    make_runner: MakeRunner, catalogue_dir: Path, target: Target
+) -> None:
+    write_flt(catalogue_dir, recover="{op: t_recover, args: {works: false}}", timeout=2.5, restore=10)
+    rec = make_runner(registry=fault_registry(target)).run("FLT-07")
+    assert rec.status == Status.TIMEOUT and "during recovery" in rec.reason
+    r = _recovery_json(rec)
+    assert r["recovered"] is False and r["attempts_used"] < 3
+    assert target.restored_by_cleanup and rec.cleanup["verified"]
+
+
+def test_d4_recovery_handler_overrunning_its_timeout_is_recorded(
+    make_runner: MakeRunner, catalogue_dir: Path, target: Target
+) -> None:
+    """A recovery action that returns after its own deadline is recorded as a timeout. Recovery is
+    judged by functional health afterwards, so the target being healthy still counts, and the
+    record says the action itself overran."""
+    write_flt(catalogue_dir, recover="{op: t_recover, args: {sleep: 0.4}, timeout_seconds: 0.1}")
+    rec = make_runner(registry=fault_registry(target)).run("FLT-07")
+    r = _recovery_json(rec)
+    assert r["attempts"][0]["outcome"] == "timeout" and "deadline" in r["attempts"][0]["error"]
+    assert rec.status == Status.PASS and r["attempts"][0]["healthy"] is True
+
+
+def test_d4_verify_step_error_is_error(make_runner: MakeRunner, catalogue_dir: Path, target: Target) -> None:
+    write_flt(catalogue_dir, verify_op="t_value_broken")
+    rec = make_runner(registry=fault_registry(target)).run("FLT-07")
+    assert rec.status == Status.ERROR and "verify step 'after' failed" in rec.reason
+    r = _recovery_json(rec)
+    assert r["recovered"] is True and r["phases"][-1] == {**r["phases"][-1], "phase": "verify", "outcome": "error"}
+
+
+def test_d4_repeated_fault_runs_are_independent(make_runner: MakeRunner, catalogue_dir: Path, target: Target) -> None:
+    write_flt(catalogue_dir)
+    runner = make_runner(registry=fault_registry(target))
+    first, second = runner.run("FLT-07"), runner.run("FLT-07")
+    assert first.status == second.status == Status.PASS
+    assert first.run_id != second.run_id and first.evidence_path != second.evidence_path
+    assert _recovery_json(second)["attempts_used"] == 1
 
 
 # ---------------------------------------------------------------------------- schema rules
