@@ -1,0 +1,51 @@
+# EXP-017 - Foreground and background jobs (class A: owned processes + job-control script)
+schema_version: 1
+id: EXP-017
+name: Foreground and background jobs
+description: >
+  Stop an owned process with SIGSTOP (state T, as Ctrl-Z does) and continue it with SIGCONT (as
+  `bg` does). The job-control script then shows the shell's view: background jobs started with &,
+  listed with `jobs`, stopped, resumed with `bg`, one brought to the foreground with `fg` and waited
+  for, and the other killed.
+backend: native
+requires: [non_root, proc_fs]
+timeout_seconds: 60
+syllabus: [LAB03-05]
+requirements: [EXP-017, SYS-009]
+operations:
+  - id: start
+    op: proc_start
+    args: {name: job, seconds: 60}
+  - id: stop
+    op: proc_signal
+    args: {name: job, signal: SIGSTOP}
+  - id: stopped
+    op: proc_status
+    args: {name: job}
+  - id: cont
+    op: proc_signal
+    args: {name: job, signal: SIGCONT}
+  - id: running
+    op: proc_status
+    args: {name: job}
+  - id: shell_jobs
+    op: bash_lab_run
+    args: {script: job_control.sh}
+    timeout_seconds: 30
+assertions:
+  - {id: stopped_state, ref: stop.state_after, check: equals, expected: T}
+  - {id: ps_stopped, ref: stopped.ps_state, check: equals, expected: T}
+  - {id: continued, ref: running.state, check: one_of, expected: [R, S]}
+  - {id: two_jobs, ref: shell_jobs.results.jobs_started, check: equals, expected: "2"}
+  - {id: job_stopped, ref: shell_jobs.results.job1_state_after_stop, check: equals, expected: T}
+  - {id: bg_resumed, ref: shell_jobs.results.job1_state_after_bg, check: one_of, expected: [R, S]}
+  - {id: fg_waited, ref: shell_jobs.results.job2_finished, check: equals, expected: "yes"}
+  - {id: killed_job_status, ref: shell_jobs.results.job1_exit, check: equals, expected: "143"}
+  - {id: no_jobs_left, ref: shell_jobs.results.jobs_left, check: equals, expected: "0"}
+  - {id: script_ok, ref: shell_jobs.exit_code, check: equals, expected: 0}
+cleanup:
+  - id: stop_job
+    op: proc_signal
+    args: {name: job, signal: SIGTERM}
+evidence:
+  capture_output: true

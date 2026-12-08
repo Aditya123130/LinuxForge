@@ -1,0 +1,70 @@
+# EXP-013 - File ACLs and ownership (class B: lab container only)
+schema_version: 1
+id: EXP-013
+name: File ACLs
+description: >
+  In the lab container: a 0640 file owned by root is given to lfowner with chown. Another account
+  (lfguest) cannot read it; a POSIX ACL entry u:lfguest:r-- grants read access (and sets the ACL
+  mask), and removing the extended ACL revokes it again. Access is checked by running `test -r`
+  and `test -w` as each user.
+backend: docker
+requires: [docker_rootless, docker_lab_image]
+timeout_seconds: 180
+syllabus: [LAB02-09, LAB02-07]
+requirements: [EXP-013, FS-009, FS-006, SEC-005]
+operations:
+  - id: owner
+    op: ctr_user_add
+    args: {user: lfowner}
+  - id: guest
+    op: ctr_user_add
+    args: {user: lfguest}
+  - id: create
+    op: ctr_create
+    args: {path: report.txt, mode: "0640"}
+  - id: chown
+    op: ctr_chown
+    args: {path: report.txt, user: lfowner, group: lfowner}
+  - id: owner_access
+    op: ctr_access
+    args: {path: report.txt, user: lfowner}
+  - id: guest_before
+    op: ctr_access
+    args: {path: report.txt, user: lfguest}
+  - id: grant
+    op: ctr_setfacl
+    args: {path: report.txt, user: lfguest, perms: r--}
+  - id: guest_granted
+    op: ctr_access
+    args: {path: report.txt, user: lfguest}
+  - id: revoke
+    op: ctr_removeacl
+    args: {path: report.txt}
+  - id: guest_revoked
+    op: ctr_access
+    args: {path: report.txt, user: lfguest}
+assertions:
+  - {id: created_root, ref: create.owner, check: equals, expected: root}
+  - {id: chown_owner, ref: chown.owner, check: equals, expected: lfowner}
+  - {id: chown_group, ref: chown.group, check: equals, expected: lfowner}
+  - {id: owner_reads, ref: owner_access.readable, check: equals, expected: true}
+  - {id: owner_writes, ref: owner_access.writable, check: equals, expected: true}
+  - {id: guest_denied, ref: guest_before.readable, check: equals, expected: false}
+  - {id: acl_entry, ref: grant.entries, check: contains, expected: "user:lfguest:r--"}
+  - {id: acl_mask, ref: grant.mask, check: equals, expected: r--}
+  - {id: guest_reads_via_acl, ref: guest_granted.readable, check: equals, expected: true}
+  - {id: guest_still_no_write, ref: guest_granted.writable, check: equals, expected: false}
+  - {id: acl_removed, ref: revoke.entries, check: not_contains, expected: "user:lfguest:r--"}
+  - {id: guest_denied_again, ref: guest_revoked.readable, check: equals, expected: false}
+cleanup:
+  - id: remove_file
+    op: ctr_remove
+    args: {path: report.txt}
+  - id: remove_owner
+    op: ctr_user_del
+    args: {user: lfowner}
+  - id: remove_guest
+    op: ctr_user_del
+    args: {user: lfguest}
+evidence:
+  capture_output: true

@@ -1,0 +1,45 @@
+# EXP-010 - File ownership and attributes (class A: own groups only; chown to root shown to be refused)
+schema_version: 1
+id: EXP-010
+name: File ownership
+description: >
+  A file created by this unprivileged process is owned by it and its primary group. chgrp to one of
+  the user's own supplementary groups succeeds (when the user has one); chown to root is refused by
+  the kernel with EPERM, which is the lesson: only root may give files away. stat, ls-style octal
+  modes and lsattr (file attributes) are read for the same file. Ownership changes between other
+  accounts run in the lab container (EXP-013).
+backend: native
+requires: [non_root]
+timeout_seconds: 30
+syllabus: [LAB02-07]
+requirements: [EXP-010, FS-006, FS-010]
+operations:
+  - id: create
+    op: ws_write
+    args: {path: owned.txt, content: "ownership demo\n"}
+  - id: stat
+    op: ws_stat_entry
+    args: {path: owned.txt}
+  - id: chgrp_primary
+    op: ws_ownership
+    args: {path: owned.txt, group: primary}
+  - id: chown_root
+    op: ws_chown_to_root
+    args: {path: owned.txt}
+  - id: tool_stat
+    op: ws_stat_tool
+    args: {path: owned.txt}
+  - id: attributes
+    op: ws_lsattr
+    args: {path: owned.txt}
+assertions:
+  - {id: owner_is_me, ref: stat.uid_is_me, check: equals, expected: true}
+  - {id: chgrp_own_group, ref: chgrp_primary.group_is_mine, check: equals, expected: true}
+  - {id: still_mine, ref: chgrp_primary.owner_is_me, check: equals, expected: true}
+  - {id: chown_refused, ref: chown_root.refused, check: equals, expected: true}
+  - {id: chown_eperm, ref: chown_root.errno_name, check: equals, expected: EPERM}
+  - {id: owner_unchanged, ref: chown_root.owner_unchanged, check: equals, expected: true}
+  - {id: stat_tool_regular, ref: tool_stat.type, check: equals, expected: regular file}
+  - {id: not_immutable, ref: attributes.immutable, check: equals, expected: false}
+evidence:
+  capture_output: true

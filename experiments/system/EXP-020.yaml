@@ -1,0 +1,34 @@
+# EXP-020 - Disk usage (class A, read-only + owned workspace)
+schema_version: 1
+id: EXP-020
+name: Disk usage
+description: >
+  Report the root filesystem's size and usage with df and statvfs and check that they agree; measure
+  the owned workspace with du after writing a known amount of data; SCR-15 reports the same
+  filesystem from a Bash script.
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [U2-06, U4-12, LAB04-10]
+requirements: [EXP-020, FS-011, SCR-15]
+operations:
+  - id: root
+    op: disk_usage_root
+  - id: data
+    op: ws_write
+    args: {path: data.txt, content: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n"}
+  - id: workspace
+    op: ws_disk_usage
+  - id: disk_monitor
+    op: bash_lab_run
+    args: {script: disk_monitor.sh, args: [/, "100"]}
+assertions:
+  - {id: df_statvfs_agree, ref: root.consistent, check: equals, expected: true}
+  - {id: use_percent_range, ref: root.use_percent, check: int_range, min: 0, max: 100}
+  - {id: fstype_known, ref: root.fstype, check: non_empty}
+  - {id: workspace_bytes, ref: workspace.apparent_file_bytes, check: equals, expected: 65}
+  - {id: du_counts_blocks, ref: workspace.workspace_bytes, check: int_range, min: 65}
+  - {id: script_ok, ref: disk_monitor.exit_code, check: equals, expected: 0}
+  - {id: script_use_percent, ref: disk_monitor.results.filesystem_use_percent, check: non_empty}
+evidence:
+  capture_output: true

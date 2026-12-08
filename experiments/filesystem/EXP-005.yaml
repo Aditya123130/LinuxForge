@@ -1,0 +1,43 @@
+# EXP-005 - Directory structure (class A: read-only FHS inspection + navigation in the owned workspace)
+schema_version: 1
+id: EXP-005
+name: Directory structure
+description: >
+  Inspect the standard Linux directory hierarchy (FHS): which top-level directories exist, which
+  are symlinks (merged /usr), that /proc is procfs and /sys is sysfs, and that /tmp has the sticky
+  bit. Then build and navigate a small nested tree inside the run's owned workspace.
+backend: native
+requires: [non_root]
+timeout_seconds: 30
+syllabus: [U2-06, U2-07, U2-08, LAB02-02]
+requirements: [EXP-005, FS-002]
+operations:
+  - id: layout
+    op: inspect_directory_layout
+  - id: mk_project
+    op: ws_mkdir
+    args: {path: project}
+  - id: mk_src
+    op: ws_mkdir
+    args: {path: project/src}
+  - id: mk_docs
+    op: ws_mkdir
+    args: {path: project/src/docs}
+  - id: listing
+    op: ws_list
+  - id: find_dirs
+    op: ws_find
+    args: {name: "*", type: d}
+assertions:
+  - {id: has_etc, ref: layout.present, check: contains, expected: /etc}
+  - {id: has_usr, ref: layout.present, check: contains, expected: /usr}
+  - {id: has_var, ref: layout.present, check: contains, expected: /var}
+  - {id: has_home, ref: layout.present, check: contains, expected: /home}
+  - {id: procfs, ref: layout.proc_is_procfs, check: equals, expected: true}
+  - {id: sysfs, ref: layout.sys_is_sysfs, check: equals, expected: true}
+  - {id: tmp_sticky, ref: layout.tmp_sticky, check: equals, expected: true}
+  - {id: nested_is_dir, ref: mk_docs.is_dir, check: equals, expected: true}
+  - {id: three_dirs, ref: find_dirs.count, check: equals, expected: 3}
+  - {id: deepest_listed, ref: find_dirs.matches, check: contains, expected: project/src/docs}
+evidence:
+  capture_output: true

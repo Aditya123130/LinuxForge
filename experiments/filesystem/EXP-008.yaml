@@ -1,0 +1,44 @@
+# EXP-008 - File search and filtering (class A, owned workspace; find and grep)
+schema_version: 1
+id: EXP-008
+name: File search and filtering
+description: >
+  Populate the owned workspace with a few files, then search by name with find (glob and type)
+  and by content with grep (fixed string, case-sensitive and case-insensitive). The searches are
+  confined to the workspace.
+backend: native
+requires: [non_root]
+timeout_seconds: 30
+syllabus: [LAB02-05]
+requirements: [EXP-008, FS-005]
+operations:
+  - id: mk_logs
+    op: ws_mkdir
+    args: {path: logs}
+  - id: app_log
+    op: ws_write
+    args: {path: logs/app.log, lines: [INFO start, ERROR disk full, INFO done]}
+  - id: web_log
+    op: ws_write
+    args: {path: logs/web.log, lines: [error timeout, INFO ok]}
+  - id: readme
+    op: ws_write
+    args: {path: README.txt, lines: [no problems here]}
+  - id: find_logs
+    op: ws_find
+    args: {name: "*.log", type: f}
+  - id: grep_exact
+    op: ws_grep
+    args: {text: ERROR}
+  - id: grep_icase
+    op: ws_grep
+    args: {text: error, ignore_case: true}
+assertions:
+  - {id: two_logs, ref: find_logs.count, check: equals, expected: 2}
+  - {id: app_found, ref: find_logs.matches, check: contains, expected: logs/app.log}
+  - {id: readme_not_log, ref: find_logs.matches, check: not_contains, expected: README.txt}
+  - {id: exact_one_match, ref: grep_exact.count, check: equals, expected: 1}
+  - {id: icase_two_matches, ref: grep_icase.count, check: equals, expected: 2}
+  - {id: icase_files, ref: grep_icase.files, check: contains, expected: logs/web.log}
+evidence:
+  capture_output: true

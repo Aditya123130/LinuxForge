@@ -1,0 +1,50 @@
+# EXP-058 - File integrity verification (class A, owned workspace)
+schema_version: 1
+id: EXP-058
+name: File integrity verification
+description: >
+  Record SHA-256 checksums of files with SCR-19, verify them (intact), modify one file and verify
+  again: the change is detected and reported as a failure. The Python hash and sha256sum agree.
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [LAB02-07]
+requirements: [EXP-058, FS-020, SEC-019, SCR-19, SCR-18]
+operations:
+  - id: mk
+    op: ws_mkdir
+    args: {path: secure}
+  - id: config
+    op: ws_write
+    args: {path: secure/app.conf, lines: [port=8080, debug=false]}
+  - id: data
+    op: ws_write
+    args: {path: secure/data.csv, lines: ["id,value", "1,42"]}
+  - id: hash
+    op: ws_sha256
+    args: {path: secure/app.conf}
+  - id: record
+    op: bash_lab_run
+    args: {script: integrity_check.sh, args: [create, manifest.sha256, app.conf, data.csv], workdir: secure}
+  - id: verify_intact
+    op: bash_lab_run
+    args: {script: integrity_check.sh, args: [verify, manifest.sha256], workdir: secure}
+  - id: tamper
+    op: ws_append
+    args: {path: secure/app.conf, lines: [debug=true]}
+  - id: verify_tampered
+    op: bash_lab_run
+    args: {script: integrity_check.sh, args: [verify, manifest.sha256], workdir: secure}
+  - id: permissions
+    op: bash_lab_run
+    args: {script: permission_check.sh, args: [app.conf, data.csv], workdir: secure}
+assertions:
+  - {id: tools_agree, ref: hash.tool_agrees, check: equals, expected: true}
+  - {id: recorded_two, ref: record.results.files, check: equals, expected: "2"}
+  - {id: intact, ref: verify_intact.results.status, check: equals, expected: intact}
+  - {id: tamper_detected, ref: verify_tampered.results.status, check: equals, expected: modified}
+  - {id: one_failed, ref: verify_tampered.results.failed, check: equals, expected: "1"}
+  - {id: tamper_exit, ref: verify_tampered.exit_code, check: equals, expected: 1}
+  - {id: private_files, ref: permissions.results.world_writable, check: equals, expected: "0"}
+evidence:
+  capture_output: true

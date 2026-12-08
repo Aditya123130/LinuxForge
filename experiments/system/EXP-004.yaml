@@ -1,0 +1,37 @@
+# EXP-004 - Environment variables (class A, read-only)
+schema_version: 1
+id: EXP-004
+name: Environment variables
+description: >
+  Compare the environment of the LinuxForge process with the minimal environment that its child
+  processes receive (printenv under the bounded executor): only explicitly passed variables reach
+  the child - PATH is replaced by a fixed system PATH, the locale is pinned to C, HOME is not
+  inherited, and a variable exported to the child (LF_DEMO_GREETING) is visible there.
+  Bash built-in and shell variables are shown by the constructs script (argc, $0, parameter
+  expansion with defaults).
+backend: native
+requires: [non_root]
+timeout_seconds: 30
+syllabus: [U2-09, U4-17, LAB02-01]
+requirements: [EXP-004, SYS-012, SCR-COV]
+operations:
+  - id: env
+    op: inspect_environment
+  - id: shellvars
+    op: bash_lab_run
+    args: {script: bash_constructs.sh, args: [Linux, "3"]}
+assertions:
+  - {id: parent_home, ref: env.parent_has_home, check: equals, expected: true}
+  - {id: parent_path, ref: env.parent_has_path, check: equals, expected: true}
+  - {id: child_not_inheriting_home, ref: env.child_has_home, check: equals, expected: false}
+  - {id: child_fixed_path, ref: env.child_path_is_fixed, check: equals, expected: true}
+  - {id: child_sees_export, ref: env.child_has_demo, check: equals, expected: true}
+  - {id: child_value, ref: env.child_demo_value, check: equals, expected: hello-from-linuxforge}
+  - {id: child_has_path, ref: env.child_variables, check: contains, expected: PATH}
+  - {id: child_locale_pinned, ref: env.child_variables, check: contains, expected: LC_ALL}
+  - {id: parent_larger, ref: env.parent_variable_count, check: int_range, min: 4}
+  - {id: argc, ref: shellvars.results.argc, check: equals, expected: "2"}
+  - {id: default_expansion, ref: shellvars.results.default_value, check: equals, expected: fallback}
+  - {id: uppercase_expansion, ref: shellvars.results.name_upper, check: equals, expected: LINUX}
+evidence:
+  capture_output: true

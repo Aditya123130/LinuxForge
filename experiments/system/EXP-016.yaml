@@ -1,0 +1,46 @@
+# EXP-016 - Process priority (class A: owned processes; nice and renice)
+schema_version: 1
+id: EXP-016
+name: Process priority
+description: >
+  Start owned processes at the default niceness and at nice 10, then renice one upwards (lower
+  priority). An unprivileged user may only increase niceness: lowering it again is refused by the
+  kernel (needs CAP_SYS_NICE). /proc and ps report the same nice values.
+backend: native
+requires: [non_root, proc_fs]
+timeout_seconds: 60
+syllabus: [LAB03-04]
+requirements: [EXP-016, SYS-007]
+operations:
+  - id: normal
+    op: proc_start
+    args: {name: normal, seconds: 60}
+  - id: low
+    op: proc_start
+    args: {name: low, seconds: 60, nice: 10}
+  - id: renice
+    op: proc_renice
+    args: {name: normal, increment: 5}
+  - id: status_normal
+    op: proc_status
+    args: {name: normal}
+  - id: status_low
+    op: proc_status
+    args: {name: low}
+assertions:
+  - {id: default_nice, ref: normal.nice, check: equals, expected: 0}
+  - {id: started_nice_10, ref: low.nice, check: equals, expected: 10}
+  - {id: renice_before, ref: renice.before, check: equals, expected: 0}
+  - {id: renice_after, ref: renice.after, check: equals, expected: 5}
+  - {id: lowering_refused, ref: renice.lower_refused, check: equals, expected: true}
+  - {id: ps_sees_renice, ref: status_normal.ps_nice, check: equals, expected: 5}
+  - {id: ps_sees_nice_10, ref: status_low.ps_nice, check: equals, expected: 10}
+cleanup:
+  - id: stop_normal
+    op: proc_signal
+    args: {name: normal, signal: SIGTERM}
+  - id: stop_low
+    op: proc_signal
+    args: {name: low, signal: SIGTERM}
+evidence:
+  capture_output: true

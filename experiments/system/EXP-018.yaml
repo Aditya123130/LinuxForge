@@ -1,0 +1,40 @@
+# EXP-018 - CPU and memory inspection (class A, read-only)
+schema_version: 1
+id: EXP-018
+name: CPU and memory inspection
+description: >
+  Read CPU facts with lscpu and /proc/cpuinfo, memory facts with /proc/meminfo and free, and load
+  and uptime with /proc/uptime and uptime; cross-check the independent sources against each other.
+  The SCR-13/14 monitoring scripts sample the same counters.
+backend: native
+requires: [non_root, proc_fs]
+timeout_seconds: 60
+syllabus: [U2-16]
+requirements: [EXP-018, SYS-003, SYS-004, SYS-005, SYS-010, SCR-13, SCR-14]
+operations:
+  - id: cpu
+    op: read_cpu_info
+  - id: mem
+    op: read_memory_info
+  - id: uptime
+    op: read_uptime
+  - id: cpu_monitor
+    op: bash_lab_run
+    args: {script: cpu_monitor.sh, args: ["1", "100"]}
+  - id: mem_monitor
+    op: bash_lab_run
+    args: {script: mem_monitor.sh, args: ["100"]}
+assertions:
+  - {id: arch, ref: cpu.architecture, check: one_of, expected: [x86_64, aarch64]}
+  - {id: cpus_agree_os, ref: cpu.logical_cpus, check: equals, expected_ref: cpu.os_cpu_count}
+  - {id: cpus_agree_cpuinfo, ref: cpu.cpuinfo_processors, check: equals, expected_ref: cpu.logical_cpus}
+  - {id: model_named, ref: cpu.model_name, check: non_empty}
+  - {id: mem_total_positive, ref: mem.mem_total, check: int_range, min: 1}
+  - {id: available_le_total, ref: mem.available_le_total, check: equals, expected: true}
+  - {id: free_agrees_meminfo, ref: mem.totals_agree, check: equals, expected: true}
+  - {id: uptime_positive, ref: uptime.uptime_seconds, check: int_range, min: 1}
+  - {id: uptime_cmd, ref: uptime.uptime_cmd_ok, check: equals, expected: true}
+  - {id: cpu_script_ok, ref: cpu_monitor.results.status, check: equals, expected: ok}
+  - {id: mem_script_ok, ref: mem_monitor.results.status, check: equals, expected: ok}
+evidence:
+  capture_output: true

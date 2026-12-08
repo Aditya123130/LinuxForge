@@ -1,0 +1,57 @@
+# EXP-015 - Process creation and termination (class A: processes owned by this run only)
+schema_version: 1
+id: EXP-015
+name: Process creation and termination
+description: >
+  Start an owned `sleep` process in its own process group, inspect it through /proc and ps (state,
+  parent, process group), list processes, then terminate it with SIGTERM and reap it. Another owned
+  process is killed with SIGKILL. No PID is ever accepted from the definition: only processes this
+  run started can be signalled, and their identity (start time, parent) is re-checked first.
+backend: native
+requires: [non_root, proc_fs]
+timeout_seconds: 60
+syllabus: [U2-15, LAB03-01, LAB03-02, LAB03-03]
+requirements: [EXP-015, SYS-006, SYS-008, SCR-08]
+operations:
+  - id: start
+    op: proc_start
+    args: {name: worker, seconds: 60}
+  - id: status
+    op: proc_status
+    args: {name: worker}
+  - id: ps
+    op: list_processes
+  - id: term
+    op: proc_signal
+    args: {name: worker, signal: SIGTERM}
+  - id: reaped
+    op: proc_wait
+    args: {name: worker}
+  - id: start_stubborn
+    op: proc_start
+    args: {name: stubborn, seconds: 60}
+  - id: kill
+    op: proc_signal
+    args: {name: stubborn, signal: SIGKILL}
+  - id: reaped_kill
+    op: proc_wait
+    args: {name: stubborn}
+  - id: scr08
+    op: bash_lab_run
+    args: {script: process_attributes.sh}
+assertions:
+  - {id: is_sleep, ref: start.comm, check: equals, expected: sleep}
+  - {id: own_group, ref: start.own_process_group, check: equals, expected: true}
+  - {id: my_child, ref: start.parent_is_me, check: equals, expected: true}
+  - {id: alive, ref: status.alive, check: equals, expected: true}
+  - {id: running_or_sleeping, ref: status.state, check: one_of, expected: [R, S]}
+  - {id: ps_running_or_sleeping, ref: status.ps_state, check: one_of, expected: [R, S]}
+  - {id: ps_lists_itself, ref: ps.own_pid_listed, check: equals, expected: true}
+  - {id: many_processes, ref: ps.process_count, check: int_range, min: 2}
+  - {id: term_zombie_until_reaped, ref: term.state_after, check: equals, expected: Z}
+  - {id: ended_by_sigterm, ref: reaped.killed_by, check: equals, expected: SIGTERM}
+  - {id: ended_by_sigkill, ref: reaped_kill.killed_by, check: equals, expected: SIGKILL}
+  - {id: scr08_child, ref: scr08.results.child_of_shell, check: equals, expected: "yes"}
+  - {id: scr08_terminated, ref: scr08.results.child_terminated, check: equals, expected: "yes"}
+evidence:
+  capture_output: true

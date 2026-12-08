@@ -1,0 +1,24 @@
+# EXP-019 - Device discovery (class A, read-only)
+schema_version: 1
+id: EXP-019
+name: Device discovery
+description: >
+  List block devices with lsblk and PCI/USB devices with lspci/lsusb where those tools exist. Under
+  WSL2 the devices are virtual (Hyper-V storage), which is recorded rather than hidden; nothing is
+  opened, mounted or written.
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [U2-18]
+requirements: [EXP-019, SYS-011]
+operations:
+  - id: devices
+    op: discover_devices
+assertions:
+  - {id: block_devices_found, ref: devices.block_devices, check: int_range, min: 1}
+  - {id: disks_listed, ref: devices.disks, check: non_empty}
+  - {id: virtual_storage_noted, ref: devices.virtualised_storage, check: type_is, type: bool}
+  - {id: lspci_known, ref: devices.lspci_installed, check: type_is, type: bool}
+  - {id: lsusb_known, ref: devices.lsusb_installed, check: type_is, type: bool}
+evidence:
+  capture_output: true

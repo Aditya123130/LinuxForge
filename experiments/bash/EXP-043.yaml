@@ -1,0 +1,37 @@
+# EXP-043 - Bash control structures (class A: packaged scripts in the bounded executor)
+schema_version: 1
+id: EXP-043
+name: Bash control structures
+description: >
+  Run LinuxForge's packaged Bash scripts that exercise if/elif/else, case, for, while and until
+  loops, functions with return codes, arithmetic and pipes; the even/odd checker (SCR-06) adds a
+  regex test and a case statement, and rejects non-integer input with a usage error.
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [U4-01, U4-02, U4-03, U4-04, U4-05, U4-06, U4-19]
+requirements: [EXP-043, SCR-COV, SCR-06]
+operations:
+  - id: constructs
+    op: bash_lab_run
+    args: {script: bash_constructs.sh, args: [Shell, "6"]}
+  - id: even_odd
+    op: bash_lab_run
+    args: {script: even_odd.sh, args: ["0", "7", "-4", "13"]}
+  - id: even_odd_bad
+    op: bash_lab_run
+    args: {script: even_odd.sh, args: [seven]}
+assertions:
+  - {id: for_loop_evens, ref: constructs.results.evens, check: equals, expected: "2 4 6"}
+  - {id: while_sum, ref: constructs.results.sum, check: equals, expected: "21"}
+  - {id: until_power, ref: constructs.results.power_of_two, check: equals, expected: "8"}
+  - {id: case_size, ref: constructs.results.size, check: equals, expected: small}
+  - {id: function_status, ref: constructs.results.grep_status, check: equals, expected: "1"}
+  - {id: pipe_count, ref: constructs.results.piped_count, check: equals, expected: "6"}
+  - {id: sed_used, ref: constructs.results.sed_last, check: equals, expected: item 6}
+  - {id: evens_counted, ref: even_odd.results.evens, check: equals, expected: "2"}
+  - {id: odds_counted, ref: even_odd.results.odds, check: equals, expected: "2"}
+  - {id: negative_even, ref: even_odd.lines, check: contains, expected: -4 is even}
+  - {id: bad_input_usage, ref: even_odd_bad.exit_code, check: equals, expected: 2}
+evidence:
+  capture_output: true

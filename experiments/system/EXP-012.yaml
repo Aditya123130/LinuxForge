@@ -1,0 +1,54 @@
+# EXP-012 - Account locking (class B: lab container only)
+schema_version: 1
+id: EXP-012
+name: Account locking
+description: >
+  Temporarily disable a lab account: usermod --lock marks the password hash in /etc/shadow with "!"
+  and passwd --status reports L; unlock restores P. The SCR-04 script performs the same lock,
+  status and unlock cycle. Everything happens in the run's disposable lab container.
+backend: docker
+requires: [docker_rootless, docker_lab_image]
+timeout_seconds: 180
+syllabus: [U4-08]
+requirements: [EXP-012, SEC-003, SCR-04]
+operations:
+  - id: user
+    op: ctr_user_add
+    args: {user: lfdana}
+  - id: password
+    op: ctr_user_password
+    args: {user: lfdana}
+  - id: lock
+    op: ctr_user_lock
+    args: {user: lfdana, action: lock}
+  - id: unlock
+    op: ctr_user_lock
+    args: {user: lfdana, action: unlock}
+  - id: scr04_lock
+    op: ctr_bash_lab_run
+    args: {script: user_lock.sh, args: [lock, lfdana]}
+  - id: scr04_status
+    op: ctr_bash_lab_run
+    args: {script: user_lock.sh, args: [status, lfdana]}
+  - id: scr04_unlock
+    op: ctr_bash_lab_run
+    args: {script: user_lock.sh, args: [unlock, lfdana]}
+  - id: scr04_missing
+    op: ctr_bash_lab_run
+    args: {script: user_lock.sh, args: [status, lfnobody]}
+assertions:
+  - {id: usable_before, ref: password.password_status, check: equals, expected: P}
+  - {id: locked, ref: lock.password_status, check: equals, expected: L}
+  - {id: shadow_marked, ref: lock.shadow_marked, check: equals, expected: true}
+  - {id: unlocked, ref: unlock.password_status, check: equals, expected: P}
+  - {id: shadow_unmarked, ref: unlock.shadow_marked, check: equals, expected: false}
+  - {id: scr04_locked, ref: scr04_lock.results.status, check: equals, expected: L}
+  - {id: scr04_status_l, ref: scr04_status.results.status, check: equals, expected: L}
+  - {id: scr04_unlocked, ref: scr04_unlock.results.status, check: equals, expected: P}
+  - {id: scr04_unknown_user, ref: scr04_missing.exit_code, check: equals, expected: 1}
+cleanup:
+  - id: remove_user
+    op: ctr_user_del
+    args: {user: lfdana}
+evidence:
+  capture_output: true

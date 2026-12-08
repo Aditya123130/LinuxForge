@@ -1,0 +1,53 @@
+# EXP-007 - Hard and symbolic links (class A, owned workspace)
+schema_version: 1
+id: EXP-007
+name: Hard and symbolic links
+description: >
+  Create a file, a hard link and a symbolic link to it inside the owned workspace. A hard link is a
+  second name for the same inode (link count 2); a symlink is its own inode that stores a path.
+  After the original name is removed, the hard link still reads the data while the symlink dangles.
+backend: native
+requires: [non_root]
+timeout_seconds: 30
+syllabus: [LAB02-04]
+requirements: [EXP-007, FS-003, FS-004]
+operations:
+  - id: original
+    op: ws_write
+    args: {path: original.txt, content: "linked data\n"}
+  - id: hard
+    op: ws_hardlink
+    args: {target: original.txt, path: hard.txt}
+  - id: soft
+    op: ws_symlink
+    args: {target: original.txt, path: soft.txt}
+  - id: soft_stat
+    op: ws_stat_entry
+    args: {path: soft.txt}
+  - id: soft_read
+    op: ws_read
+    args: {path: soft.txt, follow: true}
+  - id: remove_original
+    op: ws_remove_entry
+    args: {path: original.txt}
+  - id: hard_after
+    op: ws_read
+    args: {path: hard.txt}
+  - id: hard_stat_after
+    op: ws_stat_entry
+    args: {path: hard.txt}
+  - id: soft_after
+    op: ws_try_read
+    args: {path: soft.txt, follow: true}
+assertions:
+  - {id: hard_same_inode, ref: hard.same_inode, check: equals, expected: true}
+  - {id: hard_link_count_2, ref: hard.link_count, check: equals, expected: 2}
+  - {id: soft_is_symlink, ref: soft.is_symlink, check: equals, expected: true}
+  - {id: soft_own_inode, ref: soft.different_inode, check: equals, expected: true}
+  - {id: soft_type, ref: soft_stat.type, check: equals, expected: symlink}
+  - {id: soft_follows, ref: soft_read.content, check: equals, expected: "linked data\n"}
+  - {id: hard_survives, ref: hard_after.content, check: equals, expected: "linked data\n"}
+  - {id: link_count_back_to_1, ref: hard_stat_after.links, check: equals, expected: 1}
+  - {id: soft_dangles, ref: soft_after.readable, check: equals, expected: false}
+evidence:
+  capture_output: true

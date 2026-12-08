@@ -1,4 +1,4 @@
-"""Lab-container operations (class B: SEC-001/002, FS-006, FS-008, FS-009; EXP-011...014).
+"""Lab-container operations (class B: SEC-001...004, FS-006, FS-008, FS-009; EXP-011...014).
 
 Everything here runs inside *this run's* disposable lab container (``LabSession``): no network,
 rootless Docker, a fixed capability profile, memory/pids limits, no host mounts, removed and
@@ -6,7 +6,7 @@ verified gone during cleanup. Host accounts, groups and files are never touched.
 
 Argv is built in code from typed parameters (names match ``USER_RE``; paths are relative to
 ``/lab``). The one shell snippet (umask) is a constant; its inputs are passed as positional
-arguments, never interpolated.
+arguments, never interpolated. ``su`` runs a constant ``id`` command string.
 """
 
 from __future__ import annotations
@@ -89,6 +89,11 @@ class AclP(_P):
     path: RelPath
     user: AccountName
     perms: Perms
+
+
+class SuP(_P):
+    user: AccountName
+    as_user: AccountName | None = None  # who attempts the switch; None = root
 
 
 class UmaskP(_P):
@@ -390,6 +395,40 @@ def register(reg: OperationRegistry) -> None:
         script = 'umask "$1" && if [ "$3" = dir ]; then mkdir -- "$2"; else : > "$2"; fi && stat -c %a -- "$2"'
         out = _x(ctx, ["sh", "-c", script, "lf-umask", p.umask, _lab(p.path), p.kind], "umask create")
         return {"umask": p.umask.zfill(4), "path": p.path, "mode": out.strip().zfill(4)}
+
+    @reg.operation(
+        "ctr_remove",
+        description="Remove a /lab file or directory tree this experiment created (lab cleanup)",
+        params=PathP,
+        outputs={"path": str, "removed": bool},
+        **common,
+    )
+    def ctr_remove(ctx: OpContext, p: PathP) -> dict[str, Any]:
+        _x(ctx, ["rm", "-r", "--one-file-system", "--", _lab(p.path)], "rm")
+        res = ctx.lab().exec(["test", "-e", _lab(p.path)], timeout=min(10.0, ctx.remaining()))
+        return {"path": p.path, "removed": res.returncode != 0}
+
+    @reg.operation(
+        "ctr_su",
+        description="Switch user with `su` (as root: no password; as a lab user: refused without one)",
+        params=SuP,
+        outputs={"user": str, "as_user": str, "switched": bool, "effective_user": str, "uid": int},
+        **common,
+    )
+    def ctr_su(ctx: OpContext, p: SuP) -> dict[str, Any]:
+        # constant command string; the target account is a separate, validated argv entry
+        argv = ["su", "-s", "/bin/sh", "-c", "id -un; id -u", p.user]
+        res = ctx.lab().exec(argv, user=p.as_user, stdin=b"", timeout=min(15.0, ctx.remaining()))
+        ctx.exec_log.append(res)
+        lines = res.text().split()
+        switched = res.returncode == 0 and len(lines) == 2
+        return {
+            "user": p.user,
+            "as_user": p.as_user or "root",
+            "switched": switched,
+            "effective_user": lines[0] if switched else "",
+            "uid": int(lines[1]) if switched else -1,
+        }
 
 
 def _getfacl(ctx: OpContext, path: str) -> dict[str, Any]:

@@ -1,0 +1,52 @@
+# EXP-006 - File lifecycle operations (class A, owned workspace)
+schema_version: 1
+id: EXP-006
+name: File lifecycle operations
+description: >
+  Create, read, append to, copy, rename (move) and delete files and directories inside the run's
+  owned workspace. Shows that a copy is a new inode with the same content, that a rename within
+  one filesystem keeps the inode, and that removal is visible in the listing.
+backend: native
+requires: [non_root]
+timeout_seconds: 30
+syllabus: [U2-14, LAB02-03]
+requirements: [EXP-006, FS-001, FS-002]
+operations:
+  - id: mkdir
+    op: ws_mkdir
+    args: {path: docs}
+  - id: create
+    op: ws_write
+    args: {path: docs/notes.txt, lines: [first line, second line]}
+  - id: append
+    op: ws_append
+    args: {path: docs/notes.txt, lines: [third line]}
+  - id: read
+    op: ws_read
+    args: {path: docs/notes.txt}
+  - id: copy
+    op: ws_copy
+    args: {src: docs/notes.txt, dst: docs/copy.txt}
+  - id: rename
+    op: ws_move
+    args: {src: docs/copy.txt, dst: docs/renamed.txt}
+  - id: list_before
+    op: ws_list
+  - id: delete
+    op: ws_remove_entry
+    args: {path: docs/renamed.txt}
+  - id: list_after
+    op: ws_list
+assertions:
+  - {id: created_two_lines, ref: create.line_count, check: equals, expected: 2}
+  - {id: appended_content, ref: read.content, check: equals, expected: "first line\nsecond line\nthird line\n"}
+  - {id: copy_same_content, ref: copy.same_content, check: equals, expected: true}
+  - {id: copy_new_inode, ref: copy.same_inode, check: equals, expected: false}
+  - {id: rename_keeps_inode, ref: rename.inode_preserved, check: equals, expected: true}
+  - {id: rename_source_gone, ref: rename.src_exists, check: equals, expected: false}
+  - {id: renamed_listed, ref: list_before.entries, check: contains, expected: docs/renamed.txt}
+  - {id: deleted, ref: delete.removed, check: equals, expected: true}
+  - {id: gone_after_delete, ref: list_after.entries, check: not_contains, expected: docs/renamed.txt}
+  - {id: original_kept, ref: list_after.entries, check: contains, expected: docs/notes.txt}
+evidence:
+  capture_output: true

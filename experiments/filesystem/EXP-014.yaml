@@ -1,0 +1,52 @@
+# EXP-014 - Default permissions / umask (class B: lab container)
+schema_version: 1
+id: EXP-014
+name: Default permissions / umask
+description: >
+  New files start from mode 0666 and new directories from 0777; the process umask removes bits.
+  Create files and directories under umask 022, 027, 077 and 002 in the lab container and compare
+  the resulting modes with the expected values.
+backend: docker
+requires: [docker_rootless, docker_lab_image]
+timeout_seconds: 120
+syllabus: [LAB02-08]
+requirements: [EXP-014, FS-008]
+operations:
+  - id: mk_dir
+    op: ctr_create
+    args: {path: umask, kind: dir, mode: "0755"}
+  - id: f022
+    op: ctr_umask_create
+    args: {umask: "022", path: umask/f022}
+  - id: d022
+    op: ctr_umask_create
+    args: {umask: "022", path: umask/d022, kind: dir}
+  - id: f027
+    op: ctr_umask_create
+    args: {umask: "027", path: umask/f027}
+  - id: d027
+    op: ctr_umask_create
+    args: {umask: "027", path: umask/d027, kind: dir}
+  - id: f077
+    op: ctr_umask_create
+    args: {umask: "077", path: umask/f077}
+  - id: d077
+    op: ctr_umask_create
+    args: {umask: "077", path: umask/d077, kind: dir}
+  - id: f002
+    op: ctr_umask_create
+    args: {umask: "002", path: umask/f002}
+assertions:
+  - {id: file_022, ref: f022.mode, check: equals, expected: "0644"}
+  - {id: dir_022, ref: d022.mode, check: equals, expected: "0755"}
+  - {id: file_027, ref: f027.mode, check: equals, expected: "0640"}
+  - {id: dir_027, ref: d027.mode, check: equals, expected: "0750"}
+  - {id: file_077, ref: f077.mode, check: equals, expected: "0600"}
+  - {id: dir_077, ref: d077.mode, check: equals, expected: "0700"}
+  - {id: file_002, ref: f002.mode, check: equals, expected: "0664"}
+cleanup:
+  - id: remove_tree
+    op: ctr_remove
+    args: {path: umask}
+evidence:
+  capture_output: true

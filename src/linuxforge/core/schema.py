@@ -23,7 +23,7 @@ OpName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{2,47}$")]
 CapabilityName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31}$")]
 # Trace IDs from SYLLABUS_TRACEABILITY_MATRIX.csv and requirement IDs from REQUIREMENTS_MATRIX.csv
 TraceId = Annotated[str, StringConstraints(pattern=r"^(U[1-6]|LAB(0[1-9]|1[0-3])|CP|TW|LO)-\d{2}$")]
-RequirementId = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,5}-[A-Z]?\d{2,3}$")]
+RequirementId = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,5}-([A-Z]?\d{2,3}|[A-Z]{2,4})$")]  # also SCR-COV
 # step.output or step.output.key (one level into a mapping output such as a script's key=value results)
 OutputRef = Annotated[
     str,

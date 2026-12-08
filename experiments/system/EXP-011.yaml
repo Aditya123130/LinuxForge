@@ -1,0 +1,73 @@
+# EXP-011 - User and group lifecycle (class B: lab container only; host accounts are never touched)
+schema_version: 1
+id: EXP-011
+name: User and group lifecycle
+description: >
+  Inside this run's disposable rootless-Docker lab container: create groups, create users with home
+  directories and supplementary groups, set a random password (never recorded), modify a user,
+  switch identity with su (root needs no password; an ordinary user without the password is
+  refused), run the SCR-02/SCR-03 scripts, and delete a user with its home directory. The container
+  is removed during cleanup and its removal is verified.
+backend: docker
+requires: [docker_rootless, docker_lab_image]
+timeout_seconds: 180
+syllabus: [U2-17, U4-10, LAB02-06]
+requirements: [EXP-011, SEC-001, SEC-002, SEC-004, SCR-02, SCR-03]
+operations:
+  - id: group_staff
+    op: ctr_group_add
+    args: {group: lfstaff}
+  - id: alice
+    op: ctr_user_add
+    args: {user: lfalice, groups: [lfstaff], comment: Lab user Alice}
+  - id: bob
+    op: ctr_user_add
+    args: {user: lfbob, shell: /bin/sh}
+  - id: alice_password
+    op: ctr_user_password
+    args: {user: lfalice}
+  - id: bob_modified
+    op: ctr_user_mod
+    args: {user: lfbob, add_groups: [lfstaff], shell: /bin/bash}
+  - id: su_as_root
+    op: ctr_su
+    args: {user: lfalice}
+  - id: su_as_bob
+    op: ctr_su
+    args: {user: lfalice, as_user: lfbob}
+  - id: scr02_create
+    op: ctr_bash_lab_run
+    args: {script: user_create.sh, args: [lfcarol]}
+  - id: scr03_modify
+    op: ctr_bash_lab_run
+    args: {script: user_modify.sh, args: [lfcarol, lfdev, /bin/sh]}
+  - id: delete_bob
+    op: ctr_user_del
+    args: {user: lfbob}
+assertions:
+  - {id: group_gid, ref: group_staff.gid, check: int_range, min: 1000}
+  - {id: alice_exists, ref: alice.exists, check: equals, expected: true}
+  - {id: alice_home, ref: alice.home_exists, check: equals, expected: true}
+  - {id: alice_in_staff, ref: alice.groups, check: contains, expected: lfstaff}
+  - {id: alice_comment, ref: alice.comment, check: equals, expected: Lab user Alice}
+  - {id: alice_password_usable, ref: alice_password.password_status, check: equals, expected: P}
+  - {id: bob_shell_changed, ref: bob_modified.shell, check: equals, expected: /bin/bash}
+  - {id: bob_in_staff, ref: bob_modified.groups, check: contains, expected: lfstaff}
+  - {id: root_su_works, ref: su_as_root.effective_user, check: equals, expected: lfalice}
+  - {id: root_su_uid, ref: su_as_root.uid, check: equals, expected_ref: alice.uid}
+  - {id: user_su_refused, ref: su_as_bob.switched, check: equals, expected: false}
+  - {id: scr02_ok, ref: scr02_create.exit_code, check: equals, expected: 0}
+  - {id: scr02_password_set, ref: scr02_create.results.password_status, check: equals, expected: P}
+  - {id: scr03_groups, ref: scr03_modify.results.groups, check: equals, expected: "lfcarol,lfdev"}
+  - {id: scr03_shell, ref: scr03_modify.results.shell, check: equals, expected: /bin/sh}
+  - {id: bob_deleted, ref: delete_bob.exists, check: equals, expected: false}
+  - {id: bob_home_removed, ref: delete_bob.home_exists, check: equals, expected: false}
+cleanup:
+  - id: remove_alice
+    op: ctr_user_del
+    args: {user: lfalice}
+  - id: remove_carol
+    op: ctr_user_del
+    args: {user: lfcarol}
+evidence:
+  capture_output: true

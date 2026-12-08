@@ -1,0 +1,33 @@
+# EXP-003 - Open-source package inventory (class A: read-only package queries; nothing is installed)
+schema_version: 1
+id: EXP-003
+name: Open-source package inventory
+description: >
+  Query the distribution's package database read-only: count installed packages with dpkg-query,
+  read the installed versions of bash and coreutils, and confirm that apt's view (apt-cache policy)
+  agrees with dpkg. SCR-24 produces the same report from a Bash script. Installing and removing
+  packages is a privileged change and is never done on the host; it is limited to disposable
+  environments (documented limitation, U4-15).
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [U1-03, U2-01, U2-02, U4-15]
+requirements: [EXP-003, SYS-013, SYS-014, SCR-24]
+operations:
+  - id: inventory
+    op: package_inventory
+  - id: report
+    op: bash_lab_run
+    args: {script: package_report.sh, args: [bash, coreutils, lfnosuchpkg]}
+assertions:
+  - {id: manager_dpkg, ref: inventory.manager, check: equals, expected: dpkg/apt}
+  - {id: many_packages, ref: inventory.installed_count, check: int_range, min: 50}
+  - {id: bash_version, ref: inventory.bash_version, check: non_empty}
+  - {id: coreutils_version, ref: inventory.coreutils_version, check: non_empty}
+  - {id: apt_agrees, ref: inventory.dpkg_matches_apt, check: equals, expected: true}
+  - {id: script_ok, ref: report.exit_code, check: equals, expected: 0}
+  - {id: script_manager, ref: report.results.manager, check: equals, expected: dpkg}
+  - {id: script_bash_matches, ref: report.results.version_bash, check: equals, expected_ref: inventory.bash_version}
+  - {id: script_missing_pkg, ref: report.results.version_lfnosuchpkg, check: equals, expected: missing}
+evidence:
+  capture_output: true

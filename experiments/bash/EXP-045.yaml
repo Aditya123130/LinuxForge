@@ -1,0 +1,46 @@
+# EXP-045 - AWK processing (class A: SCR-09/10/11 in an owned workspace directory)
+schema_version: 1
+id: EXP-045
+name: AWK processing
+description: >
+  Count lines, words and characters of a file with AWK (SCR-09) and cross-check against the
+  known content, print the Fibonacci sequence with AWK (SCR-10, exact up to 78 terms) and print
+  star and number patterns (SCR-11).
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [LAB10-07, LAB10-08, LAB10-09]
+requirements: [EXP-045, SCR-09, SCR-10, SCR-11]
+operations:
+  - id: mk
+    op: ws_mkdir
+    args: {path: awk}
+  - id: text
+    op: ws_write
+    args: {path: awk/poem.txt, lines: [the quick brown fox, jumps over, "", the lazy dog]}
+  - id: count
+    op: bash_lab_run
+    args: {script: awk_count.sh, args: [poem.txt], workdir: awk}
+  - id: fib
+    op: bash_lab_run
+    args: {script: awk_fibonacci.sh, args: ["12"]}
+  - id: fib_max
+    op: bash_lab_run
+    args: {script: awk_fibonacci.sh, args: ["78"]}
+  - id: triangle
+    op: bash_lab_run
+    args: {script: awk_patterns.sh, args: [triangle, "4"]}
+  - id: pyramid
+    op: bash_lab_run
+    args: {script: awk_patterns.sh, args: [pyramid, "3"]}
+assertions:
+  - {id: lines, ref: count.results.lines, check: equals, expected: "4"}
+  - {id: words, ref: count.results.words, check: equals, expected: "9"}
+  - {id: chars, ref: count.results.chars, check: equals, expected: "45"}
+  - {id: fib_sequence, ref: fib.results.sequence, check: equals, expected: "0 1 1 2 3 5 8 13 21 34 55 89"}
+  - {id: fib_78_exact, ref: fib_max.results.last, check: equals, expected: "5527939700884757"}
+  - {id: triangle_rows, ref: triangle.lines, check: contains, expected: "****"}
+  - {id: triangle_stars, ref: triangle.results.stars, check: equals, expected: "10"}
+  - {id: pyramid_base, ref: pyramid.lines, check: contains, expected: "*****"}
+evidence:
+  capture_output: true

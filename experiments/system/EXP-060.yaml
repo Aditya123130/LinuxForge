@@ -1,0 +1,23 @@
+# EXP-060 - Evidence generation and verification (class A, owned workspace)
+schema_version: 1
+id: EXP-060
+name: Evidence generation and verification
+description: >
+  Write a small evidence bundle with SHA256SUMS into the owned workspace, verify it (intact), then
+  alter one file and verify again: the tampering is detected. The same verifier checks every real
+  run's bundle (linuxforge verify-evidence).
+backend: native
+requires: [non_root]
+timeout_seconds: 30
+syllabus: [TW-01]
+requirements: [EXP-060]
+operations:
+  - id: roundtrip
+    op: evidence_roundtrip
+assertions:
+  - {id: intact, ref: roundtrip.verified_intact, check: equals, expected: true}
+  - {id: tamper_detected, ref: roundtrip.tamper_detected, check: equals, expected: true}
+  - {id: problems_reported, ref: roundtrip.problems_after, check: int_range, min: 1}
+  - {id: files_written, ref: roundtrip.files, check: int_range, min: 2}
+evidence:
+  capture_output: true

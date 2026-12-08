@@ -1,0 +1,34 @@
+# EXP-059 - System health reporting (class A, read-only)
+schema_version: 1
+id: EXP-059
+name: System health reporting
+description: >
+  Produce a system health report: kernel, uptime, load, memory and root filesystem use (SCR-22),
+  logged-in users (who) and recent journal entries for this user. Host and user names appear in
+  the raw output only and are redacted in the evidence bundle.
+backend: native
+requires: [non_root, proc_fs]
+timeout_seconds: 60
+syllabus: [U4-11, U4-13, U4-20]
+requirements: [EXP-059, SYS-015, SCR-22, SCR-01]
+operations:
+  - id: report
+    op: bash_lab_run
+    args: {script: health_report.sh}
+  - id: users
+    op: logged_in_users
+  - id: journal
+    op: journal_recent
+    args: {scope: user}
+  - id: kernel
+    op: read_kernel_identity
+assertions:
+  - {id: report_ok, ref: report.exit_code, check: one_of, expected: [0, 1]}
+  - {id: kernel_matches, ref: report.results.kernel, check: equals, expected_ref: kernel.release}
+  - {id: status_reported, ref: report.results.status, check: one_of, expected: [ok, warn]}
+  - {id: who_ran, ref: users.who_ok, check: equals, expected: true}
+  - {id: sessions_nonneg, ref: users.sessions, check: int_range, min: 0}
+  - {id: journal_scope, ref: journal.scope, check: equals, expected: user}
+  - {id: journal_answered, ref: journal.accessible, check: type_is, type: bool}
+evidence:
+  capture_output: true

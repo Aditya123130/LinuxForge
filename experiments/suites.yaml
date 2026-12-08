@@ -5,3 +5,18 @@ suites:
   smoke:
     description: Fast native checks that LinuxForge itself works (identity, kernel, permissions)
     experiments: [EXP-001, EXP-002, EXP-009]
+  system:
+    description: Class A system inspection and owned-process experiments (native, read-only or run-owned)
+    experiments: [EXP-001, EXP-002, EXP-003, EXP-004, EXP-015, EXP-016, EXP-017, EXP-018, EXP-019, EXP-020, EXP-059, EXP-060]
+  filesystem:
+    description: Class A file experiments confined to the run's owned workspace
+    experiments: [EXP-005, EXP-006, EXP-007, EXP-008, EXP-009, EXP-010, EXP-058]
+  bash:
+    description: Class A Bash lab script experiments (packaged scripts, bounded executor)
+    experiments: [EXP-043, EXP-044, EXP-045, EXP-046, EXP-048]
+  lab:
+    description: Class B experiments in the disposable rootless-Docker lab container (needs the lab image)
+    experiments: [EXP-011, EXP-012, EXP-013, EXP-014, EXP-047]
+  day2:
+    description: Every Day 2 experiment in scope (class A natively, class B in the lab container)
+    experiments: [EXP-003, EXP-004, EXP-005, EXP-006, EXP-007, EXP-008, EXP-010, EXP-011, EXP-012, EXP-013, EXP-014, EXP-015, EXP-016, EXP-017, EXP-018, EXP-019, EXP-020, EXP-043, EXP-044, EXP-045, EXP-046, EXP-047, EXP-048, EXP-058, EXP-059, EXP-060]

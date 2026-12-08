@@ -1,0 +1,57 @@
+# EXP-046 - Scientific calculator (class A: SCR-12, course project CP-01)
+schema_version: 1
+id: EXP-046
+name: Scientific calculator
+description: >
+  The SCR-12 calculator (case statement dispatching to bc -l at scale 12, rounded to 6 decimals)
+  evaluates arithmetic, powers, square roots, trigonometry in degrees, logarithms, factorial and
+  modulo, and reports math errors (division by zero) and bad input distinctly.
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [CP-01, U4-06]
+requirements: [EXP-046, SCR-12]
+operations:
+  - id: add
+    op: bash_lab_run
+    args: {script: sci_calc.sh, args: [add, "2.5", "4"]}
+  - id: div
+    op: bash_lab_run
+    args: {script: sci_calc.sh, args: [div, "22", "7"]}
+  - id: pow
+    op: bash_lab_run
+    args: {script: sci_calc.sh, args: [pow, "2", "10"]}
+  - id: sqrt
+    op: bash_lab_run
+    args: {script: sci_calc.sh, args: [sqrt, "2"]}
+  - id: sin
+    op: bash_lab_run
+    args: {script: sci_calc.sh, args: [sin, "30"]}
+  - id: ln
+    op: bash_lab_run
+    args: {script: sci_calc.sh, args: [ln, "1"]}
+  - id: fact
+    op: bash_lab_run
+    args: {script: sci_calc.sh, args: [fact, "10"]}
+  - id: mod
+    op: bash_lab_run
+    args: {script: sci_calc.sh, args: [mod, "17", "5"]}
+  - id: div_zero
+    op: bash_lab_run
+    args: {script: sci_calc.sh, args: [div, "1", "0"]}
+  - id: bad_op
+    op: bash_lab_run
+    args: {script: sci_calc.sh, args: [explode, "1"]}
+assertions:
+  - {id: add_result, ref: add.results.result, check: equals, expected: "6.500000"}
+  - {id: div_result, ref: div.results.result, check: equals, expected: "3.142857"}
+  - {id: pow_result, ref: pow.results.result, check: equals, expected: "1024.000000"}
+  - {id: sqrt_result, ref: sqrt.results.result, check: equals, expected: "1.414214"}
+  - {id: sin_result, ref: sin.results.result, check: equals, expected: "0.500000"}
+  - {id: ln_result, ref: ln.results.result, check: equals, expected: "0.000000"}
+  - {id: fact_result, ref: fact.results.result, check: equals, expected: "3628800"}
+  - {id: mod_result, ref: mod.results.result, check: equals, expected: "2"}
+  - {id: div_zero_math_error, ref: div_zero.exit_code, check: equals, expected: 1}
+  - {id: bad_op_usage, ref: bad_op.exit_code, check: equals, expected: 2}
+evidence:
+  capture_output: true

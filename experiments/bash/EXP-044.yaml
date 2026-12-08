@@ -1,0 +1,36 @@
+# EXP-044 - Bash arguments and variables (class A)
+schema_version: 1
+id: EXP-044
+name: Bash arguments and variables
+description: >
+  Positional parameters ($0, $1, $#), shell variables, parameter expansion (${var^^}, ${#var},
+  ${var:-default}) and exit status ($?) in a packaged script; argument validation turns a wrong
+  argument count into a usage error (exit 2). SCR-01 counts logged-in sessions with command
+  substitution and pipes.
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [U4-07, U4-17, U4-18, U4-13, LAB02-01]
+requirements: [EXP-044, SCR-COV, SCR-01]
+operations:
+  - id: args
+    op: bash_lab_run
+    args: {script: bash_constructs.sh, args: [Ada, "4"]}
+  - id: missing_args
+    op: bash_lab_run
+    args: {script: bash_constructs.sh}
+  - id: users
+    op: bash_lab_run
+    args: {script: logged_in_users.sh}
+assertions:
+  - {id: argc_two, ref: args.results.argc, check: equals, expected: "2"}
+  - {id: dollar_zero, ref: args.results.script, check: equals, expected: bash_constructs.sh}
+  - {id: uppercase, ref: args.results.name_upper, check: equals, expected: ADA}
+  - {id: length, ref: args.results.name_length, check: equals, expected: "3"}
+  - {id: default_value, ref: args.results.default_value, check: equals, expected: fallback}
+  - {id: last_status, ref: args.results.last_status, check: equals, expected: "0"}
+  - {id: usage_error, ref: missing_args.exit_code, check: equals, expected: 2}
+  - {id: users_ok, ref: users.exit_code, check: equals, expected: 0}
+  - {id: sessions_counted, ref: users.results.sessions, check: non_empty}
+evidence:
+  capture_output: true

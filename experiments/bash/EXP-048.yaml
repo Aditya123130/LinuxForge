@@ -1,0 +1,55 @@
+# EXP-048 - Backup and restore (class A fallback of the planned class B: owned workspace only)
+schema_version: 1
+id: EXP-048
+name: Backup and restore
+description: >
+  SCR-20 archives a directory into a gzip tar file with a SHA-256 sidecar; SCR-21 verifies the
+  checksum before restoring into a new directory and refuses unsafe archives. The restored file is
+  compared byte-for-byte (SHA-256) with the original; then the archive is corrupted and the restore
+  is shown to be refused with nothing extracted. Runs natively in the owned workspace (plan
+  fallback A; no host paths).
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [LAB02-03]
+requirements: [EXP-048, FS-021, SCR-20, SCR-21]
+operations:
+  - id: mk_lab
+    op: ws_mkdir
+    args: {path: lab}
+  - id: mk_data
+    op: ws_mkdir
+    args: {path: lab/data}
+  - id: file
+    op: ws_write
+    args: {path: lab/data/records.txt, lines: [alpha, beta, gamma]}
+  - id: backup
+    op: bash_lab_run
+    args: {script: backup.sh, args: [data, backup.tar.gz], workdir: lab}
+  - id: restore
+    op: bash_lab_run
+    args: {script: restore.sh, args: [backup.tar.gz, restored], workdir: lab}
+  - id: original_sum
+    op: ws_sha256
+    args: {path: lab/data/records.txt}
+  - id: restored_sum
+    op: ws_sha256
+    args: {path: lab/restored/data/records.txt}
+  - id: corrupt
+    op: ws_append
+    args: {path: lab/backup.tar.gz, content: "corruption"}
+  - id: restore_corrupt
+    op: bash_lab_run
+    args: {script: restore.sh, args: [backup.tar.gz, restored2], workdir: lab}
+  - id: list
+    op: ws_list
+assertions:
+  - {id: backup_ok, ref: backup.exit_code, check: equals, expected: 0}
+  - {id: backup_members, ref: backup.results.members, check: equals, expected: "2"}
+  - {id: restore_verified, ref: restore.results.verified, check: equals, expected: "yes"}
+  - {id: identical_content, ref: restored_sum.sha256, check: equals, expected_ref: original_sum.sha256}
+  - {id: corrupt_refused, ref: restore_corrupt.exit_code, check: equals, expected: 1}
+  - {id: corrupt_not_verified, ref: restore_corrupt.results.verified, check: equals, expected: "no"}
+  - {id: nothing_extracted, ref: list.entries, check: not_contains, expected: lab/restored2}
+evidence:
+  capture_output: true

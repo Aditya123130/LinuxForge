@@ -34,7 +34,9 @@ def test_list_json() -> None:
     assert r.exit_code == 0 and len(rows) == 60
     states = {row["id"]: row["state"] for row in rows}
     assert states["EXP-001"] == states["EXP-002"] == states["EXP-009"] == "implemented"
-    assert states["EXP-060"] == "planned"
+    assert states["EXP-060"] == states["EXP-047"] == "implemented"
+    assert sum(v == "implemented" for v in states.values()) == 29
+    assert states["EXP-030"] == states["EXP-021"] == "planned"  # Day 3 lab; storage waits for authorization
 
 
 def test_inspect_json() -> None:
@@ -47,7 +49,7 @@ def test_inspect_json() -> None:
 
 
 @pytest.mark.parametrize(
-    "cmd", [["inspect", "EXP-003"], ["inspect", "EXP-999"], ["run", "EXP-003"], ["inspect", "../../etc/passwd"]]
+    "cmd", [["inspect", "EXP-030"], ["inspect", "EXP-999"], ["run", "EXP-030"], ["inspect", "../../etc/passwd"]]
 )
 def test_unknown_experiments_exit_2(cmd: list[str]) -> None:
     r = runner.invoke(app, cmd)
@@ -118,7 +120,7 @@ def test_doctor_json_no_docker() -> None:
 @pytest.mark.parametrize(
     ("cmd", "expected"),
     [
-        (["list"], "3 implemented"),
+        (["list"], "29 implemented"),
         (["inspect", "EXP-001"], "read_os_release"),
         (["run", "EXP-002", "--dry-run"], "would run operation uname"),
         (["doctor", "--no-docker"], "never runs an experiment"),

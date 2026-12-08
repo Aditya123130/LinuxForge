@@ -32,7 +32,7 @@ WORKSPACE = {
 LAB = {
     "ctr_group_add", "ctr_group_del", "ctr_user_add", "ctr_user_password", "ctr_user_info", "ctr_user_mod",
     "ctr_user_lock", "ctr_user_del", "ctr_create", "ctr_chown", "ctr_stat", "ctr_access", "ctr_setfacl",
-    "ctr_getfacl", "ctr_removeacl", "ctr_umask_create", "ctr_bash_lab_run",
+    "ctr_getfacl", "ctr_removeacl", "ctr_umask_create", "ctr_bash_lab_run", "ctr_remove", "ctr_su",
 }  # fmt: skip
 # Parameter names that would let YAML smuggle in commands, host paths, PIDs or raw options.
 FORBIDDEN_PARAMS = {"pid", "command", "cmd", "argv", "shell_command", "script_text", "host_path", "options", "env"}

@@ -1,0 +1,33 @@
+# EXP-047 - Cron scheduling (class B: busybox crond in the lab container; host crontab untouched)
+schema_version: 1
+id: EXP-047
+name: Cron scheduling
+description: >
+  SCR-23 installs a per-minute crontab entry for a lab user inside the disposable lab container,
+  starts crond, waits (at most 130 s) until the job has written at least one timestamp, then
+  removes the crontab and stops crond. The host's crontab and cron service are never used.
+backend: docker
+requires: [docker_rootless, docker_lab_image]
+timeout_seconds: 240
+syllabus: [U4-21, LAB03-06]
+requirements: [EXP-047, SCR-23]
+operations:
+  - id: cron
+    op: ctr_bash_lab_run
+    args: {script: cron_demo.sh, args: ["125"], timeout: 150}
+    timeout_seconds: 170
+assertions:
+  - {id: script_ok, ref: cron.exit_code, check: equals, expected: 0}
+  - {id: job_ran, ref: cron.results.runs, check: one_of, expected: ["1", "2", "3"]}
+  - {id: entry_installed, ref: cron.stdout, check: contains, expected: "installed: * * * * *"}
+  - {id: crontab_removed, ref: cron.results.crontab_removed, check: equals, expected: "yes"}
+  - {id: crond_stopped, ref: cron.results.crond_stopped, check: equals, expected: "yes"}
+cleanup:
+  - id: remove_log
+    op: ctr_remove
+    args: {path: cron_ticks.log}
+  - id: remove_cron_user
+    op: ctr_user_del
+    args: {user: lfcron}
+evidence:
+  capture_output: true
