@@ -16,13 +16,18 @@ if ! sha256sum --check --status -- "${archive}.sha256"; then
     echo "error: checksum mismatch, nothing restored" >&2
     exit 1
 fi
+# Types come from the verbose listing (first character only); names from the plain listing, one full
+# name per line (tar escapes newlines in names), so a name with spaces cannot hide a '..' component.
 while IFS= read -r line; do
     type=${line:0:1}
-    name=$(awk '{print $6}' <<<"$line")
-    case "$type" in -|d) ;; *) echo "error: unsafe member type '$type' ($name)" >&2; exit 1 ;; esac
-    case "$name" in /*|*..*) echo "error: unsafe member path $name" >&2; exit 1 ;; esac
+    case "$type" in -|d) ;; *) echo "error: unsafe member type '$type'" >&2; exit 1 ;; esac
 done < <(tar --list --verbose --gzip --file "$archive")
+while IFS= read -r name; do
+    case "$name" in
+        /*|*..*|*\\*) echo "error: unsafe member path $name" >&2; exit 1 ;;  # also escaped (non-printable) names
+    esac
+done < <(tar --list --gzip --file "$archive")
 mkdir -- "$dest"
 tar --extract --gzip --file "$archive" --directory "$dest" --no-same-owner --no-same-permissions
 echo "verified=yes"
-echo "restored=$(find "$dest" -mindepth 1 | wc -l)"
+echo "restored=$(find "./$dest" -mindepth 1 | wc -l)"  # ./: a DEST starting with - is never a find predicate

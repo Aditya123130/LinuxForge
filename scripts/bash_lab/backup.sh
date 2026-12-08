@@ -14,6 +14,9 @@ for p in "$src" "$archive"; do case "$p" in /*|*..*|"") usage ;; esac; done
 [[ ! -e "$archive" ]] || { echo "error: $archive already exists" >&2; exit 2; }
 tar --create --gzip --file "$archive" -- "$src"
 sha256sum -- "$archive" > "${archive}.sha256"
+members=$(tar --list --gzip --file "$archive" | wc -l)
+digest=$(cut -d' ' -f1 -- "${archive}.sha256")  # "--": an ARCHIVE starting with '-' is never an option
+[[ "$digest" =~ ^[0-9a-f]{64}$ ]] || { echo "error: could not record the archive checksum" >&2; exit 1; }
 echo "archive=${archive}"
-echo "members=$(tar --list --gzip --file "$archive" | wc -l)"
-echo "sha256=$(cut -d' ' -f1 "${archive}.sha256")"
+echo "members=${members}"
+echo "sha256=${digest}"

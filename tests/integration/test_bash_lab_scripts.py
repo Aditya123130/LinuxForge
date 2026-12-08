@@ -341,3 +341,57 @@ def test_scr17_service_health_reports_an_active_unit(tmp_path: Path) -> None:
         pytest.skip("no active dbus unit to observe on this host")
     r = kv(run("service_health.sh", "dbus", cwd=tmp_path))
     assert (r["active"], r["healthy"]) == ("active", "yes")
+
+
+# ---------------------------------------------------------------- hardening campaign (2026-12-08): awkward names
+def test_hrd_017_awk_count_reads_a_file_named_like_an_assignment(tmp_path: Path) -> None:
+    (tmp_path / "n=1").write_text("a b\nc\n")
+    res = run("awk_count.sh", "n=1", cwd=tmp_path)
+    assert res.returncode == 0 and kv(res) == {"lines": "2", "words": "3", "chars": "6"}
+
+
+def test_hrd_018_delete_lines_handles_leading_hyphen_and_spaces(tmp_path: Path) -> None:
+    (tmp_path / "-v.txt").write_text("keep\ndrop me\n")
+    (tmp_path / "my file.txt").write_text("drop\nkeep\n")
+    for name in ("-v.txt", "my file.txt"):
+        res = run("delete_lines.sh", "drop", name, cwd=tmp_path)
+        assert res.returncode == 0 and kv(res) == {"removed": "1", "remaining": "1"}, res.text("stderr")
+        assert (tmp_path / name).read_text() == "keep\n"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["-v.txt", "my file.txt"]  # no temp file left
+
+
+def test_hrd_019_backup_and_restore_with_hyphen_and_space_names(tmp_path: Path) -> None:
+    (tmp_path / "-src dir").mkdir()
+    (tmp_path / "-src dir" / "f.txt").write_text("hello\n")
+    res = run("backup.sh", "-src dir", "-a b.tar.gz", cwd=tmp_path)
+    out = kv(res)
+    assert res.returncode == 0 and len(out["sha256"]) == 64, res.text("stderr")
+    res = run("restore.sh", "-a b.tar.gz", "-dest", cwd=tmp_path)
+    assert res.returncode == 0 and kv(res) == {"verified": "yes", "restored": "2"}, res.text("stderr")
+    assert (tmp_path / "-dest" / "-src dir" / "f.txt").read_text() == "hello\n"
+
+
+def test_hrd_020_restore_refuses_a_dotdot_member_hidden_behind_a_space(tmp_path: Path) -> None:
+    import hashlib
+    import io
+    import tarfile
+
+    with tarfile.open(tmp_path / "evil.tar.gz", "w:gz") as tar:
+        for name, data in (("ok ../../escaped.txt", b"ESCAPED\n"), ("fine.txt", b"ok\n")):
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    digest = hashlib.sha256((tmp_path / "evil.tar.gz").read_bytes()).hexdigest()
+    (tmp_path / "evil.tar.gz.sha256").write_text(f"{digest}  evil.tar.gz\n")
+    res = run("restore.sh", "evil.tar.gz", "out", cwd=tmp_path)
+    assert res.returncode == 1 and "unsafe member path" in res.text("stderr")
+    assert not (tmp_path / "out").exists()  # refused before anything was extracted
+    assert not list(tmp_path.parent.rglob("escaped.txt"))
+
+
+def test_cleanup_handles_a_directory_named_like_a_find_predicate(tmp_path: Path) -> None:
+    (tmp_path / "-newer").mkdir()
+    (tmp_path / "-newer" / "a.log").write_text("x")
+    res = run("cleanup.sh", "-newer", "*.log", "--apply", cwd=tmp_path)
+    assert res.returncode == 0 and kv(res)["deleted"] == "1", res.text("stderr")
+    assert not (tmp_path / "-newer" / "a.log").exists()

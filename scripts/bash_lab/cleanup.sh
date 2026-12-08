@@ -18,7 +18,7 @@ while IFS= read -r -d '' f; do
     echo "candidate: ${f#./}"
     matched=$((matched + 1))
     if [[ "$apply" == yes ]]; then rm -f -- "$f"; deleted=$((deleted + 1)); fi
-done < <(find "$dir" -mindepth 1 -maxdepth 1 -type f -name "$pattern" -print0 | sort -z)
+done < <(find "./$dir" -mindepth 1 -maxdepth 1 -type f -name "$pattern" -print0 | sort -z)  # ./: never a predicate
 echo "matched=${matched}"
 echo "deleted=${deleted}"
 if [[ "$apply" == yes ]]; then echo "mode=apply"; else echo "mode=dry-run"; fi

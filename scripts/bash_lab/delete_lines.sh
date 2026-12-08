@@ -15,7 +15,7 @@ case "$file" in
 esac
 [[ -f "$file" && ! -L "$file" ]] || { echo "error: $file is not a regular file" >&2; exit 1; }
 before=$(wc -l < "$file")
-tmp=$(mktemp "${file}.XXXXXX")
+tmp=$(mktemp "./${file}.XXXXXX")  # ./ prefix: a FILE starting with '-' is never an option
 trap 'rm -f -- "$tmp"' EXIT
 # grep -v exits 1 when every line matched (no output): that is a valid result, not an error.
 grep -vF -- "$word" "$file" > "$tmp" || [[ $? -eq 1 ]]
