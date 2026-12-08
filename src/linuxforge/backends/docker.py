@@ -43,7 +43,7 @@ CAP_PROFILES: dict[str, tuple[str, ...]] = {
     "minimal": (),
     "sysadmin": ("CHOWN", "DAC_OVERRIDE", "FOWNER", "SETUID", "SETGID"),
 }
-_MEM_RE = re.compile(r"^[1-9]\d{0,4}m$")
+_MEM_RE = re.compile(r"^[1-9][0-9]{0,4}m$")
 
 
 def docker_env() -> dict[str, str]:

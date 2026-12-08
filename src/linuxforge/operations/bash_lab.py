@@ -93,6 +93,25 @@ OUTPUTS = {
 }
 
 
+# Natively a script runs as the invoking user, so a path argument could name any file that user can read
+# or write. Each script checks its own paths, but the boundary is enforced here too (HRD-016): no
+# absolute path and no ".." component, except the explicit read-only cases below.
+NATIVE_ABSOLUTE_ARGS: dict[str, frozenset[str]] = {"disk_monitor.sh": frozenset({"/"})}  # df of a mount point
+
+
+def check_native_args(script: str, args: list[str]) -> None:
+    allowed = NATIVE_ABSOLUTE_ARGS.get(script, frozenset())
+    for arg in args:
+        if arg in allowed:
+            continue
+        if arg.startswith("/") or arg == ".." or arg.startswith("../") or "/../" in arg or arg.endswith("/.."):
+            raise SafetyViolation(
+                f"argument {arg!r} to {script}: absolute paths and '..' are refused natively (workspace only)"
+            )
+        if arg.startswith("~"):
+            raise SafetyViolation(f"argument {arg!r} to {script}: home-relative paths are refused natively")
+
+
 def register(reg: OperationRegistry) -> None:
     @reg.operation(
         "bash_lab_run",
@@ -107,6 +126,7 @@ def register(reg: OperationRegistry) -> None:
     )
     def bash_lab_run(ctx: OpContext, p: RunP) -> dict[str, Any]:
         path = script_path(p.script)
+        check_native_args(p.script, list(p.args))
         # A script always runs inside an owned directory, never in LinuxForge's own working
         # directory: without ``workdir`` it gets a fresh run-owned scratch directory.
         ws = ctx.ensure_workspace()

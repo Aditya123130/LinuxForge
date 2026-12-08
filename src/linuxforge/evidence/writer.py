@@ -24,7 +24,7 @@ from linuxforge import EVIDENCE_SCHEMA_VERSION, __version__
 from linuxforge.core.errors import EvidenceError
 from linuxforge.safety.guards import reject_dangerous_target, validate_plain_name
 
-RUN_ID_RE = re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{8}$")
+RUN_ID_RE = re.compile(r"^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$")
 
 REQUIRED_FILES = (
     "manifest.json",

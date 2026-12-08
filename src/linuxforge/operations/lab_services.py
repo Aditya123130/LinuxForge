@@ -39,8 +39,8 @@ from linuxforge.lab.plan import LabPlan
 
 LabPath = Annotated[str, StringConstraints(pattern=r"^/[A-Za-z0-9._/-]{0,64}$")]
 QueryValue = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9 ._;'=*%-]{0,40}$")]
-ExpId = Annotated[str, StringConstraints(pattern=r"^EXP-\d{3}$")]
-DnsName = Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]{1,40}(\.[a-z0-9-]{1,40}){0,5}\.?$")]
+ExpId = Annotated[str, StringConstraints(pattern=r"^EXP-[0-9]{3}$")]
+DnsName = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{0,39}(\.[a-z0-9][a-z0-9-]{0,39}){0,5}\.?$")]
 LabHost = Literal["db", "dns", "web", "ssh", "client", "192.0.2.1"]  # 192.0.2.1: TEST-NET-1 egress probe
 SERVICE_NAMES = {
     "db": "db.lab.linuxforge.test",

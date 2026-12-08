@@ -17,13 +17,13 @@ from linuxforge import EXPERIMENT_SCHEMA_VERSIONS
 from linuxforge.core.errors import DefinitionError
 from linuxforge.core.registry import OperationRegistry, OperationSpec
 
-ExperimentId = Annotated[str, StringConstraints(pattern=r"^(EXP-\d{3}|FLT-\d{2})$")]  # FLT-NN: fault scenarios
+ExperimentId = Annotated[str, StringConstraints(pattern=r"^(EXP-[0-9]{3}|FLT-[0-9]{2})$")]  # FLT-NN: fault scenarios
 StepId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}$")]
 OpName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{2,47}$")]
 CapabilityName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31}$")]
 # Trace IDs from SYLLABUS_TRACEABILITY_MATRIX.csv and requirement IDs from REQUIREMENTS_MATRIX.csv
-TraceId = Annotated[str, StringConstraints(pattern=r"^(U[1-6]|LAB(0[1-9]|1[0-3])|CP|TW|LO)-\d{2}$")]
-RequirementId = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,5}-([A-Z]?\d{2,3}|[A-Z]{2,4})$")]  # also SCR-COV
+TraceId = Annotated[str, StringConstraints(pattern=r"^(U[1-6]|LAB(0[1-9]|1[0-3])|CP|TW|LO)-[0-9]{2}$")]
+RequirementId = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,5}-([A-Z]?[0-9]{2,3}|[A-Z]{2,4})$")]  # also SCR-COV
 # step.output or step.output.key (one level into a mapping output such as a script's key=value results)
 OutputRef = Annotated[
     str,

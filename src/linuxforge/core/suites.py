@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 SUITES_FILE = "suites.yaml"
 SUITE_NAME_RE = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
 SuiteName = Annotated[str, StringConstraints(pattern=SUITE_NAME_RE.pattern)]
-ExpId = Annotated[str, StringConstraints(pattern=r"^(EXP-\d{3}|FLT-\d{2})$")]  # FLT: Day 4 fault scenarios
+ExpId = Annotated[str, StringConstraints(pattern=r"^(EXP-[0-9]{3}|FLT-[0-9]{2})$")]  # FLT: Day 4 fault scenarios
 
 
 class SuiteDef(BaseModel):
