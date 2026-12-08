@@ -8,7 +8,7 @@ Status: **DOCUMENTED** (case study, not executed; LinuxForge uses no cloud accou
   - **PaaS:** managed runtimes and databases;
   - **SaaS:** complete applications;
   - **FaaS / serverless:** see ADV-12.
-- **Shared responsibility.** The provider secures the physical facilities, the hypervisor and the managed services. The customer secures the guest OS, its configuration, identities, data and network rules. Every Linux hardening topic in LinuxForge (permissions, SSH keys, SELinux, firewalld) is a *customer* responsibility on IaaS.
+- **Shared responsibility.** The provider secures the physical facilities, the hypervisor and the managed services. The customer secures the guest OS, its configuration, identities, data and network rules. Every Linux hardening topic in the syllabus (permissions, SSH keys, SELinux, firewalld) is a *customer* responsibility on IaaS. LinuxForge verifies the first two on this host; SELinux and firewalld belong to the disposable VM (class C) and are not verified here.
 - **Geography:** **regions** (independent geographic areas) contain **availability zones** (isolated data centres with independent power and network). High availability means spreading instances across zones.
 - **Identity first.** Every API call is authenticated and authorised against an identity and access management (IAM) system. Least privilege applies to machine identities as much as to people.
 
@@ -67,7 +67,7 @@ The same skills apply on every provider, inside the guest:
 - SSH key-only login (EXP-033);
 - web and DB services over TLS (EXP-034/035).
 
-What changes is the layer above the guest: IAM, provider firewalls and managed services. LinuxForge does not touch any cloud. Its default lab binds only to 127.0.0.1, so nothing in this project is reachable from a network, which is the local analogue of "no public IP, no open security group".
+What changes is the layer above the guest: IAM, provider firewalls and managed services. LinuxForge does not touch any cloud. Its default lab publishes ports on 127.0.0.1 only, so nothing in this project is reachable from another machine, which is the local analogue of "no public IP, no open security group".
 
 ## 7. Review questions
 1. Under the shared-responsibility model, who patches the kernel of an IaaS VM, and who patches the kernel under a FaaS function?

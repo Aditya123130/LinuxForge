@@ -29,7 +29,7 @@ Every step uses Linux mechanisms that LinuxForge covers or explains:
 
 - KVM/QEMU (Rocky VM qualification);
 - network namespaces and bridges (class C; VM only in LinuxForge);
-- iptables or nftables security groups (compare with firewalld, EXP-025-style VM work);
+- iptables or nftables security groups (compare with firewalld, EXP-051/052: class C VM work, NOT_STARTED);
 - LVM-backed volumes (storage experiments that need owner authorization).
 
 ## 4. Deployment and operations

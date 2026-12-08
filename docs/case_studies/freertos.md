@@ -50,7 +50,7 @@ FreeRTOS lets the application choose a heap implementation, or avoid the heap en
 | Latency guarantee | Deterministic, bounded by design | Best effort; PREEMPT_RT patches/config narrow the bounds |
 | Isolation | None or MPU | Full virtual memory, users, namespaces |
 | Priorities | Strict fixed priority | CFS/EEVDF fairness + SCHED_FIFO/RR real-time classes |
-| Memory | Static or simple heaps | Demand paging, overcommit, OOM killer (seen in the LinuxForge memory-limit enforcement test) |
+| Memory | Static or simple heaps | Demand paging, overcommit, OOM killer (seen in the LinuxForge memory-limit enforcement test, EXP-054) |
 | IPC | Queues, notifications | Pipes, sockets, message queues, shared memory, signals |
 
 A common architecture combines both: a Linux application processor (UI, networking, storage) with a FreeRTOS microcontroller for hard real-time control. They communicate over UART, SPI or RPMsg on heterogeneous SoCs.

@@ -75,7 +75,7 @@ spec:
 |---|---|
 | Deployment reconciliation | Recovery engine: detect, recover, verify (FLT-*) |
 | Readiness probe | Health checks on the probe operation (REC-002/009) |
-| `resources.limits` | `--memory`, `--pids-limit`, `--cpus` on lab containers (enforcement tested) |
+| `resources.limits` | `--memory`, `--pids-limit`, `--cpus` on Docker-backend experiment containers (EXP-054 tests memory and pids enforcement; the CPU quota is checked as configured, not measured as enforced) |
 | `securityContext` | `cap_drop: ALL`, no-new-privileges, read-only rootfs |
 | `ClusterIP` Service | Internal backend network; ports published only on 127.0.0.1 |
 

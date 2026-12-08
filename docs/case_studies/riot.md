@@ -45,7 +45,7 @@ It supports a large range of 8-, 16- and 32-bit boards, among them ARM Cortex-M,
 | Networking in-tree | IPv6/6LoWPAN/RPL/CoAP | IPv6/6LoWPAN/RPL/CoAP | Add-on (FreeRTOS+TCP, lwIP) | Full |
 | API style | POSIX-like subset | Contiki-specific | FreeRTOS API | POSIX |
 
-LinuxForge experiment EXP-018 (nice/renice of an owned process) shows how Linux schedules for fairness. RIOT is the opposite: strict priority, where a busy high-priority thread starves lower ones. That makes priority assignment a design-time responsibility.
+LinuxForge experiment EXP-016 (process priority: nice/renice of an owned process) shows how Linux schedules for fairness. RIOT is the opposite: strict priority, where a busy high-priority thread starves lower ones. That makes priority assignment a design-time responsibility.
 
 ## 6. Review questions
 1. Why does RIOT not time-slice threads of equal priority by default, and what must application code do as a result?
