@@ -1,0 +1,108 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "linuxforge"
+dynamic = ["version"]
+description = "Reproducible Linux experimentation, controlled fault injection, recovery benchmarking and automated validation (ETL403 educational tool)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "LinuxForge contributors" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Education",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Education",
+    "Topic :: System :: Systems Administration",
+]
+# Lower bounds = versions validated in Phase 0 (docs/phase0/python_dependency_validation.txt).
+dependencies = [
+    "typer>=0.29",
+    "rich>=15",
+    "pydantic>=2.14,<3",
+    "PyYAML>=6.0.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "pytest-timeout>=2.4",
+    "ruff>=0.17",
+    "mypy>=2.4",
+    "types-PyYAML",
+    "build>=1.6",
+    "shellcheck-py>=0.11",
+]
+
+[project.scripts]
+linuxforge = "linuxforge.cli:main"
+
+[tool.hatch.version]
+path = "src/linuxforge/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/linuxforge"]
+
+# Canonical experiment definitions live in ./experiments (master plan layout);
+# the wheel carries them as package data.
+[tool.hatch.build.targets.wheel.force-include]
+"experiments" = "linuxforge/_catalog"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/linuxforge",
+    "experiments",
+    "tests",
+    "README.md",
+    "LICENSE",
+    "Makefile",
+    "requirements.lock",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+timeout = 60
+markers = [
+    "unit: pure logic, no external capabilities",
+    "integration: executes real host commands or files (read-only)",
+    "docker: needs the rootless Docker daemon (skipped with reason if unavailable)",
+    "vm: needs the Rocky VM (never run in CI)",
+    "security: safety and negative tests",
+    "cli: command-line interface and packaging",
+    "regression: reproduces a fixed defect",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "RUF", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S108", "S603", "S607"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src/linuxforge"]
+
+[[tool.mypy.overrides]]
+module = ["yaml.*"]
+ignore_missing_imports = false
+
+[tool.coverage.run]
+source = ["linuxforge"]
+branch = true
