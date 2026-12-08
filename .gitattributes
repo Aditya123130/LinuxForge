@@ -1,3 +1,4 @@
 # Phase 0 probe outputs are verbatim command output (e.g. lsblk/ip pad columns with
-# trailing spaces). They are preserved evidence and must not be reformatted.
+# trailing spaces; Rich tables pad lines). They are preserved evidence and must not be reformatted.
 docs/phase0/*.txt -whitespace
+docs/day1/*.txt -whitespace

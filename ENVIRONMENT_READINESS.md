@@ -165,3 +165,19 @@ WantedBy=multi-user.target
 Install: `sudo systemctl daemon-reload && sudo systemctl enable --now linuxforge-kvm-group.service`.
 Rollback: `sudo systemctl disable --now linuxforge-kvm-group.service && sudo rm /etc/systemd/system/linuxforge-kvm-group.service && sudo systemctl daemon-reload`.
 First, recommended: after the next natural WSL restart run `stat -c '%G' /dev/kvm` to confirm the fault recurs; if it does not, no persistent change is needed. No udev rule change is proposed.
+
+## 11. Day 1 qualification update — 2026-12-08 (evening)
+Sections above are kept as written; where they conflict, this section is current.
+
+| Class | Readiness after Day 1 | Evidence |
+|---|---|---|
+| A Native safe | **VERIFIED**: EXP-001, EXP-002 (read-only) and EXP-009 (owned workspace) PASS with verified evidence from a clean wheel install | `docs/day1/clean_install_demo_2026-12-08_r3.txt` |
+| B Docker-isolated (rootless) | **READY, backend foundation verified**: rootless context enforced (endpoint must be `unix:///run/user/<uid>/docker.sock`, daemon must report `name=rootless`); labelled hardened containers; enforcement *observed* for memory (OOM kill, exit 137), pids (fork refused at `pids.max`=8), CPU (`cpu.max` 25000/100000, throttled, <1 s CPU in a 2 s busy loop), `--network none` (loopback only) and read-only rootfs. No Docker experiment yet (Day 2+). Block-I/O limits and cpuset unsupported (R-24) | `tests/docker/test_docker_enforcement.py`, `tests/docker/test_docker_smoke.py` (8 passed) |
+| C Disposable VM | **READY**: Rocky Linux 9.9 guest boots under KVM (2 vCPU, 3 GiB), SSH via 127.0.0.1:2222 with a per-instance key, SELinux enforcing (targeted), firewalld active, three blank 1 GiB data disks (serials LFDATA1-3), lvm2/mdadm/cryptsetup/parted/xfsprogs present, clean poweroff. No storage operation performed | `docs/day1/rocky_vm_qualification_2026-12-08.txt`, `scripts/vm_rocky_qualify.sh` |
+| D Guided / E Case study | READY (unchanged) | — |
+
+VM instance state: `~/.local/share/linuxforge/vm/rocky9-lab/` is kept (powered off) for Day 2+ reuse; it can be
+rebuilt with `scripts/vm_rocky_qualify.sh destroy && ... all`. The base image stays read-only and unmodified.
+
+Still unverified: persistence of `/dev/kvm` group `kvm` and of the rootless Docker user service across a WSL
+restart (R-03, R-25; not tested because other sessions may be running); hosted CI (not run, push not approved).

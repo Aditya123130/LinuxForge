@@ -1,0 +1,234 @@
+LinuxForge G1 verification - DAY_01_EXECUTION_PLAN.md script, run verbatim (2026-12-08T12:26:41Z)
+commit under test: 22c0e15192d0211ba245ffcca586813b01057b25 (branch day1/core; working tree: tracker/matrix docs modified, code clean)
+throwaway venv: <scratch>/lf-g1
+
+$ python3 -m venv <scratch>/lf-g1 && <scratch>/lf-g1/bin/pip install -e .
+[exit 0]
+
+$ <scratch>/lf-g1/bin/linuxforge --version
+linuxforge 1.0.0.dev1
+[exit 0]
+
+$ <scratch>/lf-g1/bin/linuxforge --help
+                                                                                
+ Usage: linuxforge [OPTIONS] COMMAND [ARGS]...                                  
+                                                                                
+ LinuxForge 1.0 - educational Linux experimentation, fault-injection,           
+ recovery-benchmarking and validation tool (ETL403 Skill Lab Linux).            
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version        <bool>  Show the version and exit.                          │
+│ --help           <bool>  Show this message and exit.                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ doctor           Read-only capability discovery. Never installs, changes     │
+│                  settings or escalates privileges.                           │
+│ list             List the fixed experiment plan with each experiment's       │
+│                  honest implementation state.                                │
+│ inspect          Validate and describe an experiment without executing       │
+│                  anything.                                                   │
+│ run              Run one experiment through the full lifecycle and write an  │
+│                  evidence bundle.                                            │
+│ verify-evidence  Verify an evidence bundle's integrity (read-only; never     │
+│                  modifies the bundle).                                       │
+│ cleanup          Remove leftovers that LinuxForge owns (marked workspaces,   │
+│                  labelled containers). Never prunes.                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[exit 0]
+
+$ <scratch>/lf-g1/bin/linuxforge list
+LinuxForge experiment catalogue
+┏━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━┓
+┃ id      ┃ title                                   ┃ class ┃ state       ┃
+┡━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━┩
+│ EXP-001 │ Linux distribution detection            │ A     │ implemented │
+│ EXP-002 │ Kernel and architecture inspection      │ A     │ implemented │
+│ EXP-003 │ Open-source package inventory           │ A     │ planned     │
+│ EXP-004 │ Environment variables                   │ A     │ planned     │
+│ EXP-005 │ Directory structure                     │ A     │ planned     │
+│ EXP-006 │ File lifecycle operations               │ A     │ planned     │
+│ EXP-007 │ Hard and symbolic links                 │ A     │ planned     │
+│ EXP-008 │ File search and filtering               │ A     │ planned     │
+│ EXP-009 │ File permissions                        │ A     │ implemented │
+│ EXP-010 │ File ownership                          │ A     │ planned     │
+│ EXP-011 │ User and group lifecycle                │ B     │ planned     │
+│ EXP-012 │ Account locking                         │ B     │ planned     │
+│ EXP-013 │ File ACLs                               │ B     │ planned     │
+│ EXP-014 │ Default permissions / umask             │ B     │ planned     │
+│ EXP-015 │ Process creation and termination        │ A     │ planned     │
+│ EXP-016 │ Process priority                        │ A     │ planned     │
+│ EXP-017 │ Foreground and background jobs          │ A     │ planned     │
+│ EXP-018 │ CPU and memory inspection               │ A     │ planned     │
+│ EXP-019 │ Device discovery                        │ A     │ planned     │
+│ EXP-020 │ Disk usage                              │ A     │ planned     │
+│ EXP-021 │ Virtual disk partitioning               │ C     │ planned     │
+│ EXP-022 │ Filesystem creation and mounting        │ C     │ planned     │
+│ EXP-023 │ Swap management                         │ C     │ planned     │
+│ EXP-024 │ LVM verification                        │ C     │ planned     │
+│ EXP-025 │ RAID verification                       │ C     │ planned     │
+│ EXP-026 │ LUKS encryption                         │ C     │ planned     │
+│ EXP-027 │ Network interfaces and IP configuration │ C     │ planned     │
+│ EXP-028 │ TCP/IP connectivity                     │ B     │ planned     │
+│ EXP-029 │ DNS resolution                          │ B     │ planned     │
+│ EXP-030 │ DHCP assignment                         │ C     │ planned     │
+│ EXP-031 │ Linux bridge                            │ C     │ planned     │
+│ EXP-032 │ Linux packet forwarding                 │ C     │ planned     │
+│ EXP-033 │ SSH connectivity                        │ B     │ planned     │
+│ EXP-034 │ Apache HTTP                             │ B     │ planned     │
+│ EXP-035 │ LAMP over HTTPS                         │ B     │ planned     │
+│ EXP-036 │ NFS sharing                             │ C     │ planned     │
+│ EXP-037 │ Samba sharing                           │ B     │ planned     │
+│ EXP-038 │ FTP transfer                            │ B     │ planned     │
+│ EXP-039 │ TFTP transfer                           │ B     │ planned     │
+│ EXP-040 │ Squid proxy                             │ B     │ planned     │
+│ EXP-041 │ Local SMTP                              │ B     │ planned     │
+│ EXP-042 │ TELNET comparison                       │ B     │ planned     │
+│ EXP-043 │ Bash control structures                 │ A     │ planned     │
+│ EXP-044 │ Bash arguments and variables            │ A     │ planned     │
+│ EXP-045 │ AWK processing                          │ A     │ planned     │
+│ EXP-046 │ Scientific calculator                   │ A     │ planned     │
+│ EXP-047 │ Cron scheduling                         │ B     │ planned     │
+│ EXP-048 │ Backup and restore                      │ B     │ planned     │
+│ EXP-049 │ SELinux contexts and Booleans           │ C     │ planned     │
+│ EXP-050 │ SELinux port policy                     │ C     │ planned     │
+│ EXP-051 │ Firewalld zones and services            │ C     │ planned     │
+│ EXP-052 │ Firewalld rich rules                    │ C     │ planned     │
+│ EXP-053 │ Docker deployment                       │ B     │ planned     │
+│ EXP-054 │ Docker resource limits                  │ B     │ planned     │
+│ EXP-055 │ Network namespace isolation             │ C     │ planned     │
+│ EXP-056 │ VM isolation                            │ C     │ planned     │
+│ EXP-057 │ Kubernetes deployment                   │ C     │ planned     │
+│ EXP-058 │ File integrity verification             │ A     │ planned     │
+│ EXP-059 │ System health reporting                 │ A     │ planned     │
+│ EXP-060 │ Evidence generation and verification    │ A     │ planned     │
+└─────────┴─────────────────────────────────────────┴───────┴─────────────┘
+3 implemented, 0 invalid, 57 planned. 'implemented' means a valid definition exists; it is not a claim that the experiment has been verified on this host.
+[exit 0]
+
+$ <scratch>/lf-g1/bin/linuxforge run EXP-001 --dry-run
+EXP-001 Linux distribution detection: SKIP
+run id: 20261208T122701Z-e0c1064f
+reason: dry run: definition validated and capabilities checked; nothing executed
+  would run operation osr -> read_os_release (read_only, 5s)
+[exit 0]
+
+$ <scratch>/lf-g1/bin/linuxforge run EXP-001
+EXP-001 Linux distribution detection: PASS
+run id: 20261208T122701Z-6c86a538
+reason: all mandatory assertions passed and cleanup was verified
+  pass source_known: value is an allowed option
+  pass id_non_empty: non-empty
+  pass name_non_empty: non-empty
+  pass pretty_name_non_empty: non-empty
+  pass has_fields: within range
+  pass id_declared: equal
+  pass well_formed: within range
+cleanup verified: True
+evidence: <home>/projects/LinuxForge/evidence/20261208T122701Z-6c86a538
+[exit 0]
+
+$ <scratch>/lf-g1/bin/linuxforge verify-evidence evidence/20261208T122701Z-6c86a538
+OK evidence/20261208T122701Z-6c86a538: 10 files match SHA256SUMS; run 20261208T122701Z-6c86a538 status PASS (integrity only, not authenticity)
+[exit 0]
+
+$ ls evidence/20261208T122701Z-6c86a538
+SHA256SUMS
+assertions.json
+cleanup.json
+environment.json
+experiment.yaml
+manifest.json
+metrics.csv
+recovery.json
+result.json
+stderr.log
+stdout.log
+
+$ <scratch>/lf-g1/bin/linuxforge doctor
+linuxforge doctor (1.0.0.dev1)
+┏━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ capability              ┃ kind       ┃ state       ┃ detail                  ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ linux                   │ supported  │ available   │ Linux                   │
+│ os_release              │ installed  │ available   │ Ubuntu 26.04.1 LTS      │
+│                         │            │             │ (ID=ubuntu)             │
+│ kernel                  │ supported  │ available   │ Linux                   │
+│                         │            │             │ 6.18.33.2-microsoft-sta │
+│                         │            │             │ ndard-WSL2              │
+│ architecture            │ supported  │ available   │ x86_64                  │
+│ python                  │ supported  │ available   │ CPython 3.14.4;         │
+│                         │            │             │ linuxforge 1.0.0.dev1   │
+│ non_root                │ configured │ available   │ uid 1000                │
+│ proc_fs                 │ accessible │ available   │ /proc                   │
+│ native_backend          │ accessible │ available   │ read-only inspection    │
+│                         │            │             │ and owned workspace     │
+│ uname_binary            │ installed  │ available   │ /usr/bin/uname          │
+│ cgroup_v2               │ supported  │ available   │ controllers: cpuset cpu │
+│                         │            │             │ io memory hugetlb pids  │
+│                         │            │             │ rdma                    │
+│ cgroup_delegation       │ configured │ available   │ user manager delegates: │
+│                         │            │             │ cpu memory pids         │
+│ docker_cli              │ installed  │ available   │ docker client present   │
+│ docker_rootless_context │ configured │ available   │ unix:///run/user/1000/d │
+│                         │            │             │ ocker.sock              │
+│ docker_daemon           │ accessible │ available   │ server 29.1.3           │
+│ docker_rootless         │ supported  │ available   │ security options:       │
+│                         │            │             │ name=seccomp,           │
+│                         │            │             │ name=rootless,          │
+│                         │            │             │ name=cgroupns           │
+│ docker_cgroup           │ supported  │ available   │ cgroup v2 / systemd     │
+│ docker_resource_limits  │ supported  │ available   │ daemon reports:         │
+│                         │            │             │ memory_limit, cpu_cfs,  │
+│                         │            │             │ pids_limit              │
+│                         │            │             │ (configuration support, │
+│                         │            │             │ not enforcement proof)  │
+│ docker_io_throttling    │ supported  │ unavailable │ WARNING: No cpuset      │
+│                         │            │             │ support; WARNING: No    │
+│                         │            │             │ io.weight support;      │
+│                         │            │             │ WARNING: No io.weight   │
+│                         │            │             │ (per device) support;   │
+│                         │            │             │ WARNING: No io.max      │
+│                         │            │             │ (rbps) support;         │
+│                         │            │             │ WARNING: No io.max      │
+│                         │            │             │ (wbps) support;         │
+│                         │            │             │ WARNING: No io.max      │
+│                         │            │             │ (riops) support;        │
+│                         │            │             │ WARNING: No io.max      │
+│                         │            │             │ (wiops) support         │
+│ docker_compose          │ installed  │ available   │ 2.40.3+ds1-0ubuntu1     │
+│ qemu                    │ installed  │ available   │ /usr/bin/qemu-system-x8 │
+│                         │            │             │ 6_64                    │
+│ kvm_device              │ installed  │ available   │ /dev/kvm group=kvm      │
+│                         │            │             │ mode=0o660              │
+│ kvm                     │ accessible │ available   │ opened /dev/kvm         │
+│                         │            │             │ read-write (no VM       │
+│                         │            │             │ started)                │
+│ selinux_enabled         │ configured │ unavailable │ kernel_support=yes,     │
+│                         │            │             │ lsm_active=unknown,     │
+│                         │            │             │ fs_directory=present-em │
+│                         │            │             │ pty, fs_mounted=no,     │
+│                         │            │             │ status=disabled,        │
+│                         │            │             │ mode=not-applicable     │
+│ previously_verified:EXP │ verified   │ available   │ PASS bundle             │
+│ -001                    │            │             │ 20261208T122701Z-6c86a5 │
+│                         │            │             │ 38; integrity           │
+│                         │            │             │ re-checked now          │
+│ previously_verified:EXP │ verified   │ available   │ PASS bundle             │
+│ -002                    │            │             │ 20261208T122618Z-5545ce │
+│                         │            │             │ 39; integrity           │
+│                         │            │             │ re-checked now          │
+│ previously_verified:EXP │ verified   │ available   │ PASS bundle             │
+│ -009                    │            │             │ 20261208T122619Z-937601 │
+│                         │            │             │ 0e; integrity           │
+│                         │            │             │ re-checked now          │
+└─────────────────────────┴────────────┴─────────────┴─────────────────────────┘
+Kinds: installed / accessible / supported / configured are probed now. 'verified' rows come only from local PASS evidence bundles whose integrity was re-checked; doctor itself never runs an experiment.
+[exit 0]
+
+$ .venv/bin/pytest -q
+........................................................................ [ 72%]
+........................................................................ [ 96%]
+...........                                                              [100%]
+299 passed in 16.94s
+[exit 0]

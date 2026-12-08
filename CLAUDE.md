@@ -19,7 +19,7 @@ Educational Linux experimentation, fault-injection, recovery-benchmarking and va
 - Claude Code: primary implementation agent; owns `src/`, `experiments/`, `scripts/`, `laboratories/`, `tests/`, docs.
 - Codex: independent architecture/code/security/regression/release review. Codex writes review reports (e.g. `reviews/`), not implementation files; fixes go back through Claude.
 - Never edit the same file concurrently. Before starting work, read `PROGRESS_TRACKER.md` and update it at every gate.
-- Current state: Phase 0 CLOSED (owner accepted CONDITIONAL GO on 2026-12-08). Day 1 authorized and in progress. Push/publication NOT approved.
+- Current state: Phase 0 CLOSED (2026-12-08). Day 1 implemented on branch `day1/core` (local commits only); engineering G1 PASS, awaiting owner acceptance and Codex review before the `--no-ff` merge to `main`. Day 2 NOT started. Push/publication NOT approved.
 - Docker: use the `rootless` context only (`unix:///run/user/1000/docker.sock`); never the rootful daemon, never the `docker` group. No io.max/cpuset support.
 - KVM: `/dev/kvm` currently `root:kvm` and usable; may revert to `sgx` after a WSL restart (do not fix it yourself; report). VM data lives in `~/.local/share/linuxforge/vm/`.
 
@@ -28,3 +28,5 @@ Educational Linux experimentation, fault-injection, recovery-benchmarking and va
 - Design: `ARCHITECTURE.md` (ADRs; PCR-04 rootless Docker APPROVED; PCR-01/02/03 pending review — do not adopt). Safety: `SAFETY_BOUNDARIES.md`.
 - Evidence of the environment: `docs/phase0/` (never overwrite historical probe outputs; write dated new files).
 - Version control: `CONTRIBUTING.md`. Reviewed local commits are authorized (A8); never push, tag or publish (A9).
+- Day 1 code: `src/linuxforge/` (package), `experiments/` (catalogue), `tests/` (`make check`), `scripts/day1_demo.sh`, `scripts/vm_rocky_qualify.sh`; report `DAY_01_FINAL_REPORT.md`; next plan `DAY_02_EXECUTION_PLAN.md`.
+- Rocky lab VM: `scripts/vm_rocky_qualify.sh {boot,check,shutdown}`; instance `~/.local/share/linuxforge/vm/rocky9-lab/` (kept powered off). Destructive storage operations need the safety gate + owner authorization.

@@ -107,7 +107,7 @@ move some to class A/B **only if approved**.
 | U2-06 | 2 | Linux file system | FS-011 | EXP-005;EXP-020 | IMPL | A | experiments/filesystem/EXP-005.yaml; experiments/system/EXP-020.yaml | NOT_STARTED |  |
 | U2-07 | 2 | Linux standard directories |  | EXP-005 | IMPL | A | experiments/filesystem/EXP-005.yaml | NOT_STARTED |  |
 | U2-08 | 2 | Linux directory structure (FHS) |  | EXP-005 | IMPL | A | experiments/filesystem/EXP-005.yaml | NOT_STARTED |  |
-| U2-09 | 2 | Basic Linux commands | SYS-001;SYS-002;SYS-012 | EXP-001;EXP-002;EXP-004 | IMPL | A | experiments/system/EXP-001.yaml; experiments/system/EXP-002.yaml; experiments/system/EXP-004.yaml | NOT_STARTED |  |
+| U2-09 | 2 | Basic Linux commands | SYS-001;SYS-002;SYS-012 | EXP-001;EXP-002;EXP-004 | IMPL | A | experiments/system/EXP-001.yaml; experiments/system/EXP-002.yaml; experiments/system/EXP-004.yaml | IN_PROGRESS | EXP-001, EXP-002 verified; EXP-004 pending |
 | U2-10 | 2 | Linux networking commands | NET-001;NET-002;NET-007 | EXP-028 | IMPL | B | experiments/network/EXP-028.yaml | NOT_STARTED |  |
 | U2-11 | 2 | Viewing files and the Nano editor |  |  | DEMO | D | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Interactive editor: guided demonstration |
 | U2-12 | 2 | Editing files in Vi |  |  | DEMO | D | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Interactive editor: guided demonstration |
@@ -156,10 +156,10 @@ move some to class A/B **only if approved**.
 | U4-08 | 2 | Temporary disabling of user accounts | SEC-003;SCR-04 | EXP-012 | IMPL | B | experiments/system/EXP-012.yaml; scripts/bash_lab/scr-04.sh | NOT_STARTED | Container only |
 | U4-09 | 2 | Creating and mounting file system | FS-013;FS-014 | EXP-022 | IMPL | C | experiments/filesystem/EXP-022.yaml | NOT_STARTED | VM only |
 | U4-10 | 2 | Becoming super user using su | SEC-004 | EXP-011 | IMPL | B | experiments/system/EXP-011.yaml | NOT_STARTED | Container only; host sudo never automated |
-| U4-11 | 2 | System information: username, host name | SYS-001;SYS-015 | EXP-001;EXP-059 | IMPL | A | experiments/system/EXP-001.yaml; experiments/system/EXP-059.yaml | NOT_STARTED |  |
+| U4-11 | 2 | System information: username, host name | SYS-001;SYS-015 | EXP-001;EXP-059 | IMPL | A | experiments/system/EXP-001.yaml; experiments/system/EXP-059.yaml | IN_PROGRESS | EXP-001 verified (distribution); user/host name via EXP-059 pending |
 | U4-12 | 2 | Disk partitions and sizes | FS-011;FS-012 | EXP-020;EXP-021 | IMPL | A | experiments/system/EXP-020.yaml; experiments/filesystem/EXP-021.yaml | NOT_STARTED | Inspection A; partitioning C |
 | U4-13 | 2 | Users (information) | SYS-015;SCR-01 | EXP-059 | IMPL | A | experiments/system/EXP-059.yaml; scripts/bash_lab/scr-01.sh | NOT_STARTED |  |
-| U4-14 | 2 | Kernel (information) | SYS-002 | EXP-002 | IMPL | A | experiments/system/EXP-002.yaml | NOT_STARTED |  |
+| U4-14 | 2 | Kernel (information) | SYS-002 | EXP-002 | IMPL | A | experiments/system/EXP-002.yaml | VERIFIED | EXP-002 PASS with verified evidence (Day 1) |
 | U4-15 | 2 | Installing and removing packages | SYS-014;SCR-24 | EXP-003 | IMPL | B | experiments/opensource/EXP-003.yaml; scripts/bash_lab/scr-24.sh | NOT_STARTED | Install/remove only in containers |
 | U4-16 | 2 | rpm command | SYS-013 |  | DEMO | C | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Rocky/Fedora container or VM |
 | U4-17 | 2 | System shell variables | SCR-COV | EXP-004;EXP-044 | IMPL | A | experiments/system/EXP-004.yaml; experiments/bash/EXP-044.yaml | NOT_STARTED |  |
@@ -243,7 +243,7 @@ move some to class A/B **only if approved**.
 | LAB02-04 | 4 | d. Working with links | FS-003;FS-004 | EXP-007 | IMPL | A | experiments/filesystem/EXP-007.yaml | NOT_STARTED |  |
 | LAB02-05 | 4 | e. Searching files | FS-005 | EXP-008 | IMPL | A | experiments/filesystem/EXP-008.yaml | NOT_STARTED |  |
 | LAB02-06 | 4 | f. Users, groups, permissions, software selection/installation, GRUB changes; create/modify/delete users and groups | SEC-001;SEC-002;SYS-014 | EXP-011 | IMPL | B | experiments/system/EXP-011.yaml | NOT_STARTED | GRUB part is guided (D); accounts container-only |
-| LAB02-07 | 4 | g. File permissions, attributes and ownership | FS-006;FS-007;FS-010 | EXP-009;EXP-010 | IMPL | A | experiments/filesystem/EXP-009.yaml; experiments/filesystem/EXP-010.yaml | NOT_STARTED |  |
+| LAB02-07 | 4 | g. File permissions, attributes and ownership | FS-006;FS-007;FS-010 | EXP-009;EXP-010 | IMPL | A | experiments/filesystem/EXP-009.yaml; experiments/filesystem/EXP-010.yaml | IN_PROGRESS | EXP-009 permissions verified; attributes/ownership (EXP-010) pending |
 | LAB02-08 | 4 | h. Default permissions with umask | FS-008 | EXP-014 | IMPL | B | experiments/filesystem/EXP-014.yaml | NOT_STARTED |  |
 | LAB02-09 | 4 | i. Access control lists | FS-009 | EXP-013 | IMPL | B | experiments/filesystem/EXP-013.yaml | NOT_STARTED |  |
 

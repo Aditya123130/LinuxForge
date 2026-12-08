@@ -1,0 +1,243 @@
+LinuxForge Day 1 clean-install demo - 2026-12-08T12:26:03Z
+wheel: linuxforge-1.0.0.dev1-py3-none-any.whl  sha256: 6a5b9659121b04cbe67bc25962fd9a2cd85e6393d25a2603aa85030b500438b1
+installed into a fresh venv: Python 3.14.4
+
+$ <tmp>/venv/bin/linuxforge --version
+linuxforge 1.0.0.dev1
+[exit 0]
+
+$ <tmp>/venv/bin/linuxforge doctor --no-docker
+linuxforge doctor (1.0.0.dev1)
+┏━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ capability        ┃ kind       ┃ state       ┃ detail                        ┃
+┡━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ linux             │ supported  │ available   │ Linux                         │
+│ os_release        │ installed  │ available   │ Ubuntu 26.04.1 LTS            │
+│                   │            │             │ (ID=ubuntu)                   │
+│ kernel            │ supported  │ available   │ Linux                         │
+│                   │            │             │ 6.18.33.2-microsoft-standard- │
+│                   │            │             │ WSL2                          │
+│ architecture      │ supported  │ available   │ x86_64                        │
+│ python            │ supported  │ available   │ CPython 3.14.4; linuxforge    │
+│                   │            │             │ 1.0.0.dev1                    │
+│ non_root          │ configured │ available   │ uid 1000                      │
+│ proc_fs           │ accessible │ available   │ /proc                         │
+│ native_backend    │ accessible │ available   │ read-only inspection and      │
+│                   │            │             │ owned workspace               │
+│ uname_binary      │ installed  │ available   │ /usr/bin/uname                │
+│ cgroup_v2         │ supported  │ available   │ controllers: cpuset cpu io    │
+│                   │            │             │ memory hugetlb pids rdma      │
+│ cgroup_delegation │ configured │ available   │ user manager delegates: cpu   │
+│                   │            │             │ memory pids                   │
+│ qemu              │ installed  │ available   │ /usr/bin/qemu-system-x86_64   │
+│ kvm_device        │ installed  │ available   │ /dev/kvm group=kvm mode=0o660 │
+│ kvm               │ accessible │ available   │ opened /dev/kvm read-write    │
+│                   │            │             │ (no VM started)               │
+│ selinux_enabled   │ configured │ unavailable │ kernel_support=yes,           │
+│                   │            │             │ lsm_active=unknown,           │
+│                   │            │             │ fs_directory=present-empty,   │
+│                   │            │             │ fs_mounted=no,                │
+│                   │            │             │ status=disabled,              │
+│                   │            │             │ mode=not-applicable           │
+└───────────────────┴────────────┴─────────────┴───────────────────────────────┘
+Kinds: installed / accessible / supported / configured are probed now. 'verified' rows come only from local PASS evidence bundles whose integrity was re-checked; doctor itself never runs an experiment.
+[exit 0]
+
+$ <tmp>/venv/bin/linuxforge list
+LinuxForge experiment catalogue
+┏━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━┓
+┃ id      ┃ title                                   ┃ class ┃ state       ┃
+┡━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━┩
+│ EXP-001 │ Linux distribution detection            │ A     │ implemented │
+│ EXP-002 │ Kernel and architecture inspection      │ A     │ implemented │
+│ EXP-003 │ Open-source package inventory           │ A     │ planned     │
+│ EXP-004 │ Environment variables                   │ A     │ planned     │
+│ EXP-005 │ Directory structure                     │ A     │ planned     │
+│ EXP-006 │ File lifecycle operations               │ A     │ planned     │
+│ EXP-007 │ Hard and symbolic links                 │ A     │ planned     │
+│ EXP-008 │ File search and filtering               │ A     │ planned     │
+│ EXP-009 │ File permissions                        │ A     │ implemented │
+│ EXP-010 │ File ownership                          │ A     │ planned     │
+│ EXP-011 │ User and group lifecycle                │ B     │ planned     │
+│ EXP-012 │ Account locking                         │ B     │ planned     │
+│ EXP-013 │ File ACLs                               │ B     │ planned     │
+│ EXP-014 │ Default permissions / umask             │ B     │ planned     │
+│ EXP-015 │ Process creation and termination        │ A     │ planned     │
+│ EXP-016 │ Process priority                        │ A     │ planned     │
+│ EXP-017 │ Foreground and background jobs          │ A     │ planned     │
+│ EXP-018 │ CPU and memory inspection               │ A     │ planned     │
+│ EXP-019 │ Device discovery                        │ A     │ planned     │
+│ EXP-020 │ Disk usage                              │ A     │ planned     │
+│ EXP-021 │ Virtual disk partitioning               │ C     │ planned     │
+│ EXP-022 │ Filesystem creation and mounting        │ C     │ planned     │
+│ EXP-023 │ Swap management                         │ C     │ planned     │
+│ EXP-024 │ LVM verification                        │ C     │ planned     │
+│ EXP-025 │ RAID verification                       │ C     │ planned     │
+│ EXP-026 │ LUKS encryption                         │ C     │ planned     │
+│ EXP-027 │ Network interfaces and IP configuration │ C     │ planned     │
+│ EXP-028 │ TCP/IP connectivity                     │ B     │ planned     │
+│ EXP-029 │ DNS resolution                          │ B     │ planned     │
+│ EXP-030 │ DHCP assignment                         │ C     │ planned     │
+│ EXP-031 │ Linux bridge                            │ C     │ planned     │
+│ EXP-032 │ Linux packet forwarding                 │ C     │ planned     │
+│ EXP-033 │ SSH connectivity                        │ B     │ planned     │
+│ EXP-034 │ Apache HTTP                             │ B     │ planned     │
+│ EXP-035 │ LAMP over HTTPS                         │ B     │ planned     │
+│ EXP-036 │ NFS sharing                             │ C     │ planned     │
+│ EXP-037 │ Samba sharing                           │ B     │ planned     │
+│ EXP-038 │ FTP transfer                            │ B     │ planned     │
+│ EXP-039 │ TFTP transfer                           │ B     │ planned     │
+│ EXP-040 │ Squid proxy                             │ B     │ planned     │
+│ EXP-041 │ Local SMTP                              │ B     │ planned     │
+│ EXP-042 │ TELNET comparison                       │ B     │ planned     │
+│ EXP-043 │ Bash control structures                 │ A     │ planned     │
+│ EXP-044 │ Bash arguments and variables            │ A     │ planned     │
+│ EXP-045 │ AWK processing                          │ A     │ planned     │
+│ EXP-046 │ Scientific calculator                   │ A     │ planned     │
+│ EXP-047 │ Cron scheduling                         │ B     │ planned     │
+│ EXP-048 │ Backup and restore                      │ B     │ planned     │
+│ EXP-049 │ SELinux contexts and Booleans           │ C     │ planned     │
+│ EXP-050 │ SELinux port policy                     │ C     │ planned     │
+│ EXP-051 │ Firewalld zones and services            │ C     │ planned     │
+│ EXP-052 │ Firewalld rich rules                    │ C     │ planned     │
+│ EXP-053 │ Docker deployment                       │ B     │ planned     │
+│ EXP-054 │ Docker resource limits                  │ B     │ planned     │
+│ EXP-055 │ Network namespace isolation             │ C     │ planned     │
+│ EXP-056 │ VM isolation                            │ C     │ planned     │
+│ EXP-057 │ Kubernetes deployment                   │ C     │ planned     │
+│ EXP-058 │ File integrity verification             │ A     │ planned     │
+│ EXP-059 │ System health reporting                 │ A     │ planned     │
+│ EXP-060 │ Evidence generation and verification    │ A     │ planned     │
+└─────────┴─────────────────────────────────────────┴───────┴─────────────┘
+3 implemented, 0 invalid, 57 planned. 'implemented' means a valid definition exists; it is not a claim that the experiment has been verified on this host.
+[exit 0]
+
+$ <tmp>/venv/bin/linuxforge inspect EXP-001
+EXP-001 Linux distribution detection  (backend=native, timeout=30s, valid)
+Identify the running Linux distribution from os-release(5). The file is parsed as data, never sourced or executed: quoting and escapes follow the os-release specification, /usr/lib/os-release is used when /etc/os-release is absent, malformed lines are counted and ignored, and a missing ID falls back to the documented default "linux".
+syllabus: U2-09, U4-11
+requirements: EXP-001, SYS-001
+capabilities: os_release
+  operation osr          read_os_release        read_only 5s
+  assert    source_known osr.source one_of ['/etc/os-release', '/usr/lib/os-release']
+  assert    id_non_empty osr.id non_empty 
+  assert    name_non_empty osr.name non_empty 
+  assert    pretty_name_non_empty osr.pretty_name non_empty 
+  assert    has_fields   osr.field_count int_range [1,None]
+  assert    id_declared  osr.id_defaulted equals False  (advisory)
+  assert    well_formed  osr.malformed_lines int_range [None,0]  (advisory)
+[exit 0]
+
+$ <tmp>/venv/bin/linuxforge run EXP-002 --dry-run
+EXP-002 Kernel and architecture inspection: SKIP
+run id: 20261208T122617Z-6151ecf0
+reason: dry run: definition validated and capabilities checked; nothing executed
+  would run operation kernel -> read_kernel_identity (read_only, 5s)
+  would run operation uname -> run_uname (read_only, 5s)
+[exit 0]
+
+$ <tmp>/venv/bin/linuxforge run EXP-001 --evidence-dir <home>/projects/LinuxForge/evidence
+EXP-001 Linux distribution detection: PASS
+run id: 20261208T122618Z-65158834
+reason: all mandatory assertions passed and cleanup was verified
+  pass source_known: value is an allowed option
+  pass id_non_empty: non-empty
+  pass name_non_empty: non-empty
+  pass pretty_name_non_empty: non-empty
+  pass has_fields: within range
+  pass id_declared: equal
+  pass well_formed: within range
+cleanup verified: True
+evidence: <home>/projects/LinuxForge/evidence/20261208T122618Z-65158834
+[exit 0]
+
+$ <tmp>/venv/bin/linuxforge run EXP-002 --evidence-dir <home>/projects/LinuxForge/evidence
+EXP-002 Kernel and architecture inspection: PASS
+run id: 20261208T122618Z-5545ce39
+reason: all mandatory assertions passed and cleanup was verified
+  pass sysname_linux: equal
+  pass release_non_empty: non-empty
+  pass machine_non_empty: non-empty
+  pass proc_release_matches: equal
+  pass proc_ostype_linux: equal
+  pass uname_exit_zero: equal
+  pass uname_sysname_matches: equal
+  pass uname_release_matches: equal
+  pass uname_machine_matches: equal
+  pass word_size: value is an allowed option
+cleanup verified: True
+evidence: <home>/projects/LinuxForge/evidence/20261208T122618Z-5545ce39
+[exit 0]
+
+$ <tmp>/venv/bin/linuxforge run EXP-009 --evidence-dir <home>/projects/LinuxForge/evidence
+EXP-009 File permissions: PASS
+run id: 20261208T122619Z-9376010e
+reason: all mandatory assertions passed and cleanup was verified
+  pass created_mode: equal
+  pass regular_file: equal
+  pass owned: equal
+  pass symbolic_rw: equal
+  pass rw_readable: equal
+  pass rw_writable: equal
+  pass chmod_applied: equal
+  pass symbolic_ro: equal
+  pass ro_readable: equal
+  pass ro_not_writable: equal
+  pass none_not_readable: equal
+  pass none_not_writable: equal
+  pass restored_mode: equal
+  pass restored_readable: equal
+  pass restored_writable: equal
+cleanup verified: True
+evidence: <home>/projects/LinuxForge/evidence/20261208T122619Z-9376010e
+[exit 0]
+
+$ <tmp>/venv/bin/linuxforge verify-evidence <home>/projects/LinuxForge/evidence/20261208T122618Z-5545ce39
+OK <home>/projects/LinuxForge/evidence/20261208T122618Z-5545ce39: 10 files match SHA256SUMS; run 20261208T122618Z-5545ce39 status PASS (integrity only, not authenticity)
+[exit 0]
+
+$ <tmp>/venv/bin/linuxforge verify-evidence <home>/projects/LinuxForge/evidence/20261208T122618Z-65158834
+OK <home>/projects/LinuxForge/evidence/20261208T122618Z-65158834: 10 files match SHA256SUMS; run 20261208T122618Z-65158834 status PASS (integrity only, not authenticity)
+[exit 0]
+
+$ <tmp>/venv/bin/linuxforge verify-evidence <home>/projects/LinuxForge/evidence/20261208T122619Z-9376010e
+OK <home>/projects/LinuxForge/evidence/20261208T122619Z-9376010e: 10 files match SHA256SUMS; run 20261208T122619Z-9376010e status PASS (integrity only, not authenticity)
+[exit 0]
+
+$ # tamper: appended a forged row to metrics.csv in a COPY of 20261208T122618Z-5545ce39
+
+$ <tmp>/venv/bin/linuxforge verify-evidence <tmp>/tampered
+INVALID <tmp>/tampered
+  - metrics.csv: SHA-256 mismatch (modified after the bundle was written)
+  warning: directory name 'tampered' differs from run_id (bundle was copied or renamed)
+[exit 1]
+
+$ # tamper: appended a '../escape' entry to SHA256SUMS in another copy
+
+$ <tmp>/venv/bin/linuxforge verify-evidence <tmp>/traversal
+INVALID <tmp>/traversal
+  - SHA256SUMS line 11: path traversal or separator: '0000000000000000000000000000000000000000000000000000000000000000  ../escape'
+[exit 1]
+
+$ # original bundle after the tamper tests
+
+$ <tmp>/venv/bin/linuxforge verify-evidence <home>/projects/LinuxForge/evidence/20261208T122618Z-5545ce39
+OK <home>/projects/LinuxForge/evidence/20261208T122618Z-5545ce39: 10 files match SHA256SUMS; run 20261208T122618Z-5545ce39 status PASS (integrity only, not authenticity)
+[exit 0]
+
+$ # negative: unsafe YAML tag in an overridden catalogue
+error: invalid definition: system/EXP-001.yaml: YAML tag 'tag:yaml.org,2002:python/object/apply:os.system' is not allowed (line 4)
+[exit 2]
+
+$ <tmp>/venv/bin/linuxforge run EXP-060
+error: unknown or unimplemented experiment 'EXP-060'
+[exit 2]
+
+$ <tmp>/venv/bin/linuxforge inspect ../../etc/passwd
+error: unknown or unimplemented experiment '../../ETC/PASSWD'
+[exit 2]
+
+new evidence bundles:
+  evidence/20261208T122618Z-5545ce39
+  evidence/20261208T122618Z-65158834
+  evidence/20261208T122619Z-9376010e

@@ -2,7 +2,7 @@
 # Nothing here uses sudo, touches system configuration, or contacts a remote repository.
 PY      ?= .venv/bin/python
 SHELLCHECK ?= .venv/bin/shellcheck
-SCRIPTS := docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh
+SCRIPTS := docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh
 
 .PHONY: help venv install lint format typecheck test test-fast test-docker shellcheck matrices check build clean-install demo clean
 

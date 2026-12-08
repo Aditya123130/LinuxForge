@@ -665,6 +665,126 @@ for i, t in enumerate(["LO1 Describe open-source operating systems", "LO2 File, 
       "PDF p.1 lists 5 outcomes; outcome 2 merges LO2+LO3 text. Units reference LO1-LO6; 6 used here" if i in (2, 3) else "")
 
 
+# =============================================================== status updates
+# Actual statuses are recorded here, never by editing the generated CSVs. Each entry:
+#   id: (status, evidence)        status from STATUS; evidence must point at something that exists.
+# VERIFIED = executed with evidence (tests passing and/or evidence bundles); IMPLEMENTED = code exists but
+# the required verification (review, later-day scope, hosted CI) has not happened yet.
+_T = "tests/"
+D1 = "Day 1 2026-12-08: "
+STATUS_UPDATES: dict[str, tuple[str, str]] = {
+    "SUB-S01": ("IN_PROGRESS", D1 + "17 of 20 CORE requirements verified; CORE-004/015/016 later days"),
+    "SUB-S12": ("IN_PROGRESS", D1 + "10 of 15 EVD requirements verified; HTML report, history, publication later"),
+    "CORE-001": ("VERIFIED", _T + "unit/test_yaml_and_schema.py"),
+    "CORE-002": ("VERIFIED", _T + "unit/test_yaml_and_schema.py"),
+    "CORE-003": ("VERIFIED", _T + "unit/test_capabilities_catalogue.py; linuxforge doctor"),
+    "CORE-005": ("VERIFIED", _T + "unit/test_capabilities_catalogue.py; docker/test_docker_smoke.py"),
+    "CORE-006": ("VERIFIED", _T + "unit/test_registry_status.py; security/test_allowlist.py"),
+    "CORE-007": ("VERIFIED", _T + "unit/test_executor.py; integration/test_lifecycle.py (timeouts)"),
+    "CORE-008": ("VERIFIED", _T + "unit/test_executor.py::test_output_cap_stops_runaway_writer"),
+    "CORE-009": ("VERIFIED", _T + "unit/test_assertions.py"),
+    "CORE-010": ("VERIFIED", _T + "integration/test_lifecycle.py::test_run_ids_are_unique"),
+    "CORE-011": ("VERIFIED", _T + "integration/test_lifecycle.py::test_interrupt_is_error_and_cleanup_still_runs"),
+    "CORE-012": ("VERIFIED", _T + "integration/test_lifecycle.py (interrupt, error and cleanup-failure cases)"),
+    "CORE-013": ("VERIFIED", _T + "integration/test_lifecycle.py; unit/test_registry_status.py"),
+    "CORE-014": ("VERIFIED", _T + "integration/test_lifecycle.py::test_dry_run_executes_nothing"),
+    "CORE-017": ("VERIFIED", _T + "unit/test_yaml_and_schema.py::test_resolve_fails_closed"),
+    "CORE-018": ("VERIFIED", _T + "integration/test_lifecycle.py::test_root_is_blocked; cli/test_cli.py::test_root_refused"),
+    "CORE-019": ("VERIFIED", _T + "unit/test_workspace_guards.py"),
+    "CORE-020": ("VERIFIED", _T + "cli/test_cli.py; result.json in every bundle"),
+    "EVD-001": ("VERIFIED", _T + "integration/test_lifecycle.py::test_run_ids_are_unique"),
+    "EVD-002": ("VERIFIED", "result.json/manifest.json UTC timestamps; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "EVD-003": ("VERIFIED", "environment.json (redacted) in every bundle; " + _T + "integration/test_lifecycle.py"),
+    "EVD-004": ("VERIFIED", _T + "integration/test_day1_experiments.py (definition_sha256)"),
+    "EVD-005": ("VERIFIED", _T + "integration/test_day1_experiments.py (git_commit; null + reason for wheel installs)"),
+    "EVD-006": ("VERIFIED", _T + "integration/test_lifecycle.py::test_evidence_is_redacted"),
+    "EVD-007": ("VERIFIED", "assertions.json; " + _T + "integration/test_day1_experiments.py"),
+    "EVD-012": ("VERIFIED", _T + "security/test_evidence_tamper.py"),
+    "EVD-013": ("VERIFIED", _T + "security/test_evidence_tamper.py; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "EVD-014": ("VERIFIED", "manifest.json 'missing' (report.html with reason); " + _T + "integration/test_lifecycle.py"),
+    "EXP-001": ("VERIFIED", "native PASS, bundle 20261208T122618Z-65158834 verified (local, git-ignored); "
+                "docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "EXP-002": ("VERIFIED", "native PASS, bundle 20261208T122618Z-5545ce39 verified (local, git-ignored); "
+                "docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "EXP-009": ("VERIFIED", "native PASS in owned workspace, bundle 20261208T122619Z-9376010e verified (local, "
+                "git-ignored); docs/day1/clean_install_demo_2026-12-08_r3.txt; delivered on Day 1 per DAY_01 plan step 13"),
+    "FS-007": ("VERIFIED", "EXP-009; " + _T + "unit/test_workspace_guards.py, unit/test_workspace_operations.py"),
+    "GATE-G1": ("DONE", "engineering evaluation PASS 2026-12-08 (owner acceptance pending): "
+                "docs/day1/g1_verification_2026-12-08.txt; DAY_01_FINAL_REPORT.md section 11"),
+    "SYS-001": ("VERIFIED", "EXP-001; " + _T + "unit/test_system_operations.py"),
+    "SYS-002": ("VERIFIED", "EXP-002; " + _T + "unit/test_system_operations.py"),
+    "CLI-01": ("VERIFIED", _T + "cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "CLI-02": ("VERIFIED", _T + "cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "CLI-03": ("VERIFIED", _T + "cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "CLI-04": ("VERIFIED", _T + "cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "CLI-05": ("VERIFIED", _T + "cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "CLI-07": ("VERIFIED", _T + "cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "CLI-10": ("VERIFIED", _T + "cli/test_cli.py::test_dry_run_exit_0_and_writes_nothing"),
+    "CLI-16": ("VERIFIED", _T + "cli/test_cli.py; security/test_evidence_tamper.py"),
+    "CLI-17": ("VERIFIED", _T + "cli/test_cli.py::test_cleanup_only_owned_workspaces; docker cleanup tests"),
+    "CLI-19": ("VERIFIED", _T + "cli/test_cli.py; src/linuxforge/core/status.py (ADR-10)"),
+    "CLI-20": ("VERIFIED", _T + "cli/test_cli.py (--json on list, inspect, run, verify-evidence, doctor, cleanup)"),
+    "PKG-01": ("IMPLEMENTED", "src/, experiments/, tests/, scripts/, docs/day1/; awaiting Codex review"),
+    "PKG-02": ("VERIFIED", "python -m build: wheel + sdist; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "PKG-04": ("IMPLEMENTED", "requirements.lock (validated on CPython 3.14.4 only)"),
+    "PKG-06": ("VERIFIED", "scripts/day1_demo.sh; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
+    "PKG-11": ("IN_PROGRESS", "pyproject.toml, requirements.lock, Makefile done; compose.yaml is Day 3 lab work"),
+    "TST-01": ("VERIFIED", D1 + "174 unit-marked cases passing (299 total, 149 test functions)"),
+    "TST-02": ("IN_PROGRESS", D1 + "43 integration-marked cases passing (stretch 30 is a D2 item)"),
+    "TST-11": ("IMPLEMENTED", ".github/workflows/ci.yml - NOT RUN on hosted runners (push not approved)"),
+    "NEG-01": ("VERIFIED", _T + "unit/test_yaml_and_schema.py; security/test_allowlist.py"),
+    "NEG-02": ("VERIFIED", _T + "unit/test_yaml_and_schema.py"),
+    "NEG-03": ("VERIFIED", _T + "unit/test_workspace_guards.py; security/test_evidence_tamper.py"),
+    "NEG-04": ("VERIFIED", _T + "unit/test_workspace_guards.py; security/test_evidence_tamper.py; catalogue tests"),
+    "NEG-05": ("VERIFIED", _T + "security/test_allowlist.py; unit/test_executor.py (ledger-only signalling)"),
+    "NEG-06": ("VERIFIED", _T + "unit/test_workspace_guards.py::test_dangerous_targets"),
+    "NEG-07": ("VERIFIED", _T + "unit/test_executor.py; docker/test_docker_enforcement.py"),
+    "NEG-08": ("VERIFIED", _T + "cli/test_cli.py::test_root_refused; integration/test_lifecycle.py::test_root_is_blocked"),
+    "NEG-09": ("VERIFIED", _T + "unit/test_system_operations.py; security/test_allowlist.py (no shell=, eval, os.system)"),
+    "NEG-10": ("VERIFIED", _T + "unit/test_workspace_guards.py::test_redactor; integration/test_lifecycle.py"),
+    "NEG-11": ("VERIFIED", _T + "integration/test_lifecycle.py::test_cleanup_leftovers_force_fail"),
+    "SAFE-01": ("VERIFIED", _T + "cli/test_cli.py::test_root_refused; security/test_allowlist.py"),
+    "SAFE-02": ("VERIFIED", _T + "security/test_allowlist.py; unit/test_executor.py"),
+    "SAFE-03": ("IMPLEMENTED", "backends/docker.py; " + _T + "security/test_allowlist.py, docker/*; no Docker experiment yet"),
+    "SAFE-04": ("IMPLEMENTED", "no registered operation touches host bootloader/accounts/firewall/routing/disks; "
+                + _T + "security/test_allowlist.py; Codex review pending"),
+    "SAFE-10": ("IMPLEMENTED", "stated in SAFETY_BOUNDARIES.md and safety/guards.py; README limitations on Day 6"),
+    "SAFE-12": ("IMPLEMENTED", "unverified cleanup forces FAIL; missing capability -> BLOCKED before execution (tests)"),
+    "SAFE-05": ("VERIFIED", _T + "unit/test_executor.py; docker/test_docker_enforcement.py"),
+    "SAFE-07": ("VERIFIED", _T + "unit/test_workspace_guards.py; docker/test_docker_smoke.py (label-scoped, no prune)"),
+    "SAFE-08": ("VERIFIED", _T + "integration/test_lifecycle.py (FAIL/ERROR/BLOCKED runs keep bundles; cleanup.json)"),
+    "SAFE-09": ("IN_PROGRESS", "redaction + checksum verification verified; HTML escaping is Day 5"),
+    "SAFE-11": ("VERIFIED", _T + "unit/test_workspace_guards.py::test_dangerous_targets; evidence writer test"),
+    "SAFE-13": ("IMPLEMENTED", "owner approvals A3-A5 recorded in PROGRESS_TRACKER.md before VM/Docker work"),
+    "SAFE-15": ("IMPLEMENTED", "nothing pushed, tagged or published (A9)"),
+    "ADV-02": ("IN_PROGRESS", "doctor KVM probe; Rocky 9 guest boot verified: docs/day1/rocky_vm_qualification_2026-12-08.txt"),
+}
+TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
+    "U4-14": ("VERIFIED", "EXP-002 PASS with verified evidence (Day 1)"),
+    "U2-09": ("IN_PROGRESS", "EXP-001, EXP-002 verified; EXP-004 pending"),
+    "U4-11": ("IN_PROGRESS", "EXP-001 verified (distribution); user/host name via EXP-059 pending"),
+    "LAB02-07": ("IN_PROGRESS", "EXP-009 permissions verified; attributes/ownership (EXP-010) pending"),
+}
+
+
+def apply_status_updates() -> list[str]:
+    errs = []
+    by_id = {r["req_id"]: r for r in reqs}
+    for rid, (status, evidence) in STATUS_UPDATES.items():
+        if rid not in by_id:
+            errs.append(f"status update for unknown requirement {rid}")
+            continue
+        by_id[rid]["status"], by_id[rid]["evidence"] = status, evidence
+    tby = {t["trace_id"]: t for t in trace}
+    for tid, (status, note) in TRACE_STATUS_UPDATES.items():
+        if tid not in tby or status not in STATUS:
+            errs.append(f"bad trace status update {tid}")
+            continue
+        tby[tid]["actual_status"] = status
+        tby[tid]["limitation"] = (tby[tid]["limitation"] + "; " if tby[tid]["limitation"] else "") + note
+    return errs
+
+
 # =============================================================== validation
 def validate() -> list[str]:
     errs = []
@@ -751,16 +871,18 @@ def render_requirements_md() -> dict[str, str]:
     cats = []
     for r in reqs:
         if r["category"] not in cats: cats.append(r["category"])
-    summary = ["| Category | Count | MIN | TGT | STR | Done (Phase 0) |", "|---|---|---|---|---|---|"]
+    states = ("VERIFIED", "IMPLEMENTED", "IN_PROGRESS", "DONE")
+    summary = ["| Category | Count | MIN | TGT | STR | Verified | Implemented | In progress | Done (process) |",
+               "|---|---|---|---|---|---|---|---|---|"]
     for c in cats:
         rs = [r for r in reqs if r["category"] == c]
         summary.append(f"| {c} | {len(rs)} | " + " | ".join(str(sum(r['priority'] == p for r in rs)) for p in ("MIN", "TGT", "STR"))
-                       + f" | {sum(r['status'] == 'DONE' for r in rs)} |")
+                       + " | " + " | ".join(str(sum(r["status"] == st for r in rs)) for st in states) + " |")
     summary.append(f"| **Total** | **{len(reqs)}** | " + " | ".join(f"**{sum(r['priority'] == p for r in reqs)}**" for p in ("MIN", "TGT", "STR"))
-                   + f" | **{sum(r['status'] == 'DONE' for r in reqs)}** |")
+                   + " | " + " | ".join(f"**{sum(r['status'] == st for r in reqs)}**" for st in states) + " |")
     sections["req-summary"] = "\n".join(summary)
     cols = [("ID", "req_id"), ("Requirement", "title"), ("Source", "source"), ("Pri", "priority"), ("Env", "env_class"),
-            ("Cov", "coverage_planned"), ("Day", "planned_day"), ("Verification", "verification"), ("Status", "status"), ("Notes", "notes")]
+            ("Cov", "coverage_planned"), ("Day", "planned_day"), ("Verification", "verification"), ("Status", "status"), ("Evidence", "evidence"), ("Notes", "notes")]
     body = []
     for c in cats:
         body.append(f"### {c}\n\n" + md_table([r for r in reqs if r["category"] == c], cols))
@@ -809,7 +931,7 @@ def splice(path: Path, sections: dict[str, str]) -> str:
 
 def main() -> int:
     fill_trace_paths()
-    errs = validate()
+    errs = apply_status_updates() + validate()
     if errs:
         print("VALIDATION FAILED:\n  " + "\n  ".join(errs)); return 1
     outputs = {
