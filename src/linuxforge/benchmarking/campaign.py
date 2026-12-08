@@ -28,9 +28,12 @@ import math
 import os
 import platform
 import resource
+import signal
 import statistics
+import threading
 import time
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -187,6 +190,25 @@ def _phase_ms(rec: RunRecord, name: str) -> float | None:
     return None
 
 
+@contextmanager
+def _interrupts_as_keyboard_interrupt() -> Iterator[None]:
+    """SIGTERM behaves like SIGINT while a campaign runs, so the campaign is still written (as ERROR).
+
+    Inside a run the runner's own guard takes over and restores this handler afterwards."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def handler(_signum: int, _frame: Any) -> None:
+        raise KeyboardInterrupt
+
+    old = signal.signal(signal.SIGTERM, handler)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, old)
+
+
 def _measure_run(spec: BenchSpec, rec: RunRecord, total_ms: float) -> tuple[dict[str, float], str]:
     vals: dict[str, float] = {"total_ms": total_ms}
     if spec.kind == "run":
@@ -249,10 +271,8 @@ def run_campaign(
         else:
             report_bundle = Path(rec.evidence_path)
 
-    schedule = [("warmup", i) for i in range(1, warmups + 1)] + [("measured", i) for i in range(1, trials + 1)]
-    for phase, index in schedule:
-        if stop:
-            break
+    def _one_trial(phase: str, index: int) -> None:
+        nonlocal stop
         r0 = _rusage()
         t0 = time.monotonic_ns()
         trial = Trial(index, "warmup" if phase == "warmup" else "measured", Status.ERROR.value)
@@ -289,6 +309,16 @@ def run_campaign(
         out.append(trial)
         if progress:
             progress(trial)
+
+    schedule = [("warmup", i) for i in range(1, warmups + 1)] + [("measured", i) for i in range(1, trials + 1)]
+    with _interrupts_as_keyboard_interrupt():
+        for phase, index in schedule:
+            if stop:
+                break
+            try:
+                _one_trial(phase, index)
+            except KeyboardInterrupt:  # D5-DEF-001: outside a run's own signal guard (between trials, BENCH-08)
+                stop = (Status.ERROR, f"interrupted during {phase} trial {index} (outside a run)")
 
     measured = [t for t in out if t.phase == "measured"]
     passed = [t for t in measured if t.status == Status.PASS.value]

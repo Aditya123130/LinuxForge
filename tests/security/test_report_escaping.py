@@ -161,6 +161,14 @@ def test_report_command_html_json_and_refusals(tmp_path: Path) -> None:
     assert verify_bundle(bundle).ok  # rendering never modifies the bundle
 
 
+def test_d5_def_002_report_into_a_missing_directory_is_a_clean_error(tmp_path: Path) -> None:
+    r = runner.invoke(app, ["run", "EXP-002", "--evidence-dir", str(tmp_path / "ev"), "--json"])
+    bundle = Path(json.loads(r.stdout)["evidence"])
+    res = runner.invoke(app, ["report", str(bundle), "-o", str(tmp_path / "no" / "such" / "view.html")])
+    assert res.exit_code == 3, res.output
+    assert "cannot write" in res.output and not (tmp_path / "no").exists()
+
+
 def test_report_refuses_a_tampered_bundle(tmp_path: Path) -> None:
     r = runner.invoke(app, ["run", "EXP-001", "--evidence-dir", str(tmp_path / "ev"), "--json"])
     bundle = Path(json.loads(r.stdout)["evidence"])

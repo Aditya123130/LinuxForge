@@ -596,8 +596,11 @@ def report(
         sys.stdout.buffer.write(data)
         sys.stdout.buffer.flush()
     else:
-        with open(output, "xb") as fh:
-            fh.write(data)
+        try:
+            with open(output, "xb") as fh:
+                fh.write(data)
+        except OSError as exc:  # D5-DEF-002: e.g. missing directory, no permission - no traceback
+            raise _fail(f"cannot write {output}: {exc.strerror or exc}", ExitCode.ERROR) from None
         err.print(f"wrote {output}")
 
 

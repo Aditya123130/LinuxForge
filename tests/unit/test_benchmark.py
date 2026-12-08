@@ -5,6 +5,9 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
+import signal
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -103,6 +106,39 @@ def test_blocked_first_trial_stops_the_campaign_honestly(tmp_path: Path) -> None
 def test_interrupt_stops_and_is_an_error(tmp_path: Path) -> None:
     res = _campaign(tmp_path, "BENCH-01", ScriptedRunner(interrupt_at=6))
     assert res.status == Status.ERROR and "interrupted" in res.record["reason"] and len(res.trials) == 6
+
+
+class InterruptingRunner(ScriptedRunner):
+    """Raises KeyboardInterrupt at call N, as a Ctrl-C between two runs (outside the runner's guard) does."""
+
+    def run(self, exp_id: str) -> Any:
+        if self.calls + 1 == self.interrupt_at:
+            self.calls += 1
+            raise KeyboardInterrupt
+        return super().run(exp_id)
+
+
+def test_d5_def_001_interrupt_outside_a_run_still_writes_the_campaign(tmp_path: Path) -> None:
+    res = _campaign(tmp_path, "BENCH-06", InterruptingRunner(interrupt_at=5))
+    assert res.status == Status.ERROR and "outside a run" in res.record["reason"]
+    assert len(res.trials) == 4 and res.path is not None and verify_bundle(res.path).ok
+    assert not res.record["qualifying"]
+
+
+class SigtermRunner(ScriptedRunner):
+    def run(self, exp_id: str) -> Any:
+        if self.calls + 1 == self.interrupt_at:
+            self.calls += 1
+            os.kill(os.getpid(), signal.SIGTERM)  # handled as an interrupt while the campaign runs
+            time.sleep(1)  # not reached: the campaign's handler raises first
+        return super().run(exp_id)
+
+
+def test_d5_def_001_sigterm_between_runs_is_an_interrupt_and_the_handler_is_restored(tmp_path: Path) -> None:
+    before = signal.getsignal(signal.SIGTERM)
+    res = _campaign(tmp_path, "BENCH-06", SigtermRunner(interrupt_at=2))
+    assert res.status == Status.ERROR and "outside a run" in res.record["reason"] and len(res.trials) == 1
+    assert signal.getsignal(signal.SIGTERM) is before
 
 
 def test_short_campaign_is_never_called_qualifying(tmp_path: Path) -> None:
