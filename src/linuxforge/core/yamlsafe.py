@@ -61,6 +61,22 @@ def _walk(node: yaml.Node, depth: int, seen: set[int], counter: list[int], sourc
             _walk(item, depth + 1, seen, counter, source)
 
 
+def _check_event_depth(text: str, source: str) -> None:
+    """Bound nesting on the event stream before composition.
+
+    PyYAML's composer is recursive, so a small but deeply nested document (e.g. 30 000 ``[``) would
+    raise RecursionError before ``_walk`` runs (D1-DEF-006). The parser itself is iterative.
+    """
+    depth = 0
+    for event in yaml.parse(text, Loader=yaml.SafeLoader):
+        if isinstance(event, (yaml.SequenceStartEvent, yaml.MappingStartEvent)):
+            depth += 1
+            if depth > MAX_DEPTH:
+                raise DefinitionError(f"nesting deeper than {MAX_DEPTH} levels", source)
+        elif isinstance(event, (yaml.SequenceEndEvent, yaml.MappingEndEvent)):
+            depth -= 1
+
+
 def load_strict(data: bytes, source: str = "<input>") -> Any:
     """Parse one YAML document under the rules above and return plain Python data."""
     if len(data) > MAX_BYTES:
@@ -69,6 +85,10 @@ def load_strict(data: bytes, source: str = "<input>") -> Any:
         text = data.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise DefinitionError("document is not valid UTF-8", source) from exc
+    try:
+        _check_event_depth(text, source)
+    except yaml.YAMLError as exc:
+        raise _malformed(exc, source) from exc
     loader = yaml.SafeLoader(text)
     try:
         node = loader.get_single_node()
@@ -77,9 +97,13 @@ def load_strict(data: bytes, source: str = "<input>") -> Any:
         _walk(node, 0, set(), [0], source)
         return loader.construct_document(node)
     except yaml.YAMLError as exc:
-        mark = getattr(exc, "problem_mark", None)
-        where = f" (line {mark.line + 1})" if mark is not None else ""
-        problem = getattr(exc, "problem", None) or exc.__class__.__name__
-        raise DefinitionError(f"malformed YAML: {problem}{where}", source) from exc
+        raise _malformed(exc, source) from exc
     finally:
         loader.dispose()
+
+
+def _malformed(exc: yaml.YAMLError, source: str) -> DefinitionError:
+    mark = getattr(exc, "problem_mark", None)
+    where = f" (line {mark.line + 1})" if mark is not None else ""
+    problem = getattr(exc, "problem", None) or exc.__class__.__name__
+    return DefinitionError(f"malformed YAML: {problem}{where}", source)
