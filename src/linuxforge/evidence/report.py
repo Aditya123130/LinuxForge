@@ -21,6 +21,8 @@ from typing import Any
 
 import jinja2
 
+from linuxforge.evidence.verify import strict_json
+
 MAX_LOG_DISPLAY = 64 * 1024
 CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'"
 
@@ -170,8 +172,8 @@ def _json(data: bytes | None) -> Any:
     if not data:
         return {}
     try:
-        return json.loads(data)
-    except ValueError:
+        return strict_json(data)
+    except (ValueError, UnicodeDecodeError):  # corrupt, duplicate keys or nested too deeply: shown as absent
         return {}
 
 

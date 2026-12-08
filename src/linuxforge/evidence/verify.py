@@ -55,6 +55,26 @@ class VerifyReport:
         }
 
 
+def _reject_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError(f"duplicate key {key!r}")
+        out[key] = value
+    return out
+
+
+def strict_json(data: bytes | str) -> Any:
+    """Parse evidence JSON strictly: duplicate keys and pathological nesting are errors (ValueError).
+
+    Duplicate keys would let two readers disagree about one record ("status": "FAIL", "status": "PASS");
+    deep nesting would otherwise surface as RecursionError and crash the verifier instead of failing it."""
+    try:
+        return json.loads(data, object_pairs_hook=_reject_duplicates)
+    except RecursionError:
+        raise ValueError("JSON nested too deeply") from None
+
+
 def _read(dfd: int, name: str, limit: int) -> bytes:
     fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=dfd)
     try:
@@ -102,7 +122,11 @@ def _verify(dfd: int, path: Path, rep: VerifyReport) -> None:
         return
     present: set[str] = set()
     for name in sorted(names):
-        st = os.stat(name, dir_fd=dfd, follow_symlinks=False)
+        try:
+            st = os.stat(name, dir_fd=dfd, follow_symlinks=False)
+        except OSError as exc:  # removed or replaced while being verified
+            p.append(f"{name}: cannot stat ({exc.strerror})")
+            continue
         if stat.S_ISLNK(st.st_mode):
             p.append(f"{name}: symlink not allowed in a bundle")
         elif stat.S_ISDIR(st.st_mode):
@@ -169,7 +193,7 @@ def _verify(dfd: int, path: Path, rep: VerifyReport) -> None:
         return
 
     try:
-        manifest = json.loads(contents["manifest.json"])
+        manifest = strict_json(contents["manifest.json"])
         if not isinstance(manifest, dict):
             raise ValueError("manifest is not an object")
     except (ValueError, UnicodeDecodeError) as exc:
@@ -215,7 +239,7 @@ def _verify(dfd: int, path: Path, rep: VerifyReport) -> None:
 
     if is_campaign and "campaign.json" in contents:
         try:
-            campaign = json.loads(contents["campaign.json"])
+            campaign = strict_json(contents["campaign.json"])
             status = campaign.get("status") if isinstance(campaign, dict) else None
             if status not in {s.value for s in Status}:
                 p.append(f"campaign.json: invalid status {status!r}")
@@ -223,11 +247,13 @@ def _verify(dfd: int, path: Path, rep: VerifyReport) -> None:
                 rep.status = status
             if isinstance(campaign, dict) and run_id and campaign.get("campaign_id") != run_id:
                 p.append("campaign.json: campaign_id does not match manifest")
+            _agree(p, manifest, "status", campaign, "status", "campaign.json")
+            _agree(p, manifest, "bench_id", campaign, "bench_id", "campaign.json")
         except (ValueError, UnicodeDecodeError) as exc:
             p.append(f"campaign.json is corrupt: {exc}")
     if "result.json" in contents:
         try:
-            result = json.loads(contents["result.json"])
+            result = strict_json(contents["result.json"])
             status = result.get("status") if isinstance(result, dict) else None
             if status not in {s.value for s in Status}:
                 p.append(f"result.json: invalid status {status!r}")
@@ -235,5 +261,13 @@ def _verify(dfd: int, path: Path, rep: VerifyReport) -> None:
                 rep.status = status
             if isinstance(result, dict) and run_id and result.get("run_id") != run_id:
                 p.append("result.json: run_id does not match manifest")
+            _agree(p, manifest, "status", result, "status", "result.json")
+            _agree(p, manifest, "experiment_id", result, "experiment", "result.json")
         except (ValueError, UnicodeDecodeError) as exc:
             p.append(f"result.json is corrupt: {exc}")
+
+
+def _agree(p: list[str], manifest: dict[str, Any], mkey: str, record: Any, rkey: str, what: str) -> None:
+    """Contradictory metadata is a problem: the manifest's summary must match the record it summarises."""
+    if mkey in manifest and isinstance(record, dict) and record.get(rkey) != manifest[mkey]:
+        p.append(f"manifest.json: {mkey} {manifest[mkey]!r} contradicts {what} {rkey} {record.get(rkey)!r}")

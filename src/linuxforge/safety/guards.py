@@ -72,6 +72,29 @@ def _host_ipv4_addresses() -> list[str]:
     return sorted(a for a in addrs if not a.startswith(("127.", "0.", "255.")) and not a.endswith((".0", ".255")))
 
 
+def _host_ipv6_addresses(path: Path = Path("/proc/net/if_inet6")) -> list[str]:
+    """This host's non-loopback IPv6 addresses (link-local ones are also removed by pattern), both spellings."""
+    import ipaddress
+
+    out: set[str] = set()
+    try:
+        rows = path.read_text().splitlines()
+    except OSError:
+        return []
+    for row in rows:
+        cols = row.split()
+        if len(cols) != 6 or len(cols[0]) != 32:
+            continue
+        try:
+            addr = ipaddress.IPv6Address(int(cols[0], 16))
+        except ValueError:
+            continue
+        if addr.is_loopback or addr.is_unspecified:
+            continue
+        out.update((addr.compressed, addr.exploded))
+    return sorted(out, key=len, reverse=True)  # longest first: never leave a partial match behind
+
+
 class Redactor:
     """Replaces host identifiers with stable placeholders (ADR-12)."""
 
@@ -81,6 +104,7 @@ class Redactor:
         username: str | None = None,
         home: str | None = None,
         ipv4: Iterable[str] | None = None,
+        ipv6: Iterable[str] | None = None,
         extra_secrets: Iterable[str] = (),
     ) -> None:
         self.hostname = hostname if hostname is not None else socket.gethostname()
@@ -94,6 +118,7 @@ class Redactor:
         self.username = username
         self.home = home if home is not None else str(Path.home())
         self.ipv4 = list(ipv4) if ipv4 is not None else _host_ipv4_addresses()
+        self.ipv6 = list(ipv6) if ipv6 is not None else _host_ipv6_addresses()
         self.secrets = [s for s in extra_secrets if s]
 
     def __call__(self, text: str) -> str:
@@ -107,5 +132,7 @@ class Redactor:
             text = re.sub(rf"\b{re.escape(self.username)}\b", "<user>", text)
         for ip in self.ipv4:
             text = re.sub(rf"(?<![\d.]){re.escape(ip)}(?![\d])", "<host-ipv4>", text)
+        for ip6 in self.ipv6:
+            text = re.sub(rf"(?<![0-9A-Fa-f:]){re.escape(ip6)}(?![0-9A-Fa-f:])", "<host-ipv6>", text, flags=re.I)
         text = _LINK_LOCAL_RE.sub("fe80::<redacted>", text)
         return _MAC_RE.sub("<mac>", text)

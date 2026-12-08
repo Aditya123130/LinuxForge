@@ -11,11 +11,10 @@ that provenance so callers can mark a result as stale when the current definitio
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from linuxforge.evidence.verify import verify_bundle
+from linuxforge.evidence.verify import strict_json, verify_bundle
 from linuxforge.evidence.writer import RUN_ID_RE
 
 MAX_BUNDLES = 500
@@ -45,10 +44,10 @@ def previously_verified(root: Path) -> tuple[dict[str, VerifiedRun], list[str]]:
             continue
         if rep.status != "PASS":
             continue
-        try:
-            manifest = json.loads((bundle / "manifest.json").read_text())
+        try:  # the bytes that were just verified, never a second read of the file (TOCTOU)
+            manifest = strict_json(rep.contents["manifest.json"])
             exp_id = manifest["experiment_id"]
-        except (OSError, ValueError, KeyError, TypeError):
+        except (ValueError, UnicodeDecodeError, KeyError, TypeError):
             problems.append(f"{bundle.name}: manifest has no experiment_id")
             continue
         prov = manifest.get("provenance") if isinstance(manifest.get("provenance"), dict) else {}

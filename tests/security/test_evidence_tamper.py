@@ -193,3 +193,75 @@ def test_writer_refuses_overwrite_and_bad_names(tmp_path: Path) -> None:
     with pytest.raises(Exception, match="protected"):
         write_bundle(Path("/dev/sda"), "20261208T000000Z-0000abcf", files, {})
     assert not list(tmp_path.glob(".*.partial"))
+
+
+# ---------------------------------------------------------------- hardening campaign (2026-12-08): adversarial
+def full_rewrite(p: Path, name: str, data: bytes) -> None:
+    """Attacker who rewrites one record and recomputes *both* SHA256SUMS and the manifest's file list."""
+    (p / name).write_bytes(data)
+    manifest = json.loads((p / "manifest.json").read_text())
+    for f in manifest["files"]:
+        f["sha256"] = hashlib.sha256((p / f["name"]).read_bytes()).hexdigest()
+    (p / "manifest.json").write_text(json.dumps(manifest))
+    names = sorted(f.name for f in p.iterdir() if f.name != "SHA256SUMS")
+    (p / "SHA256SUMS").write_text("".join(f"{hashlib.sha256((p / n).read_bytes()).hexdigest()}  {n}\n" for n in names))
+
+
+def test_hrd_008_pathologically_nested_json_fails_verification_instead_of_crashing(bundle: Path) -> None:
+    full_rewrite(bundle, "result.json", b"[" * 200_000 + b"]" * 200_000)
+    rep = verify_bundle(bundle)
+    assert not rep.ok and any("nested too deeply" in x for x in rep.problems)
+
+
+def test_hrd_009_duplicate_json_keys_are_rejected(bundle: Path) -> None:
+    text = (bundle / "result.json").read_text()
+    forged = text.replace('"status": "PASS"', '"status": "FAIL", "status": "PASS"', 1)
+    assert forged != text
+    full_rewrite(bundle, "result.json", forged.encode())
+    rep = verify_bundle(bundle)
+    assert not rep.ok and any("duplicate key 'status'" in x for x in rep.problems)
+
+
+@pytest.mark.parametrize(("key", "value"), [("status", "FAIL"), ("experiment_id", "EXP-999")])
+def test_hrd_010_manifest_contradicting_its_record_is_rejected(bundle: Path, key: str, value: str) -> None:
+    manifest = json.loads((bundle / "manifest.json").read_text())
+    manifest[key] = value
+    (bundle / "manifest.json").write_text(json.dumps(manifest))
+    full_rewrite(bundle, "result.json", (bundle / "result.json").read_bytes())  # sums now match again
+    rep = verify_bundle(bundle)
+    assert not rep.ok and any("contradicts result.json" in x for x in rep.problems)
+
+
+def test_hrd_011_history_index_uses_the_verified_bytes(bundle: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Swapping manifest.json after verification (TOCTOU) cannot change what doctor/coverage believe."""
+    import linuxforge.evidence.index as index
+
+    real_verify = index.verify_bundle
+
+    def verify_then_swap(path: Path) -> object:
+        rep = real_verify(path)
+        m = json.loads((path / "manifest.json").read_text())
+        m["experiment_id"] = "EXP-777"
+        (path / "manifest.json").write_text(json.dumps(m))
+        return rep
+
+    monkeypatch.setattr(index, "verify_bundle", verify_then_swap)
+    latest, problems = index.previously_verified(bundle.parent)
+    assert "EXP-777" not in latest and "EXP-001" in latest and problems == []
+
+
+def test_invalid_utf8_record_is_corrupt_not_a_crash(bundle: Path) -> None:
+    full_rewrite(bundle, "result.json", b'{"status": "\xff\xfe"}')
+    rep = verify_bundle(bundle)
+    assert not rep.ok and any("result.json is corrupt" in x for x in rep.problems)
+
+
+def test_report_renders_a_verified_bundle_with_hostile_json_safely(bundle: Path) -> None:
+    """Assertions/cleanup records are not checked semantically by verify; the renderer must still not crash."""
+    from linuxforge.evidence.report import render_run_report
+
+    full_rewrite(bundle, "assertions.json", b"[" * 100_000 + b"]" * 100_000)
+    rep = verify_bundle(bundle)
+    assert rep.ok  # integrity is intact: the attacker recomputed every checksum (not authenticity)
+    html = render_run_report(rep.contents, "test")
+    assert b"<script" not in html.lower()

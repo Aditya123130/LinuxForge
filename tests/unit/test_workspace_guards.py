@@ -337,3 +337,50 @@ def test_stale_cleanup_leaves_special_files_and_reports_them(tmp_path: Path) -> 
     os.close(ws.fd)
     left = remove_stale_workspace(ws.root)
     assert left and "pipe" in left[0] and (ws.root / "pipe").exists()
+
+
+def test_hrd_012_host_global_ipv6_addresses_are_redacted_in_both_spellings(tmp_path: Path) -> None:
+    from linuxforge.safety.guards import _host_ipv6_addresses
+
+    table = tmp_path / "if_inet6"
+    table.write_text(
+        "20010db8000000000000000000000042 02 40 00 80 eth0\n"  # global (documentation prefix)
+        "00000000000000000000000000000001 01 80 10 80 lo\n"  # loopback: kept
+        "garbage line\n"
+    )
+    addrs = _host_ipv6_addresses(table)
+    assert set(addrs) == {"2001:db8::42", "2001:0db8:0000:0000:0000:0000:0000:0042"}
+    r = Redactor(hostname="h0", username="u0", home="/nonexistent", ipv4=[], ipv6=addrs)
+    out = r("from 2001:db8::42 and 2001:0DB8:0000:0000:0000:0000:0000:0042, not 2001:db8::421 nor ::1")
+    assert out == "from <host-ipv6> and <host-ipv6>, not 2001:db8::421 nor ::1"
+    assert _host_ipv6_addresses(tmp_path / "absent") == []
+
+
+def test_hrd_013_writer_refuses_caller_supplied_reserved_manifest_keys(tmp_path: Path) -> None:
+    from linuxforge.core.errors import EvidenceError
+    from linuxforge.evidence.writer import REQUIRED_FILES, write_bundle
+
+    files = {n: b"{}" for n in REQUIRED_FILES if n != "manifest.json"}
+    for key in ("files", "run_id", "missing", "integrity"):
+        with pytest.raises(EvidenceError, match="written by the writer"):
+            write_bundle(tmp_path, RID, files, {key: []})
+    assert not any(tmp_path.iterdir())
+
+
+def test_writer_discards_a_partial_bundle_when_writing_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import linuxforge.evidence.writer as writer
+
+    files = {n: b"{}" for n in writer.REQUIRED_FILES if n != "manifest.json"}
+    calls = {"n": 0}
+    real_fsync = os.fsync
+
+    def failing_fsync(fd: int) -> None:
+        calls["n"] += 1
+        if calls["n"] == 3:
+            raise OSError(28, "No space left on device")
+        real_fsync(fd)
+
+    monkeypatch.setattr(writer.os, "fsync", failing_fsync)
+    with pytest.raises(OSError, match="No space"):
+        writer.write_bundle(tmp_path, RID, files, {})
+    assert list(tmp_path.iterdir()) == []  # neither the bundle nor its .partial directory remains
