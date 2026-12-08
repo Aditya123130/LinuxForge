@@ -6,11 +6,11 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | | |
 |---|---|
 | Last updated | 2026-12-08 |
-| Phase | **G1, G2 and G3 PASS and integrated into `main`; Day 4 next** |
+| Phase | **G1-G4 PASS and integrated into `main`; Day 5 next** |
 | Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
-| Production code | `src/linuxforge/` 1.0.0.dev1; 34 experiments verified (EXP-001...020 except 021-026, 028, 029, 033, 034, 035, 043-048, 058-060); 25 Bash lab scripts; 79 registered operations; default Compose lab (`linuxforge lab up/down/status`) |
+| Production code | `src/linuxforge/` 1.0.0.dev1; 34 experiments verified (EXP-001...020 except 021-026, 028, 029, 033, 034, 035, 043-048, 058-060); 25 Bash lab scripts; 93 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`) |
 | Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
-| Work in progress | Day 4 on branch `day4/faults` (see the latest checkpoint below for the next exact task) |
+| Work in progress | Day 5 on branch `day5/bench` (see the latest checkpoint below for the next exact task) |
 
 ## Phase 0 deliverables
 | # | Deliverable | Status |
@@ -40,12 +40,12 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 - Environment re-probed 2026-12-08 (`docs/phase0/*_2026-12-08.txt`).
 
 ## Metrics (verified only)
-| Metric | Minimum | Current (after G3, 2026-12-08) |
+| Metric | Minimum | Current (after G4, 2026-12-08) |
 |---|---|---|
 | Verified experiments | 30 | 34 (executed PASS + verified evidence; 21 native class A, 5 rootless lab container, 5 default Compose lab, 3 Day 1) |
 | Bash scripts | 15 | 25 SCR scripts (+2 helpers), ShellCheck/bash -n clean, tested |
-| Verified fault scenarios | 5 | 0 |
-| Meaningful automated tests | 70 | 655 collected / 655 passed / 0 failed / 0 skipped (G3 gate run); coverage 88% |
+| Verified fault scenarios | 5 | 5 (FLT-01, 02, 06, 07, 10; separated confirmation/detection/restoration/cleanup timings) |
+| Meaningful automated tests | 70 | 705 collected / 705 passed / 0 failed / 0 skipped (G4 gate run); coverage 88% |
 | Benchmark campaigns | 3 | 0 |
 | Tested backends | 2 | 2 (native; rootless Docker: run containers + Compose lab); Rocky VM boot-qualified only |
 
@@ -70,6 +70,8 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 | D2-DEF-001..004 | high..low | See `DAY_02_FINAL_REPORT.md` §6 | FIXED 2026-12-08 | listed there |
 | D3-DEF-001 | high | Generic `cleanup` would force-remove the Compose lab's containers (selected by the ownership label alone), orphaning its networks/state | FIXED 2026-12-08 (per-run label required) | `tests/docker/test_default_lab.py::test_generic_cleanup_never_touches_the_compose_lab` |
 | D3-DEF-002..004 | low | ssh timeout ignored the step deadline; docs said `docker compose cp`; sqlite connections leaked in two tests | FIXED 2026-12-08 | see `DAY_03_FINAL_REPORT.md` §6 |
+| D4-DEF-001 | high | `lab_service_start` reported ok for a crash-looping service, so FLT-01 cleanup could claim a broken lab was restored | FIXED 2026-12-08 (settle + re-check + raise) | `tests/unit/test_fault_operations.py::test_d4_def_001_crash_looping_service_is_not_reported_started` |
+| D4-DEF-002..004 | high..low | Lab services not restartable (entrypoints, CAP_KILL); probe accepted as recovery action; FIFO could block `replace_content` | FIXED 2026-12-08 | see `DAY_04_FINAL_REPORT.md` §6 |
 | D1-DEF-006 | medium | Deeply nested YAML within the size limit crashed the loader with RecursionError | FIXED 2026-12-08 (event-stream depth bound) | `tests/unit/test_yaml_and_schema.py::test_deep_nesting_within_size_limit_is_rejected_not_crashed` |
 
 ## Daily gates
@@ -78,7 +80,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 | G1 | 2026-12-08 | **PASS** (final qualification, internal self-review) | `DAY_01_FINAL_REPORT.md` §11, §14 |
 | G2 | 2026-12-08 | **PASS** (internal self-review) | `DAY_02_FINAL_REPORT.md`; `docs/day2/g2_verification_2026-12-08.txt` |
 | G3 | 2026-12-08 | **PASS** (internal self-review) | `DAY_03_FINAL_REPORT.md`; `docs/day3/g3_verification_2026-12-08.txt` |
-| G4 | — | NOT STARTED | — |
+| G4 | 2026-12-08 | **PASS** (internal self-review) | `DAY_04_FINAL_REPORT.md`; `docs/day4/g4_verification_2026-12-08.txt` |
 | G5 | — | NOT STARTED | — |
 | G6 | — | NOT STARTED | — |
 | G7 | — | NOT STARTED | — |
@@ -133,3 +135,11 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 ### Day 4 checkpoint 2026-12-08 (recovery point)
 - `main` fast-forwarded to `b5be69b` (G3 PASS integrated). Day 4 branch `day4/faults` created from it. Nothing pushed. No owned container left in the rootless daemon.
 - Next exact task: write `DAY_04_EXECUTION_PLAN.md` from `MASTER_EXECUTION_PLAN.md` (Day 4 row) and `ACCEPTANCE_CRITERIA.md` G4; design the fault + recovery engine (REC-001...012 phases with separated confirmation/detection/restoration/cleanup timings, bounded retries, a recovery failure forcing FAIL); implement the mandatory faults FLT-01 (stop lab web -> HTTPS health restored), FLT-02 (terminate owned process -> replacement responds), FLT-06 (permissions), FLT-07 (file checksum), FLT-10 (stop owned container -> service functional), then FLT-03...05 if time allows; tests for forced recovery failure -> FAIL and interrupted-run cleanup.
+- Done since: Day 4 plan; recovery engine, FLT schema and catalogue, probe-flagged operations (`62a3e89`); fault operations, FLT-01/02/06/07/10, `linuxforge fault`, restart-safe lab images, tests (`6ae8f15`); `scripts/g4_verify.sh` (`458f312`).
+
+### G4 gate report - 2026-12-08 - PASS
+- `scripts/g4_verify.sh` on clean commit `458f312` (exit 0, 12 checks): make check 705/705 passed, coverage 88%; 39 recovery-engine and fault-operation tests (failed recovery -> FAIL, failed cleanup -> FAIL, interrupt -> cleaned up, D4-DEF-001 regression); `fault --list` 5 implemented / 10 planned; `run --suite day4` with the lab up PASS=5 (suite run `20261208T121527Z-76e43568`), 5/5 bundles verified with all four timings, no leak; lab up and EXP-034 PASS after FLT-01; `lab down` verified; class A suite repeated twice (PASS, timings stable); no lab/run container, network or responder left.
+- Internal review pass (self-review, not external): D4-DEF-001 (crash-looping service reported started) high, D4-DEF-002 (lab services not restartable) high, D4-DEF-003 (probe as recovery) medium, D4-DEF-004 (FIFO) low; all fixed.
+- Not done: FLT-03/04/05/08/09 (optional); U4-15 carried; no benchmark campaign yet (Day 5).
+- Requirements: 201 VERIFIED, 20 IN_PROGRESS, 6 IMPLEMENTED, 11 DONE, 6 BLOCKED, 165 NOT_STARTED. Syllabus trace: 59 VERIFIED, 9 IN_PROGRESS (unchanged).
+- Integration: `main` fast-forwarded to the `day4/faults` head (hash in the Day 5 checkpoint). Nothing pushed.

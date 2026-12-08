@@ -40,7 +40,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 <!-- BEGIN GENERATED:req-summary -->
 | Category | Count | MIN | TGT | STR | Verified | Implemented | In progress | Done (process) |
 |---|---|---|---|---|---|---|---|---|
-| Subsystem | 12 | 12 | 0 | 0 | 2 | 0 | 6 | 0 |
+| Subsystem | 12 | 12 | 0 | 0 | 3 | 0 | 7 | 0 |
 | Core | 20 | 20 | 0 | 0 | 19 | 0 | 0 | 0 |
 | System | 15 | 15 | 0 | 0 | 15 | 0 | 0 | 0 |
 | Filesystem | 21 | 11 | 2 | 8 | 13 | 0 | 0 | 0 |
@@ -48,24 +48,24 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | Service | 11 | 6 | 5 | 0 | 5 | 0 | 2 | 0 |
 | Bash script | 27 | 17 | 10 | 0 | 27 | 0 | 0 | 0 |
 | Security | 20 | 8 | 12 | 0 | 6 | 0 | 1 | 0 |
-| Fault | 10 | 5 | 3 | 2 | 0 | 0 | 0 | 0 |
-| Recovery | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Fault | 10 | 5 | 3 | 2 | 5 | 0 | 0 | 0 |
+| Recovery | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Advanced OS | 12 | 9 | 3 | 0 | 0 | 0 | 2 | 0 |
 | Benchmark | 8 | 3 | 2 | 3 | 0 | 0 | 0 | 0 |
 | Benchmark method | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Evidence | 15 | 15 | 0 | 0 | 10 | 0 | 0 | 0 |
+| Evidence | 15 | 15 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Experiment | 60 | 32 | 15 | 13 | 34 | 0 | 0 | 0 |
-| CLI | 20 | 20 | 0 | 0 | 16 | 0 | 0 | 0 |
+| CLI | 20 | 20 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Packaging | 11 | 11 | 0 | 0 | 4 | 0 | 1 | 2 |
-| Testing | 14 | 14 | 0 | 0 | 4 | 1 | 2 | 0 |
+| Testing | 14 | 14 | 0 | 0 | 7 | 1 | 2 | 0 |
 | Negative test | 11 | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Safety | 16 | 16 | 0 | 0 | 8 | 5 | 1 | 0 |
 | Process | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 4 |
-| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 3 |
+| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 4 |
 | Acceptance gate | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Release | 16 | 14 | 1 | 1 | 0 | 0 | 0 | 1 |
 | Release metric | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **409** | **318** | **57** | **34** | **178** | **6** | **19** | **10** |
+| **Total** | **409** | **318** | **57** | **34** | **201** | **6** | **20** | **11** |
 <!-- END GENERATED:req-summary -->
 
 ## Full matrix
@@ -81,8 +81,8 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SUB-S05 | Service catalogue (SVC-01..11) | MDP p.6 | MIN | - | IMPL | D3 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 3 2026-12-08: SVC-01/02/03/09/10 verified; SVC-04/11 partial; SVC-05..08 not implemented |  |
 | SUB-S06 | Bash script catalogue (SCR-01..25) | MDP p.7 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | VERIFIED | Day 2 2026-12-08: SCR-01..25 implemented and tested; SCR-QA, SCR-COV verified |  |
 | SUB-S07 | Security validation (SEC-001..020) | MDP p.7 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: SEC-001/002/003/005/019 verified; SEC-004 partial; SELinux/firewalld are Day 4 (VM) |  |
-| SUB-S08 | Fault injection (FLT-01..10) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
-| SUB-S09 | Recovery contract (REC-001..012) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
+| SUB-S08 | Fault injection (FLT-01..10) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 4 2026-12-08: FLT-01/02/06/07/10 verified (minimum 5 met); FLT-03/04/05/08/09 not implemented |  |
+| SUB-S09 | Recovery contract (REC-001..012) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | VERIFIED | Day 4 2026-12-08: REC-001...REC-012 verified (core/recovery.py; docs/day4/g4_verification_2026-12-08.txt) |  |
 | SUB-S10 | Virtualization, cloud and IoT (ADV-01..12) | MDP p.9 | MIN | - | IMPL | D5 | All child requirements traced; subsystem has tests | NOT_STARTED |  | S10 label inferred: MDP section 08 carries no S-number; S08/S09 and S11/S12 are explicit. |
 | SUB-S11 | Benchmark methodology (BENCH-01..08, BM-01..10) | MDP p.10 | MIN | - | IMPL | D5 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
 | SUB-S12 | Evidence contract (EVD-001..015) | MDP p.10 | MIN | - | IMPL | D1 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 1 2026-12-08: 10 of 15 EVD requirements verified; HTML report, history, publication later |  |
@@ -258,33 +258,33 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| FLT-01 | Stop test web service -> HTTP health restored | MDP p.8 | MIN | B | IMPL | D4 | Recovery contract REC-001..012 evidence | NOT_STARTED |  |  |
-| FLT-02 | Terminate owned process -> Replacement process responds | MDP p.8 | MIN | A | IMPL | D4 | Recovery contract REC-001..012 evidence | NOT_STARTED |  |  |
+| FLT-01 | Stop test web service -> HTTP health restored | MDP p.8 | MIN | B | IMPL | D4 | Recovery contract REC-001..012 evidence | VERIFIED | default Compose lab web service: fault confirmed, detected, recovered, verified; bundle 20261208T121530Z-5fb30527 verified; suite run 20261208T121527Z-76e43568 (linuxforge run --suite day4 with the default lab up: PASS=5, 5/5 bundles verified with separated timings; local, git-ignored; docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py (17), unit/test_fault_operations.py (22), docker/test_fault_scenarios.py (FLT-10), docker/test_default_lab.py (FLT-01) |  |
+| FLT-02 | Terminate owned process -> Replacement process responds | MDP p.8 | MIN | A | IMPL | D4 | Recovery contract REC-001..012 evidence | VERIFIED | owned loopback responder: fault confirmed, detected, recovered, verified; bundle 20261208T121527Z-8c3aaa49 verified; suite run 20261208T121527Z-76e43568 (linuxforge run --suite day4 with the default lab up: PASS=5, 5/5 bundles verified with separated timings; local, git-ignored; docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py (17), unit/test_fault_operations.py (22), docker/test_fault_scenarios.py (FLT-10), docker/test_default_lab.py (FLT-01) |  |
 | FLT-03 | Bounded CPU load -> Load ends; health restored | MDP p.8 | TGT | B | IMPL | D4 | Recovery contract REC-001..012 evidence | NOT_STARTED |  |  |
 | FLT-04 | Bounded memory load -> Memory released; health restored | MDP p.8 | TGT | B | IMPL | D4 | Recovery contract REC-001..012 evidence | NOT_STARTED |  |  |
 | FLT-05 | Fill tiny disposable filesystem -> Space reclaimed; write succeeds | MDP p.8 | TGT | B | IMPL | D4 | Recovery contract REC-001..012 evidence | NOT_STARTED |  |  |
-| FLT-06 | Alter test permissions -> Expected access restored | MDP p.8 | MIN | A | IMPL | D4 | Recovery contract REC-001..012 evidence | NOT_STARTED |  |  |
-| FLT-07 | Modify test file -> Original checksum restored | MDP p.8 | MIN | A | IMPL | D4 | Recovery contract REC-001..012 evidence | NOT_STARTED |  |  |
+| FLT-06 | Alter test permissions -> Expected access restored | MDP p.8 | MIN | A | IMPL | D4 | Recovery contract REC-001..012 evidence | VERIFIED | owned workspace file: fault confirmed, detected, recovered, verified; bundle 20261208T121527Z-976aa380 verified; suite run 20261208T121527Z-76e43568 (linuxforge run --suite day4 with the default lab up: PASS=5, 5/5 bundles verified with separated timings; local, git-ignored; docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py (17), unit/test_fault_operations.py (22), docker/test_fault_scenarios.py (FLT-10), docker/test_default_lab.py (FLT-01) |  |
+| FLT-07 | Modify test file -> Original checksum restored | MDP p.8 | MIN | A | IMPL | D4 | Recovery contract REC-001..012 evidence | VERIFIED | owned workspace file: fault confirmed, detected, recovered, verified; bundle 20261208T121527Z-71410e2b verified; suite run 20261208T121527Z-76e43568 (linuxforge run --suite day4 with the default lab up: PASS=5, 5/5 bundles verified with separated timings; local, git-ignored; docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py (17), unit/test_fault_operations.py (22), docker/test_fault_scenarios.py (FLT-10), docker/test_default_lab.py (FLT-01) |  |
 | FLT-08 | Delay isolated network -> Latency returns to baseline range | MDP p.8 | STR | B | IMPL | D4 | Recovery contract REC-001..012 evidence | NOT_STARTED |  |  |
 | FLT-09 | Interrupt test resolver -> Expected DNS response restored | MDP p.8 | STR | B | IMPL | D4 | Recovery contract REC-001..012 evidence | NOT_STARTED |  |  |
-| FLT-10 | Stop owned container -> Container service functional | MDP p.8 | MIN | B | IMPL | D4 | Recovery contract REC-001..012 evidence | NOT_STARTED |  |  |
+| FLT-10 | Stop owned container -> Container service functional | MDP p.8 | MIN | B | IMPL | D4 | Recovery contract REC-001..012 evidence | VERIFIED | the run's rootless lab container: fault confirmed, detected, recovered, verified; bundle 20261208T121527Z-49dcad3c verified; suite run 20261208T121527Z-76e43568 (linuxforge run --suite day4 with the default lab up: PASS=5, 5/5 bundles verified with separated timings; local, git-ignored; docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py (17), unit/test_fault_operations.py (22), docker/test_fault_scenarios.py (FLT-10), docker/test_default_lab.py (FLT-01) |  |
 
 ### Recovery
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| REC-001 | Capture baseline | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-002 | Establish health | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-003 | Confirm fault | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-004 | Detect fault | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-005 | Time detection | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-006 | Invoke recovery | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-007 | Time recovery | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-008 | Bound retries | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-009 | Verify functional restoration | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-010 | Check integrity | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-011 | Restore original test configuration | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
-| REC-012 | Confirm cleanup | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | NOT_STARTED |  |  |
+| REC-001 | Capture baseline | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: baseline outputs captured before injection (reserved output `baseline`); FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-002 | Establish health | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: health checks on the baseline probe; unhealthy baseline -> ERROR, nothing injected; FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-003 | Confirm fault | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: every fault_* operation returns `confirmed`; unconfirmed -> FAIL; FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-004 | Detect fault | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: probe polled until a health check fails or a probe error; undetected -> FAIL; FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-005 | Time detection | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: detection timing in recovery.json and metrics.csv; FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-006 | Invoke recovery | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: recovery action invoked per attempt; FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-007 | Time recovery | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: restoration timing in recovery.json and metrics.csv; FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-008 | Bound retries | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: max_attempts <= 5, poll interval and detect/restore timeouts bounded by the schema; FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-009 | Verify functional restoration | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: health checks pass again after recovery (functional, not restart-only); FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-010 | Check integrity | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: verify steps (checksum, mode, PID differs, file SHA-256 in the container) asserted; FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-011 | Restore original test configuration | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: cleanup restores the original test configuration (lab service start, container removal); FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
+| REC-012 | Confirm cleanup | MDP p.8 | MIN | - | IMPL | D4 | Recovery tests (restart alone is not proof) | VERIFIED | core/recovery.py + lifecycle: cleanup verified and timed; failed cleanup -> FAIL; FLT-01/02/06/07/10 PASS (docs/day4/g4_verification_2026-12-08.txt); tests/integration/test_recovery_engine.py |  |
 
 ### Advanced OS
 
@@ -343,7 +343,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | EVD-006 | Raw output (redacted for publication) | MDP p.10 | MIN | - | IMPL | D1 | Unit tests + verify-evidence | VERIFIED | tests/integration/test_lifecycle.py::test_evidence_is_redacted |  |
 | EVD-007 | Assertions | MDP p.10 | MIN | - | IMPL | D1 | Unit tests + verify-evidence | VERIFIED | assertions.json; tests/integration/test_day1_experiments.py |  |
 | EVD-008 | Benchmarks | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | NOT_STARTED |  |  |
-| EVD-009 | Recovery record | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | NOT_STARTED |  |  |
+| EVD-009 | Recovery record | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | VERIFIED | recovery.json (phases, timings, attempts, cleanup) in every FLT bundle; recovery.<timing> rows in metrics.csv; docs/day4/g4_verification_2026-12-08.txt; tests/cli/test_cli.py |  |
 | EVD-010 | Cleanup record | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | NOT_STARTED |  |  |
 | EVD-011 | JSON/CSV/HTML formats | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | NOT_STARTED |  |  |
 | EVD-012 | SHA256SUMS checksums | MDP p.10 | MIN | - | IMPL | D1 | Unit tests + verify-evidence | VERIFIED | tests/security/test_evidence_tamper.py |  |
@@ -430,7 +430,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | CLI-08 | linuxforge run --suite NAME | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; unit/test_history_suites.py; suite run 20261208T093951Z-d62a1240 (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored; docs/day2/g2_verification_2026-12-08.txt) |  |
 | CLI-09 | linuxforge run --all | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; unit/test_history_suites.py (run --all) |  |
 | CLI-10 | linuxforge run EXP-ID --dry-run | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py::test_dry_run_exit_0_and_writes_nothing |  |
-| CLI-11 | linuxforge fault FLT-ID | MDP p.13 | MIN | - | IMPL | D4 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
+| CLI-11 | linuxforge fault FLT-ID | MDP p.13 | MIN | - | IMPL | D4 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py (fault --list/--json/--dry-run/run, usage errors); docs/day4/g4_verification_2026-12-08.txt |  |
 | CLI-12 | linuxforge benchmark BENCH-ID --repeat N | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
 | CLI-13 | linuxforge history | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; unit/test_history_suites.py; history --suite-run queries in docs/day2/g2_verification_2026-12-08.txt and docs/day3/g3_verification_2026-12-08.txt (implemented Day 2, status corrected Day 3) |  |
 | CLI-14 | linuxforge report --format html | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
@@ -461,16 +461,16 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TST-01 | Unit tests (stretch 50) | MDP p.17 | MIN | - | IMPL | D1 | pytest report / CI log | VERIFIED | Day 3 2026-12-08: 311 unit-marked cases (655 collected in total) |  |
-| TST-02 | Integration tests (stretch 30) | MDP p.17 | MIN | - | IMPL | D2 | pytest report / CI log | VERIFIED | Day 3 2026-12-08: 199 integration-marked cases (stretch 30) |  |
+| TST-01 | Unit tests (stretch 50) | MDP p.17 | MIN | - | IMPL | D1 | pytest report / CI log | VERIFIED | Day 4 2026-12-08: 333 unit-marked cases (705 collected in total) |  |
+| TST-02 | Integration tests (stretch 30) | MDP p.17 | MIN | - | IMPL | D2 | pytest report / CI log | VERIFIED | Day 4 2026-12-08: 216 integration-marked cases (stretch 30) |  |
 | TST-03 | Security tests (stretch 25) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 3 2026-12-08: 178 security-marked cases (stretch 25) |  |
-| TST-04 | Recovery tests (stretch 20) | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | NOT_STARTED |  |  |
+| TST-04 | Recovery tests (stretch 20) | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | Day 4 2026-12-08: 40 recovery cases: 17 engine (integration/test_recovery_engine.py), 22 fault operations (unit/test_fault_operations.py), 1 docker FLT-10 (stretch 20) |  |
 | TST-05 | Regression tests (stretch 15) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 2 2026-12-08: 9 regression-marked cases (stretch 15); review-finding regressions added |  |
-| TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 3 2026-12-08: 34 cli-marked cases (stretch 10) |  |
-| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 3 2026-12-08: 655 collected / 655 passed (make check); counted again at G7 |  |
+| TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 4 2026-12-08: 44 cli-marked cases (stretch 10) |  |
+| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 4 2026-12-08: 705 collected / 705 passed (make check in docs/day4/g4_verification_2026-12-08.txt); counted again at G7 |  |
 | TST-08 | Report real collected/executed/pass/fail/skip counts | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
-| TST-09 | Failed recovery and failed cleanup can never PASS | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | NOT_STARTED |  |  |
-| TST-10 | Interrupted runs and repeatability tested | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | NOT_STARTED |  |  |
+| TST-09 | Failed recovery and failed cleanup can never PASS | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | tests/integration/test_recovery_engine.py::test_recovery_failure_is_fail_and_cleanup_still_restores and ::test_cleanup_failure_is_fail_even_after_recovery; docs/day4/g4_verification_2026-12-08.txt |  |
+| TST-10 | Interrupted runs and repeatability tested | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | tests/integration/test_recovery_engine.py::test_interrupt_during_detection_is_error_and_cleanup_restores; repeatability: suite faults run 3x in docs/day4/g4_verification_2026-12-08.txt |  |
 | TST-11 | GitHub Actions CI workflow (unit, supported integration, ShellCheck, lint, deps, Docker smoke, docs/traceability, package) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IMPLEMENTED | .github/workflows/ci.yml - NOT RUN on hosted runners (push not approved) | CI results require a push; needs separate approval (see PHASE_0_FINAL_REPORT). |
 | TST-12 | Privileged VM tests reported separately | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
 | TST-13 | Preserve CI logs and coverage reports | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
@@ -540,7 +540,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | GATE-G1 | install, list, execute one real experiment and inspect evidence | MDP p.19 | MIN | - | PROC | D1 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G1 PASS after final qualification 2026-12-08 (internal self-review, not external): docs/day1/g1_verification_2026-12-08.txt; DAY_01_FINAL_REPORT.md sections 11 and 14 |  |
 | GATE-G2 | system and Bash tests pass; unsafe storage rejected | MDP p.19 | MIN | - | PROC | D2 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G2 PASS 2026-12-08 (internal self-review, not external): DAY_02_FINAL_REPORT.md; docs/day2/g2_verification_2026-12-08.txt |  |
 | GATE-G3 | default lab deploys; core services verified | MDP p.19 | MIN | - | PROC | D3 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G3 PASS 2026-12-08 (internal self-review, not external): DAY_03_FINAL_REPORT.md; docs/day3/g3_verification_2026-12-08.txt |  |
-| GATE-G4 | five verified fault/recovery scenarios | MDP p.19 | MIN | - | PROC | D4 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
+| GATE-G4 | five verified fault/recovery scenarios | MDP p.19 | MIN | - | PROC | D4 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G4 PASS 2026-12-08 (internal self-review, not external): DAY_04_FINAL_REPORT.md; docs/day4/g4_verification_2026-12-08.txt |  |
 | GATE-G5 | feature freeze; scope and exclusions recorded | MDP p.19 | MIN | - | PROC | D5 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 | GATE-G6 | no known critical or high-severity safety defects | MDP p.19 | MIN | - | PROC | D6 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 | GATE-G7 | GO only if mandatory acceptance gates satisfied | MDP p.19 | MIN | - | PROC | D7 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |

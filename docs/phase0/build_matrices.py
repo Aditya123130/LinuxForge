@@ -902,6 +902,59 @@ STATUS_UPDATES.update({
     "GATE-G3": ("DONE", "G3 PASS 2026-12-08 (internal self-review, not external): DAY_03_FINAL_REPORT.md; " + D3_RECORD),
 })
 
+# ---- Day 4 (2026-12-08) ------------------------------------------------------------------
+D4 = "Day 4 2026-12-08: "
+D4_RECORD = "docs/day4/g4_verification_2026-12-08.txt"
+D4_SUITE = ("suite run 20261208T121527Z-76e43568 (linuxforge run --suite day4 with the default lab up: PASS=5, "
+            "5/5 bundles verified with separated timings; local, git-ignored; " + D4_RECORD + ")")
+D4_BUNDLES = {
+    "FLT-07": ("20261208T121527Z-71410e2b", "owned workspace file"),
+    "FLT-06": ("20261208T121527Z-976aa380", "owned workspace file"),
+    "FLT-02": ("20261208T121527Z-8c3aaa49", "owned loopback responder"),
+    "FLT-10": ("20261208T121527Z-49dcad3c", "the run's rootless lab container"),
+    "FLT-01": ("20261208T121530Z-5fb30527", "default Compose lab web service"),
+}  # fmt: skip
+_D4_TESTS = (_T + "integration/test_recovery_engine.py (17), unit/test_fault_operations.py (22), "
+             "docker/test_fault_scenarios.py (FLT-10), docker/test_default_lab.py (FLT-01)")
+for _flt, (_run, _where) in D4_BUNDLES.items():
+    STATUS_UPDATES[_flt] = ("VERIFIED", f"{_where}: fault confirmed, detected, recovered, verified; bundle {_run} "
+                            f"verified; {D4_SUITE}; {_D4_TESTS}")
+_REC = {
+    "REC-001": "baseline outputs captured before injection (reserved output `baseline`)",
+    "REC-002": "health checks on the baseline probe; unhealthy baseline -> ERROR, nothing injected",
+    "REC-003": "every fault_* operation returns `confirmed`; unconfirmed -> FAIL",
+    "REC-004": "probe polled until a health check fails or a probe error; undetected -> FAIL",
+    "REC-005": "detection timing in recovery.json and metrics.csv",
+    "REC-006": "recovery action invoked per attempt",
+    "REC-007": "restoration timing in recovery.json and metrics.csv",
+    "REC-008": "max_attempts <= 5, poll interval and detect/restore timeouts bounded by the schema",
+    "REC-009": "health checks pass again after recovery (functional, not restart-only)",
+    "REC-010": "verify steps (checksum, mode, PID differs, file SHA-256 in the container) asserted",
+    "REC-011": "cleanup restores the original test configuration (lab service start, container removal)",
+    "REC-012": "cleanup verified and timed; failed cleanup -> FAIL",
+}
+for _rid, _what in _REC.items():
+    STATUS_UPDATES[_rid] = ("VERIFIED", f"core/recovery.py + lifecycle: {_what}; FLT-01/02/06/07/10 PASS ({D4_RECORD}); "
+                            + _T + "integration/test_recovery_engine.py")
+STATUS_UPDATES.update({
+    "EVD-009": ("VERIFIED", "recovery.json (phases, timings, attempts, cleanup) in every FLT bundle; "
+                "recovery.<timing> rows in metrics.csv; " + D4_RECORD + "; " + _T + "cli/test_cli.py"),
+    "CLI-11": ("VERIFIED", _T + "cli/test_cli.py (fault --list/--json/--dry-run/run, usage errors); " + D4_RECORD),
+    "TST-04": ("VERIFIED", D4 + "40 recovery cases: 17 engine (integration/test_recovery_engine.py), 22 fault "
+               "operations (unit/test_fault_operations.py), 1 docker FLT-10 (stretch 20)"),
+    "TST-09": ("VERIFIED", _T + "integration/test_recovery_engine.py::test_recovery_failure_is_fail_and_cleanup_"
+               "still_restores and ::test_cleanup_failure_is_fail_even_after_recovery; " + D4_RECORD),
+    "TST-10": ("VERIFIED", _T + "integration/test_recovery_engine.py::test_interrupt_during_detection_is_error_and_"
+               "cleanup_restores; repeatability: suite faults run 3x in " + D4_RECORD),
+    "SUB-S08": ("IN_PROGRESS", D4 + "FLT-01/02/06/07/10 verified (minimum 5 met); FLT-03/04/05/08/09 not implemented"),
+    "SUB-S09": ("VERIFIED", D4 + "REC-001...REC-012 verified (core/recovery.py; " + D4_RECORD + ")"),
+    "TST-01": ("VERIFIED", D4 + "333 unit-marked cases (705 collected in total)"),
+    "TST-02": ("VERIFIED", D4 + "216 integration-marked cases (stretch 30)"),
+    "TST-06": ("VERIFIED", D4 + "44 cli-marked cases (stretch 10)"),
+    "TST-07": ("IN_PROGRESS", D4 + "705 collected / 705 passed (make check in " + D4_RECORD + "); counted again at G7"),
+    "GATE-G4": ("DONE", "G4 PASS 2026-12-08 (internal self-review, not external): DAY_04_FINAL_REPORT.md; " + D4_RECORD),
+})
+
 TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "U4-14": ("VERIFIED", "EXP-002 PASS with verified evidence (Day 1)"),
     "U2-09": ("VERIFIED", "EXP-001, EXP-002 (Day 1), EXP-004 (Day 2) verified"),

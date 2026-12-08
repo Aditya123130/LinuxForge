@@ -1,0 +1,76 @@
+LinuxForge G4 verification - 2026-12-08T12:12:13Z
+branch: day4/faults  commit: 458f312  dirty: no
+python: Python 3.14.4  linuxforge: linuxforge 1.0.0.dev1  docker context: rootless
+
+== 1. make check
+All checks passed!
+Success: no issues found in 45 source files
+24 passed, 0 failed
+TOTAL                                        5010    476   1396    213    88%
+======================= 705 passed in 161.04s (0:02:41) ========================
+CHECK make_check: PASS
+
+== 2. recovery engine and fault operation tests
+integration/test_recovery_engine.py::test_full_recovery_passes_with_separate_timings PASSED
+integration/test_recovery_engine.py::test_recovery_failure_is_fail_and_cleanup_still_restores PASSED
+integration/test_recovery_engine.py::test_undetected_fault_is_fail PASSED
+integration/test_recovery_engine.py::test_unconfirmed_fault_is_fail PASSED
+integration/test_recovery_engine.py::test_unhealthy_baseline_is_error_and_nothing_is_injected PASSED
+integration/test_recovery_engine.py::test_cleanup_failure_is_fail_even_after_recovery PASSED
+integration/test_recovery_engine.py::test_interrupt_during_detection_is_error_and_cleanup_restores PASSED
+unit/test_fault_operations.py::test_retired_process_is_never_signalled PASSED
+unit/test_fault_operations.py::test_d4_def_001_crash_looping_service_is_not_reported_started PASSED
+39 passed in 6.15s
+CHECK recovery_and_fault_tests: PASS
+
+== 3. fault --list
+  FLT-01 implemented class B  Stop test web service, HTTPS health restored
+  FLT-02 implemented class A  Terminate owned process, replacement responds
+  FLT-03 planned     class B  Bounded CPU load -> load ends; health restored
+  FLT-04 planned     class B  Bounded memory load -> memory released; health restored
+  FLT-05 planned     class B  Fill tiny disposable filesystem -> space reclaimed; write succeeds
+  FLT-06 implemented class A  Alter test permissions, restore expected access
+  FLT-07 implemented class A  Modify test file, restore original checksum
+  FLT-08 planned     class B  Delay isolated network -> latency returns to baseline range
+  FLT-09 planned     class B  Interrupt test resolver -> expected DNS response restored
+  FLT-10 implemented class B  Stop owned container, service functional again
+implemented: 5 ['FLT-01', 'FLT-02', 'FLT-06', 'FLT-07', 'FLT-10']; invalid: []
+CHECK fault_list: PASS
+
+== 4. day4 suite through the CLI with the default lab up
+lab up ok=True lab_id=20261208T121515Z-83cf336e ready={'db': 0.12, 'dns': 0.48, 'https': 0.14, 'registry': 0.15, 'ssh': 0.32}
+CHECK lab_up: PASS
+linuxforge run --suite day4: exit 0
+suite_run_id=20261208T121527Z-76e43568 status=PASS residue=[]
+CHECK suite_day4: PASS
+  FLT-07 PASS run=20261208T121527Z-71410e2b detected=True recovered=True attempts=1 cleanup_verified=True confirmation=0.5ms detection=6.9ms restoration=7.3ms cleanup=0.5ms
+  FLT-06 PASS run=20261208T121527Z-976aa380 detected=True recovered=True attempts=1 cleanup_verified=True confirmation=0.2ms detection=0.1ms restoration=0.2ms cleanup=0.3ms
+  FLT-02 PASS run=20261208T121527Z-8c3aaa49 detected=True recovered=True attempts=1 cleanup_verified=True confirmation=1.4ms detection=0.4ms restoration=52.1ms cleanup=1.4ms
+  FLT-10 PASS run=20261208T121527Z-49dcad3c detected=True recovered=True attempts=1 cleanup_verified=True confirmation=220.4ms detection=98.2ms restoration=525.1ms cleanup=431.9ms
+  FLT-01 PASS run=20261208T121530Z-5fb30527 detected=True recovered=True attempts=1 cleanup_verified=True confirmation=734.0ms detection=1.2ms restoration=2116.8ms cleanup=127.5ms
+bundles verified=5 failed=0; missing/negative timings or not recovered=0; leaks=0
+CHECK day4_evidence_timings_no_leaks: PASS
+after FLT-01: up=True running=['linuxforge-client-1', 'linuxforge-db-1', 'linuxforge-dns-1', 'linuxforge-ssh-1', 'linuxforge-web-1']
+CHECK lab_up_after_flt01: PASS
+EXP-034 after FLT-01: PASS run=20261208T121540Z-7db24949
+CHECK https_after_flt01: PASS
+lab down verified=True remaining=[]
+CHECK lab_down: PASS
+
+== 5. repeatability: run --suite faults (class A) twice more
+run 1: exit 0
+  FLT-07 PASS run=20261208T121544Z-cbe51d85 detected=True recovered=True attempts=1 cleanup_verified=True confirmation=0.4ms detection=5.9ms restoration=6.3ms cleanup=0.6ms
+  FLT-06 PASS run=20261208T121544Z-22b3c846 detected=True recovered=True attempts=1 cleanup_verified=True confirmation=0.1ms detection=0.1ms restoration=0.2ms cleanup=0.3ms
+  FLT-02 PASS run=20261208T121544Z-e8e991f3 detected=True recovered=True attempts=1 cleanup_verified=True confirmation=1.4ms detection=0.2ms restoration=52.1ms cleanup=1.4ms
+bundles verified=3 failed=0; missing/negative timings or not recovered=0; leaks=0
+CHECK suite_faults_repeat_1: PASS
+run 2: exit 0
+  FLT-07 PASS run=20261208T121547Z-e2b4a031 detected=True recovered=True attempts=1 cleanup_verified=True confirmation=0.4ms detection=5.7ms restoration=6.4ms cleanup=0.5ms
+  FLT-06 PASS run=20261208T121547Z-15abc49d detected=True recovered=True attempts=1 cleanup_verified=True confirmation=0.1ms detection=0.1ms restoration=0.1ms cleanup=0.3ms
+  FLT-02 PASS run=20261208T121547Z-987d4c04 detected=True recovered=True attempts=1 cleanup_verified=True confirmation=1.5ms detection=0.2ms restoration=51.9ms cleanup=1.3ms
+bundles verified=3 failed=0; missing/negative timings or not recovered=0; leaks=0
+CHECK suite_faults_repeat_2: PASS
+final: lab containers=0 networks=0 run containers=0 owned loopback responders=0
+CHECK final_no_residue: PASS
+
+G4 RESULT: all checks PASS
