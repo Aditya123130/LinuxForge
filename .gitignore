@@ -1,0 +1,96 @@
+# LinuxForge 1.0 - version-control exclusions
+# Policy: CONTRIBUTING.md ("Version-control strategy"). Never commit credentials,
+# personal host details, run artifacts, virtual disks or the governing PDFs.
+
+# --- Governing specifications: kept locally, never tracked --------------------
+# Integrity is recorded in docs/phase0/pdf_checksums.sha256 (tracked).
+/LinuxForge_1.0_Master_Development_Plan*.pdf
+/Skill Lab - Linux.pdf
+/docs/input/
+
+# --- Windows / WSL metadata ----------------------------------------------------
+*:Zone.Identifier
+*Zone.Identifier
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Python ----------------------------------------------------------------------
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+
+# --- Credentials, keys and secrets -------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.kdbx
+id_rsa*
+id_ecdsa*
+id_ed25519*
+.netrc
+credentials*
+secrets*
+*.secret
+# Lab TLS material is generated at run time, never committed
+laboratories/**/certs/
+laboratories/**/private/
+
+# --- Runtime state, run evidence and history -----------------------------------
+# Only the curated, redacted sample run is tracked (negation at end of file).
+.linuxforge/
+/evidence/*
+*.sqlite
+*.sqlite3
+*.db
+/logs/
+*.log
+/reports/generated/
+/benchmarks/results/raw/
+
+# Phase 0 raw evidence that contains unredacted host network identifiers.
+# Preserved locally unmodified; its SHA-256 is recorded in docs/phase0/SHA256SUMS.
+/docs/phase0/environment_probe.txt
+
+# --- Virtual machines and disk images --------------------------------------------
+*.qcow2
+*.img
+*.iso
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.raw
+*.ova
+/vm/
+/laboratories/storage/disks/
+seed/*.iso
+
+# --- Editors / tooling --------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.claude/settings.local.json
+
+# --- Tracked exceptions (must stay last) --------------------------------------
+!/evidence/sample_verified_run/
+!/evidence/sample_verified_run/**

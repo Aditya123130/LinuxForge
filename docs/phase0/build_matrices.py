@@ -1,0 +1,841 @@
+#!/usr/bin/env python3
+"""LinuxForge Phase 0 matrix builder (stdlib only).
+
+Single source of truth for:
+  REQUIREMENTS_MATRIX.csv            (machine-readable, every requirement)
+  SYLLABUS_TRACEABILITY_MATRIX.csv   (machine-readable, every syllabus topic)
+and the generated table sections inside REQUIREMENTS_MATRIX.md and
+SYLLABUS_TRACEABILITY_MATRIX.md (between <!-- BEGIN GENERATED:x --> markers).
+
+Usage (from repository root):
+  python3 docs/phase0/build_matrices.py           # validate + write
+  python3 docs/phase0/build_matrices.py --check   # validate + fail if files are stale
+
+Validation enforces the master-plan counts (12 subsystems, 60 experiments,
+18 VM-dependent experiments, 25 scripts, 10 faults, 8 benchmarks, 20 acceptance
+gates, 7 daily gates, 6 units, 13 practicals), unique IDs, closed vocabularies
+and that every cross-reference resolves.
+
+Sources: MDP = LinuxForge_1.0_Master_Development_Plan-1.pdf (page = PDF page)
+         SYL = Skill Lab - Linux.pdf (page = PDF page; printed page = PDF page + 139)
+"""
+from __future__ import annotations
+
+import csv
+import io
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+PRIORITY = {"MIN", "TGT", "STR"}
+ENV = {"A", "B", "C", "D", "E", "-"}
+COVERAGE = {"IMPL", "DEMO", "CASE", "DOC", "PROC"}
+STATUS = {"NOT_STARTED", "IN_PROGRESS", "IMPLEMENTED", "VERIFIED", "DEMONSTRATED",
+          "DOCUMENTED", "BLOCKED", "NOT_COVERED", "DONE"}
+TRACE_COV = {"IMPL", "DEMO", "CASE", "BLOCKED", "NOT COVERED", "REF"}
+
+REQ_FIELDS = ["req_id", "category", "subsystem", "title", "source", "priority", "env_class",
+              "coverage_planned", "planned_day", "verification", "status", "evidence", "notes"]
+
+reqs: list[dict[str, str]] = []
+
+
+def R(rid, cat, sub, title, src, pri, env, cov, day, ver, status="NOT_STARTED", evidence="", notes=""):
+    reqs.append(dict(req_id=rid, category=cat, subsystem=sub, title=title, source=src, priority=pri,
+                     env_class=env, coverage_planned=cov, planned_day=day, verification=ver,
+                     status=status, evidence=evidence, notes=notes.strip()))
+
+
+# ---------------------------------------------------------------- subsystems (12)
+SUBS = [
+    ("S01", "Core orchestration", "CORE-001..020", "MDP p.5", "D1"),
+    ("S02", "System inspection", "SYS-001..015", "MDP p.5", "D2"),
+    ("S03", "Filesystem and storage", "FS-001..021", "MDP p.5", "D2"),
+    ("S04", "Networking", "NET-001..018", "MDP p.6", "D3"),
+    ("S05", "Service catalogue", "SVC-01..11", "MDP p.6", "D3"),
+    ("S06", "Bash script catalogue", "SCR-01..25", "MDP p.7", "D2"),
+    ("S07", "Security validation", "SEC-001..020", "MDP p.7", "D4"),
+    ("S08", "Fault injection", "FLT-01..10", "MDP p.8", "D4"),
+    ("S09", "Recovery contract", "REC-001..012", "MDP p.8", "D4"),
+    ("S10", "Virtualization, cloud and IoT", "ADV-01..12", "MDP p.9", "D5"),
+    ("S11", "Benchmark methodology", "BENCH-01..08, BM-01..10", "MDP p.10", "D5"),
+    ("S12", "Evidence contract", "EVD-001..015", "MDP p.10", "D1"),
+]
+for sid, name, scope, src, day in SUBS:
+    note = "S10 label inferred: MDP section 08 carries no S-number; S08/S09 and S11/S12 are explicit." if sid == "S10" else ""
+    R(f"SUB-{sid}", "Subsystem", sid, f"{name} ({scope})", src, "MIN", "-", "IMPL", day,
+      "All child requirements traced; subsystem has tests", notes=note)
+
+# ---------------------------------------------------------------- CORE (20)
+CORE = [
+    ("YAML loading with safe loader", "D1"), ("Schema validation rejecting unknown fields", "D1"),
+    ("OS discovery", "D1"), ("Package discovery", "D2"), ("Backend detection", "D1"),
+    ("Registered operation handlers only", "D1"), ("Monotonic timeouts", "D1"),
+    ("Bounded stdout/stderr capture", "D1"), ("Assertion engine", "D1"), ("Unique run IDs", "D1"),
+    ("Interrupt (SIGINT/SIGTERM) handling", "D1"), ("Cleanup runs after errors and interrupts", "D1"),
+    ("Status classification PASS/FAIL/ERROR/TIMEOUT/BLOCKED/SKIP", "D1"), ("Dry run never mutates", "D1"),
+    ("Run history (SQLite)", "D2"), ("Suite selection", "D2"), ("Unknown operation rejection", "D1"),
+    ("Privilege detection", "D1"), ("Host protection guards", "D1"), ("Run summaries", "D1"),
+]
+for i, (t, d) in enumerate(CORE, 1):
+    R(f"CORE-{i:03d}", "Core", "S01", t, "MDP p.4-5,13", "MIN", "-", "IMPL", d, "Unit + negative tests")
+
+# ---------------------------------------------------------------- SYS (15)
+SYS = [
+    ("/etc/os-release inspection", "A"), ("uname kernel/architecture", "A"), ("lscpu CPU inspection", "A"),
+    ("/proc/meminfo inspection", "A"), ("free memory summary", "A"), ("ps process listing", "A"),
+    ("nice/renice on owned process", "A"), ("Owned process termination", "A"), ("jobs/fg/bg job control", "A"),
+    ("uptime", "A"), ("lsusb/lspci/lsblk device discovery", "A"), ("env/printenv", "A"),
+    ("dpkg/rpm package query", "A"), ("apt/dnf read-only query", "A"), ("who/w and journalctl", "A"),
+]
+SYS_NOTES = {7: "Unprivileged users may only lower priority (raise nice value).",
+             11: "lsusb/lspci absent on WSL host; use /sys or Docker image; WSL exposes virtual devices only.",
+             13: "rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback).",
+             14: "rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback)."}
+for i, (t, e) in enumerate(SYS, 1):
+    R(f"SYS-{i:03d}", "System", "S02", t, "MDP p.5", "MIN", e, "IMPL", "D2", "Integration test + evidence",
+      notes=SYS_NOTES.get(i, ""))
+
+# ---------------------------------------------------------------- FS (21)
+FS = [
+    ("File lifecycle", "A", "MIN"), ("Directory lifecycle", "A", "MIN"), ("Hard links", "A", "MIN"),
+    ("Symbolic links", "A", "MIN"), ("find/grep search", "A", "MIN"), ("chown/chgrp ownership", "B", "MIN"),
+    ("chmod permissions", "A", "MIN"), ("umask defaults", "A", "MIN"), ("POSIX ACL", "B", "MIN"),
+    ("File attributes lsattr/chattr", "A", "TGT"), ("df/du usage", "A", "MIN"), ("Partitioning (GPT, MBR primary/extended)", "C", "STR"),
+    ("mkfs filesystem creation", "C", "STR"), ("mount/unmount", "C", "STR"), ("fstab automated mount", "C", "STR"),
+    ("Swap management", "C", "STR"), ("LVM", "C", "STR"), ("RAID (md)", "C", "STR"), ("LUKS encryption", "C", "STR"),
+    ("SHA-256 integrity", "A", "MIN"), ("Backup and restore", "A", "TGT"),
+]
+FS_NOTES = {6: "chown to another user needs root: run in Docker lab container.",
+            9: "setfacl/getfacl not installed on host; run in Docker lab container.",
+            10: "lsattr is class A; chattr +i needs CAP_LINUX_IMMUTABLE: VM only.",
+            12: "Never physical disks: virtual disk images/loop devices inside disposable VM. GPT and MBR also in storage guide (D)."}
+for i, (t, e, p) in enumerate(FS, 1):
+    cov = "IMPL"
+    R(f"FS-{i:03d}", "Filesystem", "S03", t, "MDP p.5", p, e, cov, "D2",
+      "VM evidence or guided demo (class C)" if e == "C" else "Integration test + evidence", notes=FS_NOTES.get(i, ""))
+
+# ---------------------------------------------------------------- NET (18)
+NET = [
+    ("Interface inspection", "A", "MIN"), ("IPv4/IPv6 addressing inspection", "A", "MIN"), ("Static addressing", "C", "STR"),
+    ("Dynamic addressing", "C", "STR"), ("DHCP lease assignment", "C", "STR"), ("DNS resolution", "B", "MIN"),
+    ("Hostnames", "A", "MIN"), ("TCP/UDP sockets", "B", "MIN"), ("Connectivity checks", "B", "MIN"),
+    ("Routing", "C", "TGT"), ("IP forwarding", "C", "STR"), ("Linux bridging", "C", "STR"), ("SSH", "B", "MIN"),
+    ("PuTTY / X11 GUI access", "D", "TGT"), ("Network namespaces", "C", "TGT"), ("Bandwidth/latency measurement", "B", "TGT"),
+    ("Controlled latency (tc netem)", "B", "STR"), ("Controlled packet loss (tc netem)", "B", "STR"),
+]
+NET_NOTES = {10: "Route inspection is class A; route changes only inside VM or namespace.",
+             15: "Proposal PCR-01: unprivileged user+net namespaces verified working on WSL; could run as class A.",
+             17: "Lab container needs NET_ADMIN capability (not --privileged); host qdiscs never touched.",
+             18: "Lab container needs NET_ADMIN capability (not --privileged); host qdiscs never touched.",
+             14: "PuTTY is a Windows client: guided demonstration only."}
+for i, (t, e, p) in enumerate(NET, 1):
+    R(f"NET-{i:03d}", "Networking", "S04", t, "MDP p.6", p, e, "DEMO" if e == "D" else "IMPL", "D3",
+      "Guided demo record" if e == "D" else "Integration test + evidence", notes=NET_NOTES.get(i, ""))
+
+# ---------------------------------------------------------------- SVC (11)
+SVC = [
+    ("Apache/HTTPS: expected body + verified lab TLS certificate", "B", "MIN"),
+    ("PHP/MariaDB: dynamic page + expected DB query", "B", "MIN"),
+    ("OpenSSH: authenticated test command", "B", "MIN"),
+    ("DNS/DHCP: correct lookup and assigned lease", "B", "TGT"),
+    ("NFS/Samba: read/write test file, checksum verified", "B", "TGT"),
+    ("FTP/TFTP: disposable file transfer, checksum matches", "B", "TGT"),
+    ("Squid/SMTP: proxy response and local mail receipt", "B", "TGT"),
+    ("TELNET: isolated legacy protocol comparison", "B", "TGT"),
+    ("LAMP Experiment Registry app (registration, history, filtering)", "B", "MIN"),
+    ("Local CA / explicit trust; never disable TLS verification", "B", "MIN"),
+    ("Legacy services and DHCP never reach home/campus/public networks", "B", "MIN"),
+]
+SVC_NOTES = {4: "DNS is class B; DHCP is class C (VM) unless proven confined to an internal Docker network.",
+             5: "Samba is class B; kernel NFS server needs privileges: class C (EXP-036)."}
+for i, (t, e, p) in enumerate(SVC, 1):
+    R(f"SVC-{i:02d}", "Service", "S05", t, "MDP p.6", p, e, "IMPL", "D3", "Docker integration test + evidence",
+      notes=SVC_NOTES.get(i, ""))
+
+# ---------------------------------------------------------------- SCR (25 + coverage + QA)
+SCR = ["Logged-in users", "Create test user (with password)", "Modify test user", "Lock/unlock account",
+       "Delete matching lines", "Even/odd checker", "File attributes", "Process attributes", "AWK count (chars/words/lines)",
+       "AWK Fibonacci", "AWK patterns", "Scientific calculator", "CPU monitoring", "Memory monitoring", "Disk monitoring",
+       "Connectivity check", "Service health", "Permission check", "Integrity check", "Backup", "Restore", "Health report",
+       "Cron demo", "Package report", "Cleanup"]
+SCR_MIN = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 19, 23}
+SCR_LAB = {1: "LAB10-a", 2: "LAB10-b", 5: "LAB10-c", 6: "LAB10-d", 7: "LAB10-e", 8: "LAB10-e,f", 9: "LAB10-g",
+           10: "LAB10-h", 11: "LAB10-i", 12: "CP-01", 23: "LAB03-f"}
+for i, t in enumerate(SCR, 1):
+    e = "B" if i in (2, 3, 4) else "A"
+    R(f"SCR-{i:02d}", "Bash script", "S06", t, "MDP p.7; SYL p.5", "MIN" if i in SCR_MIN else "TGT", e, "IMPL", "D2",
+      "bats-style pytest + bash -n + ShellCheck", notes=(f"Syllabus {SCR_LAB[i]}. " if i in SCR_LAB else "")
+      + ("Account scripts run only in disposable container." if e == "B" else ""))
+R("SCR-COV", "Bash script", "S06",
+  "Cover shell types, variables, keywords, positional args, functions, conditionals, for/while/until, case, pipes, redirection, sed, AWK, cron, su, system info",
+  "MDP p.7", "MIN", "A", "IMPL", "D2", "Topic checklist in traceability")
+R("SCR-QA", "Bash script", "S06", "All scripts pass bash -n and ShellCheck", "MDP p.7,17", "MIN", "A", "IMPL", "D2", "CI job")
+
+# ---------------------------------------------------------------- SEC (20)
+SEC = [
+    ("User management", "B"), ("Group management", "B"), ("Account lock/unlock", "B"), ("su/sudo", "B"),
+    ("Permissions/ACL", "B"), ("SELinux modes", "C"), ("SELinux contexts", "C"), ("restorecon", "C"),
+    ("SELinux Booleans", "C"), ("SELinux port labeling", "C"), ("SELinux policy violation diagnosis", "C"),
+    ("Firewalld zones", "C"), ("Firewalld default zone", "C"), ("Firewalld custom service", "C"),
+    ("Firewalld service assignment to zone", "C"), ("Firewalld rich rules for network range", "C"),
+    ("SSH keys", "B"), ("TLS", "B"), ("File integrity", "A"), ("Audit events", "C"),
+]
+for i, (t, e) in enumerate(SEC, 1):
+    R(f"SEC-{i:03d}", "Security", "S07", t, "MDP p.7", "TGT" if e == "C" else "MIN", e, "IMPL", "D4",
+      "Rocky/Fedora VM evidence (DEMO fallback)" if e == "C" else "Integration test + evidence",
+      notes="SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement." if 6 <= i <= 11 else "")
+
+# ---------------------------------------------------------------- FLT (10) + REC (12)
+FLT = [("Stop test web service", "HTTP health restored", "B", "MIN"),
+       ("Terminate owned process", "Replacement process responds", "A", "MIN"),
+       ("Bounded CPU load", "Load ends; health restored", "B", "TGT"),
+       ("Bounded memory load", "Memory released; health restored", "B", "TGT"),
+       ("Fill tiny disposable filesystem", "Space reclaimed; write succeeds", "B", "TGT"),
+       ("Alter test permissions", "Expected access restored", "A", "MIN"),
+       ("Modify test file", "Original checksum restored", "A", "MIN"),
+       ("Delay isolated network", "Latency returns to baseline range", "B", "STR"),
+       ("Interrupt test resolver", "Expected DNS response restored", "B", "STR"),
+       ("Stop owned container", "Container service functional", "B", "MIN")]
+for i, (f, rec, e, p) in enumerate(FLT, 1):
+    R(f"FLT-{i:02d}", "Fault", "S08", f"{f} -> {rec}", "MDP p.8", p, e, "IMPL", "D4",
+      "Recovery contract REC-001..012 evidence")
+REC = ["Capture baseline", "Establish health", "Confirm fault", "Detect fault", "Time detection", "Invoke recovery",
+       "Time recovery", "Bound retries", "Verify functional restoration", "Check integrity",
+       "Restore original test configuration", "Confirm cleanup"]
+for i, t in enumerate(REC, 1):
+    R(f"REC-{i:03d}", "Recovery", "S09", t, "MDP p.8", "MIN", "-", "IMPL", "D4", "Recovery tests (restart alone is not proof)")
+
+# ---------------------------------------------------------------- ADV (12)
+ADV = [("Docker/Compose: disposable multi-service lab, limits, networking", "B", "IMPL", "MIN"),
+       ("KVM/QEMU: capability probe + guided VM/emulation demo", "C", "DEMO", "TGT"),
+       ("VirtualBox/Xen (XE): guide; Type 1/Type 2 comparison", "E", "CASE", "MIN"),
+       ("Namespaces/cgroups: isolation + bounded resources", "B", "IMPL", "TGT"),
+       ("Kubernetes: deployment/service manifests; local run if available", "C", "DEMO", "TGT"),
+       ("Contiki: RPL, Cooja simulation guide, architecture", "E", "CASE", "MIN"),
+       ("RIOT: architecture, multithreading, energy efficiency", "E", "CASE", "MIN"),
+       ("FreeRTOS: scheduling, IPC, memory management", "E", "CASE", "MIN"),
+       ("TinyOS: nesC, event-driven architecture", "E", "CASE", "MIN"),
+       ("AWS/Azure/Google Cloud: separate architecture case studies", "E", "CASE", "MIN"),
+       ("OpenStack: components and private-cloud use cases", "E", "CASE", "MIN"),
+       ("Serverless/multi-tenancy: execution model, OS implications", "E", "CASE", "MIN")]
+for i, (t, e, c, p) in enumerate(ADV, 1):
+    R(f"ADV-{i:02d}", "Advanced OS", "S10", t, "MDP p.9; SYL p.3", p, e, c, "D5",
+      "Case study document review" if c == "CASE" else ("Guided demo record" if c == "DEMO" else "Integration test + evidence"))
+
+# ---------------------------------------------------------------- BENCH (8) + BM (10)
+BENCH = [("Execution overhead", "A", "MIN"), ("Permission validation", "A", "STR"), ("Process recovery", "A", "MIN"),
+         ("Apache recovery", "B", "TGT"), ("Container recovery", "B", "TGT"), ("File restoration", "A", "MIN"),
+         ("Network detection", "B", "STR"), ("Report generation", "A", "STR")]
+for i, (t, e, p) in enumerate(BENCH, 1):
+    R(f"BENCH-{i:02d}", "Benchmark", "S11", t, "MDP p.10", p, e, "IMPL", "D5", "3 warm-ups + 30 trials; raw CSV preserved")
+BM = ["Record OS, hardware, dependency versions, configuration and commit", "Three warm-ups before measurement",
+      "30 measured trials per supported campaign", "Preserve all trials including failures", "Monotonic elapsed timing",
+      "Report median, min/max and P95; never headline P99 from 30 observations",
+      "Record fault confirmation, detection, verified restoration and cleanup times separately",
+      "Downtime reported as observed interval limited by probe resolution",
+      "CPU usage and resident memory measured with stated method", "No extrapolation to production systems"]
+for i, t in enumerate(BM, 1):
+    R(f"BM-{i:02d}", "Benchmark method", "S11", t, "MDP p.10", "MIN", "-", "IMPL", "D5", "Benchmark report review")
+
+# ---------------------------------------------------------------- EVD (15)
+EVD = ["Unique run IDs", "UTC timestamps", "Environment record", "Experiment revision", "Git commit",
+       "Raw output (redacted for publication)", "Assertions", "Benchmarks", "Recovery record", "Cleanup record",
+       "JSON/CSV/HTML formats", "SHA256SUMS checksums", "Evidence verification command",
+       "Missing evidence recorded explicitly", "HTML viewer escapes all untrusted content (offline, no server)"]
+for i, t in enumerate(EVD, 1):
+    R(f"EVD-{i:03d}", "Evidence", "S12", t, "MDP p.10", "MIN", "-", "IMPL", "D1" if i <= 7 or i in (12, 13, 14) else "D5",
+      "Unit tests + verify-evidence")
+
+# ---------------------------------------------------------------- EXP (60)
+# (title, plan_env, class, fallback, priority, category_dir)
+EXP = [
+    ("Linux distribution detection", "Native / Docker", "A", "B", "MIN", "system"),
+    ("Kernel and architecture inspection", "Native / Docker", "A", "B", "MIN", "system"),
+    ("Open-source package inventory", "Native / Docker", "A", "B", "MIN", "opensource"),
+    ("Environment variables", "Native / Docker", "A", "B", "MIN", "system"),
+    ("Directory structure", "Native / Docker", "A", "B", "MIN", "filesystem"),
+    ("File lifecycle operations", "Native / Docker", "A", "B", "MIN", "filesystem"),
+    ("Hard and symbolic links", "Native / Docker", "A", "B", "MIN", "filesystem"),
+    ("File search and filtering", "Native / Docker", "A", "B", "MIN", "filesystem"),
+    ("File permissions", "Native / Docker", "A", "B", "MIN", "filesystem"),
+    ("File ownership", "Native / Docker", "A", "B", "MIN", "filesystem"),
+    ("User and group lifecycle", "Docker", "B", "C", "MIN", "system"),
+    ("Account locking", "Docker", "B", "C", "MIN", "system"),
+    ("File ACLs", "Docker", "B", "C", "MIN", "filesystem"),
+    ("Default permissions / umask", "Docker", "B", "A", "MIN", "filesystem"),
+    ("Process creation and termination", "Native / Docker", "A", "B", "MIN", "system"),
+    ("Process priority", "Native / Docker", "A", "B", "MIN", "system"),
+    ("Foreground and background jobs", "Native / Docker", "A", "B", "MIN", "system"),
+    ("CPU and memory inspection", "Native / Docker", "A", "B", "MIN", "system"),
+    ("Device discovery", "Native / Docker", "A", "B", "MIN", "system"),
+    ("Disk usage", "Native / Docker", "A", "B", "MIN", "system"),
+    ("Virtual disk partitioning", "Disposable VM / guided", "C", "D", "STR", "filesystem"),
+    ("Filesystem creation and mounting", "Disposable VM / guided", "C", "D", "TGT", "filesystem"),
+    ("Swap management", "Disposable VM / guided", "C", "D", "STR", "filesystem"),
+    ("LVM verification", "Disposable VM / guided", "C", "D", "TGT", "filesystem"),
+    ("RAID verification", "Disposable VM / guided", "C", "D", "STR", "filesystem"),
+    ("LUKS encryption", "Disposable VM / guided", "C", "D", "STR", "filesystem"),
+    ("Network interfaces and IP configuration", "Disposable VM / guided", "C", "D", "STR", "network"),
+    ("TCP/IP connectivity", "Docker", "B", "-", "MIN", "network"),
+    ("DNS resolution", "Docker", "B", "-", "MIN", "network"),
+    ("DHCP assignment", "Disposable VM / guided", "C", "D", "STR", "network"),
+    ("Linux bridge", "Disposable VM / guided", "C", "D", "STR", "network"),
+    ("Linux packet forwarding", "Disposable VM / guided", "C", "D", "STR", "network"),
+    ("SSH connectivity", "Docker", "B", "-", "MIN", "network"),
+    ("Apache HTTP", "Docker", "B", "-", "MIN", "services"),
+    ("LAMP over HTTPS", "Docker", "B", "-", "MIN", "services"),
+    ("NFS sharing", "Disposable VM / guided", "C", "D", "STR", "services"),
+    ("Samba sharing", "Docker", "B", "-", "TGT", "services"),
+    ("FTP transfer", "Docker", "B", "-", "TGT", "services"),
+    ("TFTP transfer", "Docker", "B", "-", "TGT", "services"),
+    ("Squid proxy", "Docker", "B", "-", "TGT", "services"),
+    ("Local SMTP", "Docker", "B", "-", "TGT", "services"),
+    ("TELNET comparison", "Docker", "B", "-", "TGT", "services"),
+    ("Bash control structures", "Native / Docker", "A", "B", "MIN", "bash"),
+    ("Bash arguments and variables", "Native / Docker", "A", "B", "MIN", "bash"),
+    ("AWK processing", "Native / Docker", "A", "B", "MIN", "bash"),
+    ("Scientific calculator", "Native / Docker", "A", "B", "MIN", "bash"),
+    ("Cron scheduling", "Docker", "B", "-", "TGT", "bash"),
+    ("Backup and restore", "Docker", "B", "A", "TGT", "bash"),
+    ("SELinux contexts and Booleans", "Disposable VM / guided", "C", "D", "TGT", "security"),
+    ("SELinux port policy", "Disposable VM / guided", "C", "D", "TGT", "security"),
+    ("Firewalld zones and services", "Disposable VM / guided", "C", "D", "TGT", "security"),
+    ("Firewalld rich rules", "Disposable VM / guided", "C", "D", "STR", "security"),
+    ("Docker deployment", "Docker", "B", "-", "TGT", "virtualization"),
+    ("Docker resource limits", "Docker", "B", "-", "TGT", "virtualization"),
+    ("Network namespace isolation", "Disposable VM / guided", "C", "D", "STR", "virtualization"),
+    ("VM isolation", "Disposable VM / guided", "C", "D", "STR", "virtualization"),
+    ("Kubernetes deployment", "Disposable VM / guided", "C", "D", "STR", "virtualization"),
+    ("File integrity verification", "Native / Docker", "A", "B", "MIN", "security"),
+    ("System health reporting", "Native / Docker", "A", "B", "MIN", "system"),
+    ("Evidence generation and verification", "Native / Docker", "A", "B", "MIN", "system"),
+]
+EXP_NOTES = {10: "chgrp to own groups is class A; chown to another user runs in Docker (B).",
+             14: "umask is per-process; class A in owned workspace is also safe (PCR-03).",
+             27: "PCR-01 candidate: unprivileged user+net namespace (class A).",
+             30: "PCR-02 candidate: dnsmasq on internal Docker network with no external route.",
+             31: "PCR-01 candidate: bridge inside unprivileged user+net namespace.",
+             32: "PCR-01 candidate: forwarding inside unprivileged user+net namespace.",
+             55: "PCR-01 candidate: unprivileged user+net namespace verified working in Phase 0.",
+             57: "kind/minikube not installed; manifests + guided run unless approved."}
+EXP_DAY = lambda n: ("D1" if n in (1, 2) else "D2" if n <= 26 or 43 <= n <= 48 or n >= 58
+                     else "D3" if n <= 42 else "D4" if n <= 52 else "D5")
+for n, (t, plan_env, cls, fb, p, cat) in enumerate(EXP, 1):
+    R(f"EXP-{n:03d}", "Experiment", "-", t, "MDP p.11-12", p, cls, "IMPL", EXP_DAY(n),
+      "Executed run with PASS + evidence bundle" if cls in "AB" else "VM run evidence, else guided DEMO (not counted as verified)",
+      notes=f"plan_env={plan_env}; fallback={fb}; dir=experiments/{cat}/" + (f"; {EXP_NOTES[n]}" if n in EXP_NOTES else ""))
+
+# ---------------------------------------------------------------- CLI (20)
+CLI = [("linuxforge --help", "D1"), ("linuxforge --version", "D1"), ("linuxforge doctor", "D1"), ("linuxforge list", "D1"),
+       ("linuxforge inspect EXP-ID", "D1"), ("linuxforge lab up", "D3"), ("linuxforge run EXP-ID", "D1"),
+       ("linuxforge run --suite NAME", "D2"), ("linuxforge run --all", "D2"), ("linuxforge run EXP-ID --dry-run", "D1"),
+       ("linuxforge fault FLT-ID", "D4"), ("linuxforge benchmark BENCH-ID --repeat N", "D5"), ("linuxforge history", "D2"),
+       ("linuxforge report --format html", "D5"), ("linuxforge coverage", "D5"), ("linuxforge verify-evidence PATH", "D1"),
+       ("linuxforge cleanup", "D1"), ("linuxforge lab down", "D3"), ("Stable documented exit codes", "D1"),
+       ("Machine-readable output (--json)", "D1")]
+for i, (t, d) in enumerate(CLI, 1):
+    R(f"CLI-{i:02d}", "CLI", "S01", t, "MDP p.13", "MIN", "-", "IMPL", d, "CLI test (CliRunner) + manual run")
+
+# ---------------------------------------------------------------- PKG (11)
+PKG = ["Repository layout per master plan section 11", "Build wheel and source distribution",
+       "Package default experiment definitions and report assets", "Pin tested dependencies (requirements.lock)",
+       "Document prerequisites and supported platforms", "Verify clean installation in fresh venv",
+       "No claim that all Linux distributions are supported", "Run artifacts, credentials, disk images kept out of Git",
+       "Apache-2.0 license", "README, ARCHITECTURE, SECURITY, CONTRIBUTING, LIMITATIONS, CHANGELOG, RELEASE_NOTES",
+       "pyproject.toml, requirements.lock, compose.yaml, Makefile"]
+for i, t in enumerate(PKG, 1):
+    st, ev = ("DONE", ".gitignore; LICENSE (sha256 cfc7749b...)") if i in (8, 9) else ("NOT_STARTED", "")
+    R(f"PKG-{i:02d}", "Packaging", "-", t, "MDP p.3,14", "MIN", "-", "IMPL", "D1" if i in (1, 9, 11) else "D6",
+      "Clean-install test" if i == 6 else "Review", status=st, evidence=ev)
+
+# ---------------------------------------------------------------- TST (14) + NEG (11)
+TST = [("Unit tests (stretch 50)", "D1"), ("Integration tests (stretch 30)", "D2"), ("Security tests (stretch 25)", "D6"),
+       ("Recovery tests (stretch 20)", "D4"), ("Regression tests (stretch 15)", "D6"), ("Packaging/CLI tests (stretch 10)", "D6"),
+       ("Total meaningful tests: min 70 / target 120 / stretch 150+", "D6"),
+       ("Report real collected/executed/pass/fail/skip counts", "D6"),
+       ("Failed recovery and failed cleanup can never PASS", "D4"), ("Interrupted runs and repeatability tested", "D4"),
+       ("GitHub Actions CI workflow (unit, supported integration, ShellCheck, lint, deps, Docker smoke, docs/traceability, package)", "D6"),
+       ("Privileged VM tests reported separately", "D6"), ("Preserve CI logs and coverage reports", "D6"),
+       ("Unsupported CI jobs never marked passed", "D6")]
+for i, (t, d) in enumerate(TST, 1):
+    R(f"TST-{i:02d}", "Testing", "-", t, "MDP p.17", "MIN", "-", "IMPL", d, "pytest report / CI log",
+      notes="CI results require a push; needs separate approval (see PHASE_0_FINAL_REPORT)." if i == 11 else "")
+NEG = ["Unknown operations rejected", "Malformed YAML rejected", "Path traversal rejected", "Symlink escapes rejected",
+       "Arbitrary host process termination rejected", "Physical disk targets rejected", "Unbounded workloads rejected",
+       "Unapproved privileges rejected", "Command interpolation impossible", "Secret leakage prevented", "Missing cleanup detected"]
+for i, t in enumerate(NEG, 1):
+    R(f"NEG-{i:02d}", "Negative test", "-", t, "MDP p.17", "MIN", "-", "IMPL", "D1" if i in (1, 2, 3, 9) else "D6",
+      "Negative test must fail closed")
+
+# ---------------------------------------------------------------- SAFE (16)
+SAFE = ["CLI runs unprivileged; native backend inspection-only except owned temporary workspace",
+        "No arbitrary shell from YAML; registered handlers; validated args; bounded subprocesses and output",
+        "Docker: only project-owned labeled resources; no host PID/net namespace, privileged containers, socket or broad host mounts",
+        "Never change host bootloader, accounts, firewall, routing, disks or system services",
+        "Resource caps, bounded timeouts and scoped network isolation",
+        "Legacy protocols use disposable accounts/data; never exposed to public, home or campus networks",
+        "Clean only owned resources; never global Docker prune or kill arbitrary processes",
+        "Preserve failure and cleanup evidence",
+        "Redact secrets; escape HTML; verify checksum manifests; publish no private host details",
+        "Educational software; not production-ready or a hardened sandbox",
+        "Never target physical drives, Windows partitions or unspecified devices",
+        "Stop if ownership/isolation unproven, external impact possible, or cleanup failed unsafely",
+        "Human approval before privileged VM setup, system installation, publication or destructive lab operation",
+        "Local CA or explicit trust; never silently disable TLS verification",
+        "No push, publish, release or account change without explicit authorization",
+        "Container checks never equated with host SELinux enforcement"]
+for i, t in enumerate(SAFE, 1):
+    R(f"SAFE-{i:02d}", "Safety", "-", t, "MDP p.5-7,18,22", "MIN", "-", "IMPL", "D1", "Safety/negative tests + review")
+
+# ---------------------------------------------------------------- PROC (15)
+PROC = [("Read both PDFs completely", "DONE", "docs/phase0/pdf_checksums.sha256; PHASE_0_FINAL_REPORT.md"),
+        ("Inventory environment without changing host configuration", "DONE", "docs/phase0/environment_probe_corrected.txt; readiness_probe.txt"),
+        ("Identify conflicts and environment blockers", "DONE", "PHASE_0_FINAL_REPORT.md; RISK_REGISTER.md"),
+        ("Minimum targets are release requirements; higher targets optional", "DONE", "ACCEPTANCE_CRITERIA.md"),
+        ("Never silently change the plan (change proposals PCR-nn need approval)", "NOT_STARTED", ""),
+        ("Build minimal default path before expanding catalogue", "NOT_STARTED", ""),
+        ("Daily gate status report", "NOT_STARTED", ""), ("Feature freeze after Day 5", "NOT_STARTED", ""),
+        ("Never invent benchmarks, screenshots, CI runs, coverage or test counts", "NOT_STARTED", ""),
+        ("Guided demos and case studies never counted as verified experiments", "NOT_STARTED", ""),
+        ("Record all failed trials", "NOT_STARTED", ""), ("Re-run clean installation and default workflow", "NOT_STARTED", ""),
+        ("Evaluate A01-A20 independently of implementation claims", "NOT_STARTED", ""),
+        ("If blocked, deliver a labeled safe partial snapshot", "NOT_STARTED", ""),
+        ("Reduce optional scope before safety or verification", "NOT_STARTED", "")]
+for i, (t, st, ev) in enumerate(PROC, 1):
+    R(f"PROC-{i:02d}", "Process", "-", t, "MDP p.19,22-23", "MIN", "-", "PROC", "D0" if st == "DONE" else "D1-D7",
+      "Gate report review", status=st, evidence=ev)
+
+# ---------------------------------------------------------------- GATE (7) + ACC (20)
+GATES = [("G1", "install, list, execute one real experiment and inspect evidence"),
+         ("G2", "system and Bash tests pass; unsafe storage rejected"),
+         ("G3", "default lab deploys; core services verified"),
+         ("G4", "five verified fault/recovery scenarios"),
+         ("G5", "feature freeze; scope and exclusions recorded"),
+         ("G6", "no known critical or high-severity safety defects"),
+         ("G7", "GO only if mandatory acceptance gates satisfied")]
+for i, (g, t) in enumerate(GATES, 1):
+    R(f"GATE-{g}", "Daily gate", "-", t, "MDP p.19", "MIN", "-", "PROC", f"D{i}", "ACCEPTANCE_CRITERIA.md gate checks")
+ACC = ["Clean package installation", "CLI functionality", "Schema enforcement", "Reproducible default Docker lab",
+       "At least 30 verified experiments and 15 scripts", "At least five verified fault/recovery scenarios",
+       "Safe command execution", "Resource limit enforcement", "Cleanup verification", "No unresolved critical defects",
+       "No known high-severity safety defects", "Evidence integrity", "At least three real benchmark campaigns",
+       "Complete syllabus mapping and honest coverage statuses", "CI results and limitations", "README quick-start verified",
+       "License and dependency compliance", "Separate review pass", "Academic report", "Live demo rehearsal"]
+for i, t in enumerate(ACC, 1):
+    R(f"ACC-A{i:02d}", "Acceptance gate", "-", t, "MDP p.20", "MIN", "-", "PROC", "D7",
+      "Release blocker" if i <= 18 else "Academic deliverable")
+
+# ---------------------------------------------------------------- REL (16) + MET (8)
+REL = [("README: quick start, real demo recording, architecture diagram, catalogue, verified benchmark chart, CI status, environments, limitations, academic context", "MIN"),
+       ("License file", "MIN"), ("Dependency lock", "MIN"), ("SBOM if feasible", "STR"), ("Security boundaries document", "MIN"),
+       ("Contribution information", "MIN"), ("Final changelog", "MIN"), ("Source distribution and wheel", "MIN"),
+       ("Representative redacted evidence", "MIN"), ("Release checksums", "MIN"), ("No future roadmap", "MIN"),
+       ("Academic report ~25-30 pages with prescribed sections, real outputs", "MIN"), ("Presentation: 14 prescribed slides", "MIN"),
+       ("Live demo 5-8 min: doctor, FS+Bash, HTTPS+DB, owned fault, restoration, HTML report, benchmark, coverage", "MIN"),
+       ("Maintenance statement: completed, time-bounded project", "MIN"), ("Offline demo rehearsal", "TGT")]
+for i, (t, p) in enumerate(REL, 1):
+    R(f"REL-{i:02d}", "Release", "-", t, "MDP p.21", p, "-", "DOC", "D7", "Release checklist review",
+      status="DONE" if i == 2 else "NOT_STARTED", evidence="LICENSE" if i == 2 else "")
+MET = [("Verified experiments", "30", "45", "60"), ("Bash scripts", "15", "25", "25"), ("Verified fault scenarios", "5", "8", "10"),
+       ("Meaningful automated tests", "70", "120", "150+"), ("Benchmark campaigns", "3", "5", "8"), ("Tested backends", "2", "2", "3"),
+       ("Syllabus units mapped", "6", "6", "6"), ("Practical categories mapped", "13", "13", "13")]
+for i, (t, mn, tg, st) in enumerate(MET, 1):
+    R(f"MET-{i:02d}", "Release metric", "-", f"{t}: min {mn} / target {tg} / stretch {st}", "MDP p.3", "MIN", "-", "PROC", "D7",
+      "Counted from evidence only")
+
+# =============================================================== SYLLABUS TRACE
+TR_FIELDS = ["trace_id", "source_pdf_page", "printed_page", "area", "topic", "outcome", "requirement_ids", "experiment_ids",
+             "planned_artifact", "test_evidence_planned", "coverage_planned", "env_class", "actual_status", "limitation"]
+trace: list[dict[str, str]] = []
+
+
+def T(tid, pdfp, area, topic, lo, rq, ex, cov, env, art="", lim=""):
+    trace.append(dict(trace_id=tid, source_pdf_page=str(pdfp), printed_page=str(pdfp + 139), area=area, topic=topic,
+                      outcome=lo, requirement_ids=rq, experiment_ids=ex, planned_artifact=art,
+                      test_evidence_planned="", coverage_planned=cov, env_class=env, actual_status="NOT_STARTED",
+                      limitation=lim))
+
+
+CS = "docs/case_studies"
+# Unit 1 (SYL p.2, LO1)
+for i, t in enumerate(["Need of open sources", "Advantages and applications of open source", "Free open-source software usage",
+                       "Free Software Movement", "Open-source software development model",
+                       "Comparison with closed-source/proprietary software", "Widely used open-source licenses"], 1):
+    T(f"U1-{i:02d}", 2, "U1 Open-Source Software", t, "LO1", "EXP-003" if i == 3 else "",
+      "EXP-003" if i in (1, 3) else "", "IMPL" if i == 3 else "CASE", "A" if i == 3 else "E",
+      "docs/syllabus/u1_open_source.md" + ("; experiments/opensource/EXP-003.yaml" if i == 3 else ""),
+      "" if i == 3 else "Documentation only; no executable verification possible")
+# Unit 2
+U2 = [("2.1", "Installing software on Debian", "SYS-014", "EXP-003", "IMPL", "A", ""),
+      ("2.1", "Installing software on Ubuntu", "SYS-014", "EXP-003", "IMPL", "A", "Read-only package query; installs only in containers/VM"),
+      ("2.1", "Installing software on Kali Linux", "", "", "DEMO", "D", "Guided installation document; no Kali VM planned"),
+      ("2.1", "Installing software on Red Hat Linux (RPM/DNF)", "SYS-013;SYS-014", "", "DEMO", "C", "Rocky/Fedora VM or container; distinct package ecosystem"),
+      ("2.2", "Overview of Unix and Linux architectures", "", "EXP-002", "CASE", "E", "Architecture document + kernel inspection"),
+      ("2.2", "Linux file system", "FS-011", "EXP-005;EXP-020", "IMPL", "A", ""),
+      ("2.2", "Linux standard directories", "", "EXP-005", "IMPL", "A", ""),
+      ("2.2", "Linux directory structure (FHS)", "", "EXP-005", "IMPL", "A", ""),
+      ("2.3", "Basic Linux commands", "SYS-001;SYS-002;SYS-012", "EXP-001;EXP-002;EXP-004", "IMPL", "A", ""),
+      ("2.3", "Linux networking commands", "NET-001;NET-002;NET-007", "EXP-028", "IMPL", "B", ""),
+      ("2.3", "Viewing files and the Nano editor", "", "", "DEMO", "D", "Interactive editor: guided demonstration"),
+      ("2.3", "Editing files in Vi", "", "", "DEMO", "D", "Interactive editor: guided demonstration"),
+      ("2.3", "Graphical editors", "", "", "DEMO", "D", "GUI (WSLg) guided demonstration only"),
+      ("2.3", "Deleting, copying, moving and renaming files", "FS-001;FS-002", "EXP-006", "IMPL", "A", ""),
+      ("2.3", "Process management", "SYS-006;SYS-007;SYS-008;SYS-009", "EXP-015;EXP-016;EXP-017", "IMPL", "A", ""),
+      ("2.3", "Memory management", "SYS-004;SYS-005", "EXP-018", "IMPL", "A", ""),
+      ("2.3", "User and group management", "SEC-001;SEC-002", "EXP-011", "IMPL", "B", "Container only; host accounts never modified"),
+      ("2.3", "Device management", "SYS-011", "EXP-019", "IMPL", "A", "WSL exposes virtual devices only")]
+for i, (s, t, rq, ex, cov, env, lim) in enumerate(U2, 1):
+    T(f"U2-{i:02d}", 2, f"U2 Installation/Architecture ({s})", t, "LO2", rq, ex, cov, env, "", lim)
+# Unit 3
+U3 = [("3.1", "Basics of network management", "NET-001;NET-002", "EXP-027;EXP-028", "IMPL", "A", ""),
+      ("3.1", "Setting up dynamic and static addressing", "NET-003;NET-004", "EXP-027", "IMPL", "C", "VM only; host network never changed"),
+      ("3.1", "Monitoring network services", "NET-008;SCR-16;SCR-17", "EXP-028", "IMPL", "B", ""),
+      ("3.1", "Talking with DNS servers", "NET-006", "EXP-029", "IMPL", "B", ""),
+      ("3.1", "Remote administration with OpenSSH server", "NET-013;SVC-03", "EXP-033", "IMPL", "B", ""),
+      ("3.1", "Remote administration with PuTTY", "NET-014", "", "DEMO", "D", "Windows client; guided demonstration"),
+      ("3.2", "TCP/IP networking for administrators", "NET-008;NET-009", "EXP-028", "IMPL", "B", ""),
+      ("3.2", "DNS and hostnames", "NET-006;NET-007", "EXP-029", "IMPL", "B", ""),
+      ("3.2", "DHCP", "NET-005;SVC-04", "EXP-030", "IMPL", "C", "VM unless PCR-02 approved"),
+      ("3.2", "Network troubleshooting", "NET-009;NET-016", "EXP-028", "IMPL", "B", ""),
+      ("3.2", "LAMP stack", "SVC-02;SVC-09", "EXP-035", "IMPL", "B", ""),
+      ("3.2", "NFS", "SVC-05", "EXP-036", "IMPL", "C", "Kernel NFS server needs VM"),
+      ("3.2", "FTP", "SVC-06", "EXP-038", "IMPL", "B", ""),
+      ("3.2", "TFTP", "SVC-06", "EXP-039", "IMPL", "B", ""),
+      ("3.2", "Squid", "SVC-07", "EXP-040", "IMPL", "B", ""),
+      ("3.2", "Apache", "SVC-01", "EXP-034", "IMPL", "B", ""),
+      ("3.2", "Mail", "SVC-07", "EXP-041", "IMPL", "B", "Local SMTP only; no external relay"),
+      ("3.2", "Samba", "SVC-05", "EXP-037", "IMPL", "B", ""),
+      ("3.2", "TELNET", "SVC-08", "EXP-042", "IMPL", "B", "Isolated network only")]
+for i, (s, t, rq, ex, cov, env, lim) in enumerate(U3, 1):
+    T(f"U3-{i:02d}", 2, f"U3 Network and Servers ({s})", t, "LO3", rq, ex, cov, env, "", lim)
+# Unit 4
+U4 = [("4.1", "Basics of shell programming", "SCR-COV", "EXP-043", "IMPL", "A", ""),
+      ("4.1", "Various types of shell available in Linux", "SCR-COV", "EXP-043", "IMPL", "A", ""),
+      ("4.1", "Shell programming in bash", "SCR-COV", "EXP-043", "IMPL", "A", ""),
+      ("4.1", "Conditional statements", "SCR-COV;SCR-06", "EXP-043", "IMPL", "A", ""),
+      ("4.1", "Looping statements", "SCR-COV", "EXP-043", "IMPL", "A", ""),
+      ("4.1", "Case statements", "SCR-COV;SCR-12", "EXP-043;EXP-046", "IMPL", "A", ""),
+      ("4.1", "Parameter passing and arguments", "SCR-COV", "EXP-044", "IMPL", "A", ""),
+      ("4.2", "Temporary disabling of user accounts", "SEC-003;SCR-04", "EXP-012", "IMPL", "B", "Container only"),
+      ("4.2", "Creating and mounting file system", "FS-013;FS-014", "EXP-022", "IMPL", "C", "VM only"),
+      ("4.2", "Becoming super user using su", "SEC-004", "EXP-011", "IMPL", "B", "Container only; host sudo never automated"),
+      ("4.2", "System information: username, host name", "SYS-001;SYS-015", "EXP-001;EXP-059", "IMPL", "A", ""),
+      ("4.2", "Disk partitions and sizes", "FS-011;FS-012", "EXP-020;EXP-021", "IMPL", "A", "Inspection A; partitioning C"),
+      ("4.2", "Users (information)", "SYS-015;SCR-01", "EXP-059", "IMPL", "A", ""),
+      ("4.2", "Kernel (information)", "SYS-002", "EXP-002", "IMPL", "A", ""),
+      ("4.2", "Installing and removing packages", "SYS-014;SCR-24", "EXP-003", "IMPL", "B", "Install/remove only in containers"),
+      ("4.2", "rpm command", "SYS-013", "", "DEMO", "C", "Rocky/Fedora container or VM"),
+      ("4.3", "System shell variables", "SCR-COV", "EXP-004;EXP-044", "IMPL", "A", ""),
+      ("4.3", "Shell variables", "SCR-COV", "EXP-044", "IMPL", "A", ""),
+      ("4.3", "Shell keywords", "SCR-COV", "EXP-043", "IMPL", "A", ""),
+      ("4.3", "Shell programs automating system tasks", "SCR-13;SCR-22;SCR-25", "EXP-059", "IMPL", "A", ""),
+      ("4.3", "Scheduling repetitive jobs using cron", "SCR-23", "EXP-047", "IMPL", "B", "Cron in container; host crontab untouched")]
+for i, (s, t, rq, ex, cov, env, lim) in enumerate(U4, 1):
+    T(f"U4-{i:02d}", 2, f"U4 Bash Shell Scripting ({s})", t, "LO4", rq, ex, cov, env, "", lim)
+# Unit 5
+U5 = [("5.1", "SELinux overview", "SEC-006", "EXP-049", "IMPL", "C"), ("5.1", "SELinux tools", "SEC-006;SEC-008", "EXP-049", "IMPL", "C"),
+      ("5.1", "SELinux contexts", "SEC-007", "EXP-049", "IMPL", "C"), ("5.1", "SELinux Booleans", "SEC-009", "EXP-049", "IMPL", "C"),
+      ("5.1", "SELinux port labeling for non-standard ports", "SEC-010", "EXP-050", "IMPL", "C"),
+      ("5.1", "Diagnose and address SELinux policy violations", "SEC-011", "EXP-050", "IMPL", "C"),
+      ("5.1", "Configure Firewalld", "SEC-012", "EXP-051", "IMPL", "C"), ("5.1", "Understand Firewalld components", "SEC-012", "EXP-051", "IMPL", "C"),
+      ("5.1", "Setting default Firewalld zone", "SEC-013", "EXP-051", "IMPL", "C"),
+      ("5.1", "Creating own services in Firewalld", "SEC-014", "EXP-051", "IMPL", "C"),
+      ("5.1", "Assigning services to Firewalld zones", "SEC-015", "EXP-051", "IMPL", "C"),
+      ("5.1", "Adding rich rules for network range", "SEC-016", "EXP-052", "IMPL", "C"),
+      ("5.2", "Introduction to virtualization and its types", "ADV-03", "", "CASE", "E"),
+      ("5.2", "Need of virtualization", "ADV-03", "", "CASE", "E"), ("5.2", "Benefits of virtualization", "ADV-03", "", "CASE", "E"),
+      ("5.2", "Virtualization implementation", "ADV-01;ADV-04", "EXP-053;EXP-054", "IMPL", "B"),
+      ("5.2", "Kernel-based Virtual Machines (KVM)", "ADV-02", "EXP-056", "DEMO", "C"),
+      ("5.2", "Xen ('XE' in source)", "ADV-03", "", "CASE", "E")]
+for i, (s, t, rq, ex, cov, env) in enumerate(U5, 1):
+    lim = ("Requires Rocky/Fedora VM; SELinux inactive on WSL. DEMO/BLOCKED if VM unavailable" if s == "5.1"
+           else "Source text reads 'KVM and XE'; interpreted as Xen per master plan" if "Xen" in t
+           else "Requires KVM access approval" if "KVM" in t else "")
+    T(f"U5-{i:02d}", 2, f"U5 Security and Virtualization ({s})", t, "LO5", rq, ex, cov, env, "", lim)
+# Unit 6 (SYL p.3, LO6)
+U6 = [("IoT", "IoT OS requirements: resource constraints", "ADV-06", f"{CS}/iot/requirements.md"),
+      ("IoT", "IoT OS requirements: real-time capabilities", "ADV-08", f"{CS}/iot/requirements.md"),
+      ("IoT", "IoT OS requirements: low power consumption", "ADV-07", f"{CS}/iot/requirements.md"),
+      ("IoT", "Contiki OS: features", "ADV-06", f"{CS}/iot/contiki.md"), ("IoT", "Contiki OS: RPL protocol", "ADV-06", f"{CS}/iot/contiki.md"),
+      ("IoT", "Contiki OS: simulation with Cooja", "ADV-06", f"{CS}/iot/contiki.md"),
+      ("IoT", "RIOT OS: architecture", "ADV-07", f"{CS}/iot/riot.md"), ("IoT", "RIOT OS: multi-threading", "ADV-07", f"{CS}/iot/riot.md"),
+      ("IoT", "RIOT OS: energy efficiency", "ADV-07", f"{CS}/iot/riot.md"),
+      ("IoT", "FreeRTOS: task scheduling", "ADV-08", f"{CS}/iot/freertos.md"), ("IoT", "FreeRTOS: inter-process communication", "ADV-08", f"{CS}/iot/freertos.md"),
+      ("IoT", "FreeRTOS: memory management", "ADV-08", f"{CS}/iot/freertos.md"),
+      ("IoT", "TinyOS: nesC language", "ADV-09", f"{CS}/iot/tinyos.md"), ("IoT", "TinyOS: event-driven programming", "ADV-09", f"{CS}/iot/tinyos.md"),
+      ("Cloud", "Cloud OS characteristics: scalability", "ADV-12", f"{CS}/cloud/cloud_os.md"),
+      ("Cloud", "Cloud OS characteristics: virtualization", "ADV-03", f"{CS}/cloud/cloud_os.md"),
+      ("Cloud", "Cloud OS characteristics: multi-tenancy", "ADV-12", f"{CS}/cloud/cloud_os.md"),
+      ("Cloud", "Hypervisors Type 1 and Type 2", "ADV-03", f"{CS}/cloud/hypervisors.md"),
+      ("Cloud", "Docker", "ADV-01", "laboratories/docker/"), ("Cloud", "Kubernetes", "ADV-05", "laboratories/kubernetes/"),
+      ("Cloud", "AWS OS architecture", "ADV-10", f"{CS}/cloud/aws.md"), ("Cloud", "Azure OS architecture", "ADV-10", f"{CS}/cloud/azure.md"),
+      ("Cloud", "Google Cloud OS architecture", "ADV-10", f"{CS}/cloud/gcp.md"),
+      ("Cloud", "OpenStack: components and use cases", "ADV-11", f"{CS}/cloud/openstack.md"),
+      ("Cloud", "Serverless computing and OS implications", "ADV-12", f"{CS}/cloud/serverless.md")]
+for i, (k, t, rq, art) in enumerate(U6, 1):
+    ex = "EXP-053;EXP-054" if t == "Docker" else "EXP-057" if t == "Kubernetes" else ""
+    cov = "IMPL" if t == "Docker" else "DEMO" if t == "Kubernetes" else "CASE"
+    env = "B" if t == "Docker" else "C" if t == "Kubernetes" else "E"
+    lim = "Syllabus defines this as a case study; no physical IoT hardware or paid cloud account" if cov == "CASE" else (
+        "No local cluster tool installed; manifests + guided run" if t == "Kubernetes" else "")
+    T(f"U6-{i:02d}", 3, f"U6 Advanced OS ({k} case study)", t, "LO6", rq, ex, cov, env, art, lim)
+
+# Laboratory practicals 1-13 (SYL p.4-5)
+LABS = [
+    ("LAB01", 4, "Installation of Red Hat/CentOS/Fedora", [
+        ("CD-ROM installation", "", "", "DEMO", "D", "Guided VM installation document"),
+        ("Network installation", "", "", "DEMO", "D", "Guided document"),
+        ("Kickstart installation", "", "", "DEMO", "D", "Sample kickstart file + guide"),
+        ("a. Partitioning drives", "FS-012", "EXP-021", "DEMO", "C", "Virtual disks only"),
+        ("b. Configuring boot loader (GRUB/LILO)", "", "", "DEMO", "D", "Concept guide; host bootloader never touched"),
+        ("c. Updating and upgrading the system", "SYS-014", "", "DEMO", "C", "In VM/container only"),
+        ("d. Shutting down and reboot", "", "", "DEMO", "D", "Guided; never automated on host")]),
+    ("LAB02", 4, "Linux commands", [
+        ("a. BASH shell and built-in shell variables", "SYS-012;SCR-COV", "EXP-004;EXP-044", "IMPL", "A", ""),
+        ("b. Navigation", "FS-002", "EXP-005", "IMPL", "A", ""), ("c. File and directory management", "FS-001;FS-002", "EXP-006", "IMPL", "A", ""),
+        ("d. Working with links", "FS-003;FS-004", "EXP-007", "IMPL", "A", ""), ("e. Searching files", "FS-005", "EXP-008", "IMPL", "A", ""),
+        ("f. Users, groups, permissions, software selection/installation, GRUB changes; create/modify/delete users and groups",
+         "SEC-001;SEC-002;SYS-014", "EXP-011", "IMPL", "B", "GRUB part is guided (D); accounts container-only"),
+        ("g. File permissions, attributes and ownership", "FS-006;FS-007;FS-010", "EXP-009;EXP-010", "IMPL", "A", ""),
+        ("h. Default permissions with umask", "FS-008", "EXP-014", "IMPL", "B", ""),
+        ("i. Access control lists", "FS-009", "EXP-013", "IMPL", "B", "")]),
+    ("LAB03", 4, "Process management", [
+        ("a. Executing a process", "SYS-008", "EXP-015", "IMPL", "A", ""), ("b. Getting process info", "SYS-006", "EXP-015", "IMPL", "A", ""),
+        ("c. Killing a process", "SYS-008", "EXP-015", "IMPL", "A", "Owned processes only"),
+        ("d. Changing process attributes", "SYS-007", "EXP-016", "IMPL", "A", ""),
+        ("e. Foreground and background processes", "SYS-009", "EXP-017", "IMPL", "A", ""),
+        ("f. Scheduling automated jobs using cron", "SCR-23", "EXP-047", "IMPL", "B", "")]),
+    ("LAB04", 5, "Storage drives", [
+        ("a. Create partitions", "FS-012", "EXP-021", "IMPL", "C", ""), ("b. Install file system", "FS-013", "EXP-022", "IMPL", "C", ""),
+        ("c. Mount and unmount manually", "FS-014", "EXP-022", "IMPL", "C", ""), ("d. Automated mounting using fstab", "FS-015", "EXP-022", "IMPL", "C", ""),
+        ("e. Encrypt volumes", "FS-019", "EXP-026", "IMPL", "C", ""), ("f. Swap", "FS-016", "EXP-023", "IMPL", "C", ""),
+        ("f. LVM", "FS-017", "EXP-024", "IMPL", "C", ""), ("f. RAID", "FS-018", "EXP-025", "IMPL", "C", ""),
+        ("f. Primary and extended partitions", "FS-012", "EXP-021", "IMPL", "C", "MBR covered in storage guide"),
+        ("f. Linux file systems", "FS-011;FS-013", "EXP-020;EXP-022", "IMPL", "A", "Inspection A; creation C")]),
+    ("LAB05", 5, "Networking", [
+        ("a. Enable networking services from command line", "NET-013", "EXP-033", "IMPL", "B", ""),
+        ("b. Configure IP/network settings from command line", "NET-003", "EXP-027", "IMPL", "C", ""),
+        ("c. Configure IP/network settings from configuration files", "NET-003", "EXP-027", "IMPL", "C", ""),
+        ("d. SSH services for CLI and GUI access on remote machines", "NET-013;NET-014", "EXP-033", "IMPL", "B", "GUI/X11 part guided (D)")]),
+    ("LAB06", 5, "File sharing", [("NFS server and mounting shares", "SVC-05", "EXP-036", "IMPL", "C", ""),
+                                  ("FTP server", "SVC-06", "EXP-038", "IMPL", "B", ""), ("Samba file server", "SVC-05", "EXP-037", "IMPL", "B", "")]),
+    ("LAB07", 5, "DHCP and DNS", [("DHCP server", "SVC-04", "EXP-030", "IMPL", "C", ""), ("DNS server", "SVC-04", "EXP-029", "IMPL", "B", "")]),
+    ("LAB08", 5, "TELNET and SSH", [("TELNET server", "SVC-08", "EXP-042", "IMPL", "B", "Isolated only"), ("SSH server", "SVC-03", "EXP-033", "IMPL", "B", "")]),
+    ("LAB09", 5, "LAMP", [("LAMP stack installation", "SVC-01;SVC-02", "EXP-034;EXP-035", "IMPL", "B", ""),
+                          ("Full-stack web application deployed", "SVC-09", "EXP-035", "IMPL", "B", ""),
+                          ("SSL/TLS security", "SVC-10;SEC-018", "EXP-035", "IMPL", "B", "")]),
+    ("LAB10", 5, "Shell scripting", [
+        ("a. List users currently logged in", "SCR-01", "", "IMPL", "A", ""), ("b. Add user and password", "SCR-02", "", "IMPL", "B", ""),
+        ("c. Delete lines containing a word", "SCR-05", "", "IMPL", "A", ""), ("d. Even or odd", "SCR-06", "", "IMPL", "A", ""),
+        ("e. Variable attributes of files and processes", "SCR-07;SCR-08", "", "IMPL", "A", ""),
+        ("f. List attributes of processes", "SCR-08", "", "IMPL", "A", ""), ("g. AWK: characters, words, lines", "SCR-09", "EXP-045", "IMPL", "A", ""),
+        ("h. AWK: Fibonacci series", "SCR-10", "EXP-045", "IMPL", "A", ""), ("i. AWK: pattern of string or number", "SCR-11", "EXP-045", "IMPL", "A", "")]),
+    ("LAB11", 5, "Security", [("SELinux configuration", "SEC-006;SEC-007;SEC-009;SEC-010", "EXP-049;EXP-050", "IMPL", "C", "VM required"),
+                              ("Firewalld configuration", "SEC-012;SEC-013;SEC-014;SEC-015;SEC-016", "EXP-051;EXP-052", "IMPL", "C", "VM required")]),
+    ("LAB12", 5, "Docker/Kubernetes case study", [("Docker case study", "ADV-01", "EXP-053;EXP-054", "IMPL", "B", ""),
+                                                  ("Kubernetes case study", "ADV-05", "EXP-057", "CASE", "E", "")]),
+    ("LAB13", 5, "Cloud OS case study", [("AWS architecture", "ADV-10", "", "CASE", "E", ""), ("Azure architecture", "ADV-10", "", "CASE", "E", ""),
+                                         ("Google Cloud architecture", "ADV-10", "", "CASE", "E", "")]),
+]
+for lab, pg, area, items in LABS:
+    for i, (t, rq, ex, cov, env, lim) in enumerate(items, 1):
+        T(f"{lab}-{i:02d}", pg, f"{lab} {area}", t, "", rq, ex, cov, env, "", lim)
+# Course projects (SYL p.6) - optional, one may become the mini-project
+CPS = [("Scientific calculator in shell", "SCR-12", "EXP-046", "IMPL", "A"), ("Installation of Contiki/RIOT", "ADV-06;ADV-07", "", "CASE", "E"),
+       ("KVM isolated OS instances", "ADV-02", "EXP-056", "DEMO", "C"), ("Network bridge", "NET-012", "EXP-031", "IMPL", "C"),
+       ("Linux box as router/packet forwarder", "NET-011", "EXP-032", "IMPL", "C"), ("Docker, Kubernetes case study", "ADV-01;ADV-05", "EXP-053", "CASE", "E"),
+       ("AWS, Azure, Google Cloud case study", "ADV-10", "", "CASE", "E"), ("Network Attached Storage", "SVC-05", "EXP-037", "IMPL", "B"),
+       ("Network monitoring service", "SCR-16;SCR-17", "", "IMPL", "A"), ("Automation using Bash", "SCR-COV", "", "IMPL", "A")]
+for i, (t, rq, ex, cov, env) in enumerate(CPS, 1):
+    T(f"CP-{i:02d}", 6, "Suggested course project", t, "", rq, ex, cov, env, "", "Optional list ('changes can be done')")
+# Term work, examination, outcomes (reference rows, not implementation)
+for i, t in enumerate(["Term work: 10 experiments and journal with at least 2 assignments",
+                       "Mini project, group of 2-3 students",
+                       "Term work 25 marks: experiments 15, attendance 5, course project 5",
+                       "ESEP oral and practical on entire syllabus"], 1):
+    T(f"TW-{i:02d}", 6, "Term work / examination", t, "", "", "", "REF", "-", "",
+      "Academic process; repository does not automatically satisfy journal/term-work requirements")
+for i, t in enumerate(["LO1 Describe open-source operating systems", "LO2 File, process, memory, user/group, device management",
+                       "LO3 Configure, troubleshoot and manage network and servers", "LO4 Shell scripting, services and utilities",
+                       "LO5 Hypervisors, VMs and Linux security", "LO6 OS for IoT and Cloud"], 1):
+    T(f"LO-{i:02d}", 1, "Lab outcome", t, f"LO{i}", "", "", "REF", "-", "",
+      "PDF p.1 lists 5 outcomes; outcome 2 merges LO2+LO3 text. Units reference LO1-LO6; 6 used here" if i in (2, 3) else "")
+
+
+# =============================================================== validation
+def validate() -> list[str]:
+    errs = []
+    ids = [r["req_id"] for r in reqs]
+    if len(ids) != len(set(ids)):
+        errs.append("duplicate requirement IDs")
+    count = lambda p: sum(1 for i in ids if re.fullmatch(p, i))
+    expected = {r"SUB-S\d\d": 12, r"CORE-\d{3}": 20, r"SYS-\d{3}": 15, r"FS-\d{3}": 21, r"NET-\d{3}": 18,
+                r"SCR-\d\d": 25, r"SEC-\d{3}": 20, r"FLT-\d\d": 10, r"REC-\d{3}": 12, r"ADV-\d\d": 12,
+                r"BENCH-\d\d": 8, r"EVD-\d{3}": 15, r"EXP-\d{3}": 60, r"GATE-G\d": 7, r"ACC-A\d\d": 20, r"MET-\d\d": 8}
+    for p, n in expected.items():
+        if count(p) != n:
+            errs.append(f"{p}: expected {n}, found {count(p)}")
+    vm = [r["req_id"] for r in reqs if r["category"] == "Experiment" and r["env_class"] == "C"]
+    if len(vm) != 18:
+        errs.append(f"VM-dependent experiments: expected 18, found {len(vm)}")
+    if sum(1 for r in reqs if r["category"] == "Experiment" and "Disposable VM" in r["notes"]) != 18:
+        errs.append("plan_env 'Disposable VM / guided' count != 18")
+    mins = lambda cat: sum(1 for r in reqs if r["category"] == cat and r["priority"] == "MIN")
+    if mins("Experiment") < 30: errs.append("fewer than 30 MIN experiments")
+    if mins("Bash script") - 2 < 15: errs.append("fewer than 15 MIN scripts")
+    if mins("Fault") != 5: errs.append("MIN faults != 5")
+    if mins("Benchmark") < 3: errs.append("fewer than 3 MIN benchmarks")
+    for r in reqs:
+        for f, voc in (("priority", PRIORITY), ("env_class", ENV), ("coverage_planned", COVERAGE), ("status", STATUS)):
+            if r[f] not in voc:
+                errs.append(f"{r['req_id']}: bad {f} {r[f]!r}")
+    idset = set(ids)
+    units = {t["area"][:2] for t in trace if t["area"].startswith("U")}
+    labs = {t["trace_id"][:5] for t in trace if t["trace_id"].startswith("LAB")}
+    if units != {"U1", "U2", "U3", "U4", "U5", "U6"}: errs.append(f"units mapped: {sorted(units)}")
+    if len(labs) != 13: errs.append(f"practical categories mapped: {len(labs)}")
+    tids = [t["trace_id"] for t in trace]
+    if len(tids) != len(set(tids)): errs.append("duplicate trace IDs")
+    for t in trace:
+        if t["coverage_planned"] not in TRACE_COV: errs.append(f"{t['trace_id']}: bad coverage")
+        for ref in filter(None, (t["requirement_ids"] + ";" + t["experiment_ids"]).split(";")):
+            if ref not in idset: errs.append(f"{t['trace_id']}: unresolved reference {ref}")
+        if t["coverage_planned"] not in ("REF",) and not (t["requirement_ids"] or t["experiment_ids"] or t["coverage_planned"] in ("CASE", "DEMO")):
+            errs.append(f"{t['trace_id']}: IMPL row without requirement or experiment")
+    return errs
+
+
+def fill_trace_paths():
+    expdir = {r["req_id"]: re.search(r"dir=(\S+?)/?;?(\s|$)", r["notes"]).group(1) for r in reqs if r["category"] == "Experiment"}
+    for t in trace:
+        if not t["planned_artifact"]:
+            parts = [f"{expdir[e]}/{e}.yaml" for e in filter(None, t["experiment_ids"].split(";"))]
+            parts += [f"scripts/bash_lab/{s.lower()}.sh" for s in filter(None, t["requirement_ids"].split(";")) if re.fullmatch(r"SCR-\d\d", s)]
+            if t["coverage_planned"] == "DEMO": parts.append("docs/installation/ or docs/experiments/ guided record")
+            if t["coverage_planned"] == "CASE" and not parts: parts.append("docs/case_studies/ or docs/syllabus/")
+            t["planned_artifact"] = "; ".join(parts) if parts else "-"
+        if t["coverage_planned"] in ("IMPL",):
+            t["test_evidence_planned"] = "tests/integration + evidence/<run-id>/"
+        elif t["coverage_planned"] == "DEMO":
+            t["test_evidence_planned"] = "guided record (commands + output), not counted as verified"
+        elif t["coverage_planned"] == "CASE":
+            t["test_evidence_planned"] = "document review"
+        else:
+            t["test_evidence_planned"] = "-"
+
+
+# =============================================================== rendering
+def to_csv(rows, fields) -> str:
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=fields, lineterminator="\n")
+    w.writeheader(); w.writerows(rows)
+    return buf.getvalue()
+
+
+def md_escape(s: str) -> str:
+    return s.replace("|", "\\|")
+
+
+def md_table(rows, cols) -> str:
+    out = ["| " + " | ".join(h for h, _ in cols) + " |", "|" + "---|" * len(cols)]
+    for r in rows:
+        out.append("| " + " | ".join(md_escape(r[k]) for _, k in cols) + " |")
+    return "\n".join(out)
+
+
+def render_requirements_md() -> dict[str, str]:
+    sections = {}
+    cats = []
+    for r in reqs:
+        if r["category"] not in cats: cats.append(r["category"])
+    summary = ["| Category | Count | MIN | TGT | STR | Done (Phase 0) |", "|---|---|---|---|---|---|"]
+    for c in cats:
+        rs = [r for r in reqs if r["category"] == c]
+        summary.append(f"| {c} | {len(rs)} | " + " | ".join(str(sum(r['priority'] == p for r in rs)) for p in ("MIN", "TGT", "STR"))
+                       + f" | {sum(r['status'] == 'DONE' for r in rs)} |")
+    summary.append(f"| **Total** | **{len(reqs)}** | " + " | ".join(f"**{sum(r['priority'] == p for r in reqs)}**" for p in ("MIN", "TGT", "STR"))
+                   + f" | **{sum(r['status'] == 'DONE' for r in reqs)}** |")
+    sections["req-summary"] = "\n".join(summary)
+    cols = [("ID", "req_id"), ("Requirement", "title"), ("Source", "source"), ("Pri", "priority"), ("Env", "env_class"),
+            ("Cov", "coverage_planned"), ("Day", "planned_day"), ("Verification", "verification"), ("Status", "status"), ("Notes", "notes")]
+    body = []
+    for c in cats:
+        body.append(f"### {c}\n\n" + md_table([r for r in reqs if r["category"] == c], cols))
+    sections["req-tables"] = "\n\n".join(body)
+    return sections
+
+
+def render_trace_md() -> dict[str, str]:
+    sections = {}
+    groups = []
+    for t in trace:
+        g = t["trace_id"].split("-")[0]
+        if g not in groups: groups.append(g)
+    summary = ["| Group | Topics | IMPL | DEMO | CASE | REF | Env A | Env B | Env C | Env D | Env E |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for g in groups:
+        ts = [t for t in trace if t["trace_id"].split("-")[0] == g]
+        summary.append(f"| {g} | {len(ts)} | " + " | ".join(str(sum(t['coverage_planned'] == c for t in ts)) for c in ("IMPL", "DEMO", "CASE", "REF"))
+                       + " | " + " | ".join(str(sum(t['env_class'] == e for t in ts)) for e in "ABCDE") + " |")
+    summary.append(f"| **Total** | **{len(trace)}** | " + " | ".join(f"**{sum(t['coverage_planned'] == c for t in trace)}**" for c in ("IMPL", "DEMO", "CASE", "REF"))
+                   + " | " + " | ".join(f"**{sum(t['env_class'] == e for t in trace)}**" for e in "ABCDE") + " |")
+    sections["trace-summary"] = "\n".join(summary)
+    cols = [("Trace", "trace_id"), ("PDF p.", "source_pdf_page"), ("Topic", "topic"), ("Req IDs", "requirement_ids"),
+            ("Experiments", "experiment_ids"), ("Cov", "coverage_planned"), ("Env", "env_class"), ("Planned artifact", "planned_artifact"),
+            ("Status", "actual_status"), ("Limitation", "limitation")]
+    body = []
+    for g in groups:
+        ts = [t for t in trace if t["trace_id"].split("-")[0] == g]
+        title = ts[0]["area"].split(" (")[0] if g.startswith(("U", "LAB")) else ts[0]["area"]
+        if g.startswith("U"): title = ts[0]["area"].split(" (")[0]
+        body.append(f"### {g} - {title}\n\n" + md_table(ts, cols))
+    sections["trace-tables"] = "\n\n".join(body)
+    vm = [r for r in reqs if r["category"] == "Experiment" and r["env_class"] == "C"]
+    sections["vm-list"] = md_table(vm, [("ID", "req_id"), ("Experiment", "title"), ("Pri", "priority"), ("Notes", "notes")])
+    return sections
+
+
+def splice(path: Path, sections: dict[str, str]) -> str:
+    text = path.read_text()
+    for name, content in sections.items():
+        pat = re.compile(rf"(<!-- BEGIN GENERATED:{name} -->\n)(?:.*?\n)?(<!-- END GENERATED:{name} -->)", re.S)
+        if not pat.search(text):
+            raise SystemExit(f"{path.name}: missing marker {name}")
+        text = pat.sub(lambda m: m.group(1) + content + "\n" + m.group(2), text)
+    return text
+
+
+def main() -> int:
+    fill_trace_paths()
+    errs = validate()
+    if errs:
+        print("VALIDATION FAILED:\n  " + "\n  ".join(errs)); return 1
+    outputs = {
+        ROOT / "REQUIREMENTS_MATRIX.csv": to_csv(reqs, REQ_FIELDS),
+        ROOT / "SYLLABUS_TRACEABILITY_MATRIX.csv": to_csv(trace, TR_FIELDS),
+    }
+    req_md, tr_md = ROOT / "REQUIREMENTS_MATRIX.md", ROOT / "SYLLABUS_TRACEABILITY_MATRIX.md"
+    if req_md.exists(): outputs[req_md] = splice(req_md, render_requirements_md())
+    if tr_md.exists(): outputs[tr_md] = splice(tr_md, render_trace_md())
+    check = "--check" in sys.argv
+    stale = []
+    for p, content in outputs.items():
+        if check:
+            if not p.exists() or p.read_text() != content: stale.append(p.name)
+        else:
+            p.write_text(content)
+    exp = [r for r in reqs if r["category"] == "Experiment"]
+    print(f"requirements={len(reqs)} trace_rows={len(trace)} experiments={len(exp)} "
+          f"class A={sum(r['env_class'] == 'A' for r in exp)} B={sum(r['env_class'] == 'B' for r in exp)} "
+          f"C={sum(r['env_class'] == 'C' for r in exp)} | MIN exp={sum(r['priority'] == 'MIN' for r in exp)} "
+          f"TGT={sum(r['priority'] == 'TGT' for r in exp)} STR={sum(r['priority'] == 'STR' for r in exp)}")
+    if stale:
+        print("STALE:", ", ".join(stale)); return 1
+    print("validation OK" + (" (check mode, files current)" if check else f"; wrote {len(outputs)} files"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

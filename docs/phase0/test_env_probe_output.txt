@@ -1,0 +1,26 @@
+PASS  c1 empty-dir-not-mounted               kernel_support=yes
+PASS  c1 empty-dir-not-mounted               fs_directory=present-empty
+PASS  c1 empty-dir-not-mounted               fs_mounted=no
+PASS  c1 empty-dir-not-mounted               status=disabled
+PASS  c1 empty-dir-not-mounted               mode=not-applicable
+PASS  c1 empty-dir-not-mounted               lsm_active=unknown
+PASS  c1 empty-dir-not-mounted               does not contain "fs_mounted: yes"
+PASS  c1 empty-dir-not-mounted               does not contain "selinuxfs mounted"
+PASS  c2 mounted-enforcing                   fs_mounted=yes
+PASS  c2 mounted-enforcing                   status=enabled
+PASS  c2 mounted-enforcing                   mode=enforcing
+PASS  c2 mounted-enforcing                   lsm_active=yes
+PASS  c3 mounted-permissive                  mode=permissive
+PASS  c4 mounted-mode-unreadable             status=enabled
+PASS  c4 mounted-mode-unreadable             mode=unknown
+PASS  c5 wrong-fstype                        fs_directory=present-populated
+PASS  c5 wrong-fstype                        fs_mounted=no
+PASS  c5 wrong-fstype                        lsm_active=no
+PASS  c6 no-evidence                         kernel_support=unknown
+PASS  c6 no-evidence                         fs_directory=absent
+PASS  c6 no-evidence                         fs_mounted=unknown
+PASS  c6 no-evidence                         status=unknown
+PASS  c6 no-evidence                         mode=unknown
+PASS  c7 kernel-without-selinux              kernel_support=no
+
+24 passed, 0 failed

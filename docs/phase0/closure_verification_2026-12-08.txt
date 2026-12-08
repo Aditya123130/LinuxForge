@@ -1,0 +1,80 @@
+
+### record
+Phase 0 closure verification, agent session, 2026-12-08T11:41:30Z. Read-only except the VM image download into ~/.local/share/linuxforge/vm (authorised A5).
+
+### workspace
+~/projects/LinuxForge
+origin	https://github.com/Aditya123130/LinuxForge.git (fetch)
+origin	https://github.com/Aditya123130/LinuxForge.git (push)
+main
+local identity: set; email is the authorised GitHub noreply address (matches owner authorization 2026-12-08)
+
+### integrity
+LinuxForge_1.0_Master_Development_Plan-1.pdf: OK
+'Skill Lab - Linux.pdf': OK
+docs/phase0/SHA256SUMS: all OK
+
+### matrices
+requirements=409 trace_rows=190 experiments=60 class A=23 B=19 C=18 | MIN exp=32 TGT=15 STR=13
+validation OK (check mode, files current)
+requirements 409 MIN 318 TGT 57 STR 34
+trace rows 190 {'IMPL': 122, 'DEMO': 17, 'CASE': 41, 'REF': 10}
+
+### probe regression test
+24 passed, 0 failed
+shellcheck: clean
+
+### gitignore
+.gitignore:7:/LinuxForge_1.0_Master_Development_Plan*.pdf	LinuxForge_1.0_Master_Development_Plan-1.pdf
+.gitignore:8:/Skill Lab - Linux.pdf	Skill Lab - Linux.pdf
+.gitignore:13:*Zone.Identifier	Skill Lab - Linux.pdf:Zone.Identifier
+.gitignore:19:.venv/	.venv
+.gitignore:70:/docs/phase0/environment_probe.txt	docs/phase0/environment_probe.txt
+
+### license
+cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
+                                 Apache License
+
+### docker (agent session)
+DOCKER_HOST=unset
+rootless
+unix:///run/user/1000/docker.sock
+client 29.1.3 / server 29.1.3
+security=[name=seccomp,profile=builtin name=rootless name=cgroupns] cgroup=v2/systemd storage=overlayfs
+WARNING: No cpuset support
+WARNING: No io.weight support
+WARNING: No io.weight (per device) support
+WARNING: No io.max (rbps) support
+WARNING: No io.max (wbps) support
+WARNING: No io.max (riops) support
+WARNING: No io.max (wiops) support
+Docker Compose version 2.40.3+ds1-0ubuntu1
+user docker.service: active / enabled
+Linger=yes
+in docker group: no
+user cgroup delegation: cpu memory pids
+
+### kvm (agent session)
+/dev/kvm root:kvm 660
+open(/dev/kvm,O_RDWR): OK
+QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
+kvm_amd.nested=1
+
+### kvm ownership investigation (read-only)
+18:z /dev/kvm          0660 - kvm -
+19:z /dev/vhost-net    0660 - kvm -
+20:z /dev/vhost-vsock  0660 - kvm -
+KERNEL=="kvm", GROUP="kvm", MODE="0660", OPTIONS+="static_node=kvm"
+SUBSYSTEM=="misc", KERNEL=="kvm", TAG+="uaccess"
+sgx:993
+kvm:991
+3:g sgx    -
+6:# Group for /dev/kvm
+7:g kvm    -
+2026-12-08T05:44:16+00:00 <host> systemd[1]: Finished systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev.
+2026-12-08T11:33:12+00:00 <host> sudo[28160]: <user> : USER=root ; COMMAND=/usr/bin/chgrp kvm /dev/kvm
+
+### resources
+16
+Mem:           9.6Gi       1.2Gi       6.7Gi       4.8Mi       1.9Gi       8.4Gi
+1007G  831G

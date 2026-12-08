@@ -1,0 +1,228 @@
+
+### probe_revision
+2 (SELinux detection corrected; see header)
+
+### probe_time_utc
+2026-12-06T14:25:04Z
+
+### os-release
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+
+### kernel
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+Linux version 6.18.33.2-microsoft-standard-WSL2 (root@f1bbfb02316b) (gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.41) #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026
+
+### wsl_conf
+[boot]
+systemd=true
+
+[user]
+default=<user>
+
+### cpu
+16
+Model name:                              AMD Ryzen 7 5800H with Radeon Graphics
+Virtualization:                          AMD-V
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+
+### memory
+               total        used        free      shared  buff/cache   available
+Mem:           9.6Gi       1.7Gi       3.6Gi       381Mi       4.9Gi       8.0Gi
+Swap:          3.0Gi       100Ki       3.0Gi
+
+### storage
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/sde       ext4 1007G  117G  839G  13% /
+C:\            9p    475G  387G   88G  82% /mnt/c
+NAME   SIZE RO TYPE MOUNTPOINTS
+sda  356.9M  1 disk 
+sdb  159.4M  1 disk 
+sdc      3G  0 disk [SWAP]
+sdd      1T  0 disk 
+sde      1T  0 disk /mnt/wslg/distro
+                    /
+
+### identity
+uid=1000(<user>) gid=1000(<user>) groups=1000(<user>),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users)
+sudo: password required (non-interactive sudo unavailable)
+
+### init
+systemd
+degraded
+systemd 259 (259.9-0ubuntu0.1)
+● user@1000.service loaded failed failed User Manager for UID 1000
+
+### cgroups
+cgroup2fs
+controllers: cpuset cpu io memory hugetlb pids rdma
+
+### namespaces
+unprivileged user+net namespace: OK
+
+### kvm
+crw-rw---- 1 root kvm 10, 232 Dec  6 13:59 /dev/kvm
+kvm accessible to current user: no
+kvm_amd nested: 1
+
+### selinux
+selinux_kernel_support: yes
+selinux_lsm_active: unknown
+selinux_fs_directory: present-empty
+selinux_fs_mounted: no
+selinux_status: disabled
+selinux_mode: not-applicable
+
+### kernel_config
+CONFIG_KVM=m
+CONFIG_KVM_AMD=m
+CONFIG_NF_TABLES=y
+CONFIG_BRIDGE=m
+CONFIG_NET_SCH_NETEM=m
+CONFIG_BLK_DEV_LOOP=y
+CONFIG_MD_RAID1=m
+CONFIG_BLK_DEV_DM=y
+CONFIG_DM_CRYPT=m
+CONFIG_TUN=m
+CONFIG_VETH=y
+CONFIG_SECURITY_SELINUX=y
+CONFIG_SECURITY_APPARMOR=y
+
+### network
+lo               UNKNOWN        127.0.0.1/8 10.255.255.254/32 ::1/128 
+eth0             UP             <host-ipv4>/20 fe80::<redacted>/64 
+default via 172.28.0.1 dev eth0 proto kernel 
+172.28.0.0/20 dev eth0 proto kernel scope link src <host-ipv4> 
+
+### python
+3.14.4 sqlite 3.46.1 OpenSSL 3.5.5 27 Jan 2026
+py-module yaml: present
+py-module rich: present
+py-module jinja2: present
+py-module typer: MISSING
+py-module pydantic: MISSING
+py-module pytest: MISSING
+venv module: present
+
+### tools
+bash                 /usr/bin/bash
+git                  /usr/bin/git
+make                 /usr/bin/make
+gcc                  /usr/bin/gcc
+gawk                 /usr/bin/gawk
+sed                  /usr/bin/sed
+curl                 /usr/bin/curl
+wget                 /usr/bin/wget
+openssl              /usr/bin/openssl
+nano                 /usr/bin/nano
+vim                  /usr/bin/vim
+tmux                 /usr/bin/tmux
+ip                   /usr/sbin/ip
+ss                   /usr/bin/ss
+ping                 /usr/bin/ping
+tc                   /usr/sbin/tc
+bridge               /usr/sbin/bridge
+ssh                  /usr/bin/ssh
+unshare              /usr/bin/unshare
+nsenter              /usr/bin/nsenter
+systemd-run          /usr/bin/systemd-run
+crontab              /usr/bin/crontab
+lsblk                /usr/bin/lsblk
+losetup              /usr/sbin/losetup
+fdisk                /usr/sbin/fdisk
+sgdisk               /usr/sbin/sgdisk
+mkfs.ext4            /usr/sbin/mkfs.ext4
+mkswap               /usr/sbin/mkswap
+chattr               /usr/bin/chattr
+lsattr               /usr/bin/lsattr
+journalctl           /usr/bin/journalctl
+dpkg                 /usr/bin/dpkg
+apt                  /usr/bin/apt
+gh                   /usr/bin/gh
+docker               MISSING
+podman               MISSING
+shellcheck           MISSING
+jq                   MISSING
+sqlite3              MISSING
+dig                  MISSING
+nslookup             MISSING
+traceroute           MISSING
+iperf3               MISSING
+sshd                 MISSING
+nft                  MISSING
+iptables             MISSING
+firewall-cmd         MISSING
+getenforce           MISSING
+setfacl              MISSING
+getfacl              MISSING
+parted               MISSING
+lvm                  MISSING
+mdadm                MISSING
+cryptsetup           MISSING
+qemu-system-x86_64   MISSING
+virsh                MISSING
+VBoxManage           MISSING
+kubectl              MISSING
+kind                 MISSING
+minikube             MISSING
+rpm                  MISSING
+dnf                  MISSING
+lsusb                MISSING
+lspci                MISSING
+stress-ng            MISSING
+pytest               MISSING
+uv                   MISSING
+pipx                 MISSING
+
+### versions
+GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
+git version 2.53.0
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+
+### docker_presence
+docker.sock absent
+
+### apt_candidates
+docker.io:
+  Installed: (none)
+  Candidate: 29.1.3-0ubuntu4.1
+docker-compose-v2:
+  Installed: (none)
+  Candidate: 2.40.3+ds1-0ubuntu1
+shellcheck:
+  Installed: (none)
+  Candidate: 0.11.0-2
+jq:
+  Installed: (none)
+  Candidate: 1.8.1-4ubuntu2.1
+sqlite3:
+  Installed: (none)
+  Candidate: 3.46.1-9ubuntu0.5
+acl:
+  Installed: (none)
+  Candidate: 2.3.2-2
+bind9-dnsutils:
+  Installed: (none)
+  Candidate: 1:9.20.24-1ubuntu0.5
+iperf3:
+  Installed: (none)
+  Candidate: 3.20-2
+qemu-system-x86:
+  Installed: (none)
+  Candidate: 1:10.2.1+ds-1ubuntu3.4
+podman:
+  Installed: (none)
+  Candidate: 5.7.0+ds2-3build1

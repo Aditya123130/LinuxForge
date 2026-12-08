@@ -1,0 +1,410 @@
+req_id,category,subsystem,title,source,priority,env_class,coverage_planned,planned_day,verification,status,evidence,notes
+SUB-S01,Subsystem,S01,Core orchestration (CORE-001..020),MDP p.5,MIN,-,IMPL,D1,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S02,Subsystem,S02,System inspection (SYS-001..015),MDP p.5,MIN,-,IMPL,D2,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S03,Subsystem,S03,Filesystem and storage (FS-001..021),MDP p.5,MIN,-,IMPL,D2,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S04,Subsystem,S04,Networking (NET-001..018),MDP p.6,MIN,-,IMPL,D3,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S05,Subsystem,S05,Service catalogue (SVC-01..11),MDP p.6,MIN,-,IMPL,D3,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S06,Subsystem,S06,Bash script catalogue (SCR-01..25),MDP p.7,MIN,-,IMPL,D2,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S07,Subsystem,S07,Security validation (SEC-001..020),MDP p.7,MIN,-,IMPL,D4,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S08,Subsystem,S08,Fault injection (FLT-01..10),MDP p.8,MIN,-,IMPL,D4,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S09,Subsystem,S09,Recovery contract (REC-001..012),MDP p.8,MIN,-,IMPL,D4,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S10,Subsystem,S10,"Virtualization, cloud and IoT (ADV-01..12)",MDP p.9,MIN,-,IMPL,D5,All child requirements traced; subsystem has tests,NOT_STARTED,,S10 label inferred: MDP section 08 carries no S-number; S08/S09 and S11/S12 are explicit.
+SUB-S11,Subsystem,S11,"Benchmark methodology (BENCH-01..08, BM-01..10)",MDP p.10,MIN,-,IMPL,D5,All child requirements traced; subsystem has tests,NOT_STARTED,,
+SUB-S12,Subsystem,S12,Evidence contract (EVD-001..015),MDP p.10,MIN,-,IMPL,D1,All child requirements traced; subsystem has tests,NOT_STARTED,,
+CORE-001,Core,S01,YAML loading with safe loader,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-002,Core,S01,Schema validation rejecting unknown fields,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-003,Core,S01,OS discovery,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-004,Core,S01,Package discovery,"MDP p.4-5,13",MIN,-,IMPL,D2,Unit + negative tests,NOT_STARTED,,
+CORE-005,Core,S01,Backend detection,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-006,Core,S01,Registered operation handlers only,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-007,Core,S01,Monotonic timeouts,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-008,Core,S01,Bounded stdout/stderr capture,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-009,Core,S01,Assertion engine,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-010,Core,S01,Unique run IDs,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-011,Core,S01,Interrupt (SIGINT/SIGTERM) handling,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-012,Core,S01,Cleanup runs after errors and interrupts,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-013,Core,S01,Status classification PASS/FAIL/ERROR/TIMEOUT/BLOCKED/SKIP,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-014,Core,S01,Dry run never mutates,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-015,Core,S01,Run history (SQLite),"MDP p.4-5,13",MIN,-,IMPL,D2,Unit + negative tests,NOT_STARTED,,
+CORE-016,Core,S01,Suite selection,"MDP p.4-5,13",MIN,-,IMPL,D2,Unit + negative tests,NOT_STARTED,,
+CORE-017,Core,S01,Unknown operation rejection,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-018,Core,S01,Privilege detection,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-019,Core,S01,Host protection guards,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+CORE-020,Core,S01,Run summaries,"MDP p.4-5,13",MIN,-,IMPL,D1,Unit + negative tests,NOT_STARTED,,
+SYS-001,System,S02,/etc/os-release inspection,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+SYS-002,System,S02,uname kernel/architecture,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+SYS-003,System,S02,lscpu CPU inspection,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+SYS-004,System,S02,/proc/meminfo inspection,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+SYS-005,System,S02,free memory summary,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+SYS-006,System,S02,ps process listing,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+SYS-007,System,S02,nice/renice on owned process,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,Unprivileged users may only lower priority (raise nice value).
+SYS-008,System,S02,Owned process termination,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+SYS-009,System,S02,jobs/fg/bg job control,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+SYS-010,System,S02,uptime,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+SYS-011,System,S02,lsusb/lspci/lsblk device discovery,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,lsusb/lspci absent on WSL host; use /sys or Docker image; WSL exposes virtual devices only.
+SYS-012,System,S02,env/printenv,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+SYS-013,System,S02,dpkg/rpm package query,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback).
+SYS-014,System,S02,apt/dnf read-only query,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,rpm/dnf verified only in Rocky/Fedora container or VM (class C fallback).
+SYS-015,System,S02,who/w and journalctl,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-001,Filesystem,S03,File lifecycle,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-002,Filesystem,S03,Directory lifecycle,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-003,Filesystem,S03,Hard links,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-004,Filesystem,S03,Symbolic links,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-005,Filesystem,S03,find/grep search,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-006,Filesystem,S03,chown/chgrp ownership,MDP p.5,MIN,B,IMPL,D2,Integration test + evidence,NOT_STARTED,,chown to another user needs root: run in Docker lab container.
+FS-007,Filesystem,S03,chmod permissions,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-008,Filesystem,S03,umask defaults,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-009,Filesystem,S03,POSIX ACL,MDP p.5,MIN,B,IMPL,D2,Integration test + evidence,NOT_STARTED,,setfacl/getfacl not installed on host; run in Docker lab container.
+FS-010,Filesystem,S03,File attributes lsattr/chattr,MDP p.5,TGT,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,lsattr is class A; chattr +i needs CAP_LINUX_IMMUTABLE: VM only.
+FS-011,Filesystem,S03,df/du usage,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-012,Filesystem,S03,"Partitioning (GPT, MBR primary/extended)",MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,Never physical disks: virtual disk images/loop devices inside disposable VM. GPT and MBR also in storage guide (D).
+FS-013,Filesystem,S03,mkfs filesystem creation,MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
+FS-014,Filesystem,S03,mount/unmount,MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
+FS-015,Filesystem,S03,fstab automated mount,MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
+FS-016,Filesystem,S03,Swap management,MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
+FS-017,Filesystem,S03,LVM,MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
+FS-018,Filesystem,S03,RAID (md),MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
+FS-019,Filesystem,S03,LUKS encryption,MDP p.5,STR,C,IMPL,D2,VM evidence or guided demo (class C),NOT_STARTED,,
+FS-020,Filesystem,S03,SHA-256 integrity,MDP p.5,MIN,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+FS-021,Filesystem,S03,Backup and restore,MDP p.5,TGT,A,IMPL,D2,Integration test + evidence,NOT_STARTED,,
+NET-001,Networking,S04,Interface inspection,MDP p.6,MIN,A,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-002,Networking,S04,IPv4/IPv6 addressing inspection,MDP p.6,MIN,A,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-003,Networking,S04,Static addressing,MDP p.6,STR,C,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-004,Networking,S04,Dynamic addressing,MDP p.6,STR,C,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-005,Networking,S04,DHCP lease assignment,MDP p.6,STR,C,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-006,Networking,S04,DNS resolution,MDP p.6,MIN,B,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-007,Networking,S04,Hostnames,MDP p.6,MIN,A,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-008,Networking,S04,TCP/UDP sockets,MDP p.6,MIN,B,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-009,Networking,S04,Connectivity checks,MDP p.6,MIN,B,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-010,Networking,S04,Routing,MDP p.6,TGT,C,IMPL,D3,Integration test + evidence,NOT_STARTED,,Route inspection is class A; route changes only inside VM or namespace.
+NET-011,Networking,S04,IP forwarding,MDP p.6,STR,C,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-012,Networking,S04,Linux bridging,MDP p.6,STR,C,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-013,Networking,S04,SSH,MDP p.6,MIN,B,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-014,Networking,S04,PuTTY / X11 GUI access,MDP p.6,TGT,D,DEMO,D3,Guided demo record,NOT_STARTED,,PuTTY is a Windows client: guided demonstration only.
+NET-015,Networking,S04,Network namespaces,MDP p.6,TGT,C,IMPL,D3,Integration test + evidence,NOT_STARTED,,Proposal PCR-01: unprivileged user+net namespaces verified working on WSL; could run as class A.
+NET-016,Networking,S04,Bandwidth/latency measurement,MDP p.6,TGT,B,IMPL,D3,Integration test + evidence,NOT_STARTED,,
+NET-017,Networking,S04,Controlled latency (tc netem),MDP p.6,STR,B,IMPL,D3,Integration test + evidence,NOT_STARTED,,Lab container needs NET_ADMIN capability (not --privileged); host qdiscs never touched.
+NET-018,Networking,S04,Controlled packet loss (tc netem),MDP p.6,STR,B,IMPL,D3,Integration test + evidence,NOT_STARTED,,Lab container needs NET_ADMIN capability (not --privileged); host qdiscs never touched.
+SVC-01,Service,S05,Apache/HTTPS: expected body + verified lab TLS certificate,MDP p.6,MIN,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
+SVC-02,Service,S05,PHP/MariaDB: dynamic page + expected DB query,MDP p.6,MIN,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
+SVC-03,Service,S05,OpenSSH: authenticated test command,MDP p.6,MIN,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
+SVC-04,Service,S05,DNS/DHCP: correct lookup and assigned lease,MDP p.6,TGT,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,DNS is class B; DHCP is class C (VM) unless proven confined to an internal Docker network.
+SVC-05,Service,S05,"NFS/Samba: read/write test file, checksum verified",MDP p.6,TGT,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,Samba is class B; kernel NFS server needs privileges: class C (EXP-036).
+SVC-06,Service,S05,"FTP/TFTP: disposable file transfer, checksum matches",MDP p.6,TGT,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
+SVC-07,Service,S05,Squid/SMTP: proxy response and local mail receipt,MDP p.6,TGT,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
+SVC-08,Service,S05,TELNET: isolated legacy protocol comparison,MDP p.6,TGT,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
+SVC-09,Service,S05,"LAMP Experiment Registry app (registration, history, filtering)",MDP p.6,MIN,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
+SVC-10,Service,S05,Local CA / explicit trust; never disable TLS verification,MDP p.6,MIN,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
+SVC-11,Service,S05,Legacy services and DHCP never reach home/campus/public networks,MDP p.6,MIN,B,IMPL,D3,Docker integration test + evidence,NOT_STARTED,,
+SCR-01,Bash script,S06,Logged-in users,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-a.
+SCR-02,Bash script,S06,Create test user (with password),MDP p.7; SYL p.5,MIN,B,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-b. Account scripts run only in disposable container.
+SCR-03,Bash script,S06,Modify test user,MDP p.7; SYL p.5,MIN,B,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Account scripts run only in disposable container.
+SCR-04,Bash script,S06,Lock/unlock account,MDP p.7; SYL p.5,MIN,B,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Account scripts run only in disposable container.
+SCR-05,Bash script,S06,Delete matching lines,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-c.
+SCR-06,Bash script,S06,Even/odd checker,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-d.
+SCR-07,Bash script,S06,File attributes,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-e.
+SCR-08,Bash script,S06,Process attributes,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,"Syllabus LAB10-e,f."
+SCR-09,Bash script,S06,AWK count (chars/words/lines),MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-g.
+SCR-10,Bash script,S06,AWK Fibonacci,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-h.
+SCR-11,Bash script,S06,AWK patterns,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB10-i.
+SCR-12,Bash script,S06,Scientific calculator,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus CP-01.
+SCR-13,Bash script,S06,CPU monitoring,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-14,Bash script,S06,Memory monitoring,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-15,Bash script,S06,Disk monitoring,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-16,Bash script,S06,Connectivity check,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-17,Bash script,S06,Service health,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-18,Bash script,S06,Permission check,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-19,Bash script,S06,Integrity check,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-20,Bash script,S06,Backup,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-21,Bash script,S06,Restore,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-22,Bash script,S06,Health report,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-23,Bash script,S06,Cron demo,MDP p.7; SYL p.5,MIN,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,Syllabus LAB03-f.
+SCR-24,Bash script,S06,Package report,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-25,Bash script,S06,Cleanup,MDP p.7; SYL p.5,TGT,A,IMPL,D2,bats-style pytest + bash -n + ShellCheck,NOT_STARTED,,
+SCR-COV,Bash script,S06,"Cover shell types, variables, keywords, positional args, functions, conditionals, for/while/until, case, pipes, redirection, sed, AWK, cron, su, system info",MDP p.7,MIN,A,IMPL,D2,Topic checklist in traceability,NOT_STARTED,,
+SCR-QA,Bash script,S06,All scripts pass bash -n and ShellCheck,"MDP p.7,17",MIN,A,IMPL,D2,CI job,NOT_STARTED,,
+SEC-001,Security,S07,User management,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
+SEC-002,Security,S07,Group management,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
+SEC-003,Security,S07,Account lock/unlock,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
+SEC-004,Security,S07,su/sudo,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
+SEC-005,Security,S07,Permissions/ACL,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
+SEC-006,Security,S07,SELinux modes,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement.
+SEC-007,Security,S07,SELinux contexts,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement.
+SEC-008,Security,S07,restorecon,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement.
+SEC-009,Security,S07,SELinux Booleans,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement.
+SEC-010,Security,S07,SELinux port labeling,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement.
+SEC-011,Security,S07,SELinux policy violation diagnosis,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,SELinux inactive on WSL (verified Phase 0); never equate container checks with host enforcement.
+SEC-012,Security,S07,Firewalld zones,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,
+SEC-013,Security,S07,Firewalld default zone,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,
+SEC-014,Security,S07,Firewalld custom service,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,
+SEC-015,Security,S07,Firewalld service assignment to zone,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,
+SEC-016,Security,S07,Firewalld rich rules for network range,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,
+SEC-017,Security,S07,SSH keys,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
+SEC-018,Security,S07,TLS,MDP p.7,MIN,B,IMPL,D4,Integration test + evidence,NOT_STARTED,,
+SEC-019,Security,S07,File integrity,MDP p.7,MIN,A,IMPL,D4,Integration test + evidence,NOT_STARTED,,
+SEC-020,Security,S07,Audit events,MDP p.7,TGT,C,IMPL,D4,Rocky/Fedora VM evidence (DEMO fallback),NOT_STARTED,,
+FLT-01,Fault,S08,Stop test web service -> HTTP health restored,MDP p.8,MIN,B,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
+FLT-02,Fault,S08,Terminate owned process -> Replacement process responds,MDP p.8,MIN,A,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
+FLT-03,Fault,S08,Bounded CPU load -> Load ends; health restored,MDP p.8,TGT,B,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
+FLT-04,Fault,S08,Bounded memory load -> Memory released; health restored,MDP p.8,TGT,B,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
+FLT-05,Fault,S08,Fill tiny disposable filesystem -> Space reclaimed; write succeeds,MDP p.8,TGT,B,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
+FLT-06,Fault,S08,Alter test permissions -> Expected access restored,MDP p.8,MIN,A,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
+FLT-07,Fault,S08,Modify test file -> Original checksum restored,MDP p.8,MIN,A,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
+FLT-08,Fault,S08,Delay isolated network -> Latency returns to baseline range,MDP p.8,STR,B,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
+FLT-09,Fault,S08,Interrupt test resolver -> Expected DNS response restored,MDP p.8,STR,B,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
+FLT-10,Fault,S08,Stop owned container -> Container service functional,MDP p.8,MIN,B,IMPL,D4,Recovery contract REC-001..012 evidence,NOT_STARTED,,
+REC-001,Recovery,S09,Capture baseline,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-002,Recovery,S09,Establish health,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-003,Recovery,S09,Confirm fault,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-004,Recovery,S09,Detect fault,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-005,Recovery,S09,Time detection,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-006,Recovery,S09,Invoke recovery,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-007,Recovery,S09,Time recovery,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-008,Recovery,S09,Bound retries,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-009,Recovery,S09,Verify functional restoration,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-010,Recovery,S09,Check integrity,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-011,Recovery,S09,Restore original test configuration,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+REC-012,Recovery,S09,Confirm cleanup,MDP p.8,MIN,-,IMPL,D4,Recovery tests (restart alone is not proof),NOT_STARTED,,
+ADV-01,Advanced OS,S10,"Docker/Compose: disposable multi-service lab, limits, networking",MDP p.9; SYL p.3,MIN,B,IMPL,D5,Integration test + evidence,NOT_STARTED,,
+ADV-02,Advanced OS,S10,KVM/QEMU: capability probe + guided VM/emulation demo,MDP p.9; SYL p.3,TGT,C,DEMO,D5,Guided demo record,NOT_STARTED,,
+ADV-03,Advanced OS,S10,VirtualBox/Xen (XE): guide; Type 1/Type 2 comparison,MDP p.9; SYL p.3,MIN,E,CASE,D5,Case study document review,NOT_STARTED,,
+ADV-04,Advanced OS,S10,Namespaces/cgroups: isolation + bounded resources,MDP p.9; SYL p.3,TGT,B,IMPL,D5,Integration test + evidence,NOT_STARTED,,
+ADV-05,Advanced OS,S10,Kubernetes: deployment/service manifests; local run if available,MDP p.9; SYL p.3,TGT,C,DEMO,D5,Guided demo record,NOT_STARTED,,
+ADV-06,Advanced OS,S10,"Contiki: RPL, Cooja simulation guide, architecture",MDP p.9; SYL p.3,MIN,E,CASE,D5,Case study document review,NOT_STARTED,,
+ADV-07,Advanced OS,S10,"RIOT: architecture, multithreading, energy efficiency",MDP p.9; SYL p.3,MIN,E,CASE,D5,Case study document review,NOT_STARTED,,
+ADV-08,Advanced OS,S10,"FreeRTOS: scheduling, IPC, memory management",MDP p.9; SYL p.3,MIN,E,CASE,D5,Case study document review,NOT_STARTED,,
+ADV-09,Advanced OS,S10,"TinyOS: nesC, event-driven architecture",MDP p.9; SYL p.3,MIN,E,CASE,D5,Case study document review,NOT_STARTED,,
+ADV-10,Advanced OS,S10,AWS/Azure/Google Cloud: separate architecture case studies,MDP p.9; SYL p.3,MIN,E,CASE,D5,Case study document review,NOT_STARTED,,
+ADV-11,Advanced OS,S10,OpenStack: components and private-cloud use cases,MDP p.9; SYL p.3,MIN,E,CASE,D5,Case study document review,NOT_STARTED,,
+ADV-12,Advanced OS,S10,"Serverless/multi-tenancy: execution model, OS implications",MDP p.9; SYL p.3,MIN,E,CASE,D5,Case study document review,NOT_STARTED,,
+BENCH-01,Benchmark,S11,Execution overhead,MDP p.10,MIN,A,IMPL,D5,3 warm-ups + 30 trials; raw CSV preserved,NOT_STARTED,,
+BENCH-02,Benchmark,S11,Permission validation,MDP p.10,STR,A,IMPL,D5,3 warm-ups + 30 trials; raw CSV preserved,NOT_STARTED,,
+BENCH-03,Benchmark,S11,Process recovery,MDP p.10,MIN,A,IMPL,D5,3 warm-ups + 30 trials; raw CSV preserved,NOT_STARTED,,
+BENCH-04,Benchmark,S11,Apache recovery,MDP p.10,TGT,B,IMPL,D5,3 warm-ups + 30 trials; raw CSV preserved,NOT_STARTED,,
+BENCH-05,Benchmark,S11,Container recovery,MDP p.10,TGT,B,IMPL,D5,3 warm-ups + 30 trials; raw CSV preserved,NOT_STARTED,,
+BENCH-06,Benchmark,S11,File restoration,MDP p.10,MIN,A,IMPL,D5,3 warm-ups + 30 trials; raw CSV preserved,NOT_STARTED,,
+BENCH-07,Benchmark,S11,Network detection,MDP p.10,STR,B,IMPL,D5,3 warm-ups + 30 trials; raw CSV preserved,NOT_STARTED,,
+BENCH-08,Benchmark,S11,Report generation,MDP p.10,STR,A,IMPL,D5,3 warm-ups + 30 trials; raw CSV preserved,NOT_STARTED,,
+BM-01,Benchmark method,S11,"Record OS, hardware, dependency versions, configuration and commit",MDP p.10,MIN,-,IMPL,D5,Benchmark report review,NOT_STARTED,,
+BM-02,Benchmark method,S11,Three warm-ups before measurement,MDP p.10,MIN,-,IMPL,D5,Benchmark report review,NOT_STARTED,,
+BM-03,Benchmark method,S11,30 measured trials per supported campaign,MDP p.10,MIN,-,IMPL,D5,Benchmark report review,NOT_STARTED,,
+BM-04,Benchmark method,S11,Preserve all trials including failures,MDP p.10,MIN,-,IMPL,D5,Benchmark report review,NOT_STARTED,,
+BM-05,Benchmark method,S11,Monotonic elapsed timing,MDP p.10,MIN,-,IMPL,D5,Benchmark report review,NOT_STARTED,,
+BM-06,Benchmark method,S11,"Report median, min/max and P95; never headline P99 from 30 observations",MDP p.10,MIN,-,IMPL,D5,Benchmark report review,NOT_STARTED,,
+BM-07,Benchmark method,S11,"Record fault confirmation, detection, verified restoration and cleanup times separately",MDP p.10,MIN,-,IMPL,D5,Benchmark report review,NOT_STARTED,,
+BM-08,Benchmark method,S11,Downtime reported as observed interval limited by probe resolution,MDP p.10,MIN,-,IMPL,D5,Benchmark report review,NOT_STARTED,,
+BM-09,Benchmark method,S11,CPU usage and resident memory measured with stated method,MDP p.10,MIN,-,IMPL,D5,Benchmark report review,NOT_STARTED,,
+BM-10,Benchmark method,S11,No extrapolation to production systems,MDP p.10,MIN,-,IMPL,D5,Benchmark report review,NOT_STARTED,,
+EVD-001,Evidence,S12,Unique run IDs,MDP p.10,MIN,-,IMPL,D1,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-002,Evidence,S12,UTC timestamps,MDP p.10,MIN,-,IMPL,D1,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-003,Evidence,S12,Environment record,MDP p.10,MIN,-,IMPL,D1,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-004,Evidence,S12,Experiment revision,MDP p.10,MIN,-,IMPL,D1,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-005,Evidence,S12,Git commit,MDP p.10,MIN,-,IMPL,D1,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-006,Evidence,S12,Raw output (redacted for publication),MDP p.10,MIN,-,IMPL,D1,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-007,Evidence,S12,Assertions,MDP p.10,MIN,-,IMPL,D1,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-008,Evidence,S12,Benchmarks,MDP p.10,MIN,-,IMPL,D5,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-009,Evidence,S12,Recovery record,MDP p.10,MIN,-,IMPL,D5,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-010,Evidence,S12,Cleanup record,MDP p.10,MIN,-,IMPL,D5,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-011,Evidence,S12,JSON/CSV/HTML formats,MDP p.10,MIN,-,IMPL,D5,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-012,Evidence,S12,SHA256SUMS checksums,MDP p.10,MIN,-,IMPL,D1,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-013,Evidence,S12,Evidence verification command,MDP p.10,MIN,-,IMPL,D1,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-014,Evidence,S12,Missing evidence recorded explicitly,MDP p.10,MIN,-,IMPL,D1,Unit tests + verify-evidence,NOT_STARTED,,
+EVD-015,Evidence,S12,"HTML viewer escapes all untrusted content (offline, no server)",MDP p.10,MIN,-,IMPL,D5,Unit tests + verify-evidence,NOT_STARTED,,
+EXP-001,Experiment,-,Linux distribution detection,MDP p.11-12,MIN,A,IMPL,D1,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-002,Experiment,-,Kernel and architecture inspection,MDP p.11-12,MIN,A,IMPL,D1,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-003,Experiment,-,Open-source package inventory,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/opensource/
+EXP-004,Experiment,-,Environment variables,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-005,Experiment,-,Directory structure,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
+EXP-006,Experiment,-,File lifecycle operations,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
+EXP-007,Experiment,-,Hard and symbolic links,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
+EXP-008,Experiment,-,File search and filtering,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
+EXP-009,Experiment,-,File permissions,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/
+EXP-010,Experiment,-,File ownership,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/filesystem/; chgrp to own groups is class A; chown to another user runs in Docker (B).
+EXP-011,Experiment,-,User and group lifecycle,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=C; dir=experiments/system/
+EXP-012,Experiment,-,Account locking,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=C; dir=experiments/system/
+EXP-013,Experiment,-,File ACLs,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=C; dir=experiments/filesystem/
+EXP-014,Experiment,-,Default permissions / umask,MDP p.11-12,MIN,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=A; dir=experiments/filesystem/; umask is per-process; class A in owned workspace is also safe (PCR-03).
+EXP-015,Experiment,-,Process creation and termination,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-016,Experiment,-,Process priority,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-017,Experiment,-,Foreground and background jobs,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-018,Experiment,-,CPU and memory inspection,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-019,Experiment,-,Device discovery,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-020,Experiment,-,Disk usage,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-021,Experiment,-,Virtual disk partitioning,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-022,Experiment,-,Filesystem creation and mounting,MDP p.11-12,TGT,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-023,Experiment,-,Swap management,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-024,Experiment,-,LVM verification,MDP p.11-12,TGT,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-025,Experiment,-,RAID verification,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-026,Experiment,-,LUKS encryption,MDP p.11-12,STR,C,IMPL,D2,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/
+EXP-027,Experiment,-,Network interfaces and IP configuration,MDP p.11-12,STR,C,IMPL,D3,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/network/; PCR-01 candidate: unprivileged user+net namespace (class A).
+EXP-028,Experiment,-,TCP/IP connectivity,MDP p.11-12,MIN,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/network/
+EXP-029,Experiment,-,DNS resolution,MDP p.11-12,MIN,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/network/
+EXP-030,Experiment,-,DHCP assignment,MDP p.11-12,STR,C,IMPL,D3,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/network/; PCR-02 candidate: dnsmasq on internal Docker network with no external route.
+EXP-031,Experiment,-,Linux bridge,MDP p.11-12,STR,C,IMPL,D3,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/network/; PCR-01 candidate: bridge inside unprivileged user+net namespace.
+EXP-032,Experiment,-,Linux packet forwarding,MDP p.11-12,STR,C,IMPL,D3,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/network/; PCR-01 candidate: forwarding inside unprivileged user+net namespace.
+EXP-033,Experiment,-,SSH connectivity,MDP p.11-12,MIN,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/network/
+EXP-034,Experiment,-,Apache HTTP,MDP p.11-12,MIN,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
+EXP-035,Experiment,-,LAMP over HTTPS,MDP p.11-12,MIN,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
+EXP-036,Experiment,-,NFS sharing,MDP p.11-12,STR,C,IMPL,D3,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/services/
+EXP-037,Experiment,-,Samba sharing,MDP p.11-12,TGT,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
+EXP-038,Experiment,-,FTP transfer,MDP p.11-12,TGT,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
+EXP-039,Experiment,-,TFTP transfer,MDP p.11-12,TGT,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
+EXP-040,Experiment,-,Squid proxy,MDP p.11-12,TGT,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
+EXP-041,Experiment,-,Local SMTP,MDP p.11-12,TGT,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
+EXP-042,Experiment,-,TELNET comparison,MDP p.11-12,TGT,B,IMPL,D3,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/services/
+EXP-043,Experiment,-,Bash control structures,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/bash/
+EXP-044,Experiment,-,Bash arguments and variables,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/bash/
+EXP-045,Experiment,-,AWK processing,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/bash/
+EXP-046,Experiment,-,Scientific calculator,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/bash/
+EXP-047,Experiment,-,Cron scheduling,MDP p.11-12,TGT,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/bash/
+EXP-048,Experiment,-,Backup and restore,MDP p.11-12,TGT,B,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=A; dir=experiments/bash/
+EXP-049,Experiment,-,SELinux contexts and Booleans,MDP p.11-12,TGT,C,IMPL,D4,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/
+EXP-050,Experiment,-,SELinux port policy,MDP p.11-12,TGT,C,IMPL,D4,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/
+EXP-051,Experiment,-,Firewalld zones and services,MDP p.11-12,TGT,C,IMPL,D4,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/
+EXP-052,Experiment,-,Firewalld rich rules,MDP p.11-12,STR,C,IMPL,D4,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/
+EXP-053,Experiment,-,Docker deployment,MDP p.11-12,TGT,B,IMPL,D5,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/virtualization/
+EXP-054,Experiment,-,Docker resource limits,MDP p.11-12,TGT,B,IMPL,D5,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Docker; fallback=-; dir=experiments/virtualization/
+EXP-055,Experiment,-,Network namespace isolation,MDP p.11-12,STR,C,IMPL,D5,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/; PCR-01 candidate: unprivileged user+net namespace verified working in Phase 0.
+EXP-056,Experiment,-,VM isolation,MDP p.11-12,STR,C,IMPL,D5,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/
+EXP-057,Experiment,-,Kubernetes deployment,MDP p.11-12,STR,C,IMPL,D5,"VM run evidence, else guided DEMO (not counted as verified)",NOT_STARTED,,plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/; kind/minikube not installed; manifests + guided run unless approved.
+EXP-058,Experiment,-,File integrity verification,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/security/
+EXP-059,Experiment,-,System health reporting,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+EXP-060,Experiment,-,Evidence generation and verification,MDP p.11-12,MIN,A,IMPL,D2,Executed run with PASS + evidence bundle,NOT_STARTED,,plan_env=Native / Docker; fallback=B; dir=experiments/system/
+CLI-01,CLI,S01,linuxforge --help,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-02,CLI,S01,linuxforge --version,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-03,CLI,S01,linuxforge doctor,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-04,CLI,S01,linuxforge list,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-05,CLI,S01,linuxforge inspect EXP-ID,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-06,CLI,S01,linuxforge lab up,MDP p.13,MIN,-,IMPL,D3,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-07,CLI,S01,linuxforge run EXP-ID,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-08,CLI,S01,linuxforge run --suite NAME,MDP p.13,MIN,-,IMPL,D2,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-09,CLI,S01,linuxforge run --all,MDP p.13,MIN,-,IMPL,D2,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-10,CLI,S01,linuxforge run EXP-ID --dry-run,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-11,CLI,S01,linuxforge fault FLT-ID,MDP p.13,MIN,-,IMPL,D4,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-12,CLI,S01,linuxforge benchmark BENCH-ID --repeat N,MDP p.13,MIN,-,IMPL,D5,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-13,CLI,S01,linuxforge history,MDP p.13,MIN,-,IMPL,D2,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-14,CLI,S01,linuxforge report --format html,MDP p.13,MIN,-,IMPL,D5,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-15,CLI,S01,linuxforge coverage,MDP p.13,MIN,-,IMPL,D5,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-16,CLI,S01,linuxforge verify-evidence PATH,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-17,CLI,S01,linuxforge cleanup,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-18,CLI,S01,linuxforge lab down,MDP p.13,MIN,-,IMPL,D3,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-19,CLI,S01,Stable documented exit codes,MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+CLI-20,CLI,S01,Machine-readable output (--json),MDP p.13,MIN,-,IMPL,D1,CLI test (CliRunner) + manual run,NOT_STARTED,,
+PKG-01,Packaging,-,Repository layout per master plan section 11,"MDP p.3,14",MIN,-,IMPL,D1,Review,NOT_STARTED,,
+PKG-02,Packaging,-,Build wheel and source distribution,"MDP p.3,14",MIN,-,IMPL,D6,Review,NOT_STARTED,,
+PKG-03,Packaging,-,Package default experiment definitions and report assets,"MDP p.3,14",MIN,-,IMPL,D6,Review,NOT_STARTED,,
+PKG-04,Packaging,-,Pin tested dependencies (requirements.lock),"MDP p.3,14",MIN,-,IMPL,D6,Review,NOT_STARTED,,
+PKG-05,Packaging,-,Document prerequisites and supported platforms,"MDP p.3,14",MIN,-,IMPL,D6,Review,NOT_STARTED,,
+PKG-06,Packaging,-,Verify clean installation in fresh venv,"MDP p.3,14",MIN,-,IMPL,D6,Clean-install test,NOT_STARTED,,
+PKG-07,Packaging,-,No claim that all Linux distributions are supported,"MDP p.3,14",MIN,-,IMPL,D6,Review,NOT_STARTED,,
+PKG-08,Packaging,-,"Run artifacts, credentials, disk images kept out of Git","MDP p.3,14",MIN,-,IMPL,D6,Review,DONE,.gitignore; LICENSE (sha256 cfc7749b...),
+PKG-09,Packaging,-,Apache-2.0 license,"MDP p.3,14",MIN,-,IMPL,D1,Review,DONE,.gitignore; LICENSE (sha256 cfc7749b...),
+PKG-10,Packaging,-,"README, ARCHITECTURE, SECURITY, CONTRIBUTING, LIMITATIONS, CHANGELOG, RELEASE_NOTES","MDP p.3,14",MIN,-,IMPL,D6,Review,NOT_STARTED,,
+PKG-11,Packaging,-,"pyproject.toml, requirements.lock, compose.yaml, Makefile","MDP p.3,14",MIN,-,IMPL,D1,Review,NOT_STARTED,,
+TST-01,Testing,-,Unit tests (stretch 50),MDP p.17,MIN,-,IMPL,D1,pytest report / CI log,NOT_STARTED,,
+TST-02,Testing,-,Integration tests (stretch 30),MDP p.17,MIN,-,IMPL,D2,pytest report / CI log,NOT_STARTED,,
+TST-03,Testing,-,Security tests (stretch 25),MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
+TST-04,Testing,-,Recovery tests (stretch 20),MDP p.17,MIN,-,IMPL,D4,pytest report / CI log,NOT_STARTED,,
+TST-05,Testing,-,Regression tests (stretch 15),MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
+TST-06,Testing,-,Packaging/CLI tests (stretch 10),MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
+TST-07,Testing,-,Total meaningful tests: min 70 / target 120 / stretch 150+,MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
+TST-08,Testing,-,Report real collected/executed/pass/fail/skip counts,MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
+TST-09,Testing,-,Failed recovery and failed cleanup can never PASS,MDP p.17,MIN,-,IMPL,D4,pytest report / CI log,NOT_STARTED,,
+TST-10,Testing,-,Interrupted runs and repeatability tested,MDP p.17,MIN,-,IMPL,D4,pytest report / CI log,NOT_STARTED,,
+TST-11,Testing,-,"GitHub Actions CI workflow (unit, supported integration, ShellCheck, lint, deps, Docker smoke, docs/traceability, package)",MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,CI results require a push; needs separate approval (see PHASE_0_FINAL_REPORT).
+TST-12,Testing,-,Privileged VM tests reported separately,MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
+TST-13,Testing,-,Preserve CI logs and coverage reports,MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
+TST-14,Testing,-,Unsupported CI jobs never marked passed,MDP p.17,MIN,-,IMPL,D6,pytest report / CI log,NOT_STARTED,,
+NEG-01,Negative test,-,Unknown operations rejected,MDP p.17,MIN,-,IMPL,D1,Negative test must fail closed,NOT_STARTED,,
+NEG-02,Negative test,-,Malformed YAML rejected,MDP p.17,MIN,-,IMPL,D1,Negative test must fail closed,NOT_STARTED,,
+NEG-03,Negative test,-,Path traversal rejected,MDP p.17,MIN,-,IMPL,D1,Negative test must fail closed,NOT_STARTED,,
+NEG-04,Negative test,-,Symlink escapes rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,NOT_STARTED,,
+NEG-05,Negative test,-,Arbitrary host process termination rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,NOT_STARTED,,
+NEG-06,Negative test,-,Physical disk targets rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,NOT_STARTED,,
+NEG-07,Negative test,-,Unbounded workloads rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,NOT_STARTED,,
+NEG-08,Negative test,-,Unapproved privileges rejected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,NOT_STARTED,,
+NEG-09,Negative test,-,Command interpolation impossible,MDP p.17,MIN,-,IMPL,D1,Negative test must fail closed,NOT_STARTED,,
+NEG-10,Negative test,-,Secret leakage prevented,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,NOT_STARTED,,
+NEG-11,Negative test,-,Missing cleanup detected,MDP p.17,MIN,-,IMPL,D6,Negative test must fail closed,NOT_STARTED,,
+SAFE-01,Safety,-,CLI runs unprivileged; native backend inspection-only except owned temporary workspace,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-02,Safety,-,No arbitrary shell from YAML; registered handlers; validated args; bounded subprocesses and output,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-03,Safety,-,"Docker: only project-owned labeled resources; no host PID/net namespace, privileged containers, socket or broad host mounts","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-04,Safety,-,"Never change host bootloader, accounts, firewall, routing, disks or system services","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-05,Safety,-,"Resource caps, bounded timeouts and scoped network isolation","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-06,Safety,-,"Legacy protocols use disposable accounts/data; never exposed to public, home or campus networks","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-07,Safety,-,Clean only owned resources; never global Docker prune or kill arbitrary processes,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-08,Safety,-,Preserve failure and cleanup evidence,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-09,Safety,-,Redact secrets; escape HTML; verify checksum manifests; publish no private host details,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-10,Safety,-,Educational software; not production-ready or a hardened sandbox,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-11,Safety,-,"Never target physical drives, Windows partitions or unspecified devices","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-12,Safety,-,"Stop if ownership/isolation unproven, external impact possible, or cleanup failed unsafely","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-13,Safety,-,"Human approval before privileged VM setup, system installation, publication or destructive lab operation","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-14,Safety,-,Local CA or explicit trust; never silently disable TLS verification,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-15,Safety,-,"No push, publish, release or account change without explicit authorization","MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+SAFE-16,Safety,-,Container checks never equated with host SELinux enforcement,"MDP p.5-7,18,22",MIN,-,IMPL,D1,Safety/negative tests + review,NOT_STARTED,,
+PROC-01,Process,-,Read both PDFs completely,"MDP p.19,22-23",MIN,-,PROC,D0,Gate report review,DONE,docs/phase0/pdf_checksums.sha256; PHASE_0_FINAL_REPORT.md,
+PROC-02,Process,-,Inventory environment without changing host configuration,"MDP p.19,22-23",MIN,-,PROC,D0,Gate report review,DONE,docs/phase0/environment_probe_corrected.txt; readiness_probe.txt,
+PROC-03,Process,-,Identify conflicts and environment blockers,"MDP p.19,22-23",MIN,-,PROC,D0,Gate report review,DONE,PHASE_0_FINAL_REPORT.md; RISK_REGISTER.md,
+PROC-04,Process,-,Minimum targets are release requirements; higher targets optional,"MDP p.19,22-23",MIN,-,PROC,D0,Gate report review,DONE,ACCEPTANCE_CRITERIA.md,
+PROC-05,Process,-,Never silently change the plan (change proposals PCR-nn need approval),"MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+PROC-06,Process,-,Build minimal default path before expanding catalogue,"MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+PROC-07,Process,-,Daily gate status report,"MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+PROC-08,Process,-,Feature freeze after Day 5,"MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+PROC-09,Process,-,"Never invent benchmarks, screenshots, CI runs, coverage or test counts","MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+PROC-10,Process,-,Guided demos and case studies never counted as verified experiments,"MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+PROC-11,Process,-,Record all failed trials,"MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+PROC-12,Process,-,Re-run clean installation and default workflow,"MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+PROC-13,Process,-,Evaluate A01-A20 independently of implementation claims,"MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+PROC-14,Process,-,"If blocked, deliver a labeled safe partial snapshot","MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+PROC-15,Process,-,Reduce optional scope before safety or verification,"MDP p.19,22-23",MIN,-,PROC,D1-D7,Gate report review,NOT_STARTED,,
+GATE-G1,Daily gate,-,"install, list, execute one real experiment and inspect evidence",MDP p.19,MIN,-,PROC,D1,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,
+GATE-G2,Daily gate,-,system and Bash tests pass; unsafe storage rejected,MDP p.19,MIN,-,PROC,D2,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,
+GATE-G3,Daily gate,-,default lab deploys; core services verified,MDP p.19,MIN,-,PROC,D3,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,
+GATE-G4,Daily gate,-,five verified fault/recovery scenarios,MDP p.19,MIN,-,PROC,D4,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,
+GATE-G5,Daily gate,-,feature freeze; scope and exclusions recorded,MDP p.19,MIN,-,PROC,D5,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,
+GATE-G6,Daily gate,-,no known critical or high-severity safety defects,MDP p.19,MIN,-,PROC,D6,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,
+GATE-G7,Daily gate,-,GO only if mandatory acceptance gates satisfied,MDP p.19,MIN,-,PROC,D7,ACCEPTANCE_CRITERIA.md gate checks,NOT_STARTED,,
+ACC-A01,Acceptance gate,-,Clean package installation,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A02,Acceptance gate,-,CLI functionality,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A03,Acceptance gate,-,Schema enforcement,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A04,Acceptance gate,-,Reproducible default Docker lab,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A05,Acceptance gate,-,At least 30 verified experiments and 15 scripts,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A06,Acceptance gate,-,At least five verified fault/recovery scenarios,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A07,Acceptance gate,-,Safe command execution,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A08,Acceptance gate,-,Resource limit enforcement,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A09,Acceptance gate,-,Cleanup verification,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A10,Acceptance gate,-,No unresolved critical defects,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A11,Acceptance gate,-,No known high-severity safety defects,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A12,Acceptance gate,-,Evidence integrity,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A13,Acceptance gate,-,At least three real benchmark campaigns,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A14,Acceptance gate,-,Complete syllabus mapping and honest coverage statuses,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A15,Acceptance gate,-,CI results and limitations,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A16,Acceptance gate,-,README quick-start verified,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A17,Acceptance gate,-,License and dependency compliance,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A18,Acceptance gate,-,Separate review pass,MDP p.20,MIN,-,PROC,D7,Release blocker,NOT_STARTED,,
+ACC-A19,Acceptance gate,-,Academic report,MDP p.20,MIN,-,PROC,D7,Academic deliverable,NOT_STARTED,,
+ACC-A20,Acceptance gate,-,Live demo rehearsal,MDP p.20,MIN,-,PROC,D7,Academic deliverable,NOT_STARTED,,
+REL-01,Release,-,"README: quick start, real demo recording, architecture diagram, catalogue, verified benchmark chart, CI status, environments, limitations, academic context",MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-02,Release,-,License file,MDP p.21,MIN,-,DOC,D7,Release checklist review,DONE,LICENSE,
+REL-03,Release,-,Dependency lock,MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-04,Release,-,SBOM if feasible,MDP p.21,STR,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-05,Release,-,Security boundaries document,MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-06,Release,-,Contribution information,MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-07,Release,-,Final changelog,MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-08,Release,-,Source distribution and wheel,MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-09,Release,-,Representative redacted evidence,MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-10,Release,-,Release checksums,MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-11,Release,-,No future roadmap,MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-12,Release,-,"Academic report ~25-30 pages with prescribed sections, real outputs",MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-13,Release,-,Presentation: 14 prescribed slides,MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-14,Release,-,"Live demo 5-8 min: doctor, FS+Bash, HTTPS+DB, owned fault, restoration, HTML report, benchmark, coverage",MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-15,Release,-,"Maintenance statement: completed, time-bounded project",MDP p.21,MIN,-,DOC,D7,Release checklist review,NOT_STARTED,,
+REL-16,Release,-,Offline demo rehearsal,MDP p.21,TGT,-,DOC,D7,Release checklist review,NOT_STARTED,,
+MET-01,Release metric,-,Verified experiments: min 30 / target 45 / stretch 60,MDP p.3,MIN,-,PROC,D7,Counted from evidence only,NOT_STARTED,,
+MET-02,Release metric,-,Bash scripts: min 15 / target 25 / stretch 25,MDP p.3,MIN,-,PROC,D7,Counted from evidence only,NOT_STARTED,,
+MET-03,Release metric,-,Verified fault scenarios: min 5 / target 8 / stretch 10,MDP p.3,MIN,-,PROC,D7,Counted from evidence only,NOT_STARTED,,
+MET-04,Release metric,-,Meaningful automated tests: min 70 / target 120 / stretch 150+,MDP p.3,MIN,-,PROC,D7,Counted from evidence only,NOT_STARTED,,
+MET-05,Release metric,-,Benchmark campaigns: min 3 / target 5 / stretch 8,MDP p.3,MIN,-,PROC,D7,Counted from evidence only,NOT_STARTED,,
+MET-06,Release metric,-,Tested backends: min 2 / target 2 / stretch 3,MDP p.3,MIN,-,PROC,D7,Counted from evidence only,NOT_STARTED,,
+MET-07,Release metric,-,Syllabus units mapped: min 6 / target 6 / stretch 6,MDP p.3,MIN,-,PROC,D7,Counted from evidence only,NOT_STARTED,,
+MET-08,Release metric,-,Practical categories mapped: min 13 / target 13 / stretch 13,MDP p.3,MIN,-,PROC,D7,Counted from evidence only,NOT_STARTED,,

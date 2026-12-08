@@ -1,0 +1,221 @@
+
+### probe_time_utc
+2026-12-08T11:16:01Z
+
+### docker.apt_sources
+Types: deb
+URIs: http://archive.ubuntu.com/ubuntu/
+Suites: resolute resolute-updates resolute-backports
+Components: main universe restricted multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: resolute-security
+Components: main universe restricted multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+ubuntu.sources
+
+### docker.apt_index_age (Packages files)
+2026-04-21 archive.ubuntu.com_ubuntu_dists_resolute_restricted_binary-amd64_Packages
+2026-04-23 archive.ubuntu.com_ubuntu_dists_resolute_main_binary-amd64_Packages
+2026-04-23 archive.ubuntu.com_ubuntu_dists_resolute_multiverse_binary-amd64_Packages
+2026-04-23 archive.ubuntu.com_ubuntu_dists_resolute_universe_binary-amd64_Packages
+2026-10-04 archive.ubuntu.com_ubuntu_dists_resolute-backports_universe_binary-amd64_Packages
+2026-12-02 archive.ubuntu.com_ubuntu_dists_resolute-updates_multiverse_binary-amd64_Packages
+2026-12-03 security.ubuntu.com_ubuntu_dists_resolute-security_main_binary-amd64_Packages
+2026-12-03 security.ubuntu.com_ubuntu_dists_resolute-security_multiverse_binary-amd64_Packages
+2026-12-03 security.ubuntu.com_ubuntu_dists_resolute-security_restricted_binary-amd64_Packages
+2026-12-03 security.ubuntu.com_ubuntu_dists_resolute-security_universe_binary-amd64_Packages
+2026-12-05 archive.ubuntu.com_ubuntu_dists_resolute-updates_restricted_binary-amd64_Packages
+2026-12-06 archive.ubuntu.com_ubuntu_dists_resolute-updates_main_binary-amd64_Packages
+2026-12-06 archive.ubuntu.com_ubuntu_dists_resolute-updates_universe_binary-amd64_Packages
+
+### docker.candidates
+docker.io:
+  Installed: 29.1.3-0ubuntu4.1
+  Candidate: 29.1.3-0ubuntu4.1
+docker-compose-v2:
+  Installed: 2.40.3+ds1-0ubuntu1
+  Candidate: 2.40.3+ds1-0ubuntu1
+docker-buildx:
+  Installed: (none)
+  Candidate: 0.30.1-0ubuntu1
+containerd:
+  Installed: 2.2.2-0ubuntu1.2
+  Candidate: 2.2.2-0ubuntu1.2
+runc:
+  Installed: 1.4.0-0ubuntu1
+  Candidate: 1.4.0-0ubuntu1
+docker-ce:
+  Installed: (none)
+  Candidate: (none)
+docker-ce-cli:
+  Installed: (none)
+  Candidate: (none)
+podman-docker:
+  Installed: (none)
+  Candidate: 5.7.0+ds2-3build1
+rootlesskit:
+  Installed: (none)
+  Candidate: 2.0.2-2build1
+slirp4netns:
+  Installed: (none)
+  Candidate: 1.3.3-1
+passt:
+  Installed: (none)
+  Candidate: 0.0~git20260120.386b5f5-1
+uidmap:
+  Installed: (none)
+  Candidate: 1:4.17.4-2ubuntu3
+dbus-user-session:
+  Installed: 1.16.2-2ubuntu4
+  Candidate: 1.16.2-2ubuntu4
+fuse-overlayfs:
+  Installed: (none)
+  Candidate: 1.14-1build2
+
+### docker.declared_relations
+  Depends: adduser
+  Depends: containerd
+  Depends: iptables
+ |Depends: debconf
+  Depends: <debconf-2.0>
+  Depends: libc6
+  Depends: libnftables1
+  Depends: libsystemd0
+  Conflicts: podman-docker
+  Recommends: ca-certificates
+  Recommends: git
+  Recommends: pigz
+  Recommends: ubuntu-fan
+  Recommends: xz-utils
+  Recommends: apparmor
+
+### docker.installed_conflicts
+ii  containerd                        2.2.2-0ubuntu1.2                            amd64        daemon to control runC
+ii  docker-compose-v2                 2.40.3+ds1-0ubuntu1                         amd64        tool for running multi-container applications on Docker
+ii  docker.io                         29.1.3-0ubuntu4.1                           amd64        Linux container runtime
+ii  runc                              1.4.0-0ubuntu1                              amd64        Open Container Project - runtime
+No snaps are installed yet. Try 'snap install hello-world'.
+docker:x:106:
+docker.sock present
+Docker Desktop (Windows): absent
+
+### docker.simulate_with_recommends (apt-get -s)
+0 upgraded, 0 newly installed, 0 to remove and 18 not upgraded.
+
+### docker.simulate_no_recommends (apt-get -s)
+0 upgraded, 0 newly installed, 0 to remove and 18 not upgraded.
+
+### docker.installed_state (revision 2)
+Docker version 29.1.3, build 29.1.3-0ubuntu4.1
+Docker Compose version 2.40.3+ds1-0ubuntu1
+docker.service: active / enabled
+docker.socket: active / enabled
+containerd.service: active / enabled
+srw-rw---- 1 root docker 0 Dec  8 05:44 /var/run/docker.sock
+current user in group docker: no
+docker API reachable by current user: no (permission denied while trying to connect to the docker API at unix:///var/run/docker.sock)
+user manager cgroup delegation: cpu memory pids
+rootless tool shipped: dockerd-rootless-setuptool.sh
+rootless tool shipped: dockerd-rootless.sh
+
+### docker.rootless_prereqs
+/etc/subuid:<user>:100000:65536
+/etc/subgid:<user>:100000:65536
+newuidmap        MISSING
+newgidmap        MISSING
+rootlesskit      MISSING
+slirp4netns      MISSING
+pasta            MISSING
+fuse-overlayfs   MISSING
+user manager (needed for rootless systemd unit + cgroup delegation): active
+
+### systemd.state
+running
+
+### systemd.user_manager_properties
+StateChangeTimestamp=Tue 2026-12-08 05:44:19 UTC
+Result=success
+NRestarts=0
+Delegate=yes
+DelegateControllers=cpu memory pids
+
+### systemd.user_manager_journal_this_boot (user is in group adm)
+failure count: 0
+2026-12-08T05:44:19+00:00 <host> systemd[1]: Starting user@1000.service - User Manager for UID 1000...
+2026-12-08T05:44:19+00:00 <host> (systemd)[700]: pam_unix(systemd-user:session): session opened for user <user>(uid=1000) by <user>(uid=0)
+2026-12-08T05:44:19+00:00 <host> systemd[700]: Queued start job for default target default.target.
+2026-12-08T05:44:19+00:00 <host> systemd[700]: Created slice app.slice - User Application Slice.
+2026-12-08T05:44:19+00:00 <host> systemd[700]: Reached target default.target - Main User Target.
+2026-12-08T05:44:19+00:00 <host> systemd[1]: Started user@1000.service - User Manager for UID 1000.
+2026-12-08T05:44:19+00:00 <host> systemd[700]: Finished wslg-session.service - WSLg user service.
+2026-12-08T05:44:19+00:00 <host> systemd[700]: Startup finished in 260ms.
+
+### systemd.user_manager_cgroup
+service cgroup.procs: []
+init.scope cgroup.procs (0 = PID outside this PID namespace): [700 702 0 0 ]
+init.scope pids.current: 4
+init.scope populated: populated 1
+service subtree_control: cpu memory pids
+
+### systemd.session
+XDG_RUNTIME_DIR=/run/user/1000
+drwx------ 6 <user> <user> 240 Dec  8 05:44 /run/user/1000
+
+### systemd.running_services
+chrony.service
+containerd.service
+cron.service
+dbus.service
+docker.service
+getty@tty1.service
+networkd-dispatcher.service
+rsyslog.service
+snapd.service
+systemd-journald.service
+systemd-logind.service
+systemd-resolved.service
+systemd-timedated.service
+systemd-udevd.service
+unattended-upgrades.service
+user@1000.service
+wsl-pro.service
+
+### kvm.device
+crw-rw---- 1 root sgx 10, 232 Dec  8 05:44 /dev/kvm
+openable by current user: no
+current user in group kvm: yes
+device gid: 993 (sgx); group kvm gid: 991
+KERNEL=="kvm", GROUP="kvm", MODE="0660", OPTIONS+="static_node=kvm"
+SUBSYSTEM=="misc", KERNEL=="kvm", TAG+="uaccess"
+PermissionError: [Errno 13] Permission denied: '/dev/kvm'
+
+### kvm.modules
+kvm_amd               110592  0
+kvm                  1003520  1 kvm_amd
+kvm_amd.nested=1
+kvm_amd.npt=Y
+kvm_amd.avic=N
+svm
+
+### kvm.userspace
+qemu-system-x86_64   /usr/bin/qemu-system-x86_64
+qemu-img             /usr/bin/qemu-img
+virsh                MISSING
+virt-install         MISSING
+cloud-localds        /usr/bin/cloud-localds
+genisoimage          /usr/bin/genisoimage
+qemu-system-x86:
+  Candidate: 1:10.2.1+ds-1ubuntu3.4
+qemu-utils:
+  Candidate: 1:10.2.1+ds-1ubuntu3.4
+cloud-image-utils:
+  Candidate: 0.33-1build1
+libvirt-daemon-system:
+  Candidate: 12.0.0-1ubuntu5.7
+
+### hypervisors.windows_host (path presence only)
+absent:  /mnt/c/Program Files/Oracle/VirtualBox
+absent:  /mnt/c/Program Files/VMware
+present: /mnt/c/Windows/System32/vmcompute.exe
