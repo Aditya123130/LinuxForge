@@ -19,9 +19,10 @@ Educational Linux experimentation, fault-injection, recovery-benchmarking and va
 - Claude Code is the sole engineering agent (owner decision A10, 2026-12-08); Codex is not involved. Review = separate internal self-review passes, never described as independent external review.
 - Continuous execution: after a gate passes, integrate locally (fast-forward preferred) and start the next day without asking. Hard boundaries (sudo, system packages, udev, host network/firewall/accounts, destructive storage, push/publish/tag) still need explicit approval.
 - Before starting work, read `PROGRESS_TRACKER.md`; update it at every checkpoint (branch, commit, next exact task).
-- Current state: see `PROGRESS_TRACKER.md` "Current state" and the latest checkpoint (G1-G4 PASS and integrated into `main` 2026-12-08; Day 5 in progress). Push/publication NOT approved.
+- Current state: see `PROGRESS_TRACKER.md` "Current state" and the latest checkpoint (G1-G4 PASS and integrated into `main` 2026-12-08; G5 gate checks PASS on `948811c` pre-audit; Days 1-5 retrospective hardening audit in progress on `hardening/days1-5`, then G5 final, freeze, integration, Days 6-7). Push/publication NOT approved.
 - Day 3 lab: `make lab-images`, `linuxforge lab up|down|status` (Compose project `linuxforge`, rootless, ports on 127.0.0.1 only); report `DAY_03_FINAL_REPORT.md`.
 - Day 4 faults: `experiments/faults/FLT-*.yaml`, `linuxforge fault FLT-ID|--list`, engine `core/recovery.py`, ops `operations/faults.py`; gate `scripts/g4_verify.sh` (needs no lab up); report `DAY_04_FINAL_REPORT.md`.
+- Day 5: `linuxforge report|benchmark|coverage`, `evidence/report.py` (Jinja2 autoescape, CSP), `benchmarking/campaign.py`, EXP-053/054 (`operations/virtualization.py`), case studies `docs/case_studies/`, tracked campaigns `docs/day5/benchmarks/`; gate `scripts/g5_verify.sh`; report `DAY_05_FINAL_REPORT.md`.
 - Docker: use the `rootless` context only (`unix:///run/user/1000/docker.sock`); never the rootful daemon, never the `docker` group. No io.max/cpuset support.
 - KVM: `/dev/kvm` currently `root:kvm` and usable; may revert to `sgx` after a WSL restart (do not fix it yourself; report). VM data lives in `~/.local/share/linuxforge/vm/`.
 

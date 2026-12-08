@@ -6,11 +6,11 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | | |
 |---|---|
 | Last updated | 2026-12-08 |
-| Phase | **G1-G4 PASS and integrated into `main`; Day 5 next** |
+| Phase | **G1-G4 PASS and integrated into `main`; G5 gate checks PASS on `948811c` (pre-audit); Days 1-5 retrospective hardening audit in progress (owner instruction 2026-12-08); G5 final decision, freeze and integration follow the audit** |
 | Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
-| Production code | `src/linuxforge/` 1.0.0.dev1; 34 experiments verified (EXP-001...020 except 021-026, 028, 029, 033, 034, 035, 043-048, 058-060); 25 Bash lab scripts; 93 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`) |
+| Production code | `src/linuxforge/` 1.0.0.dev1; 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 Bash lab scripts; 98 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`); 7 qualifying benchmark campaigns (`linuxforge benchmark`); HTML report in every bundle (`linuxforge report`); `linuxforge coverage` |
 | Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
-| Work in progress | Day 5 on branch `day5/bench` (see the latest checkpoint below for the next exact task) |
+| Work in progress | Days 1-5 retrospective audit on branch `hardening/days1-5` (see the latest checkpoint below for the next exact task) |
 
 ## Phase 0 deliverables
 | # | Deliverable | Status |
@@ -40,13 +40,13 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 - Environment re-probed 2026-12-08 (`docs/phase0/*_2026-12-08.txt`).
 
 ## Metrics (verified only)
-| Metric | Minimum | Current (after G4, 2026-12-08) |
+| Metric | Minimum | Current (after G5, 2026-12-08) |
 |---|---|---|
-| Verified experiments | 30 | 34 (executed PASS + verified evidence; 21 native class A, 5 rootless lab container, 5 default Compose lab, 3 Day 1) |
+| Verified experiments | 30 | 36 (executed PASS + verified evidence; 21 native class A, 7 rootless lab container incl. EXP-053/054, 5 default Compose lab, 3 Day 1) |
 | Bash scripts | 15 | 25 SCR scripts (+2 helpers), ShellCheck/bash -n clean, tested |
 | Verified fault scenarios | 5 | 5 (FLT-01, 02, 06, 07, 10; separated confirmation/detection/restoration/cleanup timings) |
-| Meaningful automated tests | 70 | 705 collected / 705 passed / 0 failed / 0 skipped (G4 gate run); coverage 88% |
-| Benchmark campaigns | 3 | 0 |
+| Meaningful automated tests | 70 | 733 collected / 733 passed / 0 failed / 0 skipped (G5 gate run on `948811c`); coverage 88% |
+| Benchmark campaigns | 3 | 7 qualifying (BENCH-01...06, 08; 3 warm-ups + 30 trials, raw CSV in `docs/day5/benchmarks/`); BENCH-07 not implemented |
 | Tested backends | 2 | 2 (native; rootless Docker: run containers + Compose lab); Rocky VM boot-qualified only |
 
 ## Owner decisions (2026-12-08)
@@ -72,6 +72,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 | D3-DEF-002..004 | low | ssh timeout ignored the step deadline; docs said `docker compose cp`; sqlite connections leaked in two tests | FIXED 2026-12-08 | see `DAY_03_FINAL_REPORT.md` §6 |
 | D4-DEF-001 | high | `lab_service_start` reported ok for a crash-looping service, so FLT-01 cleanup could claim a broken lab was restored | FIXED 2026-12-08 (settle + re-check + raise) | `tests/unit/test_fault_operations.py::test_d4_def_001_crash_looping_service_is_not_reported_started` |
 | D4-DEF-002..004 | high..low | Lab services not restartable (entrypoints, CAP_KILL); probe accepted as recovery action; FIFO could block `replace_content` | FIXED 2026-12-08 | see `DAY_04_FINAL_REPORT.md` §6 |
+| D5-DEF-001..003 | medium..low | Campaign interrupt outside a run left no record; `report -o` traceback; EXP-054 pids probe aborted (busybox) and blocked cleanup | FIXED 2026-12-08 | see `DAY_05_FINAL_REPORT.md` §7 |
 | D1-DEF-006 | medium | Deeply nested YAML within the size limit crashed the loader with RecursionError | FIXED 2026-12-08 (event-stream depth bound) | `tests/unit/test_yaml_and_schema.py::test_deep_nesting_within_size_limit_is_rejected_not_crashed` |
 
 ## Daily gates
@@ -81,7 +82,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 | G2 | 2026-12-08 | **PASS** (internal self-review) | `DAY_02_FINAL_REPORT.md`; `docs/day2/g2_verification_2026-12-08.txt` |
 | G3 | 2026-12-08 | **PASS** (internal self-review) | `DAY_03_FINAL_REPORT.md`; `docs/day3/g3_verification_2026-12-08.txt` |
 | G4 | 2026-12-08 | **PASS** (internal self-review) | `DAY_04_FINAL_REPORT.md`; `docs/day4/g4_verification_2026-12-08.txt` |
-| G5 | — | NOT STARTED | — |
+| G5 | 2026-12-08 | gate checks **PASS** on `948811c` (internal self-review); **final decision pending the Days 1-5 retrospective audit** | `DAY_05_FINAL_REPORT.md`; `docs/day5/g5_verification_2026-12-08.txt` |
 | G6 | — | NOT STARTED | — |
 | G7 | — | NOT STARTED | — |
 
@@ -147,3 +148,16 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 ### Day 5 checkpoint 2026-12-08 (recovery point)
 - `main` fast-forwarded to `7f59d2f` (G4 PASS integrated). Day 5 branch `day5/bench` created from it. Nothing pushed. No LinuxForge container, network or responder left.
 - Next exact task: `DAY_05_EXECUTION_PLAN.md` work package 1 (HTML report with Jinja2 autoescape, included in new bundles, `linuxforge report`), then the benchmark engine and the BENCH-01/03/06 campaigns (3 warm-ups + 30 trials, raw CSV), `linuxforge coverage`, case studies, feature freeze and G5.
+- Done since: Day 5 plan; HTML report and benchmark engine (`63e2a1c`); case studies and campaign raw data (`78e31a5`); `linuxforge coverage`, EXP-053/054 (`f289258`); `scripts/g5_verify.sh` (`759b683`); review fixes D5-DEF-001/002 (`948811c`).
+
+### Feature freeze (G5) - 2026-12-08 - PROVISIONAL (finalized after the Days 1-5 retrospective audit)
+- **In scope (frozen, 1.0 feature set):** CLI `list, validate, run (--suite/--all/--dry-run), fault, lab up/down/status, doctor, verify-evidence, report, benchmark, coverage, cleanup`; 36 experiments, 5 fault scenarios, 7 benchmark campaigns (BENCH-01...06, 08), 25 SCR scripts; backends native + rootless Docker (run containers, Compose lab); evidence bundles with `report.html` and campaign directories; case studies and guides in `docs/case_studies/`.
+- **Out of scope for 1.0 (recorded, not claimed):** BENCH-07 (needs FLT-08/09); FLT-03/04/05/08/09; EXP-037...042; EXP-055/056/057 (class C VM/cluster) and any local Kubernetes run; EXP-021...026 destructive storage (needs owner authorization); hosted CI (push not authorized, A9).
+- **After the freeze (Days 6-7):** fixes, tests, hardening and documents only. A new feature needs an owner decision recorded here.
+
+### G5 gate report - 2026-12-08 - gate checks PASS (pre-audit; final decision after the retrospective)
+- `scripts/g5_verify.sh` on clean commit `948811c` (exit 0, 16 checks): make check 733/733 passed, coverage 88%; 24 report-escaping and benchmark tests; 7 tracked campaigns intact and qualifying; BENCH-01/03/06 re-run qualifying (`20261208T125625Z-d46ccb0d`, `...125628Z-4dee6613`, `...125635Z-b71a57d9`); suite virtualization PASS (`20261208T125641Z-a88e9953`: EXP-053 16/16, EXP-054 10/10, bundles verified); report.html 0 script tags, CSP present; coverage 36/36 experiments and 5/5 faults verified here; wheel run/report/benchmark from a clean venv; no residue. An earlier full PASS on `759b683` (before the review fixes) is kept as `docs/day5/g5_verification_2026-12-08_pre_review_759b683.txt`.
+- Internal review pass (self-review, not external): D5-DEF-001 (interrupt outside a run left no campaign record) low, D5-DEF-002 (`report -o` traceback) low, both fixed with regression tests; D5-DEF-003 (EXP-054 pids probe, found by an honest ERROR before commit) medium, fixed.
+- Not done: BENCH-07, EXP-055/056/057, Kubernetes local run (guide only), FLT-03/04/05/08/09, EXP-037...042, U4-15, destructive storage; hosted CI not run.
+- Requirements: 230 VERIFIED, 20 IN_PROGRESS, 6 IMPLEMENTED, 11 DONE, 9 DOCUMENTED, 1 DEMONSTRATED, 6 BLOCKED, 126 NOT_STARTED. Syllabus trace: 62 VERIFIED, 10 IN_PROGRESS, 33 DOCUMENTED, 2 DEMONSTRATED, 83 NOT_STARTED.
+- Integration: deferred. The owner's hardening instruction (2026-12-08) requires the Days 1-5 retrospective audit and G1-G5 requalification before the freeze is finalized and `main` is fast-forwarded. Nothing pushed.

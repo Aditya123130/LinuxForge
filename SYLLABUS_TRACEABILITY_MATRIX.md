@@ -184,42 +184,42 @@ move some to class A/B **only if approved**.
 | U5-10 | 2 | Creating own services in Firewalld | SEC-014 | EXP-051 | IMPL | C | experiments/security/EXP-051.yaml | NOT_STARTED | Requires Rocky/Fedora VM; SELinux inactive on WSL. DEMO/BLOCKED if VM unavailable |
 | U5-11 | 2 | Assigning services to Firewalld zones | SEC-015 | EXP-051 | IMPL | C | experiments/security/EXP-051.yaml | NOT_STARTED | Requires Rocky/Fedora VM; SELinux inactive on WSL. DEMO/BLOCKED if VM unavailable |
 | U5-12 | 2 | Adding rich rules for network range | SEC-016 | EXP-052 | IMPL | C | experiments/security/EXP-052.yaml | NOT_STARTED | Requires Rocky/Fedora VM; SELinux inactive on WSL. DEMO/BLOCKED if VM unavailable |
-| U5-13 | 2 | Introduction to virtualization and its types | ADV-03 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | NOT_STARTED |  |
-| U5-14 | 2 | Need of virtualization | ADV-03 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | NOT_STARTED |  |
-| U5-15 | 2 | Benefits of virtualization | ADV-03 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | NOT_STARTED |  |
-| U5-16 | 2 | Virtualization implementation | ADV-01;ADV-04 | EXP-053;EXP-054 | IMPL | B | experiments/virtualization/EXP-053.yaml; experiments/virtualization/EXP-054.yaml | NOT_STARTED |  |
-| U5-17 | 2 | Kernel-based Virtual Machines (KVM) | ADV-02 | EXP-056 | DEMO | C | experiments/virtualization/EXP-056.yaml; docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Requires KVM access approval |
-| U5-18 | 2 | Xen ('XE' in source) | ADV-03 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | NOT_STARTED | Source text reads 'KVM and XE'; interpreted as Xen per master plan |
+| U5-13 | 2 | Introduction to virtualization and its types | ADV-03 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | DOCUMENTED | case study in docs/case_studies/ (Day 5) |
+| U5-14 | 2 | Need of virtualization | ADV-03 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | DOCUMENTED | case study in docs/case_studies/ (Day 5) |
+| U5-15 | 2 | Benefits of virtualization | ADV-03 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | DOCUMENTED | case study in docs/case_studies/ (Day 5) |
+| U5-16 | 2 | Virtualization implementation | ADV-01;ADV-04 | EXP-053;EXP-054 | IMPL | B | experiments/virtualization/EXP-053.yaml; experiments/virtualization/EXP-054.yaml | VERIFIED | EXP-053/054 PASS with verified evidence (Day 5) |
+| U5-17 | 2 | Kernel-based Virtual Machines (KVM) | ADV-02 | EXP-056 | DEMO | C | experiments/virtualization/EXP-056.yaml; docs/installation/ or docs/experiments/ guided record | DEMONSTRATED | Requires KVM access approval; docs/case_studies/kvm_qemu_guide.md + recorded Rocky 9 KVM boot; EXP-056 not implemented |
+| U5-18 | 2 | Xen ('XE' in source) | ADV-03 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | DOCUMENTED | Source text reads 'KVM and XE'; interpreted as Xen per master plan; case study in docs/case_studies/ (Day 5) |
 
 ### U6 - U6 Advanced OS
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| U6-01 | 3 | IoT OS requirements: resource constraints | ADV-06 |  | CASE | E | docs/case_studies/iot/requirements.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-02 | 3 | IoT OS requirements: real-time capabilities | ADV-08 |  | CASE | E | docs/case_studies/iot/requirements.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-03 | 3 | IoT OS requirements: low power consumption | ADV-07 |  | CASE | E | docs/case_studies/iot/requirements.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-04 | 3 | Contiki OS: features | ADV-06 |  | CASE | E | docs/case_studies/iot/contiki.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-05 | 3 | Contiki OS: RPL protocol | ADV-06 |  | CASE | E | docs/case_studies/iot/contiki.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-06 | 3 | Contiki OS: simulation with Cooja | ADV-06 |  | CASE | E | docs/case_studies/iot/contiki.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-07 | 3 | RIOT OS: architecture | ADV-07 |  | CASE | E | docs/case_studies/iot/riot.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-08 | 3 | RIOT OS: multi-threading | ADV-07 |  | CASE | E | docs/case_studies/iot/riot.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-09 | 3 | RIOT OS: energy efficiency | ADV-07 |  | CASE | E | docs/case_studies/iot/riot.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-10 | 3 | FreeRTOS: task scheduling | ADV-08 |  | CASE | E | docs/case_studies/iot/freertos.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-11 | 3 | FreeRTOS: inter-process communication | ADV-08 |  | CASE | E | docs/case_studies/iot/freertos.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-12 | 3 | FreeRTOS: memory management | ADV-08 |  | CASE | E | docs/case_studies/iot/freertos.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-13 | 3 | TinyOS: nesC language | ADV-09 |  | CASE | E | docs/case_studies/iot/tinyos.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-14 | 3 | TinyOS: event-driven programming | ADV-09 |  | CASE | E | docs/case_studies/iot/tinyos.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-15 | 3 | Cloud OS characteristics: scalability | ADV-12 |  | CASE | E | docs/case_studies/cloud/cloud_os.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-16 | 3 | Cloud OS characteristics: virtualization | ADV-03 |  | CASE | E | docs/case_studies/cloud/cloud_os.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-17 | 3 | Cloud OS characteristics: multi-tenancy | ADV-12 |  | CASE | E | docs/case_studies/cloud/cloud_os.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-18 | 3 | Hypervisors Type 1 and Type 2 | ADV-03 |  | CASE | E | docs/case_studies/cloud/hypervisors.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-19 | 3 | Docker | ADV-01 | EXP-053;EXP-054 | IMPL | B | laboratories/docker/ | NOT_STARTED |  |
-| U6-20 | 3 | Kubernetes | ADV-05 | EXP-057 | DEMO | C | laboratories/kubernetes/ | NOT_STARTED | No local cluster tool installed; manifests + guided run |
-| U6-21 | 3 | AWS OS architecture | ADV-10 |  | CASE | E | docs/case_studies/cloud/aws.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-22 | 3 | Azure OS architecture | ADV-10 |  | CASE | E | docs/case_studies/cloud/azure.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-23 | 3 | Google Cloud OS architecture | ADV-10 |  | CASE | E | docs/case_studies/cloud/gcp.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-24 | 3 | OpenStack: components and use cases | ADV-11 |  | CASE | E | docs/case_studies/cloud/openstack.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
-| U6-25 | 3 | Serverless computing and OS implications | ADV-12 |  | CASE | E | docs/case_studies/cloud/serverless.md | NOT_STARTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account |
+| U6-01 | 3 | IoT OS requirements: resource constraints | ADV-06 |  | CASE | E | docs/case_studies/iot/requirements.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-02 | 3 | IoT OS requirements: real-time capabilities | ADV-08 |  | CASE | E | docs/case_studies/iot/requirements.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-03 | 3 | IoT OS requirements: low power consumption | ADV-07 |  | CASE | E | docs/case_studies/iot/requirements.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-04 | 3 | Contiki OS: features | ADV-06 |  | CASE | E | docs/case_studies/iot/contiki.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-05 | 3 | Contiki OS: RPL protocol | ADV-06 |  | CASE | E | docs/case_studies/iot/contiki.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-06 | 3 | Contiki OS: simulation with Cooja | ADV-06 |  | CASE | E | docs/case_studies/iot/contiki.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-07 | 3 | RIOT OS: architecture | ADV-07 |  | CASE | E | docs/case_studies/iot/riot.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-08 | 3 | RIOT OS: multi-threading | ADV-07 |  | CASE | E | docs/case_studies/iot/riot.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-09 | 3 | RIOT OS: energy efficiency | ADV-07 |  | CASE | E | docs/case_studies/iot/riot.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-10 | 3 | FreeRTOS: task scheduling | ADV-08 |  | CASE | E | docs/case_studies/iot/freertos.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-11 | 3 | FreeRTOS: inter-process communication | ADV-08 |  | CASE | E | docs/case_studies/iot/freertos.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-12 | 3 | FreeRTOS: memory management | ADV-08 |  | CASE | E | docs/case_studies/iot/freertos.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-13 | 3 | TinyOS: nesC language | ADV-09 |  | CASE | E | docs/case_studies/iot/tinyos.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-14 | 3 | TinyOS: event-driven programming | ADV-09 |  | CASE | E | docs/case_studies/iot/tinyos.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-15 | 3 | Cloud OS characteristics: scalability | ADV-12 |  | CASE | E | docs/case_studies/cloud/cloud_os.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-16 | 3 | Cloud OS characteristics: virtualization | ADV-03 |  | CASE | E | docs/case_studies/cloud/cloud_os.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-17 | 3 | Cloud OS characteristics: multi-tenancy | ADV-12 |  | CASE | E | docs/case_studies/cloud/cloud_os.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-18 | 3 | Hypervisors Type 1 and Type 2 | ADV-03 |  | CASE | E | docs/case_studies/cloud/hypervisors.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-19 | 3 | Docker | ADV-01 | EXP-053;EXP-054 | IMPL | B | laboratories/docker/ | VERIFIED | EXP-053/054 PASS with verified evidence (Day 5) |
+| U6-20 | 3 | Kubernetes | ADV-05 | EXP-057 | DEMO | C | laboratories/kubernetes/ | DOCUMENTED | No local cluster tool installed; manifests + guided run; docs/case_studies/kubernetes_guide.md; EXP-057 not run (no cluster) |
+| U6-21 | 3 | AWS OS architecture | ADV-10 |  | CASE | E | docs/case_studies/cloud/aws.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-22 | 3 | Azure OS architecture | ADV-10 |  | CASE | E | docs/case_studies/cloud/azure.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-23 | 3 | Google Cloud OS architecture | ADV-10 |  | CASE | E | docs/case_studies/cloud/gcp.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-24 | 3 | OpenStack: components and use cases | ADV-11 |  | CASE | E | docs/case_studies/cloud/openstack.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
+| U6-25 | 3 | Serverless computing and OS implications | ADV-12 |  | CASE | E | docs/case_studies/cloud/serverless.md | DOCUMENTED | Syllabus defines this as a case study; no physical IoT hardware or paid cloud account; case study in docs/case_studies/ (Day 5) |
 
 ### LAB01 - LAB01 Installation of Red Hat/CentOS/Fedora
 
@@ -337,16 +337,16 @@ move some to class A/B **only if approved**.
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| LAB12-01 | 5 | Docker case study | ADV-01 | EXP-053;EXP-054 | IMPL | B | experiments/virtualization/EXP-053.yaml; experiments/virtualization/EXP-054.yaml | NOT_STARTED |  |
-| LAB12-02 | 5 | Kubernetes case study | ADV-05 | EXP-057 | CASE | E | experiments/virtualization/EXP-057.yaml | NOT_STARTED |  |
+| LAB12-01 | 5 | Docker case study | ADV-01 | EXP-053;EXP-054 | IMPL | B | experiments/virtualization/EXP-053.yaml; experiments/virtualization/EXP-054.yaml | VERIFIED | EXP-053/054 PASS with verified evidence (Day 5) |
+| LAB12-02 | 5 | Kubernetes case study | ADV-05 | EXP-057 | CASE | E | experiments/virtualization/EXP-057.yaml | DOCUMENTED | docs/case_studies/kubernetes_guide.md; EXP-057 not run (no cluster) |
 
 ### LAB13 - LAB13 Cloud OS case study
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| LAB13-01 | 5 | AWS architecture | ADV-10 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | NOT_STARTED |  |
-| LAB13-02 | 5 | Azure architecture | ADV-10 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | NOT_STARTED |  |
-| LAB13-03 | 5 | Google Cloud architecture | ADV-10 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | NOT_STARTED |  |
+| LAB13-01 | 5 | AWS architecture | ADV-10 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | DOCUMENTED | case study in docs/case_studies/ (Day 5) |
+| LAB13-02 | 5 | Azure architecture | ADV-10 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | DOCUMENTED | case study in docs/case_studies/ (Day 5) |
+| LAB13-03 | 5 | Google Cloud architecture | ADV-10 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | DOCUMENTED | case study in docs/case_studies/ (Day 5) |
 
 ### CP - Suggested course project
 
@@ -354,11 +354,11 @@ move some to class A/B **only if approved**.
 |---|---|---|---|---|---|---|---|---|---|
 | CP-01 | 6 | Scientific calculator in shell | SCR-12 | EXP-046 | IMPL | A | experiments/bash/EXP-046.yaml; scripts/bash_lab/scr-12.sh | VERIFIED | Optional list ('changes can be done'); Day 2 experiment(s) PASS with verified evidence |
 | CP-02 | 6 | Installation of Contiki/RIOT | ADV-06;ADV-07 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | NOT_STARTED | Optional list ('changes can be done') |
-| CP-03 | 6 | KVM isolated OS instances | ADV-02 | EXP-056 | DEMO | C | experiments/virtualization/EXP-056.yaml; docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Optional list ('changes can be done') |
+| CP-03 | 6 | KVM isolated OS instances | ADV-02 | EXP-056 | DEMO | C | experiments/virtualization/EXP-056.yaml; docs/installation/ or docs/experiments/ guided record | DEMONSTRATED | Optional list ('changes can be done'); docs/case_studies/kvm_qemu_guide.md + recorded Rocky 9 KVM boot; EXP-056 not implemented |
 | CP-04 | 6 | Network bridge | NET-012 | EXP-031 | IMPL | C | experiments/network/EXP-031.yaml | NOT_STARTED | Optional list ('changes can be done') |
 | CP-05 | 6 | Linux box as router/packet forwarder | NET-011 | EXP-032 | IMPL | C | experiments/network/EXP-032.yaml | NOT_STARTED | Optional list ('changes can be done') |
-| CP-06 | 6 | Docker, Kubernetes case study | ADV-01;ADV-05 | EXP-053 | CASE | E | experiments/virtualization/EXP-053.yaml | NOT_STARTED | Optional list ('changes can be done') |
-| CP-07 | 6 | AWS, Azure, Google Cloud case study | ADV-10 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | NOT_STARTED | Optional list ('changes can be done') |
+| CP-06 | 6 | Docker, Kubernetes case study | ADV-01;ADV-05 | EXP-053 | CASE | E | experiments/virtualization/EXP-053.yaml | IN_PROGRESS | Optional list ('changes can be done'); Docker part verified (EXP-053/054); Kubernetes part documented only |
+| CP-07 | 6 | AWS, Azure, Google Cloud case study | ADV-10 |  | CASE | E | docs/case_studies/ or docs/syllabus/ | DOCUMENTED | Optional list ('changes can be done'); case study in docs/case_studies/ (Day 5) |
 | CP-08 | 6 | Network Attached Storage | SVC-05 | EXP-037 | IMPL | B | experiments/services/EXP-037.yaml | NOT_STARTED | Optional list ('changes can be done') |
 | CP-09 | 6 | Network monitoring service | SCR-16;SCR-17 |  | IMPL | A | scripts/bash_lab/scr-16.sh; scripts/bash_lab/scr-17.sh | NOT_STARTED | Optional list ('changes can be done') |
 | CP-10 | 6 | Automation using Bash | SCR-COV |  | IMPL | A | - | NOT_STARTED | Optional list ('changes can be done') |

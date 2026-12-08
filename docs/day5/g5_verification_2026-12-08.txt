@@ -1,0 +1,88 @@
+LinuxForge G5 verification - 2026-12-08T12:52:34Z
+branch: day5/bench  commit: 948811c  dirty: no
+python: Python 3.14.4  linuxforge: linuxforge 1.0.0.dev1  docker context: rootless
+
+== 1. make check
+All checks passed!
+Success: no issues found in 50 source files
+24 passed, 0 failed
+TOTAL                                          5613    529   1584    240    88%
+======================= 733 passed in 215.99s (0:03:35) ========================
+CHECK make_check: PASS
+
+== 2. report escaping and benchmark method tests
+security/test_report_escaping.py::test_every_untrusted_field_is_escaped PASSED
+security/test_report_escaping.py::test_unknown_status_cannot_inject_a_css_class PASSED
+security/test_report_escaping.py::test_corrupt_records_still_render_safely PASSED
+security/test_report_escaping.py::test_large_logs_are_truncated_for_display_only PASSED
+security/test_report_escaping.py::test_campaign_report_escapes_too PASSED
+security/test_report_escaping.py::test_new_bundles_carry_a_checksummed_report PASSED
+security/test_report_escaping.py::test_report_command_html_json_and_refusals PASSED
+security/test_report_escaping.py::test_d5_def_002_report_into_a_missing_directory_is_a_clean_error PASSED
+security/test_report_escaping.py::test_report_refuses_a_tampered_bundle PASSED
+unit/test_benchmark.py::test_nearest_rank_percentiles PASSED
+unit/test_benchmark.py::test_p99_is_refused_below_100_observations PASSED
+unit/test_benchmark.py::test_qualifying_campaign_keeps_warmups_out_of_the_summary PASSED
+unit/test_benchmark.py::test_failed_trials_are_kept_and_make_the_campaign_fail PASSED
+unit/test_benchmark.py::test_blocked_first_trial_stops_the_campaign_honestly PASSED
+unit/test_benchmark.py::test_interrupt_stops_and_is_an_error PASSED
+unit/test_benchmark.py::test_d5_def_001_interrupt_outside_a_run_still_writes_the_campaign PASSED
+unit/test_benchmark.py::test_d5_def_001_sigterm_between_runs_is_an_interrupt_and_the_handler_is_restored PASSED
+unit/test_benchmark.py::test_short_campaign_is_never_called_qualifying PASSED
+unit/test_benchmark.py::test_campaign_tampering_is_detected PASSED
+unit/test_benchmark.py::test_environment_record_has_no_identity PASSED
+unit/test_benchmark.py::test_bounds_are_enforced PASSED
+unit/test_benchmark.py::test_real_file_restoration_campaign PASSED
+unit/test_benchmark.py::test_real_report_generation_campaign PASSED
+unit/test_benchmark.py::test_benchmark_cli PASSED
+24 passed in 1.86s
+CHECK report_and_benchmark_tests: PASS
+
+== 3. tracked Day 5 campaigns (docs/day5/benchmarks)
+campaign directories=7 integrity failures=0
+CHECK tracked_campaigns_integrity: PASS
+  BENCH-01 20261208T122721Z-92b1bd71 PASS qualifying=True warmups=3 measured=30 failed=0 overhead_ms: median=67.7394 p95=92.5393 min=62.1497 max=101.3185 n=30
+  BENCH-03 20261208T122724Z-af9545b3 PASS qualifying=True warmups=3 measured=30 failed=0 downtime_ms: median=51.6 p95=52.4 min=51.2 max=52.4 n=30
+  BENCH-06 20261208T122730Z-17df5f37 PASS qualifying=True warmups=3 measured=30 failed=0 downtime_ms: median=12.6 p95=15.3 min=7.8 max=15.4 n=30
+  BENCH-02 20261208T122734Z-741653a6 PASS qualifying=True warmups=3 measured=30 failed=0 downtime_ms: median=0.2 p95=0.4 min=0.2 max=0.4 n=30
+  BENCH-08 20261208T122738Z-0b5b7319 PASS qualifying=True warmups=3 measured=30 failed=0 total_ms: median=1.1412 p95=1.3417 min=0.9963 max=1.3549 n=30
+  BENCH-05 20261208T122739Z-8dadae67 PASS qualifying=True warmups=3 measured=30 failed=0 downtime_ms: median=506.6 p95=748.4 min=392.5 max=811.9 n=30
+  BENCH-04 20261208T122918Z-2cda4439 PASS qualifying=True warmups=3 measured=30 failed=0 downtime_ms: median=2170.65 p95=2363.8 min=1953.0 max=2364.0 n=30
+CHECK tracked_campaigns_qualifying: PASS
+
+== 4. minimum campaigns re-run on this commit (BENCH-01, BENCH-03, BENCH-06)
+BENCH-01: exit 0
+CHECK campaign_BENCH-01: PASS
+BENCH-03: exit 0
+CHECK campaign_BENCH-03: PASS
+BENCH-06: exit 0
+CHECK campaign_BENCH-06: PASS
+  BENCH-01 20261208T125625Z-d46ccb0d PASS qualifying=True warmups=3 measured=30 failed=0 overhead_ms: median=67.5217 p95=71.3613 min=62.5362 max=72.5762 n=30
+  BENCH-03 20261208T125628Z-4dee6613 PASS qualifying=True warmups=3 measured=30 failed=0 downtime_ms: median=52.4 p95=52.8 min=52.0 max=52.9 n=30
+  BENCH-06 20261208T125635Z-b71a57d9 PASS qualifying=True warmups=3 measured=30 failed=0 downtime_ms: median=12.35 p95=13.6 min=11.6 max=14.2 n=30
+CHECK fresh_campaigns_qualifying: PASS
+CHECK fresh_campaigns_integrity: PASS
+
+== 5. run --suite virtualization (EXP-053, EXP-054)
+suite_run_id=20261208T125641Z-a88e9953 status=PASS residue=[]
+  EXP-053 PASS run=20261208T125641Z-3305ba8d assertions={'failed': 0, 'passed': 16, 'total': 16} cleanup_verified=True
+  EXP-054 PASS run=20261208T125644Z-ba365f8f assertions={'failed': 0, 'passed': 10, 'total': 10} cleanup_verified=True
+CHECK suite_virtualization: PASS
+bundles verified=2
+CHECK virtualization_evidence: PASS
+
+== 6. report and coverage
+report.html bytes=16194 script_tags=0 csp_meta=1
+CHECK report_renders_safely: PASS
+coverage: {'experiment': {'implemented': 36, 'invalid': 0, 'planned': 60, 'stale_here': 0, 'verified_here': 36}, 'fault': {'implemented': 5, 'invalid': 0, 'planned': 10, 'stale_here': 0, 'verified_here': 5}} 74 syllabus IDs referenced by items verified here
+CHECK coverage_command: PASS
+
+== 7. wheel: run, report and benchmark from a clean venv outside the repository
+CHECK build_wheel: PASS
+wheel run EXP-001 PASS report.html in bundle: True
+wheel benchmark BENCH-08 PASS qualifying False (3 trials: not qualifying by design)
+CHECK wheel_run_report_benchmark: PASS
+final: LinuxForge containers=0
+CHECK final_no_residue: PASS
+
+G5 RESULT: all checks PASS

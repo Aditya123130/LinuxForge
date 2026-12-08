@@ -955,6 +955,79 @@ STATUS_UPDATES.update({
     "GATE-G4": ("DONE", "G4 PASS 2026-12-08 (internal self-review, not external): DAY_04_FINAL_REPORT.md; " + D4_RECORD),
 })
 
+# ---- Day 5 (2026-12-08) ------------------------------------------------------------------
+D5 = "Day 5 2026-12-08: "
+D5_RECORD = "docs/day5/g5_verification_2026-12-08.txt"
+D5_CAMPAIGNS = {  # tracked copies: docs/day5/benchmarks/<campaign-id>/ (3 warm-ups + 30 trials, all PASS)
+    "BENCH-01": "20261208T122721Z-92b1bd71", "BENCH-02": "20261208T122734Z-741653a6",
+    "BENCH-03": "20261208T122724Z-af9545b3", "BENCH-04": "20261208T122918Z-2cda4439",
+    "BENCH-05": "20261208T122739Z-8dadae67", "BENCH-06": "20261208T122730Z-17df5f37",
+    "BENCH-08": "20261208T122738Z-0b5b7319",
+}  # fmt: skip
+for _b, _c in D5_CAMPAIGNS.items():
+    STATUS_UPDATES[_b] = ("VERIFIED", f"qualifying campaign {_c} (3 warm-ups + 30 measured trials, PASS, raw trials.csv): "
+                          f"docs/day5/benchmarks/{_c}/; {D5_RECORD}")
+_RERUN = {"BENCH-01": "20261208T125625Z-d46ccb0d", "BENCH-03": "20261208T125628Z-4dee6613",
+          "BENCH-06": "20261208T125635Z-b71a57d9"}
+for _b in _RERUN:
+    STATUS_UPDATES[_b] = (STATUS_UPDATES[_b][0], STATUS_UPDATES[_b][1] + " (re-run on the gate commit 948811c, also qualifying: " + _RERUN[_b] + ")")
+_BM = _T + "unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/"
+STATUS_UPDATES.update({
+    "BENCH-07": ("NOT_STARTED", "needs FLT-08/09 (not implemented); listed as planned by `linuxforge benchmark --list`"),
+    "BM-01": ("VERIFIED", "campaign.json 'environment': OS, kernel, CPU model, logical CPUs, RAM, WSL, Python, dependency "
+              "versions, LinuxForge version + git commit/dirty, Docker mode, target definition SHA-256; " + _BM),
+    "BM-02": ("VERIFIED", "3 warm-ups recorded in trials.csv, excluded from summary; " + _BM),
+    "BM-03": ("VERIFIED", "30 measured trials per campaign; fewer is reported as not qualifying; " + _BM),
+    "BM-04": ("VERIFIED", "every trial kept incl. failures and reasons (test_failed_trials_are_kept...); " + _BM),
+    "BM-05": ("VERIFIED", "time.monotonic_ns() for all elapsed times; " + _BM),
+    "BM-06": ("VERIFIED", "median/min/max/P95 nearest rank; P99 refused below 100 observations (test); " + _BM),
+    "BM-07": ("VERIFIED", "confirmation/detection/restoration/cleanup separate columns (BENCH-02..06); " + _BM),
+    "BM-08": ("VERIFIED", "downtime = detection + restoration with the probe poll interval stated "
+              "(downtime_resolution_seconds); " + _BM),
+    "BM-09": ("VERIFIED", "getrusage CPU (self, children) and ru_maxrss with the method and its caveats stated; " + _BM),
+    "BM-10": ("VERIFIED", "'limitations' in every campaign.json and report.html: this host only, no extrapolation; " + _BM),
+    "SUB-S11": ("IN_PROGRESS", D5 + "7 of 8 BENCH campaigns verified (BENCH-07, STR, not implemented); BM-01..10 verified"),
+    "EVD-008": ("VERIFIED", "benchmark campaign directories written and verified like bundles (kind 'campaign'); "
+                + _T + "unit/test_benchmark.py; " + D5_RECORD),
+    "EVD-010": ("VERIFIED", "cleanup.json in every bundle (steps, problems, workspace, Docker resources, verified) since "
+                "Day 1; rendered in report.html; " + _T + "integration/test_lifecycle.py (status corrected Day 5)"),
+    "EVD-011": ("VERIFIED", "JSON (result/assertions/recovery/cleanup/environment), CSV (metrics, trials, summary) and "
+                "HTML (report.html in every new bundle and campaign); " + _T + "security/test_report_escaping.py"),
+    "EVD-015": ("VERIFIED", "evidence/report.py: Jinja2 autoescape, CSP default-src 'none', no script/external "
+                "resource; hostile-content audit tests in " + _T + "security/test_report_escaping.py; " + D5_RECORD),
+    "SUB-S12": ("VERIFIED", D5 + "EVD-001...015 verified"),
+    "CLI-12": ("VERIFIED", _T + "unit/test_benchmark.py::test_benchmark_cli; campaigns in " + D5_RECORD),
+    "CLI-14": ("VERIFIED", _T + "security/test_report_escaping.py (report command html/json, refusals, tampered "
+               "bundle); " + D5_RECORD),
+    "CLI-15": ("VERIFIED", _T + "cli/test_cli.py (coverage counts only intact, current PASS evidence); " + D5_RECORD),
+    "EXP-053": ("VERIFIED", "run container deployment: 7 namespaces isolated, loopback only, init PID 1, capabilities "
+                "below the host bounding set; bundle 20261208T125641Z-3305ba8d verified (suite run "
+                "20261208T125641Z-a88e9953, " + D5_RECORD + "); " + _T + "docker/test_virtualization.py"),
+    "EXP-054": ("VERIFIED", "cgroup v2 limits read back and enforced: forks refused below pids.max 128, 256 MiB "
+                "allocation OOM-killed (exit 137) under memory.max 128 MiB, container survives; bundle "
+                "20261208T125644Z-ba365f8f verified (" + D5_RECORD + "); " + _T + "docker/test_virtualization.py"),
+    "ADV-01": ("VERIFIED", "default multi-service Compose lab (G3) + limits enforced (EXP-054) + networking "
+               "(EXP-028/029); " + D5_RECORD),
+    "ADV-04": ("VERIFIED", "namespaces (EXP-053) and bounded cgroup resources (EXP-054) verified; io.max unsupported "
+               "in rootless mode (R-24)"),
+    "ADV-02": ("DEMONSTRATED", "guided: docs/case_studies/kvm_qemu_guide.md with recorded host evidence (KVM probe, "
+               "Rocky 9 boot docs/day1/rocky_vm_qualification_2026-12-08.txt); not counted as verified"),
+    "ADV-05": ("DOCUMENTED", "docs/case_studies/kubernetes_guide.md (manifests, walkthrough); no cluster, nothing run"),
+    **{a: ("DOCUMENTED", f"case study docs/case_studies/{f} (internal review only)") for a, f in (
+        ("ADV-03", "hypervisors_virtualbox_xen.md"), ("ADV-06", "contiki.md"), ("ADV-07", "riot.md"),
+        ("ADV-08", "freertos.md"), ("ADV-09", "tinyos.md"), ("ADV-10", "public_cloud.md"),
+        ("ADV-11", "openstack.md"), ("ADV-12", "serverless_multitenancy.md"))},
+    "SUB-S10": ("IN_PROGRESS", D5 + "ADV-01/04 verified; ADV-02 demonstrated; ADV-03/05..12 documented; EXP-055/056/057 "
+                "(class C) not implemented"),
+    "TST-01": ("VERIFIED", D5 + "348 unit-marked cases (733 collected in total)"),
+    "TST-02": ("VERIFIED", D5 + "218 integration-marked cases (stretch 30)"),
+    "TST-03": ("VERIFIED", D5 + "187 security-marked cases (stretch 25)"),
+    "TST-06": ("VERIFIED", D5 + "47 cli-marked cases (stretch 10)"),
+    "TST-07": ("IN_PROGRESS", D5 + "733 collected / 733 passed (make check on 948811c in " + D5_RECORD + "); counted again at G7"),
+    "GATE-G5": ("IN_PROGRESS", "G5 gate checks PASS on 948811c (internal self-review, not external): "
+                "DAY_05_FINAL_REPORT.md; " + D5_RECORD + "; final decision after the Days 1-5 retrospective audit"),
+})
+
 TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "U4-14": ("VERIFIED", "EXP-002 PASS with verified evidence (Day 1)"),
     "U2-09": ("VERIFIED", "EXP-001, EXP-002 (Day 1), EXP-004 (Day 2) verified"),
@@ -980,6 +1053,17 @@ TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
         "LAB07-02", "LAB08-02", "LAB09-01", "LAB09-02", "LAB09-03")},
     "U3-01": ("IN_PROGRESS", "EXP-028 verified; EXP-027 (IP configuration) is class C (VM)"),
     "LAB05-04": ("IN_PROGRESS", "SSH CLI access verified (EXP-033); GUI/X11 part is a guided demonstration"),
+    # Day 5: Docker deployment/limits verified; case studies documented; KVM guided (never counted as verified)
+    **{tid: ("VERIFIED", "EXP-053/054 PASS with verified evidence (Day 5)") for tid in ("U5-16", "U6-19", "LAB12-01")},
+    **{tid: ("DOCUMENTED", "case study in docs/case_studies/ (Day 5)") for tid in (
+        "U5-13", "U5-14", "U5-15", "U5-18", "U6-01", "U6-02", "U6-03", "U6-04", "U6-05", "U6-06", "U6-07", "U6-08",
+        "U6-09", "U6-10", "U6-11", "U6-12", "U6-13", "U6-14", "U6-15", "U6-16", "U6-17", "U6-18", "U6-21", "U6-22",
+        "U6-23", "U6-24", "U6-25", "LAB13-01", "LAB13-02", "LAB13-03", "CP-07")},
+    **{tid: ("DOCUMENTED", "docs/case_studies/kubernetes_guide.md; EXP-057 not run (no cluster)") for tid in (
+        "U6-20", "LAB12-02")},
+    **{tid: ("DEMONSTRATED", "docs/case_studies/kvm_qemu_guide.md + recorded Rocky 9 KVM boot; EXP-056 not "
+             "implemented") for tid in ("U5-17", "CP-03")},
+    "CP-06": ("IN_PROGRESS", "Docker part verified (EXP-053/054); Kubernetes part documented only"),
 }
 
 

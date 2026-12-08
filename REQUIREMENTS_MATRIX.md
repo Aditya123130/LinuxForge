@@ -40,7 +40,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 <!-- BEGIN GENERATED:req-summary -->
 | Category | Count | MIN | TGT | STR | Verified | Implemented | In progress | Done (process) |
 |---|---|---|---|---|---|---|---|---|
-| Subsystem | 12 | 12 | 0 | 0 | 3 | 0 | 7 | 0 |
+| Subsystem | 12 | 12 | 0 | 0 | 4 | 0 | 8 | 0 |
 | Core | 20 | 20 | 0 | 0 | 19 | 0 | 0 | 0 |
 | System | 15 | 15 | 0 | 0 | 15 | 0 | 0 | 0 |
 | Filesystem | 21 | 11 | 2 | 8 | 13 | 0 | 0 | 0 |
@@ -50,22 +50,22 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | Security | 20 | 8 | 12 | 0 | 6 | 0 | 1 | 0 |
 | Fault | 10 | 5 | 3 | 2 | 5 | 0 | 0 | 0 |
 | Recovery | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Advanced OS | 12 | 9 | 3 | 0 | 0 | 0 | 2 | 0 |
-| Benchmark | 8 | 3 | 2 | 3 | 0 | 0 | 0 | 0 |
-| Benchmark method | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Evidence | 15 | 15 | 0 | 0 | 11 | 0 | 0 | 0 |
-| Experiment | 60 | 32 | 15 | 13 | 34 | 0 | 0 | 0 |
-| CLI | 20 | 20 | 0 | 0 | 17 | 0 | 0 | 0 |
+| Advanced OS | 12 | 9 | 3 | 0 | 2 | 0 | 0 | 0 |
+| Benchmark | 8 | 3 | 2 | 3 | 7 | 0 | 0 | 0 |
+| Benchmark method | 10 | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
+| Evidence | 15 | 15 | 0 | 0 | 15 | 0 | 0 | 0 |
+| Experiment | 60 | 32 | 15 | 13 | 36 | 0 | 0 | 0 |
+| CLI | 20 | 20 | 0 | 0 | 20 | 0 | 0 | 0 |
 | Packaging | 11 | 11 | 0 | 0 | 4 | 0 | 1 | 2 |
 | Testing | 14 | 14 | 0 | 0 | 7 | 1 | 2 | 0 |
 | Negative test | 11 | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Safety | 16 | 16 | 0 | 0 | 8 | 5 | 1 | 0 |
 | Process | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 4 |
-| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 4 |
+| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 1 | 4 |
 | Acceptance gate | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Release | 16 | 14 | 1 | 1 | 0 | 0 | 0 | 1 |
 | Release metric | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **409** | **318** | **57** | **34** | **201** | **6** | **20** | **11** |
+| **Total** | **409** | **318** | **57** | **34** | **230** | **6** | **20** | **11** |
 <!-- END GENERATED:req-summary -->
 
 ## Full matrix
@@ -83,9 +83,9 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SUB-S07 | Security validation (SEC-001..020) | MDP p.7 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: SEC-001/002/003/005/019 verified; SEC-004 partial; SELinux/firewalld are Day 4 (VM) |  |
 | SUB-S08 | Fault injection (FLT-01..10) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 4 2026-12-08: FLT-01/02/06/07/10 verified (minimum 5 met); FLT-03/04/05/08/09 not implemented |  |
 | SUB-S09 | Recovery contract (REC-001..012) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | VERIFIED | Day 4 2026-12-08: REC-001...REC-012 verified (core/recovery.py; docs/day4/g4_verification_2026-12-08.txt) |  |
-| SUB-S10 | Virtualization, cloud and IoT (ADV-01..12) | MDP p.9 | MIN | - | IMPL | D5 | All child requirements traced; subsystem has tests | NOT_STARTED |  | S10 label inferred: MDP section 08 carries no S-number; S08/S09 and S11/S12 are explicit. |
-| SUB-S11 | Benchmark methodology (BENCH-01..08, BM-01..10) | MDP p.10 | MIN | - | IMPL | D5 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
-| SUB-S12 | Evidence contract (EVD-001..015) | MDP p.10 | MIN | - | IMPL | D1 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 1 2026-12-08: 10 of 15 EVD requirements verified; HTML report, history, publication later |  |
+| SUB-S10 | Virtualization, cloud and IoT (ADV-01..12) | MDP p.9 | MIN | - | IMPL | D5 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 5 2026-12-08: ADV-01/04 verified; ADV-02 demonstrated; ADV-03/05..12 documented; EXP-055/056/057 (class C) not implemented | S10 label inferred: MDP section 08 carries no S-number; S08/S09 and S11/S12 are explicit. |
+| SUB-S11 | Benchmark methodology (BENCH-01..08, BM-01..10) | MDP p.10 | MIN | - | IMPL | D5 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 5 2026-12-08: 7 of 8 BENCH campaigns verified (BENCH-07, STR, not implemented); BM-01..10 verified |  |
+| SUB-S12 | Evidence contract (EVD-001..015) | MDP p.10 | MIN | - | IMPL | D1 | All child requirements traced; subsystem has tests | VERIFIED | Day 5 2026-12-08: EVD-001...015 verified |  |
 
 ### Core
 
@@ -290,46 +290,46 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ADV-01 | Docker/Compose: disposable multi-service lab, limits, networking | MDP p.9; SYL p.3 | MIN | B | IMPL | D5 | Integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: default multi-service Compose lab with limits and internal network verified (G3); limits enforcement measurement is Day 5 |  |
-| ADV-02 | KVM/QEMU: capability probe + guided VM/emulation demo | MDP p.9; SYL p.3 | TGT | C | DEMO | D5 | Guided demo record | IN_PROGRESS | doctor KVM probe; Rocky 9 guest boot verified: docs/day1/rocky_vm_qualification_2026-12-08.txt |  |
-| ADV-03 | VirtualBox/Xen (XE): guide; Type 1/Type 2 comparison | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | NOT_STARTED |  |  |
-| ADV-04 | Namespaces/cgroups: isolation + bounded resources | MDP p.9; SYL p.3 | TGT | B | IMPL | D5 | Integration test + evidence | NOT_STARTED |  |  |
-| ADV-05 | Kubernetes: deployment/service manifests; local run if available | MDP p.9; SYL p.3 | TGT | C | DEMO | D5 | Guided demo record | NOT_STARTED |  |  |
-| ADV-06 | Contiki: RPL, Cooja simulation guide, architecture | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | NOT_STARTED |  |  |
-| ADV-07 | RIOT: architecture, multithreading, energy efficiency | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | NOT_STARTED |  |  |
-| ADV-08 | FreeRTOS: scheduling, IPC, memory management | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | NOT_STARTED |  |  |
-| ADV-09 | TinyOS: nesC, event-driven architecture | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | NOT_STARTED |  |  |
-| ADV-10 | AWS/Azure/Google Cloud: separate architecture case studies | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | NOT_STARTED |  |  |
-| ADV-11 | OpenStack: components and private-cloud use cases | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | NOT_STARTED |  |  |
-| ADV-12 | Serverless/multi-tenancy: execution model, OS implications | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | NOT_STARTED |  |  |
+| ADV-01 | Docker/Compose: disposable multi-service lab, limits, networking | MDP p.9; SYL p.3 | MIN | B | IMPL | D5 | Integration test + evidence | VERIFIED | default multi-service Compose lab (G3) + limits enforced (EXP-054) + networking (EXP-028/029); docs/day5/g5_verification_2026-12-08.txt |  |
+| ADV-02 | KVM/QEMU: capability probe + guided VM/emulation demo | MDP p.9; SYL p.3 | TGT | C | DEMO | D5 | Guided demo record | DEMONSTRATED | guided: docs/case_studies/kvm_qemu_guide.md with recorded host evidence (KVM probe, Rocky 9 boot docs/day1/rocky_vm_qualification_2026-12-08.txt); not counted as verified |  |
+| ADV-03 | VirtualBox/Xen (XE): guide; Type 1/Type 2 comparison | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | DOCUMENTED | case study docs/case_studies/hypervisors_virtualbox_xen.md (internal review only) |  |
+| ADV-04 | Namespaces/cgroups: isolation + bounded resources | MDP p.9; SYL p.3 | TGT | B | IMPL | D5 | Integration test + evidence | VERIFIED | namespaces (EXP-053) and bounded cgroup resources (EXP-054) verified; io.max unsupported in rootless mode (R-24) |  |
+| ADV-05 | Kubernetes: deployment/service manifests; local run if available | MDP p.9; SYL p.3 | TGT | C | DEMO | D5 | Guided demo record | DOCUMENTED | docs/case_studies/kubernetes_guide.md (manifests, walkthrough); no cluster, nothing run |  |
+| ADV-06 | Contiki: RPL, Cooja simulation guide, architecture | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | DOCUMENTED | case study docs/case_studies/contiki.md (internal review only) |  |
+| ADV-07 | RIOT: architecture, multithreading, energy efficiency | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | DOCUMENTED | case study docs/case_studies/riot.md (internal review only) |  |
+| ADV-08 | FreeRTOS: scheduling, IPC, memory management | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | DOCUMENTED | case study docs/case_studies/freertos.md (internal review only) |  |
+| ADV-09 | TinyOS: nesC, event-driven architecture | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | DOCUMENTED | case study docs/case_studies/tinyos.md (internal review only) |  |
+| ADV-10 | AWS/Azure/Google Cloud: separate architecture case studies | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | DOCUMENTED | case study docs/case_studies/public_cloud.md (internal review only) |  |
+| ADV-11 | OpenStack: components and private-cloud use cases | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | DOCUMENTED | case study docs/case_studies/openstack.md (internal review only) |  |
+| ADV-12 | Serverless/multi-tenancy: execution model, OS implications | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | DOCUMENTED | case study docs/case_studies/serverless_multitenancy.md (internal review only) |  |
 
 ### Benchmark
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| BENCH-01 | Execution overhead | MDP p.10 | MIN | A | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | NOT_STARTED |  |  |
-| BENCH-02 | Permission validation | MDP p.10 | STR | A | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | NOT_STARTED |  |  |
-| BENCH-03 | Process recovery | MDP p.10 | MIN | A | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | NOT_STARTED |  |  |
-| BENCH-04 | Apache recovery | MDP p.10 | TGT | B | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | NOT_STARTED |  |  |
-| BENCH-05 | Container recovery | MDP p.10 | TGT | B | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | NOT_STARTED |  |  |
-| BENCH-06 | File restoration | MDP p.10 | MIN | A | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | NOT_STARTED |  |  |
-| BENCH-07 | Network detection | MDP p.10 | STR | B | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | NOT_STARTED |  |  |
-| BENCH-08 | Report generation | MDP p.10 | STR | A | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | NOT_STARTED |  |  |
+| BENCH-01 | Execution overhead | MDP p.10 | MIN | A | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | VERIFIED | qualifying campaign 20261208T122721Z-92b1bd71 (3 warm-ups + 30 measured trials, PASS, raw trials.csv): docs/day5/benchmarks/20261208T122721Z-92b1bd71/; docs/day5/g5_verification_2026-12-08.txt (re-run on the gate commit 948811c, also qualifying: 20261208T125625Z-d46ccb0d) |  |
+| BENCH-02 | Permission validation | MDP p.10 | STR | A | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | VERIFIED | qualifying campaign 20261208T122734Z-741653a6 (3 warm-ups + 30 measured trials, PASS, raw trials.csv): docs/day5/benchmarks/20261208T122734Z-741653a6/; docs/day5/g5_verification_2026-12-08.txt |  |
+| BENCH-03 | Process recovery | MDP p.10 | MIN | A | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | VERIFIED | qualifying campaign 20261208T122724Z-af9545b3 (3 warm-ups + 30 measured trials, PASS, raw trials.csv): docs/day5/benchmarks/20261208T122724Z-af9545b3/; docs/day5/g5_verification_2026-12-08.txt (re-run on the gate commit 948811c, also qualifying: 20261208T125628Z-4dee6613) |  |
+| BENCH-04 | Apache recovery | MDP p.10 | TGT | B | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | VERIFIED | qualifying campaign 20261208T122918Z-2cda4439 (3 warm-ups + 30 measured trials, PASS, raw trials.csv): docs/day5/benchmarks/20261208T122918Z-2cda4439/; docs/day5/g5_verification_2026-12-08.txt |  |
+| BENCH-05 | Container recovery | MDP p.10 | TGT | B | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | VERIFIED | qualifying campaign 20261208T122739Z-8dadae67 (3 warm-ups + 30 measured trials, PASS, raw trials.csv): docs/day5/benchmarks/20261208T122739Z-8dadae67/; docs/day5/g5_verification_2026-12-08.txt |  |
+| BENCH-06 | File restoration | MDP p.10 | MIN | A | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | VERIFIED | qualifying campaign 20261208T122730Z-17df5f37 (3 warm-ups + 30 measured trials, PASS, raw trials.csv): docs/day5/benchmarks/20261208T122730Z-17df5f37/; docs/day5/g5_verification_2026-12-08.txt (re-run on the gate commit 948811c, also qualifying: 20261208T125635Z-b71a57d9) |  |
+| BENCH-07 | Network detection | MDP p.10 | STR | B | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | NOT_STARTED | needs FLT-08/09 (not implemented); listed as planned by `linuxforge benchmark --list` |  |
+| BENCH-08 | Report generation | MDP p.10 | STR | A | IMPL | D5 | 3 warm-ups + 30 trials; raw CSV preserved | VERIFIED | qualifying campaign 20261208T122738Z-0b5b7319 (3 warm-ups + 30 measured trials, PASS, raw trials.csv): docs/day5/benchmarks/20261208T122738Z-0b5b7319/; docs/day5/g5_verification_2026-12-08.txt |  |
 
 ### Benchmark method
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| BM-01 | Record OS, hardware, dependency versions, configuration and commit | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | NOT_STARTED |  |  |
-| BM-02 | Three warm-ups before measurement | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | NOT_STARTED |  |  |
-| BM-03 | 30 measured trials per supported campaign | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | NOT_STARTED |  |  |
-| BM-04 | Preserve all trials including failures | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | NOT_STARTED |  |  |
-| BM-05 | Monotonic elapsed timing | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | NOT_STARTED |  |  |
-| BM-06 | Report median, min/max and P95; never headline P99 from 30 observations | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | NOT_STARTED |  |  |
-| BM-07 | Record fault confirmation, detection, verified restoration and cleanup times separately | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | NOT_STARTED |  |  |
-| BM-08 | Downtime reported as observed interval limited by probe resolution | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | NOT_STARTED |  |  |
-| BM-09 | CPU usage and resident memory measured with stated method | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | NOT_STARTED |  |  |
-| BM-10 | No extrapolation to production systems | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | NOT_STARTED |  |  |
+| BM-01 | Record OS, hardware, dependency versions, configuration and commit | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | VERIFIED | campaign.json 'environment': OS, kernel, CPU model, logical CPUs, RAM, WSL, Python, dependency versions, LinuxForge version + git commit/dirty, Docker mode, target definition SHA-256; tests/unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/ |  |
+| BM-02 | Three warm-ups before measurement | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | VERIFIED | 3 warm-ups recorded in trials.csv, excluded from summary; tests/unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/ |  |
+| BM-03 | 30 measured trials per supported campaign | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | VERIFIED | 30 measured trials per campaign; fewer is reported as not qualifying; tests/unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/ |  |
+| BM-04 | Preserve all trials including failures | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | VERIFIED | every trial kept incl. failures and reasons (test_failed_trials_are_kept...); tests/unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/ |  |
+| BM-05 | Monotonic elapsed timing | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | VERIFIED | time.monotonic_ns() for all elapsed times; tests/unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/ |  |
+| BM-06 | Report median, min/max and P95; never headline P99 from 30 observations | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | VERIFIED | median/min/max/P95 nearest rank; P99 refused below 100 observations (test); tests/unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/ |  |
+| BM-07 | Record fault confirmation, detection, verified restoration and cleanup times separately | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | VERIFIED | confirmation/detection/restoration/cleanup separate columns (BENCH-02..06); tests/unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/ |  |
+| BM-08 | Downtime reported as observed interval limited by probe resolution | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | VERIFIED | downtime = detection + restoration with the probe poll interval stated (downtime_resolution_seconds); tests/unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/ |  |
+| BM-09 | CPU usage and resident memory measured with stated method | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | VERIFIED | getrusage CPU (self, children) and ru_maxrss with the method and its caveats stated; tests/unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/ |  |
+| BM-10 | No extrapolation to production systems | MDP p.10 | MIN | - | IMPL | D5 | Benchmark report review | VERIFIED | 'limitations' in every campaign.json and report.html: this host only, no extrapolation; tests/unit/test_benchmark.py; benchmarking/campaign.py; campaign.json 'method' in docs/day5/benchmarks/*/ |  |
 
 ### Evidence
 
@@ -342,14 +342,14 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | EVD-005 | Git commit | MDP p.10 | MIN | - | IMPL | D1 | Unit tests + verify-evidence | VERIFIED | tests/integration/test_day1_experiments.py (git_commit; null + reason for wheel installs) |  |
 | EVD-006 | Raw output (redacted for publication) | MDP p.10 | MIN | - | IMPL | D1 | Unit tests + verify-evidence | VERIFIED | tests/integration/test_lifecycle.py::test_evidence_is_redacted |  |
 | EVD-007 | Assertions | MDP p.10 | MIN | - | IMPL | D1 | Unit tests + verify-evidence | VERIFIED | assertions.json; tests/integration/test_day1_experiments.py |  |
-| EVD-008 | Benchmarks | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | NOT_STARTED |  |  |
+| EVD-008 | Benchmarks | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | VERIFIED | benchmark campaign directories written and verified like bundles (kind 'campaign'); tests/unit/test_benchmark.py; docs/day5/g5_verification_2026-12-08.txt |  |
 | EVD-009 | Recovery record | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | VERIFIED | recovery.json (phases, timings, attempts, cleanup) in every FLT bundle; recovery.<timing> rows in metrics.csv; docs/day4/g4_verification_2026-12-08.txt; tests/cli/test_cli.py |  |
-| EVD-010 | Cleanup record | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | NOT_STARTED |  |  |
-| EVD-011 | JSON/CSV/HTML formats | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | NOT_STARTED |  |  |
+| EVD-010 | Cleanup record | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | VERIFIED | cleanup.json in every bundle (steps, problems, workspace, Docker resources, verified) since Day 1; rendered in report.html; tests/integration/test_lifecycle.py (status corrected Day 5) |  |
+| EVD-011 | JSON/CSV/HTML formats | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | VERIFIED | JSON (result/assertions/recovery/cleanup/environment), CSV (metrics, trials, summary) and HTML (report.html in every new bundle and campaign); tests/security/test_report_escaping.py |  |
 | EVD-012 | SHA256SUMS checksums | MDP p.10 | MIN | - | IMPL | D1 | Unit tests + verify-evidence | VERIFIED | tests/security/test_evidence_tamper.py |  |
 | EVD-013 | Evidence verification command | MDP p.10 | MIN | - | IMPL | D1 | Unit tests + verify-evidence | VERIFIED | tests/security/test_evidence_tamper.py; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
 | EVD-014 | Missing evidence recorded explicitly | MDP p.10 | MIN | - | IMPL | D1 | Unit tests + verify-evidence | VERIFIED | manifest.json 'missing' (report.html with reason); tests/integration/test_lifecycle.py |  |
-| EVD-015 | HTML viewer escapes all untrusted content (offline, no server) | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | NOT_STARTED |  |  |
+| EVD-015 | HTML viewer escapes all untrusted content (offline, no server) | MDP p.10 | MIN | - | IMPL | D5 | Unit tests + verify-evidence | VERIFIED | evidence/report.py: Jinja2 autoescape, CSP default-src 'none', no script/external resource; hostile-content audit tests in tests/security/test_report_escaping.py; docs/day5/g5_verification_2026-12-08.txt |  |
 
 ### Experiment
 
@@ -407,8 +407,8 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | EXP-050 | SELinux port policy | MDP p.11-12 | TGT | C | IMPL | D4 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/ |
 | EXP-051 | Firewalld zones and services | MDP p.11-12 | TGT | C | IMPL | D4 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/ |
 | EXP-052 | Firewalld rich rules | MDP p.11-12 | STR | C | IMPL | D4 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/security/ |
-| EXP-053 | Docker deployment | MDP p.11-12 | TGT | B | IMPL | D5 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/virtualization/ |
-| EXP-054 | Docker resource limits | MDP p.11-12 | TGT | B | IMPL | D5 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/virtualization/ |
+| EXP-053 | Docker deployment | MDP p.11-12 | TGT | B | IMPL | D5 | Executed run with PASS + evidence bundle | VERIFIED | run container deployment: 7 namespaces isolated, loopback only, init PID 1, capabilities below the host bounding set; bundle 20261208T125641Z-3305ba8d verified (suite run 20261208T125641Z-a88e9953, docs/day5/g5_verification_2026-12-08.txt); tests/docker/test_virtualization.py | plan_env=Docker; fallback=-; dir=experiments/virtualization/ |
+| EXP-054 | Docker resource limits | MDP p.11-12 | TGT | B | IMPL | D5 | Executed run with PASS + evidence bundle | VERIFIED | cgroup v2 limits read back and enforced: forks refused below pids.max 128, 256 MiB allocation OOM-killed (exit 137) under memory.max 128 MiB, container survives; bundle 20261208T125644Z-ba365f8f verified (docs/day5/g5_verification_2026-12-08.txt); tests/docker/test_virtualization.py | plan_env=Docker; fallback=-; dir=experiments/virtualization/ |
 | EXP-055 | Network namespace isolation | MDP p.11-12 | STR | C | IMPL | D5 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/; PCR-01 candidate: unprivileged user+net namespace verified working in Phase 0. |
 | EXP-056 | VM isolation | MDP p.11-12 | STR | C | IMPL | D5 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/ |
 | EXP-057 | Kubernetes deployment | MDP p.11-12 | STR | C | IMPL | D5 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/virtualization/; kind/minikube not installed; manifests + guided run unless approved. |
@@ -431,10 +431,10 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | CLI-09 | linuxforge run --all | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; unit/test_history_suites.py (run --all) |  |
 | CLI-10 | linuxforge run EXP-ID --dry-run | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py::test_dry_run_exit_0_and_writes_nothing |  |
 | CLI-11 | linuxforge fault FLT-ID | MDP p.13 | MIN | - | IMPL | D4 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py (fault --list/--json/--dry-run/run, usage errors); docs/day4/g4_verification_2026-12-08.txt |  |
-| CLI-12 | linuxforge benchmark BENCH-ID --repeat N | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
+| CLI-12 | linuxforge benchmark BENCH-ID --repeat N | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | VERIFIED | tests/unit/test_benchmark.py::test_benchmark_cli; campaigns in docs/day5/g5_verification_2026-12-08.txt |  |
 | CLI-13 | linuxforge history | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; unit/test_history_suites.py; history --suite-run queries in docs/day2/g2_verification_2026-12-08.txt and docs/day3/g3_verification_2026-12-08.txt (implemented Day 2, status corrected Day 3) |  |
-| CLI-14 | linuxforge report --format html | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
-| CLI-15 | linuxforge coverage | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
+| CLI-14 | linuxforge report --format html | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | VERIFIED | tests/security/test_report_escaping.py (report command html/json, refusals, tampered bundle); docs/day5/g5_verification_2026-12-08.txt |  |
+| CLI-15 | linuxforge coverage | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py (coverage counts only intact, current PASS evidence); docs/day5/g5_verification_2026-12-08.txt |  |
 | CLI-16 | linuxforge verify-evidence PATH | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; security/test_evidence_tamper.py |  |
 | CLI-17 | linuxforge cleanup | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py::test_cleanup_only_owned_workspaces; docker cleanup tests |  |
 | CLI-18 | linuxforge lab down | MDP p.13 | MIN | - | IMPL | D3 | CLI test (CliRunner) + manual run | VERIFIED | tests/docker/test_default_lab.py; docs/day3/g3_verification_2026-12-08.txt (lab down verified by label, no residue) |  |
@@ -461,13 +461,13 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TST-01 | Unit tests (stretch 50) | MDP p.17 | MIN | - | IMPL | D1 | pytest report / CI log | VERIFIED | Day 4 2026-12-08: 333 unit-marked cases (705 collected in total) |  |
-| TST-02 | Integration tests (stretch 30) | MDP p.17 | MIN | - | IMPL | D2 | pytest report / CI log | VERIFIED | Day 4 2026-12-08: 216 integration-marked cases (stretch 30) |  |
-| TST-03 | Security tests (stretch 25) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 3 2026-12-08: 178 security-marked cases (stretch 25) |  |
+| TST-01 | Unit tests (stretch 50) | MDP p.17 | MIN | - | IMPL | D1 | pytest report / CI log | VERIFIED | Day 5 2026-12-08: 348 unit-marked cases (733 collected in total) |  |
+| TST-02 | Integration tests (stretch 30) | MDP p.17 | MIN | - | IMPL | D2 | pytest report / CI log | VERIFIED | Day 5 2026-12-08: 218 integration-marked cases (stretch 30) |  |
+| TST-03 | Security tests (stretch 25) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 5 2026-12-08: 187 security-marked cases (stretch 25) |  |
 | TST-04 | Recovery tests (stretch 20) | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | Day 4 2026-12-08: 40 recovery cases: 17 engine (integration/test_recovery_engine.py), 22 fault operations (unit/test_fault_operations.py), 1 docker FLT-10 (stretch 20) |  |
 | TST-05 | Regression tests (stretch 15) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 2 2026-12-08: 9 regression-marked cases (stretch 15); review-finding regressions added |  |
-| TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 4 2026-12-08: 44 cli-marked cases (stretch 10) |  |
-| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 4 2026-12-08: 705 collected / 705 passed (make check in docs/day4/g4_verification_2026-12-08.txt); counted again at G7 |  |
+| TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 5 2026-12-08: 47 cli-marked cases (stretch 10) |  |
+| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 5 2026-12-08: 733 collected / 733 passed (make check on 948811c in docs/day5/g5_verification_2026-12-08.txt); counted again at G7 |  |
 | TST-08 | Report real collected/executed/pass/fail/skip counts | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
 | TST-09 | Failed recovery and failed cleanup can never PASS | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | tests/integration/test_recovery_engine.py::test_recovery_failure_is_fail_and_cleanup_still_restores and ::test_cleanup_failure_is_fail_even_after_recovery; docs/day4/g4_verification_2026-12-08.txt |  |
 | TST-10 | Interrupted runs and repeatability tested | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | tests/integration/test_recovery_engine.py::test_interrupt_during_detection_is_error_and_cleanup_restores; repeatability: suite faults run 3x in docs/day4/g4_verification_2026-12-08.txt |  |
@@ -541,7 +541,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | GATE-G2 | system and Bash tests pass; unsafe storage rejected | MDP p.19 | MIN | - | PROC | D2 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G2 PASS 2026-12-08 (internal self-review, not external): DAY_02_FINAL_REPORT.md; docs/day2/g2_verification_2026-12-08.txt |  |
 | GATE-G3 | default lab deploys; core services verified | MDP p.19 | MIN | - | PROC | D3 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G3 PASS 2026-12-08 (internal self-review, not external): DAY_03_FINAL_REPORT.md; docs/day3/g3_verification_2026-12-08.txt |  |
 | GATE-G4 | five verified fault/recovery scenarios | MDP p.19 | MIN | - | PROC | D4 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G4 PASS 2026-12-08 (internal self-review, not external): DAY_04_FINAL_REPORT.md; docs/day4/g4_verification_2026-12-08.txt |  |
-| GATE-G5 | feature freeze; scope and exclusions recorded | MDP p.19 | MIN | - | PROC | D5 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
+| GATE-G5 | feature freeze; scope and exclusions recorded | MDP p.19 | MIN | - | PROC | D5 | ACCEPTANCE_CRITERIA.md gate checks | IN_PROGRESS | G5 gate checks PASS on 948811c (internal self-review, not external): DAY_05_FINAL_REPORT.md; docs/day5/g5_verification_2026-12-08.txt; final decision after the Days 1-5 retrospective audit |  |
 | GATE-G6 | no known critical or high-severity safety defects | MDP p.19 | MIN | - | PROC | D6 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 | GATE-G7 | GO only if mandatory acceptance gates satisfied | MDP p.19 | MIN | - | PROC | D7 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 
