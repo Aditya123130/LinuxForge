@@ -114,3 +114,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - BLOCKED: EXP-021...026 (destructive storage in the VM; owner authorization required). Carried: SEC-004 su-to-root (guided), CORE-004 re-evaluation, package install/remove in a networked disposable container (Day 3).
 - Requirements: 157 VERIFIED, 11 IN_PROGRESS, 7 IMPLEMENTED, 9 DONE, 6 BLOCKED, 219 NOT_STARTED. Syllabus trace: 44 VERIFIED, 7 IN_PROGRESS.
 - Integration: `main` fast-forwarded to the `day2/system` head (hash in the Day 3 checkpoint). Nothing pushed.
+
+### Day 3 checkpoint 2026-12-08 (recovery point)
+- `main` fast-forwarded to `a99762b` (G2 PASS integrated). Day 3 branch `day3/lab` created from it. Nothing pushed.
+- Next exact task: write `DAY_03_EXECUTION_PLAN.md` from `MASTER_EXECUTION_PLAN.md` (Day 3 row, G3), then implement `lab up/down` (labelled rootless-Docker network and services built from the pinned Alpine base, ports bound to 127.0.0.1 only), DNS, SSH, Apache, LAMP + HTTPS with a local CA, and EXP-033/034/035.
