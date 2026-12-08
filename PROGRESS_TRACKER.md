@@ -129,3 +129,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - Not done: EXP-037...042 target services (descope ladder); class C networking stays VM/guided; package install/remove (U4-15) carried; NET-016..018 not started.
 - Requirements: 178 VERIFIED, 19 IN_PROGRESS, 6 IMPLEMENTED, 10 DONE, 6 BLOCKED, 190 NOT_STARTED. Syllabus trace: 59 VERIFIED, 9 IN_PROGRESS.
 - Integration: `main` fast-forwarded to the `day3/lab` head (hash in the Day 4 checkpoint). Nothing pushed.
+
+### Day 4 checkpoint 2026-12-08 (recovery point)
+- `main` fast-forwarded to `b5be69b` (G3 PASS integrated). Day 4 branch `day4/faults` created from it. Nothing pushed. No owned container left in the rootless daemon.
+- Next exact task: write `DAY_04_EXECUTION_PLAN.md` from `MASTER_EXECUTION_PLAN.md` (Day 4 row) and `ACCEPTANCE_CRITERIA.md` G4; design the fault + recovery engine (REC-001...012 phases with separated confirmation/detection/restoration/cleanup timings, bounded retries, a recovery failure forcing FAIL); implement the mandatory faults FLT-01 (stop lab web -> HTTPS health restored), FLT-02 (terminate owned process -> replacement responds), FLT-06 (permissions), FLT-07 (file checksum), FLT-10 (stop owned container -> service functional), then FLT-03...05 if time allows; tests for forced recovery failure -> FAIL and interrupted-run cleanup.
