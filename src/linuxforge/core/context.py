@@ -25,6 +25,7 @@ class OwnedProcess:
     name: str
     popen: subprocess.Popen[bytes]
     start_ticks: int
+    port: int | None = None  # loopback port of an owned listener (FLT-02), else None
 
 
 @dataclass
@@ -37,6 +38,9 @@ class OpContext:
     workspace: Workspace | None = None
     exec_log: list[ExecResult] = field(default_factory=list)
     processes: dict[str, OwnedProcess] = field(default_factory=dict)
+    # processes this run killed *and reaped* (a fault): their PIDs may be reused by now, so they are
+    # never signalled again; only the name and port are kept so a replacement can take over
+    retired: dict[str, OwnedProcess] = field(default_factory=dict)
     lab_session: LabSession | None = None
 
     def remaining(self) -> float:

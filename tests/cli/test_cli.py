@@ -225,3 +225,65 @@ def test_suite_and_all_from_the_cli(tmp_path: Path) -> None:
 )
 def test_run_selection_usage_errors(args: list[str]) -> None:
     assert runner.invoke(app, args).exit_code == 2
+
+
+# ---------------------------------------------------------------- Day 4: fault scenarios (CLI-11)
+def test_fault_list_json_shows_the_fixed_plan() -> None:
+    r = runner.invoke(app, ["fault", "--list", "--json"])
+    assert r.exit_code == 0
+    rows = {e["id"]: e for e in json.loads(r.stdout)}
+    assert sorted(rows) == [f"FLT-{n:02d}" for n in range(1, 11)]
+    assert {i for i, e in rows.items() if e["state"] == "implemented"} >= {
+        "FLT-01",
+        "FLT-02",
+        "FLT-06",
+        "FLT-07",
+        "FLT-10",
+    }
+    assert all(e["error"] is None for e in rows.values())
+
+
+def test_fault_human_list_states_it_is_not_a_verification_claim() -> None:
+    r = runner.invoke(app, ["fault", "--list"])
+    assert r.exit_code == 0 and "not a claim" in r.stdout
+
+
+@pytest.mark.parametrize(
+    "args", [["fault"], ["fault", "EXP-001"], ["fault", "--list", "FLT-07"], ["fault", "--list", "--dry-run"]]
+)
+def test_fault_usage_errors(args: list[str]) -> None:
+    assert runner.invoke(app, args).exit_code == 2
+
+
+def test_fault_unknown_or_planned_id_exit_2() -> None:
+    assert runner.invoke(app, ["fault", "FLT-99"]).exit_code == 2
+    assert runner.invoke(app, ["fault", "FLT-05"]).exit_code == 2  # planned, no definition
+
+
+def test_fault_dry_run_lists_the_recovery_plan(tmp_path: Path) -> None:
+    r = runner.invoke(app, ["fault", "flt-07", "--dry-run", "--evidence-dir", str(tmp_path / "ev")])
+    assert r.exit_code == 0
+    for kind in ("probe recovery.probe", "fault recovery.fault", "recover recovery.recover", "verify after"):
+        assert f"would run {kind}" in r.stdout
+    assert not (tmp_path / "ev").exists()
+
+
+def test_fault_run_writes_recovery_evidence(tmp_path: Path) -> None:
+    r = runner.invoke(app, ["fault", "FLT-07", "--evidence-dir", str(tmp_path / "ev"), "--json"])
+    data = json.loads(r.stdout)
+    assert r.exit_code == 0 and data["status"] == "PASS" and data["cleanup_verified"] is True
+    rec = data["recovery"]
+    assert rec["executed"] and rec["detected"] and rec["recovered"] and rec["attempts_used"] == 1
+    assert {"confirmation", "detection", "restoration"} <= set(rec["timings_seconds"])
+    bundle = Path(data["evidence"])
+    stored = json.loads((bundle / "recovery.json").read_text())
+    assert stored["recovered"] is True and "cleanup" in stored["timings_seconds"]
+    metrics = (bundle / "metrics.csv").read_text().splitlines()
+    for name in ("confirmation", "detection", "restoration", "cleanup"):
+        assert any(line.startswith(f"recovery.{name},") and line.endswith(",ms") for line in metrics), name
+    assert runner.invoke(app, ["verify-evidence", str(bundle)]).exit_code == 0
+
+
+def test_human_fault_run_prints_recovery_line(tmp_path: Path) -> None:
+    r = runner.invoke(app, ["fault", "FLT-06", "--evidence-dir", str(tmp_path)])
+    assert r.exit_code == 0 and "recovery: detected=True recovered=True attempts=1" in r.stdout

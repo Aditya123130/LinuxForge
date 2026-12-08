@@ -40,6 +40,16 @@ LAB_SERVICES_READ = {
     "lab_tcp_check", "lab_client_net", "lab_registry_list", "lab_registry_runs",
 }  # fmt: skip
 LAB_SERVICES_WRITE = {"lab_registry_register", "lab_registry_delete"}
+# Day 4 fault injectors, recovery actions and probes (owned files, owned responder, owned containers).
+FAULT_NATIVE = {
+    "ws_snapshot", "ws_restore", "fault_file_modify", "fault_file_chmod", "proc_listen", "proc_tcp_probe",
+    "fault_proc_kill", "proc_replace",
+}  # fmt: skip
+FAULT_LAB_SERVICE = {"fault_lab_stop", "lab_service_start"}  # one default-lab service, label-verified
+FAULT_CTR_WRITE = {"fault_ctr_stop", "ctr_start"}  # this run's own lab container
+CTR_PROBES = {"ctr_health", "ctr_sha256"}  # read-only; refuse unless the run already started its container
+# Operations flagged probe=True (never mutate; may be a recovery health probe despite the workspace class).
+PROBES = {"ws_sha256", "ws_stat", "ws_probe_access", "proc_tcp_probe"}
 # Parameter names that would let YAML smuggle in commands, host paths, PIDs or raw options.
 FORBIDDEN_PARAMS = {"pid", "command", "cmd", "argv", "shell_command", "script_text", "host_path", "options", "env"}
 
@@ -47,15 +57,25 @@ FORBIDDEN_PARAMS = {"pid", "command", "cmd", "argv", "shell_command", "script_te
 def test_production_registry_is_an_explicit_closed_set() -> None:
     """Adding an operation must be a deliberate, reviewed change to this list."""
     reg = default_registry()
-    assert {s.name for s in reg} == READ_ONLY | WORKSPACE | LAB | LAB_SERVICES_READ | LAB_SERVICES_WRITE
+    assert {s.name for s in reg} == (
+        READ_ONLY | WORKSPACE | LAB | LAB_SERVICES_READ | LAB_SERVICES_WRITE
+        | FAULT_NATIVE | FAULT_LAB_SERVICE | FAULT_CTR_WRITE | CTR_PROBES
+    )  # fmt: skip
+    assert {s.name for s in reg if s.probe} == PROBES
     for spec in reg:
-        if spec.name in LAB_SERVICES_READ | LAB_SERVICES_WRITE:  # the Compose lab; never started by an op
+        if spec.name in FAULT_LAB_SERVICE:
+            assert spec.side_effect == "lab" and spec.backends == frozenset({"docker"})
+            assert {"docker_rootless", "lab_running"} <= spec.requires
+        elif spec.name in CTR_PROBES:
+            assert spec.side_effect == "read_only" and spec.backends == frozenset({"docker"})
+            assert {"docker_rootless", "docker_lab_image"} <= spec.requires
+        elif spec.name in LAB_SERVICES_READ | LAB_SERVICES_WRITE:  # the Compose lab; never started by an op
             assert spec.backends == frozenset({"docker"})
             assert spec.side_effect == ("lab" if spec.name in LAB_SERVICES_WRITE else "read_only")
             assert {"docker_rootless", "lab_running"} <= spec.requires
         elif spec.name in READ_ONLY:
             assert spec.side_effect == "read_only" and spec.backends == frozenset({"native"})
-        elif spec.name in WORKSPACE:
+        elif spec.name in WORKSPACE | FAULT_NATIVE:
             assert spec.side_effect == "workspace" and spec.backends == frozenset({"native"})
             assert "non_root" in spec.requires
         else:  # host-affecting class B work only happens inside the disposable lab container

@@ -3,7 +3,7 @@
 # subnets, free 127.0.0.1 ports) and passed in the environment of `docker compose`.
 #
 # Invariants (enforced by tests/security/test_lab_compose.py):
-#   * every service: cap_drop ALL, no-new-privileges, init, memory/pids/cpu limits, LinuxForge labels,
+#   * every service: cap_drop ALL (KILL is added where init must signal a non-root service user), no-new-privileges, init, memory/pids/cpu limits, LinuxForge labels,
 #     image built locally (pull_policy never), no volumes/bind mounts, no devices, no host namespaces;
 #   * published ports bind to 127.0.0.1 only; db and dns are never published;
 #   * `backend` is internal (no egress); credentials are copied into the created containers as a root-owned tar stream
@@ -27,7 +27,7 @@ services:
     image: linuxforge/lab-db:1.0
     build: {context: docker/lab-db}
     labels: {io.linuxforge.owned: "true", io.linuxforge.lab: "default", io.linuxforge.service: "db"}
-    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER, KILL]
     networks:
       backend: {ipv4_address: "${LF_LAB_DB_IP:?run linuxforge lab up}"}
     healthcheck:
@@ -43,7 +43,7 @@ services:
     mem_limit: 64m
     memswap_limit: 64m
     labels: {io.linuxforge.owned: "true", io.linuxforge.lab: "default", io.linuxforge.service: "dns"}
-    cap_add: [NET_BIND_SERVICE, SETUID, SETGID]
+    cap_add: [NET_BIND_SERVICE, SETUID, SETGID, KILL]
     command:
       - "--host-record=web.lab.linuxforge.test,${LF_LAB_WEB_IP:?}"
       - "--host-record=db.lab.linuxforge.test,${LF_LAB_DB_IP:?}"
@@ -58,7 +58,7 @@ services:
     image: linuxforge/lab-web:1.0
     build: {context: docker/lab-web}
     labels: {io.linuxforge.owned: "true", io.linuxforge.lab: "default", io.linuxforge.service: "web"}
-    cap_add: [CHOWN, SETUID, SETGID]
+    cap_add: [CHOWN, SETUID, SETGID, KILL]
     depends_on:
       db: {condition: service_healthy}
     ports:

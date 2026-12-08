@@ -136,7 +136,9 @@ class RunRecord:
             "cleanup_verified": self.cleanup.get("verified"),
             "evidence": self.evidence_path,
             "evidence_error": self.evidence_error,
-        }
+        } | ({"recovery": {k: self.recovery.get(k) for k in ("executed", "detected", "recovered", "reason",
+                                                              "attempts_used", "timings_seconds", "status")}}
+             if self.recovery else {})  # fmt: skip
 
 
 CapabilityProbe = Callable[[set[str]], list[Check]]
@@ -203,9 +205,15 @@ class Runner:
         rec = RunRecord(run_id, exp.id, exp.name, exp.backend, dry_run, started_at=started)
         rec.phases.append({"phase": Phase.CREATED, "at": started})
         rec.phases.append({"phase": Phase.VALIDATED, "at": utc_now()})
-        rec.plan = [self._plan_entry(r, "operation") for r in loaded.operations] + [
-            self._plan_entry(r, "cleanup") for r in loaded.cleanup
-        ]
+        rec.plan = [self._plan_entry(r, "operation") for r in loaded.operations]
+        if loaded.recovery is not None:
+            rr = loaded.recovery
+            for kind, a in (("probe", rr.probe), ("fault", rr.fault), ("recover", rr.recover)):
+                rec.plan.append({"kind": kind, "id": f"recovery.{kind}", "op": a.spec.name,
+                                 "side_effect": a.spec.side_effect, "timeout_seconds": a.timeout,
+                                 "args": a.params.model_dump(), "requires": sorted(a.spec.requires)})  # fmt: skip
+            rec.plan += [self._plan_entry(r, "verify") for r in rr.verify]
+        rec.plan += [self._plan_entry(r, "cleanup") for r in loaded.cleanup]
         rec.steps = [StepRecord(r.step.id, r.spec.name) for r in loaded.operations]
 
         guard = _SignalGuard()

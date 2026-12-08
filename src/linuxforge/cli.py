@@ -243,7 +243,9 @@ def _docker_residue(run_ids: list[str]) -> list[str]:
 def run(
     exp_id: Annotated[str | None, typer.Argument(help="Experiment ID, e.g. EXP-001")] = None,
     suite: Annotated[str | None, typer.Option("--suite", help="Run a named suite from suites.yaml.")] = None,
-    all_: Annotated[bool, typer.Option("--all", help="Run every implemented experiment.")] = False,
+    all_: Annotated[
+        bool, typer.Option("--all", help="Run every implemented EXP experiment (fault scenarios: `linuxforge fault`).")
+    ] = False,
     dry_run: Annotated[bool, typer.Option("--dry-run", help="Validate and preflight only; execute nothing.")] = False,
     evidence_dir: Annotated[
         Path | None, typer.Option("--evidence-dir", help="Evidence root (default: ./evidence).")
@@ -289,6 +291,13 @@ def run(
     for s in rec.steps:
         if s.error:
             out.print(f"  step {s.id}: {s.outcome}: {s.error}")
+    if rec.recovery.get("executed"):
+        t = rec.recovery.get("timings_seconds", {})
+        out.print(
+            f"recovery: detected={rec.recovery.get('detected')} recovered={rec.recovery.get('recovered')} "
+            f"attempts={rec.recovery.get('attempts_used', 0)} "
+            + " ".join(f"{k}={v:.3f}s" for k, v in sorted(t.items()))
+        )
     if rec.cleanup.get("applicable"):
         out.print(f"cleanup verified: {rec.cleanup.get('verified')}")
     if rec.evidence_path:
@@ -332,6 +341,40 @@ def _run_suite(runner: Any, suite: str | None, all_: bool, as_json: bool) -> Non
         if m.get("history_error"):
             err.print(f"[yellow]history not recorded for {m['experiment']}:[/] {m['history_error']}")
     raise typer.Exit(code)
+
+
+@app.command()
+def fault(
+    flt_id: Annotated[str | None, typer.Argument(help="Fault scenario ID, e.g. FLT-07")] = None,
+    list_: Annotated[bool, typer.Option("--list", help="List the fixed fault plan and implementation state.")] = False,
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="Validate and preflight only; inject nothing.")] = False,
+    evidence_dir: Annotated[
+        Path | None, typer.Option("--evidence-dir", help="Evidence root (default: ./evidence).")
+    ] = None,
+    as_json: JsonOpt = False,
+) -> None:
+    """Run one fault scenario (inject, detect, recover, verify; REC-001...012) or list them (--list)."""
+    if list_:
+        if flt_id is not None or dry_run:
+            raise _fail("--list takes no FLT_ID and no --dry-run", ExitCode.USAGE)
+        rows = catalogue.entries(default_registry(), kind="faults")
+        if as_json:
+            _emit_json([{"id": e.id, "title": e.title, "env_class": e.env_class, "state": e.state,
+                         "error": e.error} for e in rows])  # fmt: skip
+            return
+        t = Table(title="LinuxForge fault scenarios")
+        for col in ("id", "title", "class", "state"):
+            t.add_column(col)
+        for e in rows:
+            colour = {"implemented": "green", "invalid": "red", "planned": "dim"}[e.state]
+            t.add_row(e.id, e.title, e.env_class, f"[{colour}]{e.state}[/]")
+        out.print(t)
+        out.print(f"{sum(e.state == 'implemented' for e in rows)} implemented (a valid definition exists; not a claim "
+                  "that it has been verified on this host)")  # fmt: skip
+        return
+    if flt_id is None or not flt_id.upper().startswith("FLT-"):
+        raise _fail("give a fault scenario ID (FLT-NN) or --list", ExitCode.USAGE)
+    run(exp_id=flt_id.upper(), suite=None, all_=False, dry_run=dry_run, evidence_dir=evidence_dir, as_json=as_json)
 
 
 @app.command()

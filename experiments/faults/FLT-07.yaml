@@ -1,0 +1,53 @@
+# FLT-07 - Modify test file -> original checksum restored (class A, owned workspace)
+schema_version: 1
+id: FLT-07
+name: Modify test file, restore original checksum
+description: >
+  A run-owned configuration file is snapshotted, then tampered with (a line appended). The checksum
+  probe detects the change against the baseline; recovery restores the file from the run-owned
+  snapshot and the probe confirms the original SHA-256 (functional restoration and integrity).
+backend: native
+requires: [non_root]
+timeout_seconds: 90
+syllabus: [LAB02-07, LO-02]
+requirements: [FLT-07, REC-001, REC-002, REC-003, REC-004, REC-005, REC-006, REC-007, REC-008, REC-009, REC-010, REC-011, REC-012, EVD-009]
+operations:
+  - id: dir
+    op: ws_mkdir
+    args: {path: svc}
+  - id: config
+    op: ws_write
+    args: {path: svc/app.conf, lines: [listen=127.0.0.1, port=8080, debug=false]}
+  - id: snapshot
+    op: ws_snapshot
+    args: {path: svc/app.conf}
+recovery:
+  probe:
+    op: ws_sha256
+    args: {path: svc/app.conf}
+    healthy:
+      - {id: checksum_matches_baseline, ref: probe.sha256, check: equals, expected_ref: baseline.sha256}
+      - {id: tools_agree, ref: probe.tool_agrees, check: equals, expected: true}
+  fault:
+    op: fault_file_modify
+    args: {path: svc/app.conf, line: "debug=true"}
+  recover:
+    op: ws_restore
+    args: {path: svc/app.conf}
+  verify:
+    - id: after
+      op: ws_sha256
+      args: {path: svc/app.conf}
+  max_attempts: 3
+  poll_interval_seconds: 0.2
+  detect_timeout_seconds: 5
+  restore_timeout_seconds: 5
+assertions:
+  - {id: baseline_is_snapshot, ref: baseline.sha256, check: equals, expected_ref: snapshot.sha256}
+  - {id: fault_changed_checksum, ref: fault.sha256_after, check: not_equals, expected_ref: baseline.sha256}
+  - {id: detected, ref: recovery.detected, check: equals, expected: true}
+  - {id: recovered, ref: recovery.recovered, check: equals, expected: true}
+  - {id: original_checksum_restored, ref: after.sha256, check: equals, expected_ref: baseline.sha256}
+  - {id: restored_matches_snapshot, ref: restored.sha256, check: equals, expected_ref: snapshot.sha256}
+evidence:
+  capture_output: true

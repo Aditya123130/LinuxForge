@@ -45,6 +45,8 @@ DEFAULT_ALLOWED_PROGRAMS = frozenset(
         "find", "grep", "df", "du", "sha256sum", "tar", "lsattr", "stat", "printenv", "sleep", "nice",
         # Day 3 lab credentials and the SSH client (argv fixed in linuxforge/lab; ssh -F /dev/null)
         "openssl", "ssh-keygen", "ssh",
+        # Day 4 owned loopback responder for FLT-02 (argv fixed in code: nc -l -k 127.0.0.1 <port>)
+        "nc",
     }
 )  # fmt: skip
 MAX_STDIN = 60 * 1024  # below the 64 KiB pipe buffer: writing it can never block

@@ -12,6 +12,7 @@ def default_registry() -> OperationRegistry:
     from linuxforge.operations import (
         bash_lab,
         container,
+        faults,
         files,
         inspect,
         lab_services,
@@ -21,6 +22,6 @@ def default_registry() -> OperationRegistry:
     )
 
     reg = OperationRegistry()
-    for module in (system, workspace, inspect, files, process, bash_lab, container, lab_services):
+    for module in (system, workspace, inspect, files, process, bash_lab, container, lab_services, faults):
         module.register(reg)
     return reg

@@ -200,10 +200,14 @@ def test_proc_start_waits_for_exec(tmp_path: Path) -> None:
 def test_lab_operations_are_docker_only() -> None:
     for spec in default_registry():
         if spec.name.startswith("ctr_"):
-            assert spec.backends == frozenset({"docker"}) and spec.side_effect == "lab"
+            # Day 4: ctr_health / ctr_sha256 are read-only probes of the run's container
+            assert spec.backends == frozenset({"docker"})
+            assert spec.side_effect == ("read_only" if spec.name in {"ctr_health", "ctr_sha256"} else "lab")
             assert "docker_lab_image" in spec.requires
-        if spec.side_effect == "lab":  # run container (ctr_) or the Compose lab registry (lab_registry_)
-            assert spec.name.startswith(("ctr_", "lab_registry_"))
+        if spec.side_effect == "lab":
+            # run container (ctr_, fault_ctr_), the Compose lab registry (lab_registry_) or one default-lab
+            # service (fault_lab_stop, lab_service_start)
+            assert spec.name.startswith(("ctr_", "lab_registry_", "fault_ctr_", "fault_lab_", "lab_service_"))
             assert spec.backends == frozenset({"docker"})
 
 

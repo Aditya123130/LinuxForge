@@ -1,0 +1,52 @@
+# FLT-10 - Stop owned container -> container service functional (class B, run's lab container)
+schema_version: 1
+id: FLT-10
+name: Stop owned container, service functional again
+description: >
+  This run's disposable rootless lab container holds a data file under /lab. The fault stops the
+  container; the probe (a command executed in the container, which never starts it) detects that it
+  no longer works; recovery starts the same container again and the probe confirms commands run
+  again. The data file is intact (SHA-256 equal to the value before the fault). The container is
+  removed in cleanup and its removal verified.
+backend: docker
+requires: [docker_rootless, docker_lab_image]
+timeout_seconds: 180
+syllabus: [U6-19]
+requirements: [FLT-10, REC-001, REC-002, REC-003, REC-004, REC-005, REC-006, REC-007, REC-008, REC-009, REC-010, REC-011, REC-012, EVD-009]
+operations:
+  - id: data
+    op: ctr_create
+    args: {path: state.txt, mode: "0644"}
+  - id: before
+    op: ctr_sha256
+    args: {path: state.txt}
+recovery:
+  probe:
+    op: ctr_health
+    healthy:
+      - {id: exec_ok, ref: probe.exec_ok, check: equals, expected: true}
+      - {id: root_in_container, ref: probe.uid, check: equals, expected: 0}
+  fault:
+    op: fault_ctr_stop
+  recover:
+    op: ctr_start
+  verify:
+    - id: after
+      op: ctr_sha256
+      args: {path: state.txt}
+  max_attempts: 3
+  poll_interval_seconds: 0.5
+  detect_timeout_seconds: 15
+  restore_timeout_seconds: 30
+assertions:
+  - {id: container_was_stopped, ref: fault.state_after, check: equals, expected: exited}
+  - {id: detected_exec_fails, ref: detected.exec_ok, check: equals, expected: false}
+  - {id: recovered, ref: recovery.recovered, check: equals, expected: true}
+  - {id: running_again, ref: restored.running, check: equals, expected: true}
+  - {id: data_intact, ref: after.sha256, check: equals, expected_ref: before.sha256}
+cleanup:
+  - id: remove_data
+    op: ctr_remove
+    args: {path: state.txt}
+evidence:
+  capture_output: true

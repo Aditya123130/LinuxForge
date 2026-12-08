@@ -1,13 +1,15 @@
 #!/bin/sh
 # Initialise an empty MariaDB data directory (schema + application user), then run mariadbd as mysql.
 set -eu
+# Restart-safe: the password is needed only to initialise an empty data directory; a later start
+# (docker start after a stop) reuses the initialised data directory.
 pwfile=/run/lab-in/db_app_password
-[ -s "$pwfile" ] || { echo "lab-db: missing $pwfile (start the lab with linuxforge lab up)" >&2; exit 1; }
-pw=$(cat "$pwfile")
-case "$pw" in ''|*[!0-9a-f]*) echo "lab-db: invalid password file" >&2; exit 1 ;; esac
-rm -f "$pwfile"
 install -d -o mysql -g mysql -m 0750 /run/mysqld /var/lib/mysql
 if [ ! -d /var/lib/mysql/mysql ]; then
+    [ -s "$pwfile" ] || { echo "lab-db: missing $pwfile (start the lab with linuxforge lab up)" >&2; exit 1; }
+    pw=$(cat "$pwfile")
+    case "$pw" in ''|*[!0-9a-f]*) echo "lab-db: invalid password file" >&2; exit 1 ;; esac
+    rm -f "$pwfile"
     su-exec mysql mariadb-install-db --datadir=/var/lib/mysql --skip-test-db \
         --auth-root-authentication-method=socket >/dev/null
     su-exec mysql mariadbd --datadir=/var/lib/mysql --skip-networking --socket=/run/mysqld/init.sock &

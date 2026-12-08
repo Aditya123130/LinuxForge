@@ -259,6 +259,25 @@ class Workspace:
                 raise SafetyViolation("workspace file larger than 1 MiB refused")
             fh.write(content)
 
+    def replace_content(self, path: str, content: bytes) -> None:
+        """Overwrite an owned regular file in place (recovery from a snapshot); never follows links."""
+        parts = self._require_owned(path)
+        if self.kinds[path] != "file":
+            raise SafetyViolation(f"{path!r} is not a regular file of this run")
+        if len(content) > MAX_FILE_BYTES:
+            raise SafetyViolation("workspace file larger than 1 MiB refused")
+        pfd = self._open_parent(parts)
+        try:
+            # O_NONBLOCK: a FIFO swapped in by another process fails (ENXIO) instead of blocking
+            flags = os.O_WRONLY | os.O_TRUNC | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
+            fd = os.open(parts[-1], flags, dir_fd=pfd)
+        finally:
+            self._close(pfd)
+        with os.fdopen(fd, "wb") as fh:
+            if not stat.S_ISREG(os.fstat(fh.fileno()).st_mode):
+                raise SafetyViolation(f"{path!r} is not a regular file")
+            fh.write(content)
+
     def probe_access(self, name: str) -> tuple[bool, bool]:
         """Can this process open the entry for reading / for writing? Opens are not followed by any I/O,
         never truncate, never follow symlinks, and are closed immediately."""

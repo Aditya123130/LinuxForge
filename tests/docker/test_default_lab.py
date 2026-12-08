@@ -1,4 +1,4 @@
-"""The default Compose lab (G3): up -> experiments -> down, twice from a clean state.
+"""The default Compose lab (G3, G4): up -> experiments -> FLT-01 -> down, twice from a clean state.
 
 Every published port of every lab container must be bound to 127.0.0.1, the backend network must be
 internal, EXP-028/029/033/034/035 must PASS with verified evidence, and `lab down` must leave no
@@ -80,6 +80,17 @@ def test_lab_up_twice_from_clean_state(clean_lab: Lab, tmp_path: Path) -> None:
                 text = "".join(p.read_text(errors="replace") for p in Path(rec.evidence_path or "").iterdir())
                 assert "PRIVATE KEY" not in text and "BEGIN CERTIFICATE" not in text, exp_id
                 assert (lab_dir() / "db_app_password").read_text() not in text, exp_id
+
+            # Day 4 (G4): FLT-01 stops the lab's web service, detects it, starts it again and its cleanup
+            # leaves the web service running; the rest of the lab keeps working afterwards.
+            rec = runner.run("FLT-01")
+            failed = [a.to_dict() for a in rec.assertions if a.outcome != "pass"]
+            assert rec.status == Status.PASS, ("FLT-01", rec.reason, failed)
+            assert verify_bundle(Path(rec.evidence_path or "")).ok
+            assert rec.recovery["recovered"] and rec.cleanup.get("verified") is True
+            assert lab.status()["up"]
+            again = runner.run("EXP-034")  # HTTPS through the restarted web service
+            assert again.status == Status.PASS, again.reason
 
         report = lab.down()
         assert report["verified"] and report["remaining"] == [], report

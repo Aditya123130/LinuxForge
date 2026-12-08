@@ -1,0 +1,45 @@
+# FLT-02 - Terminate owned process -> replacement process responds (class A, owned process)
+schema_version: 1
+id: FLT-02
+name: Terminate owned process, replacement responds
+description: >
+  An owned loopback TCP responder (nc -l -k on 127.0.0.1 and a free port) is started. The fault
+  kills it with SIGKILL (identity-checked; the process is reaped and retired, never signalled
+  again). The TCP probe detects that nothing answers; recovery starts a replacement on the same
+  port, and the probe confirms that a new process (different PID) accepts connections again.
+backend: native
+requires: [non_root, proc_fs]
+timeout_seconds: 90
+syllabus: [LO-02]
+requirements: [FLT-02, SYS-008, REC-001, REC-002, REC-003, REC-004, REC-005, REC-006, REC-007, REC-008, REC-009, REC-010, REC-011, REC-012, EVD-009]
+operations:
+  - id: listener
+    op: proc_listen
+    args: {name: responder}
+recovery:
+  probe:
+    op: proc_tcp_probe
+    args: {name: responder}
+    healthy:
+      - {id: alive, ref: probe.alive, check: equals, expected: true}
+      - {id: responds, ref: probe.responds, check: equals, expected: true}
+      - {id: same_port, ref: probe.port, check: equals, expected_ref: baseline.port}
+  fault:
+    op: fault_proc_kill
+    args: {name: responder}
+  recover:
+    op: proc_replace
+    args: {name: responder}
+  max_attempts: 3
+  poll_interval_seconds: 0.2
+  detect_timeout_seconds: 5
+  restore_timeout_seconds: 5
+assertions:
+  - {id: baseline_is_listener, ref: baseline.pid, check: equals, expected_ref: listener.pid}
+  - {id: killed_by_sigkill, ref: fault.returncode, check: equals, expected: -9}
+  - {id: detected_not_responding, ref: detected.responds, check: equals, expected: false}
+  - {id: recovered, ref: recovery.recovered, check: equals, expected: true}
+  - {id: replacement_is_new_process, ref: restored.pid, check: not_equals, expected_ref: baseline.pid}
+  - {id: replacement_same_port, ref: restored.port, check: equals, expected_ref: listener.port}
+evidence:
+  capture_output: true

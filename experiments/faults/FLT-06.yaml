@@ -1,0 +1,53 @@
+# FLT-06 - Alter test permissions -> expected access restored (class A, owned workspace)
+schema_version: 1
+id: FLT-06
+name: Alter test permissions, restore expected access
+description: >
+  A run-owned data file is readable and writable by its owner (0644). The fault sets mode 000; the
+  access probe (the kernel's answer to open for read/write) detects the loss of access; recovery
+  sets the mode back to 0644 and the probe confirms read and write access again. The content is
+  unchanged (SHA-256 equal to the value before the fault).
+backend: native
+requires: [non_root]
+timeout_seconds: 90
+syllabus: [LAB02-07, LO-02]
+requirements: [FLT-06, REC-001, REC-002, REC-003, REC-004, REC-005, REC-006, REC-007, REC-008, REC-009, REC-010, REC-011, REC-012, EVD-009]
+operations:
+  - id: data
+    op: ws_create_file
+    args: {name: data.txt, mode: "0644"}
+  - id: before
+    op: ws_sha256
+    args: {path: data.txt}
+recovery:
+  probe:
+    op: ws_probe_access
+    args: {name: data.txt}
+    healthy:
+      - {id: readable, ref: probe.readable, check: equals, expected: true}
+      - {id: writable, ref: probe.writable, check: equals, expected: true}
+  fault:
+    op: fault_file_chmod
+    args: {path: data.txt, mode: "000"}
+  recover:
+    op: ws_chmod
+    args: {name: data.txt, mode: "0644"}
+  verify:
+    - id: mode_after
+      op: ws_stat
+      args: {name: data.txt}
+    - id: content_after
+      op: ws_sha256
+      args: {path: data.txt}
+  max_attempts: 3
+  poll_interval_seconds: 0.2
+  detect_timeout_seconds: 5
+  restore_timeout_seconds: 5
+assertions:
+  - {id: fault_mode_000, ref: fault.mode_after, check: equals, expected: "0000"}
+  - {id: detected_unreadable, ref: detected.readable, check: equals, expected: false}
+  - {id: recovered, ref: recovery.recovered, check: equals, expected: true}
+  - {id: mode_restored, ref: mode_after.mode, check: equals, expected: "0644"}
+  - {id: content_unchanged, ref: content_after.sha256, check: equals, expected_ref: before.sha256}
+evidence:
+  capture_output: true

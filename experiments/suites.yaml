@@ -29,3 +29,9 @@ suites:
   day3:
     description: Every Day 3 experiment in scope (default Compose lab; needs `linuxforge lab up`)
     experiments: [EXP-028, EXP-029, EXP-033, EXP-034, EXP-035]
+  faults:
+    description: Class A fault scenarios on run-owned files and an owned loopback responder (native)
+    experiments: [FLT-07, FLT-06, FLT-02]
+  day4:
+    description: Every Day 4 fault scenario in scope (FLT-10 needs the lab image; FLT-01 needs `linuxforge lab up`)
+    experiments: [FLT-07, FLT-06, FLT-02, FLT-10, FLT-01]
