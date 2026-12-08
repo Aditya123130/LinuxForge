@@ -72,18 +72,21 @@ def doctor(
     """Read-only capability discovery. Never installs, changes settings or escalates privileges."""
     from linuxforge.core.capabilities import Check
     from linuxforge.core.capabilities import doctor as run_doctor
-    from linuxforge.evidence.index import previously_verified
+    from linuxforge.evidence.index import previously_verified, staleness
     from linuxforge.evidence.writer import default_evidence_root
 
     checks = run_doctor(include_docker=not no_docker)
     verified, scan_problems = previously_verified(evidence_dir or default_evidence_root())
     for exp_id in sorted(verified):
+        run_ = verified[exp_id]
+        stale = staleness(run_, _current_definition_sha256(exp_id), __version__)
+        detail = f"PASS bundle {run_.run_id}; integrity re-checked now"
         checks.append(
             Check(
                 f"previously_verified:{exp_id}",
                 "verified",
-                "available",
-                f"PASS bundle {verified[exp_id].run_id}; integrity re-checked now",
+                "limited" if stale else "available",
+                f"{detail}; STALE: {'; '.join(stale)}" if stale else f"{detail}; matches current definition",
             )
         )
     for prob in scan_problems:
@@ -136,6 +139,16 @@ def list_cmd(as_json: JsonOpt = False) -> None:
     for e in rows:
         if e.state == "invalid":
             err.print(f"[red]{e.id}[/]: {e.error}")
+
+
+def _current_definition_sha256(exp_id: str) -> str | None:
+    """Checksum of the definition the catalogue would run now, or None if it is missing or invalid."""
+    from linuxforge.evidence.provenance import definition_sha256
+
+    try:
+        return definition_sha256(catalogue.load(exp_id, default_registry()).raw)
+    except LinuxForgeError:
+        return None
 
 
 def _load(exp_id: str) -> catalogue.LoadedExperiment:

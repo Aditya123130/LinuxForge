@@ -111,3 +111,17 @@ def test_symlinks_rejected(catalogue_dir: Path, tmp_path: Path) -> None:
 def test_env_override(catalogue_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LINUXFORGE_CATALOG", str(catalogue_dir))
     assert catalogue.catalogue_root() == catalogue_dir
+
+
+def test_staleness_reasons() -> None:
+    from pathlib import Path
+
+    from linuxforge.evidence.index import VerifiedRun, staleness
+
+    run = VerifiedRun("EXP-001", "r", Path("."), "a" * 64, "1.0.0", None)
+    assert staleness(run, "a" * 64, "1.0.0") == []
+    assert staleness(run, "b" * 64, "1.0.0") == ["definition changed since this run"]
+    assert staleness(run, None, "1.0.0") == ["experiment is no longer in the catalogue or is invalid"]
+    assert staleness(run, "a" * 64, "1.0.1") == ["recorded by linuxforge 1.0.0, current 1.0.1"]
+    legacy = VerifiedRun("EXP-001", "r", Path("."))
+    assert "bundle records no definition checksum" in staleness(legacy, "a" * 64, "1.0.0")

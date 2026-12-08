@@ -156,5 +156,26 @@ def test_doctor_previously_verified_only_from_intact_pass_bundles(tmp_path: Path
     data = json.loads(runner.invoke(app, ["doctor", "--no-docker", "--json", "--evidence-dir", str(ev)]).stdout)
     verified = {c["name"]: c for c in data["checks"] if c["kind"] == "verified"}
     assert verified["previously_verified:EXP-001"]["detail"].startswith(f"PASS bundle {first['run_id']}")
+    assert verified["previously_verified:EXP-001"]["state"] == "available"
+    assert "matches current definition" in verified["previously_verified:EXP-001"]["detail"]
     assert "previously_verified:EXP-002" not in verified  # tampered bundle is never counted
     assert verified["evidence_scan"]["state"] == "limited"
+
+
+def test_doctor_marks_evidence_stale_when_definition_changes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """D1-DEF-005: a PASS bundle must not certify a definition that changed after the run."""
+    import shutil
+
+    from linuxforge.core.catalogue import catalogue_root
+
+    cat = tmp_path / "cat"
+    shutil.copytree(catalogue_root(), cat)
+    monkeypatch.setenv("LINUXFORGE_CATALOG", str(cat))
+    ev = tmp_path / "ev"
+    assert runner.invoke(app, ["run", "EXP-001", "--evidence-dir", str(ev), "--json"]).exit_code == 0
+    definition = cat / "system" / "EXP-001.yaml"
+    definition.write_text(definition.read_text() + "# edited after the run\n")
+    data = json.loads(runner.invoke(app, ["doctor", "--no-docker", "--json", "--evidence-dir", str(ev)]).stdout)
+    check = next(c for c in data["checks"] if c["name"] == "previously_verified:EXP-001")
+    assert check["state"] == "limited"
+    assert "STALE: definition changed since this run" in check["detail"]
