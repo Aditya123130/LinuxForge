@@ -120,7 +120,7 @@ def test_doctor_json_no_docker() -> None:
         (["list"], "2 implemented"),
         (["inspect", "EXP-001"], "read_os_release"),
         (["run", "EXP-002", "--dry-run"], "would run operation uname"),
-        (["doctor", "--no-docker"], "never by doctor"),
+        (["doctor", "--no-docker"], "never runs an experiment"),
         (["cleanup", "--no-docker", "--dry-run"], "workspaces: 0 found"),
     ],
 )
@@ -145,3 +145,15 @@ def test_module_entry_point() -> None:
         [sys.executable, "-m", "linuxforge", "--version"], capture_output=True, text=True, timeout=60, check=False
     )
     assert r.returncode == 0 and r.stdout.strip() == f"linuxforge {__version__}"
+
+
+def test_doctor_previously_verified_only_from_intact_pass_bundles(tmp_path: Path) -> None:
+    ev = tmp_path / "ev"
+    first = json.loads(runner.invoke(app, ["run", "EXP-001", "--evidence-dir", str(ev), "--json"]).stdout)
+    second = json.loads(runner.invoke(app, ["run", "EXP-002", "--evidence-dir", str(ev), "--json"]).stdout)
+    (Path(second["evidence"]) / "stdout.log").write_text("tampered")
+    data = json.loads(runner.invoke(app, ["doctor", "--no-docker", "--json", "--evidence-dir", str(ev)]).stdout)
+    verified = {c["name"]: c for c in data["checks"] if c["kind"] == "verified"}
+    assert verified["previously_verified:EXP-001"]["detail"].startswith(f"PASS bundle {first['run_id']}")
+    assert "previously_verified:EXP-002" not in verified  # tampered bundle is never counted
+    assert verified["evidence_scan"]["state"] == "limited"

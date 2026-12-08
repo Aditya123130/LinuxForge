@@ -41,3 +41,31 @@ def test_exp001_reports_this_distribution(tmp_path: Path) -> None:
     assert out["id"] == (read_os_release().get("ID") or "linux")
     assessed = json.loads((Path(rec.evidence_path or "") / "assertions.json").read_text())
     assert assessed["evaluated"] and len(assessed["assertions"]) == 7
+
+
+def test_evidence_records_definition_and_source_revision(tmp_path: Path) -> None:
+    import hashlib
+    import subprocess
+
+    from tests.conftest import REPO
+
+    rec = Runner(default_registry(), evidence_root=tmp_path / "ev", state_dir=tmp_path / "state").run("EXP-001")
+    bundle = Path(rec.evidence_path or "")
+    prov = json.loads((bundle / "result.json").read_text())["provenance"]
+    manifest = json.loads((bundle / "manifest.json").read_text())
+    assert manifest["provenance"] == prov
+    assert prov["definition_sha256"] == hashlib.sha256((bundle / "experiment.yaml").read_bytes()).hexdigest()
+    if (REPO / ".git").exists():
+        head = subprocess.run(
+            ["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10, check=True
+        ).stdout.strip()
+        assert prov["git_commit"] == head and isinstance(prov["git_dirty"], bool)
+    else:
+        assert prov["git_commit"] is None and prov["git_reason"]
+
+
+def test_installed_package_records_no_commit(tmp_path: Path) -> None:
+    from linuxforge.evidence.provenance import source_revision
+
+    info = source_revision(root=tmp_path)
+    assert info["git_commit"] is None and "installed package" in info["git_reason"]

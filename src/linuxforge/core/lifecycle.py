@@ -48,6 +48,7 @@ from linuxforge.core.registry import OperationRegistry
 from linuxforge.core.schema import ResolvedStep
 from linuxforge.core.status import Status, worst
 from linuxforge.core.workspace import default_state_dir
+from linuxforge.evidence.provenance import definition_sha256, source_revision
 from linuxforge.evidence.writer import new_run_id, to_json, utc_now, write_bundle
 from linuxforge.safety.guards import Redactor, running_as_root
 
@@ -265,11 +266,16 @@ class Runner:
         self._phase(rec, Phase.FINALIZED)
         if not dry_run:
             try:
+                provenance = {
+                    "definition_sha256": definition_sha256(loaded.raw),
+                    "definition_path": f"{loaded.path.parent.name}/{loaded.path.name}",
+                    **source_revision(self.executor_factory()),
+                }
                 path = write_bundle(
                     self.evidence_root,
                     run_id,
-                    self._evidence_files(rec, loaded, t0),
-                    {"experiment_id": exp.id, "status": rec.status.value},
+                    self._evidence_files(rec, loaded, t0, provenance),
+                    {"experiment_id": exp.id, "status": rec.status.value, "provenance": provenance},
                 )
                 rec.evidence_path = str(path)
             except (OSError, LinuxForgeError) as exc:
@@ -408,7 +414,9 @@ class Runner:
             self.redactor = Redactor()
         return self.redactor
 
-    def _evidence_files(self, rec: RunRecord, loaded: catalogue.LoadedExperiment, t0: float) -> dict[str, bytes]:
+    def _evidence_files(
+        self, rec: RunRecord, loaded: catalogue.LoadedExperiment, t0: float, provenance: dict[str, Any]
+    ) -> dict[str, bytes]:
         red = self._redactor()
 
         def j(obj: Any) -> bytes:
@@ -427,6 +435,7 @@ class Runner:
             "capabilities": [c.to_dict() for c in rec.capabilities],
             "syllabus": list(exp.syllabus),
             "requirements": list(exp.requirements),
+            "provenance": provenance,
             "status_semantics": "PASS = all mandatory assertions passed and cleanup verified",
         }
         u = os.uname()

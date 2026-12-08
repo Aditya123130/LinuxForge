@@ -64,18 +64,37 @@ def main_callback(
 def doctor(
     as_json: JsonOpt = False,
     no_docker: Annotated[bool, typer.Option("--no-docker", help="Skip the rootless Docker probe.")] = False,
+    evidence_dir: Annotated[
+        Path | None,
+        typer.Option("--evidence-dir", help="Evidence root scanned for verified runs (default ./evidence)."),
+    ] = None,
 ) -> None:
     """Read-only capability discovery. Never installs, changes settings or escalates privileges."""
+    from linuxforge.core.capabilities import Check
     from linuxforge.core.capabilities import doctor as run_doctor
+    from linuxforge.evidence.index import previously_verified
+    from linuxforge.evidence.writer import default_evidence_root
 
     checks = run_doctor(include_docker=not no_docker)
+    verified, scan_problems = previously_verified(evidence_dir or default_evidence_root())
+    for exp_id in sorted(verified):
+        checks.append(
+            Check(
+                f"previously_verified:{exp_id}",
+                "verified",
+                "available",
+                f"PASS bundle {verified[exp_id].run_id}; integrity re-checked now",
+            )
+        )
+    for prob in scan_problems:
+        checks.append(Check("evidence_scan", "verified", "limited", prob))
     if as_json:
         _emit_json(
             {
                 "linuxforge": __version__,
                 "checks": [c.to_dict() for c in checks],
-                "note": "doctor reports installed/accessible/supported/configured facts; it never claims "
-                "verified behaviour",
+                "note": "installed/accessible/supported/configured are probed now; 'verified' entries come only "
+                "from local PASS evidence bundles whose integrity is re-checked by this command",
             }
         )
         return
@@ -87,8 +106,8 @@ def doctor(
         t.add_row(c.name, c.kind, f"[{colours[c.state]}]{c.state}[/]", c.detail)
     out.print(t)
     out.print(
-        "Kinds: installed / accessible / supported / configured. 'verified' is only ever established by "
-        "executed experiments and tests, never by doctor."
+        "Kinds: installed / accessible / supported / configured are probed now. 'verified' rows come only from "
+        "local PASS evidence bundles whose integrity was re-checked; doctor itself never runs an experiment."
     )
 
 
