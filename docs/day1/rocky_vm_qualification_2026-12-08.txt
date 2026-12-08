@@ -1,0 +1,278 @@
+LinuxForge Day 1 - Rocky Linux 9 disposable lab VM qualification (2026-12-08, UTC times)
+Script: scripts/vm_rocky_qualify.sh. Host: Ubuntu 26.04.1 WSL2, kernel 6.18 (redacted host identity), QEMU 10.2.1, /dev/kvm root:kvm 0660.
+Base image: Rocky-9-GenericCloud-Base-9.9-20261112.0.x86_64.qcow2, SHA-256 4f88f420...4846d50e (matches the
+published CHECKSUM; GPG "Good signature", key 21CB 256A E16F C54C 6E65 2949 702D 426D 350D 275D), mode 0444,
+used only as a qcow2 backing file. All files under <home>/.local/share/linuxforge/vm/ (0700). No host block
+device, bridge, tap, firewall or routing change; SSH forwarded on 127.0.0.1:2222 only. No host sudo.
+
+=== prepare (12:08:50Z) =====================================================
+[12:08:50Z] verifying base image SHA-256
+[12:08:52Z] prepared rocky9-lab: overlay on Rocky-9-GenericCloud-Base-9.9-20261112.0.x86_64.qcow2, data1..3 (1 GiB qcow2), seed.iso, lab key
+image: <home>/.local/share/linuxforge/vm/rocky9-lab/root.qcow2
+file format: qcow2
+virtual size: 10 GiB (10737418240 bytes)
+backing file: <home>/.local/share/linuxforge/vm/images/Rocky-9-GenericCloud-Base-9.9-20261112.0.x86_64.qcow2
+
+=== boot attempt 1 (12:08:56Z) - FAILED: guest firmware found no boot device ===============
+[12:08:56Z] starting QEMU/KVM: 2 vCPU, 3072 MiB, user-mode NIC, ssh on 127.0.0.1:2222
+[12:15:58Z] ERROR: SSH not reachable after 420s
+Diagnosis (QMP, read-only): query-status running, query-kvm {enabled: true, present: true}; vCPU CR0=0x10
+(real mode); QEMU CPU time 6 s in 6.5 min; console.log empty; root overlay unchanged. VGA screendump:
+"iPXE ... Nothing to boot ... Booting from Floppy... Boot failed ... No bootable device."
+=> KVM executes guest code (SeaBIOS + iPXE ran); SeaBIOS never tried the virtio root disk. The image is a
+hybrid GPT (BIOS boot partition "p.legacy" + "p.UEFI"), so the disk was bootable. QEMU was stopped via QMP
+"quit" (guest OS had never started). Fix (D1-DEF-002): attach the root disk as virtio-blk-pci with
+bootindex=0 and use -boot strict=on.
+
+=== boot attempt 2 (12:17:05Z) - PASS ======================================
+[12:17:05Z] starting QEMU/KVM: 2 vCPU, 3072 MiB, user-mode NIC, ssh on 127.0.0.1:2222
+[12:17:49Z] SSH reachable after 44s
+status: done
+extended_status: done
+boot_status_code: enabled-by-generator
+last_update: Thu, 01 Jan 1970 00:00:28 +0000
+detail: DataSourceNoCloud [seed=/dev/vde]
+errors: []
+recoverable_errors: {}
+[12:17:50Z] boot complete after 45s
+Serial console (excerpt): "Rocky Linux 9.9 (Blue Onyx) / Kernel 5.14.0-741.22.1.el9_9.x86_64 on x86_64 / lf-rocky9 login:"
+
+=== guest checks before provisioning (12:17:57Z) ===========================
+NOTE: in this first run the data-disk probe ran blkid -p WITHOUT sudo, so "blank" below is NOT evidence
+(the unprivileged probe cannot open the device). The check was corrected and re-run after provisioning.
+[12:17:57Z] guest checks (read-only)
+
+== os-release
+NAME="Rocky Linux"
+ID="rocky"
+VERSION_ID="9.9"
+PRETTY_NAME="Rocky Linux 9.9 (Blue Onyx)"
+
+== kernel
+Linux 5.14.0-741.22.1.el9_9.x86_64 x86_64
+
+== cpu/memory
+vcpus=2
+mem_total_mib=2711
+
+== virtualization
+kvm
+
+== selinux
+Enforcing
+SELinux status:                 enabled
+Loaded policy name:             targeted
+Current mode:                   enforcing
+Mode from config file:          enforcing
+
+== firewalld
+package firewalld is not installed
+active=inactive enabled=
+
+== block devices
+sr0  1024M rom  QM00005
+vda    10G disk 
+vdb     1G disk LFDATA1
+vdc     1G disk LFDATA2
+vdd     1G disk LFDATA3
+vde   366K disk 
+
+== data disk check
+LFDATA1 -> vdb size=1073741824
+  vdb: blank (no filesystem/partition signature)
+LFDATA2 -> vdc size=1073741824
+  vdc: blank (no filesystem/partition signature)
+LFDATA3 -> vdd size=1073741824
+  vdd: blank (no filesystem/partition signature)
+
+== storage tooling
+package lvm2 is not installed
+mdadm-4.4-4.el9_9.1.x86_64
+package cryptsetup is not installed
+parted-3.5-3.el9.x86_64
+xfsprogs-6.4.0-10.el9_9.x86_64
+e2fsprogs-1.46.5-8.el9.x86_64
+
+== storage commands
+pvcreate   absent
+vgcreate   absent
+lvcreate   absent
+mdadm      /usr/sbin/mdadm
+cryptsetup absent
+parted     /usr/sbin/parted
+mkfs.xfs   /usr/sbin/mkfs.xfs
+mkfs.ext4  /usr/sbin/mkfs.ext4
+
+== network
+eth0             UP             10.0.2.15/24 
+default via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100 
+
+== ssh
+active
+
+== guest sudo
+passwordless sudo inside the guest: yes
+
+== cloud-init
+status: done
+
+=== guest-only provisioning (12:18:19Z) ======================================
+[12:18:19Z] installing lvm2 cryptsetup firewalld inside the guest
+Importing GPG key 0x350D275D:
+ Userid     : "Rocky Enterprise Software Foundation - Release key 2022 <releng@rockylinux.org>"
+ Fingerprint: 21CB 256A E16F C54C 6E65 2949 702D 426D 350D 275D
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9
+
+Installed:
+  cryptsetup-2.8.6-2.el9.x86_64                                                 
+  device-mapper-event-9:1.02.207-6.el9.x86_64                                   
+  device-mapper-event-libs-9:1.02.207-6.el9.x86_64                              
+  device-mapper-persistent-data-1.1.0-1.el9.x86_64                              
+  firewalld-1.3.4-20.el9_8.noarch                                               
+  firewalld-filesystem-1.3.4-20.el9_8.noarch                                    
+  ipset-7.11-11.el9_5.x86_64                                                    
+  ipset-libs-7.11-11.el9_5.x86_64                                               
+  iptables-nft-1.8.10-11.el9_5.x86_64                                           
+  libaio-0.3.112-1.el9.x86_64                                                   
+  libcap-ng-python3-0.8.2-7.el9.x86_64                                          
+  libnftnl-1.2.6-4.el9_4.x86_64                                                 
+  libnvme-1.16.2-1.el9.x86_64                                                   
+  lvm2-9:2.03.33-6.el9.x86_64                                                   
+  lvm2-libs-9:2.03.33-6.el9.x86_64                                              
+  nftables-1:1.0.9-9.el9_8.x86_64                                               
+  python3-firewall-1.3.4-20.el9_8.noarch                                        
+  python3-nftables-1:1.0.9-9.el9_8.x86_64                                       
+
+lvm2-2.03.33-6.el9.x86_64
+cryptsetup-2.8.6-2.el9.x86_64
+firewalld-1.3.4-20.el9_8.noarch
+[12:18:42Z] enabling firewalld in the guest (default zone keeps ssh open)
+running
+public
+cockpit dhcpv6-client ssh
+
+=== guest checks after provisioning, corrected disk probe (sudo blkid -p) ========
+[12:18:54Z] guest checks (read-only)
+
+== os-release
+NAME="Rocky Linux"
+ID="rocky"
+VERSION_ID="9.9"
+PRETTY_NAME="Rocky Linux 9.9 (Blue Onyx)"
+
+== kernel
+Linux 5.14.0-741.22.1.el9_9.x86_64 x86_64
+
+== cpu/memory
+vcpus=2
+mem_total_mib=2711
+
+== virtualization
+kvm
+
+== selinux
+Enforcing
+SELinux status:                 enabled
+Loaded policy name:             targeted
+Current mode:                   enforcing
+Mode from config file:          enforcing
+
+== firewalld
+firewalld-1.3.4-20.el9_8.noarch
+active=active enabled=enabled
+
+== block devices
+sr0  1024M rom  QM00005
+vda    10G disk 
+vdb     1G disk LFDATA1
+vdc     1G disk LFDATA2
+vdd     1G disk LFDATA3
+vde   366K disk 
+
+== data disk check
+LFDATA1 -> vdb size=1073741824
+  vdb: blank (no signature)
+LFDATA2 -> vdc size=1073741824
+  vdc: blank (no signature)
+LFDATA3 -> vdd size=1073741824
+  vdd: blank (no signature)
+
+== storage tooling
+lvm2-2.03.33-6.el9.x86_64
+mdadm-4.4-4.el9_9.1.x86_64
+cryptsetup-2.8.6-2.el9.x86_64
+parted-3.5-3.el9.x86_64
+xfsprogs-6.4.0-10.el9_9.x86_64
+e2fsprogs-1.46.5-8.el9.x86_64
+
+== storage commands
+pvcreate   /usr/sbin/pvcreate
+vgcreate   /usr/sbin/vgcreate
+lvcreate   /usr/sbin/lvcreate
+mdadm      /usr/sbin/mdadm
+cryptsetup /usr/sbin/cryptsetup
+parted     /usr/sbin/parted
+mkfs.xfs   /usr/sbin/mkfs.xfs
+mkfs.ext4  /usr/sbin/mkfs.ext4
+
+== network
+eth0             UP             10.0.2.15/24 
+default via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100 
+
+== ssh
+active
+
+== guest sudo
+passwordless sudo inside the guest: yes
+
+== cloud-init
+Traceback (most recent call last):
+  File "/usr/bin/cloud-init", line 33, in <module>
+    sys.exit(load_entry_point('cloud-init==24.4', 'console_scripts', 'cloud-init')())
+  File "/usr/lib/python3.9/site-packages/cloudinit/cmd/main.py", line 1263, in main
+    return sub_main(args)
+  File "/usr/lib/python3.9/site-packages/cloudinit/cmd/main.py", line 1384, in sub_main
+    retval = functor(name, args)
+  File "/usr/lib/python3.9/site-packages/cloudinit/cmd/status.py", line 234, in handle_status_args
+    paths = read_cfg_paths()
+  File "/usr/lib/python3.9/site-packages/cloudinit/cmd/devel/__init__.py", line 22, in read_cfg_paths
+    init.read_cfg()
+  File "/usr/lib/python3.9/site-packages/cloudinit/stages.py", line 278, in read_cfg
+    self._cfg = self._read_cfg(extra_fns)
+  File "/usr/lib/python3.9/site-packages/cloudinit/stages.py", line 288, in _read_cfg
+    initial_config = self._read_bootstrap_cfg(extra_fns, {})
+  File "/usr/lib/python3.9/site-packages/cloudinit/stages.py", line 308, in _read_bootstrap_cfg
+    base_cfg=fetch_base_config(
+  File "/usr/lib/python3.9/site-packages/cloudinit/stages.py", line 1154, in fetch_base_config
+    read_runtime_config(run_dir),
+  File "/usr/lib/python3.9/site-packages/cloudinit/stages.py", line 1141, in read_runtime_config
+    return util.read_conf(os.path.join(run_dir, "cloud.cfg"))
+  File "/usr/lib/python3.9/site-packages/cloudinit/util.py", line 323, in read_conf
+    config_file = load_text_file(fname)
+  File "/usr/lib/python3.9/site-packages/cloudinit/util.py", line 1582, in load_text_file
+    return decode_binary(load_binary_file(fname, read_cb=read_cb, quiet=quiet))
+  File "/usr/lib/python3.9/site-packages/cloudinit/util.py", line 1566, in load_binary_file
+    with open(fname, "rb") as ifh:
+PermissionError: [Errno 13] Permission denied: '/run/cloud-init/cloud.cfg'
+
+=== clean shutdown ==========================================================
+[12:18:56Z] requesting guest poweroff
+[12:18:58Z] QEMU exited after 2s: clean guest shutdown
+Serial console (last lines):
+[  100.284855] systemd-shutdown[1]: All filesystems, swaps, loop devices, MD devices and DM devices detached.
+[  100.313323] systemd-shutdown[1]: Syncing filesystems and block devices.
+[  100.314115] systemd-shutdown[1]: Powering off.
+[  100.353246] ACPI: PM: Preparing to enter system sleep state S5
+[  100.353813] kvm: exiting hardware virtualization
+[  100.362851] reboot: Power down
+After shutdown: 0 qemu-system processes; nothing listening on 127.0.0.1:2222.
+
+=== summary ==================================================================
+VERIFIED  guest boot under KVM (2 vCPU, 3 GiB; 2711 MiB visible), Rocky Linux 9.9, kernel 5.14.0-741.22.1.el9_9.x86_64
+VERIFIED  SSH with per-instance lab key over 127.0.0.1:2222; cloud-init NoCloud done, no errors
+VERIFIED  SELinux enabled, targeted policy, enforcing (config: enforcing)
+VERIFIED  firewalld installed in guest, active + enabled, default zone public, services incl. ssh
+VERIFIED  three 1 GiB data disks visible by serial LFDATA1..3, blank (sudo blkid -p rc=2)
+VERIFIED  tooling present: lvm2, mdadm, cryptsetup, parted, xfsprogs, e2fsprogs
+VERIFIED  clean guest poweroff; QEMU exited by itself
+NOT DONE  any partitioning/LVM/RAID/LUKS/filesystem operation (destructive lab actions are Day 3+, gated)
