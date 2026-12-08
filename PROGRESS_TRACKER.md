@@ -101,3 +101,9 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - Requirements: 65 VERIFIED, 7 IMPLEMENTED, 7 IN_PROGRESS, 8 DONE, 322 NOT_STARTED. Traceability regenerated (`--check` OK).
 - Integration: fast-forward of `main` to the qualified `day1/core` head (hash recorded in the Day 2 checkpoint).
 - Next: Day 2 (`DAY_02_EXECUTION_PLAN.md`) on `day2/system`.
+
+### Day 2 checkpoint 2026-12-08 (recovery point)
+- Branch `day2/system`. Commits: `d3ebcef` (history, suites, nested workspace), `32ff327` (operations: inspect, files, process, bash_lab, container; 27 Bash lab scripts; LabSession with `--init`; storage guard).
+- `make check` exit 0: 561 passed / 0 failed (including 19 rootless-Docker lab tests); coverage 82%. No owned containers left behind.
+- Lab image `linuxforge/lab-base:1.0` built locally (`make lab-image`; pinned Alpine digest). Nothing pushed.
+- Next exact task: write the Day 2 experiment YAMLs (EXP-003...020, 043...048, 058...060) and Day 2 suites, run them and verify their evidence; EXP-021...026 stay BLOCKED (destructive storage needs owner authorization); then the review pass, G2 evaluation, `DAY_02_FINAL_REPORT.md` and integration.
