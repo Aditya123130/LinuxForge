@@ -26,7 +26,7 @@ check() { # check NAME RC
 }
 
 echo "LinuxForge G2 verification - $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain) ]] && echo yes || echo no)"
+echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/day2/g2_verification_*') ]] && echo yes || echo no)"
 echo "python: $($PY --version)  linuxforge: $($LF --version)"
 
 echo; echo "== 1. make check"
@@ -61,7 +61,7 @@ print(d.get("suite_run_id", ""))
 EOF
 )
 echo "suite_run_id=$suite_id"
-$LF history --suite-run "$suite_id" --json > "$T/hist.json"; rc=$?
+$LF history --suite-run "$suite_id" --limit 100 --json > "$T/hist.json"; rc=$?
 check history_query "$rc"
 $PY - "$T/hist.json" <<'EOF' | redact
 import collections, json, sys
