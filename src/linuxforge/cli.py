@@ -197,7 +197,7 @@ def inspect(
     for a in exp.assertions:
         exp_txt = a.expected_ref or (a.expected if "expected" in a.model_fields_set else "")
         extra = a.type or (f"[{a.min},{a.max}]" if a.check == "int_range" else exp_txt)
-        out.print(f"  assert    {a.id:<12} {a.ref} {a.check} {extra}{'' if a.mandatory else '  (advisory)'}")
+        out.print(f"  assert    {a.id:<12} {a.ref} {a.check} {extra}{'' if a.mandatory else '  (advisory)'}".rstrip())
 
 
 @app.command()
