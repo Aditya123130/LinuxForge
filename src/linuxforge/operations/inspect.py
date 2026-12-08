@@ -242,6 +242,48 @@ def register(reg: OperationRegistry) -> None:
         }
 
     @reg.operation(
+        "inspect_network_interfaces",
+        description="Network interfaces from /sys/class/net and IPv4/IPv6 address counts by scope from "
+        "/proc/net (no subprocess; addresses and MACs are counted, never recorded)",
+        outputs={
+            "interfaces": list, "interface_count": int, "loopback_up": bool,
+            "ipv4_local_count": int, "ipv4_loopback": bool,
+            "ipv6_enabled": bool, "ipv6_address_count": int, "ipv6_loopback": bool,
+            "ipv6_link_local_count": int, "ipv6_global_count": int,
+        },
+        **ro,
+    )  # fmt: skip
+    def inspect_network_interfaces(ctx: OpContext, p: BaseModel) -> dict[str, Any]:
+        net = ctx.host_path("/sys/class/net")
+        if not net.is_dir():
+            raise OperationError("/sys/class/net is not available")
+        names = sorted(e.name for e in net.iterdir())[:64]
+        if not names:
+            raise OperationError("no network interface found in /sys/class/net")
+        lo_state = net / "lo" / "operstate"
+        # IPv4: local host routes in the kernel's FIB ("/32 host LOCAL" follows each local address).
+        trie = _read(ctx, "/proc/net/fib_trie").splitlines()
+        local4 = {trie[i - 1].split()[-1] for i, ln in enumerate(trie) if "/32 host LOCAL" in ln and i > 0}
+        # IPv6: /proc/net/if_inet6 rows are "address ifindex prefixlen scope flags name"; absent = disabled.
+        inet6 = ctx.host_path("/proc/net/if_inet6")
+        rows = [ln.split() for ln in _read(ctx, "/proc/net/if_inet6").splitlines()] if inet6.exists() else []
+        rows = [r for r in rows if len(r) == 6]
+        scopes = [r[3] for r in rows]
+        return {
+            "interfaces": names,
+            "interface_count": len(names),
+            # lo reports "unknown" rather than "up" on Linux; any state other than "down" means usable
+            "loopback_up": lo_state.is_file() and lo_state.read_text().strip() != "down",
+            "ipv4_local_count": len(local4),
+            "ipv4_loopback": "127.0.0.1" in local4,
+            "ipv6_enabled": inet6.exists(),
+            "ipv6_address_count": len(rows),
+            "ipv6_loopback": any(r[0] == "0" * 31 + "1" for r in rows),
+            "ipv6_link_local_count": scopes.count("20"),
+            "ipv6_global_count": scopes.count("00"),
+        }
+
+    @reg.operation(
         "inspect_environment",
         description="Environment variable inheritance: a child sees exactly the variables it is given",
         outputs={

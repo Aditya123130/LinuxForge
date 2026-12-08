@@ -5,20 +5,30 @@ name: Device discovery
 description: >
   List block devices with lsblk and PCI/USB devices with lspci/lsusb where those tools exist. Under
   WSL2 the devices are virtual (Hyper-V storage), which is recorded rather than hidden; nothing is
-  opened, mounted or written.
+  opened, mounted or written. Network interfaces are inspected from /sys/class/net and /proc/net:
+  the loopback device, the number of local IPv4 addresses and the IPv6 addresses by scope. Addresses
+  and MAC addresses are only counted, never recorded (host identifiers stay out of evidence).
 backend: native
 requires: [non_root]
 timeout_seconds: 60
 syllabus: [U2-18]
-requirements: [EXP-019, SYS-011]
+requirements: [EXP-019, SYS-011, NET-001, NET-002]
 operations:
   - id: devices
     op: discover_devices
+  - id: net
+    op: inspect_network_interfaces
 assertions:
   - {id: block_devices_found, ref: devices.block_devices, check: int_range, min: 1}
   - {id: disks_listed, ref: devices.disks, check: non_empty}
   - {id: virtual_storage_noted, ref: devices.virtualised_storage, check: type_is, type: bool}
   - {id: lspci_known, ref: devices.lspci_installed, check: type_is, type: bool}
   - {id: lsusb_known, ref: devices.lsusb_installed, check: type_is, type: bool}
+  - {id: interfaces_listed, ref: net.interface_count, check: int_range, min: 1}
+  - {id: loopback_present, ref: net.interfaces, check: contains, expected: lo}
+  - {id: loopback_up, ref: net.loopback_up, check: equals, expected: true}
+  - {id: ipv4_loopback, ref: net.ipv4_loopback, check: equals, expected: true}
+  - {id: ipv6_state_known, ref: net.ipv6_enabled, check: type_is, type: bool}
+  - {id: ipv6_counted, ref: net.ipv6_address_count, check: int_range, min: 0}
 evidence:
   capture_output: true

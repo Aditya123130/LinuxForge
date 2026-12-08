@@ -39,6 +39,41 @@ def test_doctor_is_read_only_and_never_claims_verified() -> None:
     assert all(c.state in {"available", "unavailable", "limited", "unknown"} for c in checks)
 
 
+def _fake_bin(tmp_path: Path, *names: str) -> str:
+    for n in names:
+        f = tmp_path / n
+        f.write_text("#!/bin/sh\nexit 99\n")  # never executed by discovery
+        f.chmod(0o755)
+    return str(tmp_path)
+
+
+def test_core_004_package_discovery_finds_manager_and_programs_without_running_them(tmp_path: Path) -> None:
+    from linuxforge.core.capabilities import NATIVE_PROGRAMS, discover_packages, package_checks
+
+    path = _fake_bin(tmp_path, "dpkg-query", *NATIVE_PROGRAMS)
+    d = discover_packages(path)
+    assert d.package_managers == ["dpkg/apt"] and d.native_missing == []
+    assert "nc" in d.programs_present and "qemu-img" in d.programs_missing
+    states = {c.name: c.state for c in package_checks(path)}
+    assert states == {"package_manager": "available", "native_programs": "available",
+                      "allowlisted_programs": "limited"}  # fmt: skip
+
+
+def test_core_004_missing_manager_and_programs_are_reported_not_hidden(tmp_path: Path) -> None:
+    from linuxforge.core.capabilities import package_checks
+
+    (tmp_path / "rpm").write_text("not executable")  # not executable: not a program
+    checks = {c.name: c for c in package_checks(_fake_bin(tmp_path, "uname"))}
+    assert checks["package_manager"].state == "unavailable"
+    assert checks["native_programs"].state == "limited" and "nc" in checks["native_programs"].detail
+    assert "uname" not in checks["native_programs"].detail.split("missing: ")[1].split(", ")
+
+
+def test_doctor_reports_package_discovery() -> None:
+    names = {c.name for c in doctor(include_docker=False)}
+    assert {"package_manager", "native_programs", "allowlisted_programs"} <= names
+
+
 def test_packaged_catalogue_contains_valid_day1_experiments() -> None:
     reg = default_registry()
     for exp_id in ("EXP-001", "EXP-002"):

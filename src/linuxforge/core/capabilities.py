@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Literal
 
 from linuxforge import __version__
-from linuxforge.core.executor import BoundedExecutor
+from linuxforge.core.executor import DEFAULT_ALLOWED_PROGRAMS, SAFE_PATH, BoundedExecutor
 
 Kind = Literal["installed", "accessible", "supported", "configured", "verified"]
 State = Literal["available", "unavailable", "limited", "unknown"]
@@ -204,6 +204,48 @@ def lab_running_check(executor: BoundedExecutor) -> Check:
 
 
 # ------------------------------------------------------------------------- doctor
+# CORE-004 package discovery: which package manager this host uses and which allowlisted programs exist.
+# Discovery only looks programs up on the executor's fixed search path; it never runs a package manager.
+PACKAGE_MANAGERS = (("dpkg-query", "dpkg/apt"), ("rpm", "rpm/dnf"), ("apk", "apk"), ("pacman", "pacman"))
+# Programs native experiments need; the rest of the allowlist serves the Docker, lab and VM backends.
+NATIVE_PROGRAMS = ("uname", "id", "lscpu", "free", "ps", "uptime", "df", "du", "find", "grep", "sha256sum",
+                   "stat", "tar", "printenv", "sleep", "nice", "nc")  # fmt: skip
+
+
+@dataclass(frozen=True)
+class PackageDiscovery:
+    package_managers: list[str]
+    programs_present: list[str]
+    programs_missing: list[str]
+    native_missing: list[str]
+
+
+def discover_packages(search_path: str = SAFE_PATH) -> PackageDiscovery:
+    """Package manager(s) and allowlisted programs present on ``search_path`` (no command is run)."""
+    programs = {name: shutil.which(name, path=search_path) for name in sorted(DEFAULT_ALLOWED_PROGRAMS)}
+    return PackageDiscovery(
+        package_managers=[label for prog, label in PACKAGE_MANAGERS if shutil.which(prog, path=search_path)],
+        programs_present=[n for n, path in programs.items() if path],
+        programs_missing=[n for n, path in programs.items() if not path],
+        native_missing=[n for n in NATIVE_PROGRAMS if not programs.get(n)],
+    )
+
+
+def package_checks(search_path: str = SAFE_PATH) -> list[Check]:
+    d = discover_packages(search_path)
+    total = len(DEFAULT_ALLOWED_PROGRAMS)
+    return [
+        Check("package_manager", "installed", "available" if d.package_managers else "unavailable",
+              ", ".join(d.package_managers) or "no known package manager on the search path"),
+        Check("native_programs", "installed", "limited" if d.native_missing else "available",
+              ("missing: " + ", ".join(d.native_missing)) if d.native_missing
+              else f"all {len(NATIVE_PROGRAMS)} programs used by native experiments found"),
+        Check("allowlisted_programs", "installed", "limited" if d.programs_missing else "available",
+              f"{total - len(d.programs_missing)}/{total} found"
+              + (f"; missing: {', '.join(d.programs_missing)}" if d.programs_missing else "")),
+    ]  # fmt: skip
+
+
 def doctor(executor: BoundedExecutor | None = None, include_docker: bool = True) -> list[Check]:
     ex = executor or BoundedExecutor()
     checks: list[Check] = []
@@ -253,6 +295,7 @@ def doctor(executor: BoundedExecutor | None = None, include_docker: bool = True)
     add(Check("native_backend", "accessible", "available" if native_ok else "unavailable", native_detail))
     uname = shutil.which("uname", path="/usr/bin:/bin")
     add(Check("uname_binary", "installed", "available" if uname else "unavailable", uname or "not found"))
+    checks.extend(package_checks())
     try:
         ctrl = Path("/sys/fs/cgroup/cgroup.controllers").read_text().split()
         add(Check("cgroup_v2", "supported", "available", "controllers: " + " ".join(ctrl)))

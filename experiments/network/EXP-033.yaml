@@ -12,7 +12,7 @@ backend: docker
 requires: [docker_rootless, lab_running]
 timeout_seconds: 120
 syllabus: [U3-05, LAB05-01, LAB05-04, LAB08-02]
-requirements: [EXP-033, NET-013, SVC-03, SAFE-05]
+requirements: [EXP-033, NET-013, SVC-03, SAFE-05, SEC-017]
 operations:
   - id: status
     op: lab_status
@@ -34,6 +34,9 @@ operations:
   - id: unpinned_host
     op: lab_ssh_run
     args: {probe: whoami, known_hosts: empty}
+  - id: unauthorized_key
+    op: lab_ssh_run
+    args: {probe: whoami, client_key: unauthorized}
 assertions:
   - {id: ssh_published_loopback, ref: status.all_loopback, check: equals, expected: true}
   - {id: login_ok, ref: whoami.ok, check: equals, expected: true}
@@ -45,5 +48,7 @@ assertions:
   - {id: password_no_output, ref: password_auth.stdout, check: equals, expected: ""}
   - {id: host_key_enforced, ref: unpinned_host.reason, check: equals, expected: host_key_verification_failed}
   - {id: unpinned_exit, ref: unpinned_host.exit_code, check: equals, expected: 255}
+  - {id: unauthorized_key_refused, ref: unauthorized_key.reason, check: equals, expected: permission_denied}
+  - {id: unauthorized_key_no_output, ref: unauthorized_key.stdout, check: equals, expected: ""}
 evidence:
   capture_output: true

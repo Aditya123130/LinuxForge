@@ -22,6 +22,7 @@ import ipaddress
 import json
 import re
 import ssl
+import tempfile
 from pathlib import Path
 from typing import Annotated, Any, Literal
 from urllib.parse import urlencode
@@ -71,6 +72,9 @@ class SshP(_P):
     probe: clients.SshCommand = "whoami"  # key into the constant command table (never a command string)
     auth: Literal["publickey", "password"] = "publickey"
     known_hosts: Literal["lab", "empty"] = "lab"
+    # "unauthorized": a fresh ed25519 key generated for this call only (never in authorized_keys), to show
+    # that the lab key - not the network position or the user name - is what grants access (SEC-017)
+    client_key: Literal["lab", "unauthorized"] = "lab"
 
 
 class DnsP(_P):
@@ -287,8 +291,16 @@ def register(reg: OperationRegistry) -> None:
     def lab_ssh_run(ctx: OpContext, p: SshP) -> dict[str, Any]:
         _, plan, pki = _lab(ctx)
         known = pki.path("known_hosts") if p.known_hosts == "lab" else Path("/dev/null")
-        res = clients.ssh_run(ctx.executor, plan.ssh_port, pki.path("lab_client_ed25519"), known, p.probe,
-                              auth=p.auth, timeout=ctx.remaining())  # fmt: skip
+        with tempfile.TemporaryDirectory(prefix="lf-unauth-key-") as tmp:  # 0700, removed on exit
+            key = pki.path("lab_client_ed25519")
+            if p.client_key == "unauthorized":
+                key = Path(tmp) / "unauthorized_ed25519"
+                gen = ctx.executor.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "linuxforge-unauthorized",
+                                        "-f", str(key)], timeout=min(10.0, ctx.remaining()))  # fmt: skip
+                if not gen.ok:
+                    raise OperationError("could not generate the throwaway client key")
+            res = clients.ssh_run(ctx.executor, plan.ssh_port, key, known, p.probe,
+                                  auth=p.auth, timeout=ctx.remaining())  # fmt: skip
         ctx.exec_log.append(res)
         err = res.text("stderr")
         reason = ""
