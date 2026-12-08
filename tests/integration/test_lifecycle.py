@@ -41,11 +41,12 @@ def test_pass_writes_verifiable_evidence(make_runner: MakeRunner, catalogue_dir:
         "FINALIZED",
     ]
     bundle = Path(rec.evidence_path or "")
-    assert {p.name for p in bundle.iterdir()} == {*REQUIRED_FILES, "SHA256SUMS"}
+    assert {p.name for p in bundle.iterdir()} == {*REQUIRED_FILES, "report.html", "SHA256SUMS"}
     rep = verify_bundle(bundle)
     assert rep.ok and rep.status == "PASS", rep.problems
     manifest = json.loads((bundle / "manifest.json").read_text())
-    assert manifest["missing"][0]["name"] == "report.html" and manifest["missing"][0]["reason"]
+    assert manifest["missing"] == []  # Day 5: report.html is rendered and checksummed with the rest
+    assert "report.html" in (bundle / "SHA256SUMS").read_text()
     assert not list(bundle.parent.glob(".*.partial"))
 
 

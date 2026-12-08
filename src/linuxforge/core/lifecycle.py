@@ -49,6 +49,7 @@ from linuxforge.core.schema import ResolvedStep
 from linuxforge.core.status import Status, worst
 from linuxforge.core.workspace import default_state_dir
 from linuxforge.evidence.provenance import definition_sha256, source_revision
+from linuxforge.evidence.report import render_run_report
 from linuxforge.evidence.writer import new_run_id, to_json, utc_now, write_bundle
 from linuxforge.safety.guards import Redactor, running_as_root
 
@@ -296,10 +297,12 @@ class Runner:
                     "definition_path": f"{loaded.path.parent.name}/{loaded.path.name}",
                     **source_revision(self.executor_factory()),
                 }
+                files = self._evidence_files(rec, loaded, t0, provenance)
+                files["report.html"] = render_run_report(files, __version__)  # EVD-011/015: view of the records
                 path = write_bundle(
                     self.evidence_root,
                     run_id,
-                    self._evidence_files(rec, loaded, t0, provenance),
+                    files,
                     {"experiment_id": exp.id, "status": rec.status.value, "provenance": provenance},
                 )
                 rec.evidence_path = str(path)

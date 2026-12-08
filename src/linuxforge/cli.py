@@ -445,6 +445,116 @@ def verify_evidence(
 
 
 @app.command()
+def benchmark(
+    bench_id: Annotated[str | None, typer.Argument(help="Benchmark ID, e.g. BENCH-01")] = None,
+    list_: Annotated[bool, typer.Option("--list", help="List the benchmark campaigns.")] = False,
+    repeat: Annotated[int, typer.Option("--repeat", help="Measured trials (30 for a qualifying campaign).")] = 30,
+    warmups: Annotated[int, typer.Option("--warmups", help="Warm-up trials (3 for a qualifying campaign).")] = 3,
+    evidence_dir: Annotated[
+        Path | None, typer.Option("--evidence-dir", help="Evidence root (default: ./evidence).")
+    ] = None,
+    as_json: JsonOpt = False,
+) -> None:
+    """Run one benchmark campaign: warm-ups + N measured trials, raw CSV, median/min/max/P95 (BENCH-*, BM-*)."""
+    from linuxforge.benchmarking import campaign as bench
+    from linuxforge.evidence.writer import default_evidence_root
+
+    if list_:
+        if bench_id is not None:
+            raise _fail("--list takes no BENCH_ID", ExitCode.USAGE)
+        rows: list[dict[str, str | None]] = [
+            {"id": b.id, "title": b.title, "target": b.target, "kind": b.kind, "measures": b.measures,
+             "state": "implemented"} for b in bench.BENCHMARKS.values()
+        ]  # fmt: skip
+        rows += [{"id": k, "title": v, "target": None, "kind": None, "measures": None, "state": "planned"}
+                 for k, v in bench.PLANNED_ONLY.items()]  # fmt: skip
+        rows.sort(key=lambda r: str(r["id"]))
+        if as_json:
+            _emit_json(rows)
+            return
+        t = Table(title="LinuxForge benchmark campaigns")
+        for col in ("id", "title", "target", "state"):
+            t.add_column(col)
+        for r in rows:
+            t.add_row(str(r["id"]), str(r["title"]), str(r["target"] or "-"), str(r["state"]))
+        out.print(t)
+        return
+    if bench_id is None:
+        raise _fail("give a benchmark ID (BENCH-NN) or --list", ExitCode.USAGE)
+    bid = bench_id.upper()
+    if bid in bench.PLANNED_ONLY:
+        raise _fail(f"{bid} is planned but not implemented: {bench.PLANNED_ONLY[bid]}", ExitCode.USAGE)
+    if bid not in bench.BENCHMARKS:
+        raise _fail(f"unknown benchmark {bench_id!r} (see --list)", ExitCode.USAGE)
+    if not 1 <= repeat <= bench.MAX_TRIALS or not 0 <= warmups <= bench.MAX_WARMUPS:
+        raise _fail(f"--repeat must be 1..{bench.MAX_TRIALS} and --warmups 0..{bench.MAX_WARMUPS}", ExitCode.USAGE)
+    root = evidence_dir or default_evidence_root()
+
+    def progress(t: Any) -> None:
+        if not as_json:
+            err.print(f"  {t.phase:8} {t.index:3d} {t.status:7} {t.values.get('total_ms', 0):9.2f} ms {t.reason[:80]}")
+
+    try:
+        res = bench.run_campaign(bid, default_registry(), root, trials=repeat, warmups=warmups, progress=progress)
+    except (DefinitionError, UnknownExperimentError) as exc:
+        raise _fail(str(exc), ExitCode.USAGE) from None
+    except LinuxForgeError as exc:
+        raise _fail(str(exc), ExitCode.ERROR) from None
+    if as_json:
+        out.print_json(bench.to_summary_json(res))
+    else:
+        out.print(f"{res.bench_id} {res.record['title']}: {res.status.value} - {res.record['qualifying_text']}")
+        out.print(f"campaign: {res.path}")
+        t = Table(title="measured PASS trials")
+        for col in ("metric", "unit", "n", "median", "min", "max", "P95"):
+            t.add_column(col)
+        for srow in res.record["summary"]:
+            t.add_row(*(str(srow[k]) for k in ("metric", "unit", "n", "median", "min", "max", "p95")))
+        out.print(t)
+    raise typer.Exit(STATUS_EXIT[res.status])
+
+
+@app.command()
+def report(
+    path: Annotated[Path, typer.Argument(help="Evidence bundle (or benchmark campaign) directory")],
+    fmt: Annotated[str, typer.Option("--format", help="html or json")] = "html",
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Write to this new file (default: stdout)")
+    ] = None,
+) -> None:
+    """Render a static, offline report of a verified bundle (EVD-011/015). The bundle is verified first."""
+    from linuxforge.evidence import report as report_mod
+    from linuxforge.evidence.verify import verify_bundle
+
+    if fmt not in ("html", "json"):
+        raise _fail("--format must be html or json", ExitCode.USAGE)
+    if not path.is_dir() or path.is_symlink():
+        raise _fail(f"no such bundle directory: {path}", ExitCode.USAGE)
+    if output is not None:
+        if output.exists() or output.is_symlink():
+            raise _fail(f"refusing to overwrite {output}", ExitCode.USAGE)
+        if output.resolve().parent == path.resolve():
+            raise _fail("refusing to write into the bundle (it would no longer verify)", ExitCode.USAGE)
+    rep = verify_bundle(path)
+    if not rep.ok:
+        out.print(f"[red]INVALID[/] {path}: not rendered")
+        for prob in rep.problems:
+            out.print(f"  - {prob}")
+        raise typer.Exit(ExitCode.FAIL)
+    if "campaign.json" in rep.contents:
+        data = report_mod.campaign_report_from_files(rep.contents, fmt, __version__)
+    else:
+        data = report_mod.run_report_from_files(rep.contents, fmt, __version__)
+    if output is None:
+        sys.stdout.buffer.write(data)
+        sys.stdout.buffer.flush()
+    else:
+        with open(output, "xb") as fh:
+            fh.write(data)
+        err.print(f"wrote {output}")
+
+
+@app.command()
 def cleanup(
     dry_run: Annotated[bool, typer.Option("--dry-run", help="Only report what would be removed.")] = False,
     docker: Annotated[

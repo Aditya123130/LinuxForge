@@ -54,7 +54,7 @@ def problems(p: Path) -> str:
 
 def test_intact_copy_verifies_with_rename_warning(bundle: Path) -> None:
     rep = verify_bundle(bundle)
-    assert rep.ok and rep.files_checked == 10 and not rep.warnings
+    assert rep.ok and rep.files_checked == 11 and not rep.warnings  # incl. report.html (Day 5)
     renamed = bundle.with_name("renamed")
     bundle.rename(renamed)
     rep = verify_bundle(renamed)

@@ -22,7 +22,7 @@ from typing import Any
 
 from linuxforge import EVIDENCE_SCHEMA_VERSION
 from linuxforge.core.status import Status
-from linuxforge.evidence.writer import CHECKSUM_FILE, MAX_EVIDENCE_FILE, REQUIRED_FILES, RUN_ID_RE
+from linuxforge.evidence.writer import CAMPAIGN_FILES, CHECKSUM_FILE, MAX_EVIDENCE_FILE, REQUIRED_FILES, RUN_ID_RE
 
 _SUM_LINE = re.compile(r"^([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._-]{0,63})$")
 MAX_SUMS_BYTES = 64 * 1024
@@ -38,6 +38,9 @@ class VerifyReport:
     files_checked: int = 0
     problems: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    # bytes of every listed file whose hash matched, as read during verification (used by `report`
+    # so the rendered view is exactly what was verified; never serialized)
+    contents: dict[str, bytes] = field(default_factory=dict, repr=False)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -155,8 +158,11 @@ def _verify(dfd: int, path: Path, rep: VerifyReport) -> None:
         rep.files_checked += 1
         if hashlib.sha256(data).hexdigest() != digest:
             p.append(f"{name}: SHA-256 mismatch (modified after the bundle was written)")
-        contents[name] = data
-    for name in REQUIRED_FILES:
+        else:
+            rep.contents[name] = data  # only verified bytes are ever handed to a renderer
+        contents[name] = data  # every file is still checked below, so all problems are reported
+    is_campaign = "campaign.json" in listed
+    for name in CAMPAIGN_FILES if is_campaign else REQUIRED_FILES:
         if name not in listed:
             p.append(f"required file {name} missing from bundle")
     if "manifest.json" not in contents:
@@ -169,6 +175,8 @@ def _verify(dfd: int, path: Path, rep: VerifyReport) -> None:
     except (ValueError, UnicodeDecodeError) as exc:
         p.append(f"manifest.json is corrupt: {exc}")
         return
+    if is_campaign != (manifest.get("kind") == "campaign"):
+        p.append("manifest.json: 'kind' disagrees with the files present (campaign.json)")
     if manifest.get("evidence_schema_version") != EVIDENCE_SCHEMA_VERSION:
         p.append(f"unsupported evidence_schema_version {manifest.get('evidence_schema_version')!r}")
     run_id = manifest.get("run_id")
@@ -205,6 +213,18 @@ def _verify(dfd: int, path: Path, rep: VerifyReport) -> None:
     ):
         p.append("manifest.json: every missing artefact must carry a name and a reason")
 
+    if is_campaign and "campaign.json" in contents:
+        try:
+            campaign = json.loads(contents["campaign.json"])
+            status = campaign.get("status") if isinstance(campaign, dict) else None
+            if status not in {s.value for s in Status}:
+                p.append(f"campaign.json: invalid status {status!r}")
+            else:
+                rep.status = status
+            if isinstance(campaign, dict) and run_id and campaign.get("campaign_id") != run_id:
+                p.append("campaign.json: campaign_id does not match manifest")
+        except (ValueError, UnicodeDecodeError) as exc:
+            p.append(f"campaign.json is corrupt: {exc}")
     if "result.json" in contents:
         try:
             result = json.loads(contents["result.json"])
