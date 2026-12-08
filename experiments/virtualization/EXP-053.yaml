@@ -1,0 +1,52 @@
+# EXP-053 - Docker deployment (class B: the run's own disposable container in rootless Docker)
+schema_version: 1
+id: EXP-053
+name: Docker deployment and isolation
+description: >
+  Deploys this run's disposable container from the locally built lab image (rootless Docker, labelled,
+  no network, capability profile, memory/pids/CPU limits) and inspects what the deployment provides:
+  separate PID, network, mount, UTS, IPC, cgroup and user namespaces compared with the LinuxForge
+  process; an init process as PID 1; only the loopback interface; a capability set smaller than full
+  root; its own hostname. A file written inside the container keeps its checksum. Cleanup removes
+  the container, and the lifecycle verifies that no container of the run remains.
+backend: docker
+requires: [docker_rootless, docker_lab_image]
+timeout_seconds: 180
+syllabus: [U5-16, U6-19, LAB12-01]
+requirements: [EXP-053, ADV-01, ADV-04]
+operations:
+  - id: iso
+    op: ctr_isolation
+  - id: limits
+    op: ctr_cgroup_limits
+  - id: state
+    op: ctr_create
+    args: {path: deployed.txt, mode: "0644"}
+  - id: sum
+    op: ctr_sha256
+    args: {path: deployed.txt}
+  - id: health
+    op: ctr_health
+assertions:
+  - {id: pid_ns_isolated, ref: iso.isolated_namespaces, check: contains, expected: pid}
+  - {id: net_ns_isolated, ref: iso.isolated_namespaces, check: contains, expected: net}
+  - {id: mnt_ns_isolated, ref: iso.isolated_namespaces, check: contains, expected: mnt}
+  - {id: uts_ns_isolated, ref: iso.isolated_namespaces, check: contains, expected: uts}
+  - {id: ipc_ns_isolated, ref: iso.isolated_namespaces, check: contains, expected: ipc}
+  - {id: cgroup_ns_isolated, ref: iso.isolated_namespaces, check: contains, expected: cgroup}
+  - {id: user_ns_isolated, ref: iso.isolated_namespaces, check: contains, expected: user}
+  - {id: no_shared_namespace, ref: iso.shared_count, check: equals, expected: 0}
+  - {id: loopback_only, ref: iso.interfaces_joined, check: equals, expected: lo}
+  - {id: init_is_pid1, ref: iso.pid1_comm, check: one_of, expected: [tini, docker-init]}
+  - {id: not_full_capabilities, ref: iso.cap_eff_is_full, check: equals, expected: false}
+  - {id: own_hostname, ref: iso.hostname_differs, check: equals, expected: true}
+  - {id: image_recorded, ref: iso.image_id, check: non_empty}
+  - {id: cgroup_v2, ref: limits.cgroup_v2, check: equals, expected: true}
+  - {id: file_checksum, ref: sum.sha256, check: non_empty}
+  - {id: exec_works, ref: health.exec_ok, check: equals, expected: true}
+cleanup:
+  - id: remove_file
+    op: ctr_remove
+    args: {path: deployed.txt}
+evidence:
+  capture_output: true

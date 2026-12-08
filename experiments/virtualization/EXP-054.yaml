@@ -1,0 +1,46 @@
+# EXP-054 - Docker resource limits (class B: cgroup v2 limits of the run's own container, enforced)
+schema_version: 1
+id: EXP-054
+name: Docker resource limits
+description: >
+  Reads the cgroup v2 limits that rootless Docker applied to this run's container (memory 128 MiB with
+  no extra swap, 128 pids, 1 CPU = quota 100000 us per 100000 us period) and shows that the kernel
+  enforces two of them: forking 200 sleeps stops below the pids limit with "can't fork", and a single
+  256 MiB allocation is killed by the cgroup OOM killer (exit 137, memory.events oom_kill increases)
+  while the container itself survives. Probes are fixed commands inside the container; every started
+  process is killed again. Block-I/O limits are not available in this rootless setup (R-24) and are
+  not claimed.
+backend: docker
+requires: [docker_rootless, docker_lab_image]
+timeout_seconds: 240
+syllabus: [U5-16, U6-19, LAB12-01]
+requirements: [EXP-054, ADV-01, ADV-04]
+operations:
+  - id: limits
+    op: ctr_cgroup_limits
+  - id: pids
+    op: ctr_pids_probe
+    args: {attempts: 200}
+    timeout_seconds: 90
+  - id: mem
+    op: ctr_memory_probe
+    args: {mib: 256}
+    timeout_seconds: 90
+  - id: after
+    op: ctr_cgroup_limits
+assertions:
+  - {id: memory_limit_128mib, ref: limits.memory_max_bytes, check: equals, expected: 134217728}
+  - {id: no_extra_swap, ref: limits.memory_swap_max_bytes, check: equals, expected: 0}
+  - {id: pids_limit_128, ref: limits.pids_max, check: equals, expected: 128}
+  - {id: cpu_quota_one_cpu, ref: limits.cpu_quota_us, check: equals, expected_ref: limits.cpu_period_us}
+  - {id: forks_refused, ref: pids.fork_refused, check: equals, expected: true}
+  - {id: started_below_limit, ref: pids.started, check: int_range, min: 1, max: 127}
+  - {id: oom_killed, ref: mem.oom_killed, check: equals, expected: true}
+  - {id: oom_exit_137, ref: mem.exit_code, check: equals, expected: 137}
+  - {id: container_survived, ref: mem.container_alive, check: equals, expected: true}
+  - {id: pids_released, ref: after.pids_current, check: int_range, min: 1, max: 16}
+cleanup:
+  - id: reap_probe_children
+    op: ctr_pids_reap
+evidence:
+  capture_output: true

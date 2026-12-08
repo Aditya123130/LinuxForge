@@ -18,10 +18,22 @@ def default_registry() -> OperationRegistry:
         lab_services,
         process,
         system,
+        virtualization,
         workspace,
     )
 
     reg = OperationRegistry()
-    for module in (system, workspace, inspect, files, process, bash_lab, container, lab_services, faults):
+    for module in (
+        system,
+        workspace,
+        inspect,
+        files,
+        process,
+        bash_lab,
+        container,
+        lab_services,
+        faults,
+        virtualization,
+    ):
         module.register(reg)
     return reg

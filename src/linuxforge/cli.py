@@ -515,6 +515,53 @@ def benchmark(
 
 
 @app.command()
+def coverage(
+    evidence_dir: Annotated[
+        Path | None,
+        typer.Option("--evidence-dir", help="Evidence root scanned for verified runs (default ./evidence)."),
+    ] = None,
+    syllabus: Annotated[bool, typer.Option("--syllabus", help="Show the per-syllabus-ID table.")] = False,
+    as_json: JsonOpt = False,
+) -> None:
+    """Planned vs implemented vs verified-on-this-host, per experiment, fault scenario and syllabus ID."""
+    from linuxforge.evidence.coverage import coverage as compute
+    from linuxforge.evidence.writer import default_evidence_root
+
+    data = compute(default_registry(), evidence_dir or default_evidence_root(), __version__)
+    if as_json:
+        _emit_json(data)
+        return
+    for kind in ("experiment", "fault"):
+        tot = data["totals"][kind]
+        out.print(f"{kind}s: planned {tot['planned']}, implemented {tot['implemented']}, verified here "
+                  f"{tot['verified_here']} (stale here {tot['stale_here']}, invalid {tot['invalid']})")  # fmt: skip
+    syl = data["totals"]["syllabus"]
+    out.print(f"syllabus IDs referenced by implemented definitions: {syl['ids_referenced_by_implemented_definitions']};"
+              f" referenced by an item verified here: {syl['ids_referenced_by_an_item_verified_here']} "
+              f"({syl['caveat']})")  # fmt: skip
+    if syllabus:
+        t = Table(title="syllabus IDs referenced by implemented definitions")
+        for col in ("syllabus ID", "implemented by", "verified here by"):
+            t.add_column(col, overflow="fold")
+        for r in data["syllabus"]:
+            t.add_row(r["id"], ", ".join(r["items"]), ", ".join(r["verified_by"]) or "-")
+        out.print(t)
+    else:
+        t = Table(title="experiments and fault scenarios")
+        for col in ("id", "class", "state", "verified here"):
+            t.add_column(col)
+        for i in data["items"]:
+            if i["state"] == "planned":
+                continue
+            vh = "yes" if i["verified_here"] else ("STALE" if i["stale"] else "-")
+            t.add_row(i["id"], i["env_class"], i["state"], vh)
+        out.print(t)
+    for prob in data["scan_problems"]:
+        out.print(f"[yellow]evidence scan:[/] {prob}")
+    out.print(f"[dim]{data['note']}[/]")
+
+
+@app.command()
 def report(
     path: Annotated[Path, typer.Argument(help="Evidence bundle (or benchmark campaign) directory")],
     fmt: Annotated[str, typer.Option("--format", help="html or json")] = "html",

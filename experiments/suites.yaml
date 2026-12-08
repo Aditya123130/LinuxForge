@@ -35,3 +35,6 @@ suites:
   day4:
     description: Every Day 4 fault scenario in scope (FLT-10 needs the lab image; FLT-01 needs `linuxforge lab up`)
     experiments: [FLT-07, FLT-06, FLT-02, FLT-10, FLT-01]
+  virtualization:
+    description: Class B container deployment, isolation and enforced cgroup limits in the run's lab container
+    experiments: [EXP-053, EXP-054]

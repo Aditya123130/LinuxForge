@@ -35,7 +35,7 @@ def test_list_json() -> None:
     states = {row["id"]: row["state"] for row in rows}
     assert states["EXP-001"] == states["EXP-002"] == states["EXP-009"] == "implemented"
     assert states["EXP-060"] == states["EXP-047"] == "implemented"
-    assert sum(v == "implemented" for v in states.values()) == 34
+    assert sum(v == "implemented" for v in states.values()) == 36
     assert states["EXP-030"] == states["EXP-021"] == "planned"  # Day 3 lab; storage waits for authorization
 
 
@@ -120,7 +120,7 @@ def test_doctor_json_no_docker() -> None:
 @pytest.mark.parametrize(
     ("cmd", "expected"),
     [
-        (["list"], "34 implemented"),
+        (["list"], "36 implemented"),
         (["inspect", "EXP-001"], "read_os_release"),
         (["run", "EXP-002", "--dry-run"], "would run operation uname"),
         (["doctor", "--no-docker"], "never runs an experiment"),
@@ -287,3 +287,39 @@ def test_fault_run_writes_recovery_evidence(tmp_path: Path) -> None:
 def test_human_fault_run_prints_recovery_line(tmp_path: Path) -> None:
     r = runner.invoke(app, ["fault", "FLT-06", "--evidence-dir", str(tmp_path)])
     assert r.exit_code == 0 and "recovery: detected=True recovered=True attempts=1" in r.stdout
+
+
+# ---------------------------------------------------------------- Day 5: coverage (CLI-15)
+def test_coverage_counts_only_intact_current_evidence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    ev = tmp_path / "ev"
+    empty = json.loads(runner.invoke(app, ["coverage", "--json", "--evidence-dir", str(ev)]).stdout)
+    assert empty["totals"]["experiment"]["planned"] == 60 and empty["totals"]["fault"]["planned"] == 10
+    assert empty["totals"]["experiment"]["implemented"] >= 34 and empty["totals"]["fault"]["implemented"] >= 5
+    assert empty["totals"]["experiment"]["verified_here"] == 0 and empty["totals"]["fault"]["verified_here"] == 0
+
+    run1 = json.loads(runner.invoke(app, ["run", "EXP-001", "--evidence-dir", str(ev), "--json"]).stdout)
+    runner.invoke(app, ["fault", "FLT-07", "--evidence-dir", str(ev)])
+    data = json.loads(runner.invoke(app, ["coverage", "--json", "--evidence-dir", str(ev)]).stdout)
+    by_id = {i["id"]: i for i in data["items"]}
+    assert by_id["EXP-001"]["verified_here"] and by_id["EXP-001"]["verified_run"] == run1["run_id"]
+    assert by_id["FLT-07"]["verified_here"] and not by_id["EXP-002"]["verified_here"]
+    assert data["totals"]["experiment"]["verified_here"] == 1 and data["totals"]["fault"]["verified_here"] == 1
+    syl = {r["id"]: r for r in data["syllabus"]}
+    assert all("EXP-001" in syl[s]["verified_by"] for s in by_id["EXP-001"]["syllabus"])
+    assert "not full coverage" in data["totals"]["syllabus"]["caveat"]
+
+    (Path(run1["evidence"]) / "result.json").write_text("{}")  # tampered: no longer counts
+    data = json.loads(runner.invoke(app, ["coverage", "--json", "--evidence-dir", str(ev)]).stdout)
+    assert not {i["id"]: i for i in data["items"]}["EXP-001"]["verified_here"] and data["scan_problems"]
+
+    monkeypatch.setattr("linuxforge.evidence.coverage.definition_sha256", lambda raw: "0" * 64)
+    data = json.loads(runner.invoke(app, ["coverage", "--json", "--evidence-dir", str(ev)]).stdout)
+    flt = {i["id"]: i for i in data["items"]}["FLT-07"]
+    assert not flt["verified_here"] and "definition changed since this run" in flt["stale"]
+
+
+def test_coverage_human_output(tmp_path: Path) -> None:
+    r = runner.invoke(app, ["coverage", "--evidence-dir", str(tmp_path)])
+    assert r.exit_code == 0 and "experiments: planned 60" in r.stdout and "faults: planned 10" in r.stdout
+    s = runner.invoke(app, ["coverage", "--syllabus", "--evidence-dir", str(tmp_path)])
+    assert s.exit_code == 0 and "syllabus IDs referenced" in s.stdout

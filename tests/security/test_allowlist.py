@@ -33,6 +33,8 @@ LAB = {
     "ctr_group_add", "ctr_group_del", "ctr_user_add", "ctr_user_password", "ctr_user_info", "ctr_user_mod",
     "ctr_user_lock", "ctr_user_del", "ctr_create", "ctr_chown", "ctr_stat", "ctr_access", "ctr_setfacl",
     "ctr_getfacl", "ctr_removeacl", "ctr_umask_create", "ctr_bash_lab_run", "ctr_remove", "ctr_su",
+    # Day 5 (EXP-053/054): isolation and cgroup-limit probes, fixed argv inside the run container
+    "ctr_cgroup_limits", "ctr_pids_probe", "ctr_pids_reap", "ctr_memory_probe", "ctr_isolation",
 }  # fmt: skip
 # Default Compose lab (Day 3): probes of the running lab; the one write is undone by cleanup.
 LAB_SERVICES_READ = {
