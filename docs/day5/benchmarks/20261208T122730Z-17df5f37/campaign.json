@@ -1,0 +1,152 @@
+{
+  "bench_id": "BENCH-06",
+  "campaign_id": "20261208T122730Z-17df5f37",
+  "downtime_resolution_seconds": 0.2,
+  "elapsed_s": 3.819,
+  "environment": {
+    "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics",
+    "dependencies": {
+      "Jinja2": "3.1.6",
+      "PyYAML": "6.0.4",
+      "pydantic": "2.14.4",
+      "rich": "15.0.0",
+      "typer": "0.29.3"
+    },
+    "docker": "not used by this campaign",
+    "kernel_release": "6.18.33.2-microsoft-standard-WSL2",
+    "linuxforge": {
+      "git_commit": "63e2a1c9f5e575d8e283f936edc410dd16875489",
+      "git_dirty": false,
+      "tool_version": "1.0.0.dev1"
+    },
+    "logical_cpus": 16,
+    "machine": "x86_64",
+    "mem_total_kib": 10106524,
+    "os": "Ubuntu 26.04.1 LTS",
+    "python": "CPython 3.14.4",
+    "redaction": "no hostname, user name or address is recorded",
+    "wsl": true
+  },
+  "failed_trials": 0,
+  "finished_at": "2026-12-08T12:27:34.013Z",
+  "limitations": [
+    "results describe this host, its load and this configuration only; no extrapolation to production systems or other hosts (BM-10)",
+    "WSL2 runs under a hypervisor; scheduling and timer noise affect sub-millisecond values",
+    "each trial is a full LinuxForge run (validation, evidence writing with fsync, cleanup) unless the metric says otherwise"
+  ],
+  "measured_trials_run": 30,
+  "measures": "modification of an owned file: detection by SHA-256 probe, restoration from a run-owned snapshot",
+  "method": [
+    "3 warm-up trials are run and recorded but excluded from the summary (BM-02)",
+    "30 measured trials; every trial, including failures, is kept in trials.csv (BM-03, BM-04)",
+    "elapsed times from time.monotonic_ns(); UTC wall clock only for labels (BM-05)",
+    "summary over measured PASS trials: n, median, min, max, P95 by nearest rank; no P99 below 100 observations (BM-06)",
+    "recovery: confirmation, detection, restoration and cleanup recorded separately; downtime = detection + restoration, an observed interval bounded by the probe poll interval (BM-07, BM-08)",
+    "CPU: getrusage user+system time of this process and, separately, of waited-for children; memory: peak resident set ru_maxrss in KiB of each (monotonic over the process lifetime) (BM-09); the children value is an upper bound, since a forked child counts the parent's pages until it execs",
+    "recovery phase timings come from recovery.json, which stores seconds rounded to 0.1 ms"
+  ],
+  "qualifying": true,
+  "qualifying_text": "all 30 measured trials PASS; qualifying campaign (3 warm-ups + 30 measured trials, BM-02/BM-03)",
+  "reason": "all 30 measured trials PASS",
+  "setup": {},
+  "started_at": "2026-12-08T12:27:30.194Z",
+  "status": "PASS",
+  "summary": [
+    {
+      "max": 615.4764,
+      "median": 104.6908,
+      "metric": "total_ms",
+      "min": 65.9514,
+      "n": 30,
+      "p95": 135.7986,
+      "unit": "ms"
+    },
+    {
+      "max": 0.7,
+      "median": 0.3,
+      "metric": "confirmation_ms",
+      "min": 0.2,
+      "n": 30,
+      "p95": 0.7,
+      "unit": "ms"
+    },
+    {
+      "max": 7.3,
+      "median": 6.0,
+      "metric": "detection_ms",
+      "min": 3.5,
+      "n": 30,
+      "p95": 6.7,
+      "unit": "ms"
+    },
+    {
+      "max": 8.7,
+      "median": 6.6,
+      "metric": "restoration_ms",
+      "min": 4.2,
+      "n": 30,
+      "p95": 8.0,
+      "unit": "ms"
+    },
+    {
+      "max": 509.8,
+      "median": 0.4,
+      "metric": "cleanup_ms",
+      "min": 0.2,
+      "n": 30,
+      "p95": 0.7,
+      "unit": "ms"
+    },
+    {
+      "max": 15.4,
+      "median": 12.6,
+      "metric": "downtime_ms",
+      "min": 7.8,
+      "n": 30,
+      "p95": 15.3,
+      "unit": "ms"
+    },
+    {
+      "max": 60.783,
+      "median": 42.567,
+      "metric": "cpu_self_ms",
+      "min": 24.851,
+      "n": 30,
+      "p95": 51.329,
+      "unit": "ms"
+    },
+    {
+      "max": 37.844,
+      "median": 29.8975,
+      "metric": "cpu_children_ms",
+      "min": 16.201,
+      "n": 30,
+      "p95": 34.201,
+      "unit": "ms"
+    },
+    {
+      "max": 51736.0,
+      "median": 51736.0,
+      "metric": "maxrss_self_kib",
+      "min": 51736.0,
+      "n": 30,
+      "p95": 51736.0,
+      "unit": "KiB"
+    },
+    {
+      "max": 51736.0,
+      "median": 51736.0,
+      "metric": "maxrss_children_kib",
+      "min": 51736.0,
+      "n": 30,
+      "p95": 51736.0,
+      "unit": "KiB"
+    }
+  ],
+  "target": "FLT-07",
+  "target_definition_sha256": "4b3c51be7703c4691d9494d003b557b30b12ef7d7decfd5c9916a31512ebf492",
+  "title": "File restoration",
+  "trial_bundles": "20261208T122730Z-17df5f37-trials",
+  "trials": 30,
+  "warmups": 3
+}

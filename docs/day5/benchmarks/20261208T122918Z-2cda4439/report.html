@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinuxForge benchmark BENCH-04 20261208T122918Z-2cda4439</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1d1d1f;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.1rem;margin:1.75rem 0 .5rem;border-bottom:1px solid #ddd}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #ddd;padding:.3rem .5rem;
+text-align:left;vertical-align:top}th{background:#f4f4f5}td.num{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#f6f6f7;border:1px solid #e3e3e6;padding:.6rem;overflow:auto;max-height:28rem;white-space:pre-wrap;
+word-break:break-word}code{font-family:ui-monospace,monospace}.muted{color:#666}
+.st{font-weight:700;padding:.1rem .45rem;border-radius:.25rem}
+.PASS{background:#dcfce7;color:#14532d}.FAIL{background:#fee2e2;color:#7f1d1d}
+.ERROR,.TIMEOUT{background:#ffedd5;color:#7c2d12}.BLOCKED,.SKIP{background:#e5e7eb;color:#374151}
+@media (prefers-color-scheme:dark){body{background:#111;color:#e5e5e5}th{background:#1f1f22}th,td{border-color:#333}
+pre{background:#18181b;border-color:#333}.muted{color:#a1a1aa}}
+</style>
+</head>
+<body>
+<h1>BENCH-04 — Apache recovery</h1>
+<p><span class="st PASS">PASS</span> all 30 measured trials PASS; qualifying campaign (3 warm-ups + 30 measured trials, BM-02/BM-03)</p>
+<table>
+<tr><th>Campaign ID</th><td><code>20261208T122918Z-2cda4439</code></td><th>Target</th><td>FLT-01</td></tr>
+<tr><th>Warm-ups</th><td>3</td><th>Measured trials</th>
+<td>30 (0 not PASS)</td></tr>
+<tr><th>Started (UTC)</th><td>2026-12-08T12:29:18.000Z</td><th>Finished (UTC)</th><td>2026-12-08T12:31:43.350Z</td></tr>
+</table>
+<h2>Summary (measured trials only)</h2>
+<table><tr><th>Metric</th><th>Unit</th><th class="num">n</th><th class="num">median</th><th class="num">min</th>
+<th class="num">max</th><th class="num">P95</th></tr>
+<tr><td>total_ms</td><td>ms</td><td class="num">30</td><td class="num">4418.5559</td>
+<td class="num">3933.2372</td><td class="num">5032.2585</td><td class="num">4753.2216</td></tr>
+<tr><td>confirmation_ms</td><td>ms</td><td class="num">30</td><td class="num">920.05</td>
+<td class="num">737.9</td><td class="num">1130.7</td><td class="num">1070.0</td></tr>
+<tr><td>detection_ms</td><td>ms</td><td class="num">30</td><td class="num">1.3</td>
+<td class="num">1.0</td><td class="num">2.1</td><td class="num">2.1</td></tr>
+<tr><td>restoration_ms</td><td>ms</td><td class="num">30</td><td class="num">2169.4</td>
+<td class="num">1952.0</td><td class="num">2362.2</td><td class="num">2362.1</td></tr>
+<tr><td>cleanup_ms</td><td>ms</td><td class="num">30</td><td class="num">132.95</td>
+<td class="num">104.1</td><td class="num">155.6</td><td class="num">154.5</td></tr>
+<tr><td>downtime_ms</td><td>ms</td><td class="num">30</td><td class="num">2170.65</td>
+<td class="num">1953.0</td><td class="num">2364.0</td><td class="num">2363.8</td></tr>
+<tr><td>cpu_self_ms</td><td>ms</td><td class="num">30</td><td class="num">88.0335</td>
+<td class="num">76.021</td><td class="num">100.353</td><td class="num">98.824</td></tr>
+<tr><td>cpu_children_ms</td><td>ms</td><td class="num">30</td><td class="num">1536.054</td>
+<td class="num">1302.352</td><td class="num">1840.374</td><td class="num">1818.103</td></tr>
+<tr><td>maxrss_self_kib</td><td>KiB</td><td class="num">30</td><td class="num">53216.0</td>
+<td class="num">53216.0</td><td class="num">53216.0</td><td class="num">53216.0</td></tr>
+<tr><td>maxrss_children_kib</td><td>KiB</td><td class="num">30</td><td class="num">53216.0</td>
+<td class="num">53216.0</td><td class="num">53216.0</td><td class="num">53216.0</td></tr>
+</table>
+<h2>Method</h2>
+<ul><li>3 warm-up trials are run and recorded but excluded from the summary (BM-02)</li><li>30 measured trials; every trial, including failures, is kept in trials.csv (BM-03, BM-04)</li><li>elapsed times from time.monotonic_ns(); UTC wall clock only for labels (BM-05)</li><li>summary over measured PASS trials: n, median, min, max, P95 by nearest rank; no P99 below 100 observations (BM-06)</li><li>recovery: confirmation, detection, restoration and cleanup recorded separately; downtime = detection + restoration, an observed interval bounded by the probe poll interval (BM-07, BM-08)</li><li>CPU: getrusage user+system time of this process and, separately, of waited-for children; memory: peak resident set ru_maxrss in KiB of each (monotonic over the process lifetime) (BM-09); the children value is an upper bound, since a forked child counts the parent&#39;s pages until it execs</li><li>recovery phase timings come from recovery.json, which stores seconds rounded to 0.1 ms</li></ul>
+<h2>Environment</h2>
+<table><tr><th>cpu_model</th><td><code>AMD Ryzen 7 5800H with Radeon Graphics</code></td></tr><tr><th>dependencies.Jinja2</th><td><code>3.1.6</code></td></tr><tr><th>dependencies.PyYAML</th><td><code>6.0.4</code></td></tr><tr><th>dependencies.pydantic</th><td><code>2.14.4</code></td></tr><tr><th>dependencies.rich</th><td><code>15.0.0</code></td></tr><tr><th>dependencies.typer</th><td><code>0.29.3</code></td></tr><tr><th>docker</th><td><code>rootless context (unix:///run/user/&lt;uid&gt;/docker.sock) used</code></td></tr><tr><th>kernel_release</th><td><code>6.18.33.2-microsoft-standard-WSL2</code></td></tr><tr><th>linuxforge.git_commit</th><td><code>63e2a1c9f5e575d8e283f936edc410dd16875489</code></td></tr><tr><th>linuxforge.git_dirty</th><td><code>false</code></td></tr><tr><th>linuxforge.tool_version</th><td><code>1.0.0.dev1</code></td></tr><tr><th>logical_cpus</th><td><code>16</code></td></tr><tr><th>machine</th><td><code>x86_64</code></td></tr><tr><th>mem_total_kib</th><td><code>10106524</code></td></tr><tr><th>os</th><td><code>Ubuntu 26.04.1 LTS</code></td></tr><tr><th>python</th><td><code>CPython 3.14.4</code></td></tr><tr><th>redaction</th><td><code>no hostname, user name or address is recorded</code></td></tr><tr><th>wsl</th><td><code>true</code></td></tr></table>
+<h2>Limitations</h2>
+<ul><li>results describe this host, its load and this configuration only; no extrapolation to production systems or other hosts (BM-10)</li><li>WSL2 runs under a hypervisor; scheduling and timer noise affect sub-millisecond values</li><li>each trial is a full LinuxForge run (validation, evidence writing with fsync, cleanup) unless the metric says otherwise</li></ul>
+<p class="muted">Every trial, including warm-ups and failures, is in <code>trials.csv</code>.</p>
+<p class="muted">Static report generated by LinuxForge 1.0.0.dev1. It is a view of the evidence records;
+integrity is established only by <code>SHA256SUMS</code> and <code>linuxforge verify-evidence</code>
+(a checksum list, not a signature).</p>
+</body>
+</html>

@@ -1,0 +1,9 @@
+metric,unit,n,median,min,max,p95
+total_ms,ms,30,1.1412,0.9963,1.3549,1.3417
+verify_ms,ms,30,0.5428,0.4568,0.7305,0.6954
+render_ms,ms,30,0.5781,0.5091,0.7994,0.7013
+report_bytes,bytes,30,7978.0,7978.0,7978.0,7978.0
+cpu_self_ms,ms,30,1.1515,1.006,1.366,1.352
+cpu_children_ms,ms,30,0.0,0.0,0.0,0.0
+maxrss_self_kib,KiB,30,51428.0,51300.0,51812.0,51812.0
+maxrss_children_kib,KiB,30,51044.0,51044.0,51044.0,51044.0

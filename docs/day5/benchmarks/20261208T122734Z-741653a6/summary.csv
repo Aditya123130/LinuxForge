@@ -1,0 +1,11 @@
+metric,unit,n,median,min,max,p95
+total_ms,ms,30,90.4841,82.8558,101.861,101.7413
+confirmation_ms,ms,30,0.1,0.1,0.2,0.2
+detection_ms,ms,30,0.1,0.1,0.2,0.1
+restoration_ms,ms,30,0.1,0.1,0.3,0.2
+cleanup_ms,ms,30,0.3,0.3,0.5,0.4
+downtime_ms,ms,30,0.2,0.2,0.4,0.4
+cpu_self_ms,ms,30,36.7385,33.685,43.184,42.566
+cpu_children_ms,ms,30,20.4065,17.072,25.12,23.636
+maxrss_self_kib,KiB,30,51408.0,51408.0,51408.0,51408.0
+maxrss_children_kib,KiB,30,51408.0,51408.0,51408.0,51408.0

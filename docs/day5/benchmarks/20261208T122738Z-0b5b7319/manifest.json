@@ -1,0 +1,36 @@
+{
+  "bench_id": "BENCH-08",
+  "created_at": "2026-12-08T12:27:38.805Z",
+  "evidence_schema_version": 1,
+  "files": [
+    {
+      "bytes": 4346,
+      "name": "campaign.json",
+      "sha256": "bbbedb03e2a41f2bd591303cf674e76412c6bdda4ceb28802f781dbc98074aa7"
+    },
+    {
+      "bytes": 6688,
+      "name": "report.html",
+      "sha256": "cd275ffcfeebba96ca3ced866166f5090df577f135b4677f108d56347fdf0e34"
+    },
+    {
+      "bytes": 409,
+      "name": "summary.csv",
+      "sha256": "9251a47f78588b60a47586e8832becdce1d1386141b7e11316ee0ee3338d14c2"
+    },
+    {
+      "bytes": 2959,
+      "name": "trials.csv",
+      "sha256": "ae09877476ea2f2514c561750903a99c0f9ce77af203482dae36a6f414feea26"
+    }
+  ],
+  "integrity": "SHA256SUMS covers every file in this directory except itself. It detects modification but is not a signature: it does not prove who created the bundle.",
+  "kind": "campaign",
+  "missing": [],
+  "run_id": "20261208T122738Z-0b5b7319",
+  "status": "PASS",
+  "tool": {
+    "name": "linuxforge",
+    "version": "1.0.0.dev1"
+  }
+}
