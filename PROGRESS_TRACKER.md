@@ -143,3 +143,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - Not done: FLT-03/04/05/08/09 (optional); U4-15 carried; no benchmark campaign yet (Day 5).
 - Requirements: 201 VERIFIED, 20 IN_PROGRESS, 6 IMPLEMENTED, 11 DONE, 6 BLOCKED, 165 NOT_STARTED. Syllabus trace: 59 VERIFIED, 9 IN_PROGRESS (unchanged).
 - Integration: `main` fast-forwarded to the `day4/faults` head (hash in the Day 5 checkpoint). Nothing pushed.
+
+### Day 5 checkpoint 2026-12-08 (recovery point)
+- `main` fast-forwarded to `7f59d2f` (G4 PASS integrated). Day 5 branch `day5/bench` created from it. Nothing pushed. No LinuxForge container, network or responder left.
+- Next exact task: `DAY_05_EXECUTION_PLAN.md` work package 1 (HTML report with Jinja2 autoescape, included in new bundles, `linuxforge report`), then the benchmark engine and the BENCH-01/03/06 campaigns (3 warm-ups + 30 trials, raw CSV), `linuxforge coverage`, case studies, feature freeze and G5.
