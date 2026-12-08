@@ -20,7 +20,16 @@ from typing import Literal
 
 from linuxforge.core.errors import DefinitionError, SafetyViolation, UnknownExperimentError
 from linuxforge.core.registry import OperationRegistry
-from linuxforge.core.schema import CleanupStep, Experiment, OperationStep, ResolvedStep, parse_experiment, resolve
+from linuxforge.core.schema import (
+    CleanupStep,
+    Experiment,
+    OperationStep,
+    ResolvedRecovery,
+    ResolvedStep,
+    parse_experiment,
+    resolve,
+    resolve_recovery,
+)
 from linuxforge.core.yamlsafe import MAX_BYTES, load_strict
 from linuxforge.safety.storage import reject_host_storage_args
 
@@ -96,6 +105,20 @@ PLANNED: tuple[tuple[str, str, str], ...] = tuple(
     )
 )
 
+# The fixed fault-scenario plan (MDP p.8; REQUIREMENTS_MATRIX.csv FLT-01..10): ID, title, class.
+PLANNED_FAULTS: tuple[tuple[str, str, str], ...] = (
+    ("FLT-01", "Stop test web service -> HTTP health restored", "B"),
+    ("FLT-02", "Terminate owned process -> replacement process responds", "A"),
+    ("FLT-03", "Bounded CPU load -> load ends; health restored", "B"),
+    ("FLT-04", "Bounded memory load -> memory released; health restored", "B"),
+    ("FLT-05", "Fill tiny disposable filesystem -> space reclaimed; write succeeds", "B"),
+    ("FLT-06", "Alter test permissions -> expected access restored", "A"),
+    ("FLT-07", "Modify test file -> original checksum restored", "A"),
+    ("FLT-08", "Delay isolated network -> latency returns to baseline range", "B"),
+    ("FLT-09", "Interrupt test resolver -> expected DNS response restored", "B"),
+    ("FLT-10", "Stop owned container -> container service functional", "B"),
+)
+
 State = Literal["implemented", "invalid", "planned"]
 
 
@@ -116,6 +139,7 @@ class LoadedExperiment:
     cleanup: list[ResolvedStep]
     path: Path
     raw: bytes
+    recovery: ResolvedRecovery | None = None
 
 
 def catalogue_root() -> Path:
@@ -182,25 +206,40 @@ def load(exp_id: str, registry: OperationRegistry, root: Path | None = None) -> 
     if exp.id != path.stem:
         raise DefinitionError(f"file name does not match experiment id {exp.id!r}", source)
     steps: list[OperationStep | CleanupStep] = [*exp.operations, *exp.cleanup]
+    if exp.recovery is not None:
+        steps += exp.recovery.verify
+        for what, action in (
+            ("probe", exp.recovery.probe),
+            ("fault", exp.recovery.fault),
+            ("recover", exp.recovery.recover),
+        ):
+            try:
+                reject_host_storage_args(action.args, what)
+            except SafetyViolation as exc:
+                raise DefinitionError(str(exc), source) from None
     for step in steps:
         try:
             reject_host_storage_args(step.args, f"step {step.id!r}")
         except SafetyViolation as exc:
             raise DefinitionError(str(exc), source) from None
     ops, cleanup = resolve(exp, registry, source)
-    return LoadedExperiment(exp, ops, cleanup, path, raw)
+    return LoadedExperiment(exp, ops, cleanup, path, raw, resolve_recovery(exp, registry, source))
 
 
-def entries(registry: OperationRegistry, root: Path | None = None) -> list[CatalogueEntry]:
-    """Every planned experiment with its honest implementation state."""
+def entries(
+    registry: OperationRegistry, root: Path | None = None, *, kind: Literal["experiments", "faults"] = "experiments"
+) -> list[CatalogueEntry]:
+    """Every planned experiment (or fault scenario) with its honest implementation state."""
     try:
         paths = discover(root)
         discovery_error = None
     except DefinitionError as exc:
         paths, discovery_error = {}, str(exc)
     out: list[CatalogueEntry] = []
-    planned_ids = {p[0] for p in PLANNED}
-    for exp_id, title, cls in PLANNED:
+    plan = PLANNED if kind == "experiments" else PLANNED_FAULTS
+    prefix = "EXP-" if kind == "experiments" else "FLT-"
+    planned_ids = {p[0] for p in plan}
+    for exp_id, title, cls in plan:
         if exp_id not in paths:
             out.append(CatalogueEntry(exp_id, title, cls, "planned", error=discovery_error))
             continue
@@ -209,7 +248,8 @@ def entries(registry: OperationRegistry, root: Path | None = None) -> list[Catal
             out.append(CatalogueEntry(exp_id, loaded.experiment.name, cls, "implemented", paths[exp_id]))
         except (DefinitionError, UnknownExperimentError) as exc:
             out.append(CatalogueEntry(exp_id, title, cls, "invalid", paths[exp_id], str(exc)))
-    for exp_id in sorted(set(paths) - planned_ids):
+    other_kind = {i for i in paths if not i.startswith(prefix) and i.startswith(("EXP-", "FLT-"))}
+    for exp_id in sorted(set(paths) - planned_ids - other_kind):
         out.append(
             CatalogueEntry(
                 exp_id,
@@ -217,7 +257,7 @@ def entries(registry: OperationRegistry, root: Path | None = None) -> list[Catal
                 "-",
                 "invalid",
                 paths[exp_id],
-                "experiment ID is outside the fixed 60-experiment plan",
+                f"ID is outside the fixed {'60-experiment' if kind == 'experiments' else '10-fault'} plan",
             )
         )
     return out

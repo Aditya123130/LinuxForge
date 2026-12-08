@@ -84,6 +84,7 @@ markers = [
     "security: safety and negative tests",
     "cli: command-line interface and packaging",
     "regression: reproduces a fixed defect",
+    "recovery: fault injection and recovery engine (REC-*, FLT-*)",
 ]
 
 [tool.ruff]

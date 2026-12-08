@@ -52,12 +52,19 @@ from linuxforge.evidence.provenance import definition_sha256, source_revision
 from linuxforge.evidence.writer import new_run_id, to_json, utc_now, write_bundle
 from linuxforge.safety.guards import Redactor, running_as_root
 
+NOT_INJECTED = {
+    "applicable": True,
+    "executed": False,
+    "reason": "setup operations did not complete; no fault was injected",
+}
+
 
 class Phase(StrEnum):
     CREATED = "CREATED"
     VALIDATED = "VALIDATED"
     PREFLIGHT = "PREFLIGHT"
     EXECUTING = "EXECUTING"
+    RECOVERY = "RECOVERY"  # fault scenarios only (REC-001...010)
     ASSERTING = "ASSERTING"
     CLEANUP = "CLEANUP"
     FINALIZED = "FINALIZED"
@@ -107,6 +114,8 @@ class RunRecord:
     plan: list[dict[str, Any]] = field(default_factory=list)
     provenance: dict[str, Any] = field(default_factory=dict)
     duration_ms: float = 0.0
+    recovery: dict[str, Any] = field(default_factory=dict)
+    extra_outputs: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     def summary(self) -> dict[str, Any]:
         passed = sum(a.outcome == "pass" for a in self.assertions)
@@ -217,10 +226,15 @@ class Runner:
                     deadline = time.monotonic() + exp.timeout_seconds
                     self._phase(rec, Phase.EXECUTING)
                     statuses.append(self._execute(rec, loaded.operations, executor, deadline, ctx_holder))
+                    if loaded.recovery is not None:
+                        if statuses[-1] == Status.PASS:
+                            self._phase(rec, Phase.RECOVERY)
+                            statuses.append(self._recover(rec, loaded, ctx_holder["ctx"], deadline))
+                        else:
+                            rec.recovery = dict(NOT_INJECTED)
                     self._phase(rec, Phase.ASSERTING)
-                    rec.assertions = [
-                        evaluate(a, {s.id: s.outputs for s in rec.steps if s.outcome == "ok"}) for a in exp.assertions
-                    ]
+                    outputs = {s.id: s.outputs for s in rec.steps if s.outcome == "ok"} | rec.extra_outputs
+                    rec.assertions = [evaluate(a, outputs) for a in exp.assertions]
                     failed = [a for a in rec.assertions if a.outcome == "fail" and a.mandatory]
                     if failed:
                         statuses.append(Status.FAIL)
@@ -377,6 +391,24 @@ class Runner:
                 return result
         return result
 
+    def _recover(self, rec: RunRecord, loaded: catalogue.LoadedExperiment, ctx: OpContext, deadline: float) -> Status:
+        from linuxforge.core.recovery import CallRecord, run_recovery
+
+        if loaded.recovery is None:  # pragma: no cover - guarded by the caller
+            raise RuntimeError("no recovery block")
+        rec.recovery = {"executed": True}
+        calls: list[CallRecord] = []
+        try:
+            outcome = run_recovery(loaded.recovery, ctx, deadline, rec.recovery, calls)
+        finally:  # even when interrupted: completed engine calls stay in the step trail and evidence
+            rec.steps.extend(
+                StepRecord(c.id, c.op, c.outcome, c.duration_ms, c.outputs, c.error, c.execs) for c in calls
+            )
+        rec.extra_outputs = outcome.outputs
+        if outcome.status != Status.PASS:
+            rec.reason = rec.reason or outcome.reason
+        return outcome.status
+
     def _cleanup(
         self, steps: list[ResolvedStep], executor: BoundedExecutor, ctx_holder: dict[str, OpContext]
     ) -> dict[str, Any]:
@@ -487,11 +519,24 @@ class Runner:
             metrics.append(f"step.{s.id}.duration,{s.duration_ms:.3f},ms")
         metrics.append(f"run.total.duration,{(time.monotonic() - t0) * 1000:.3f},ms")
         metrics.append(f"run.subprocesses,{sum(len(s.execs) for s in rec.steps)},count")
-        recovery = {
-            "applicable": False,
-            "reason": f"{exp.id} injects no fault, so there is no recovery to measure (recovery "
-            "benchmarking applies to fault-injection experiments)",
-        }
+        recovery: dict[str, Any]
+        if loaded.recovery is None:
+            recovery = {
+                "applicable": False,
+                "reason": f"{exp.id} injects no fault, so there is no recovery to measure (recovery "
+                "benchmarking applies to fault-injection experiments)",
+            }
+        else:  # REC-011/012: cleanup restores the original configuration; its timing is recorded here
+            recovery = {"applicable": True, **rec.recovery, "requirements": "REC-001..REC-012"}
+            idx = {str(p["phase"]): p for p in rec.phases if "t" in p}
+            if "CLEANUP" in idx and "FINALIZED" in idx:
+                cleanup_s = round(idx["FINALIZED"]["t"] - idx["CLEANUP"]["t"], 4)
+                recovery.setdefault("timings_seconds", {})["cleanup"] = cleanup_s
+            recovery["cleanup"] = {"verified": rec.cleanup.get("verified"), "problems": rec.cleanup.get("problems", [])}
+            recovery["run_status"] = rec.status.value
+            for name, value in sorted(recovery.get("timings_seconds", {}).items()):
+                metrics.append(f"recovery.{name},{value * 1000:.3f},ms")
+            metrics.append(f"recovery.attempts,{recovery.get('attempts_used', 0)},count")
         return {
             "environment.json": j(environment),
             "experiment.yaml": red(loaded.raw.decode("utf-8")).encode("utf-8"),

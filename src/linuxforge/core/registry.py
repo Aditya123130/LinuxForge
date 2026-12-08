@@ -58,6 +58,9 @@ class OperationSpec:
     requires: frozenset[str] = field(default_factory=frozenset)
     default_timeout: float = 10.0
     max_timeout: float = 60.0
+    # True: never changes state (beyond creating the run's own workspace), so the recovery engine may
+    # poll it as a health probe or run it as a verify step (side_effect must be read_only or workspace).
+    probe: bool = False
 
     def validate_params(self, args: Mapping[str, Any], source: str) -> BaseModel:
         try:
@@ -112,6 +115,8 @@ class OperationRegistry:
                 raise ValueError(
                     f"operation {spec.name!r}: side effect {spec.side_effect!r} not allowed on {backend!r}"
                 )
+        if spec.probe and spec.side_effect not in ("read_only", "workspace"):
+            raise ValueError(f"operation {spec.name!r}: a probe must be read_only or workspace class")
         if not (0 < spec.default_timeout <= spec.max_timeout <= MAX_OP_TIMEOUT):
             raise ValueError(f"operation {spec.name!r}: invalid timeout bounds")
         if spec.params.model_config.get("extra") != "forbid":
@@ -131,6 +136,7 @@ class OperationRegistry:
         requires: frozenset[str] | set[str] = frozenset(),
         default_timeout: float = 10.0,
         max_timeout: float = 60.0,
+        probe: bool = False,
     ) -> Callable[[Callable[[OpContext, Any], dict[str, Any]]], Callable[[OpContext, Any], dict[str, Any]]]:
         """Decorator form of :meth:`register`."""
 
@@ -149,6 +155,7 @@ class OperationRegistry:
                     requires=frozenset(requires),
                     default_timeout=default_timeout,
                     max_timeout=max_timeout,
+                    probe=probe,
                 )
             )
             return fn

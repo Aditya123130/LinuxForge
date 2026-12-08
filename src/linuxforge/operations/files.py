@@ -352,6 +352,7 @@ def register(reg: OperationRegistry) -> None:
         description="SHA-256 of a workspace file by `sha256sum` and by Python, compared",
         params=PathP,
         outputs={"path": str, "sha256": str, "tool_agrees": bool},
+        probe=True,
         **common,
     )
     def ws_sha256(ctx: OpContext, p: PathP) -> dict[str, Any]:

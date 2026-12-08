@@ -17,7 +17,7 @@ from linuxforge import EXPERIMENT_SCHEMA_VERSIONS
 from linuxforge.core.errors import DefinitionError
 from linuxforge.core.registry import OperationRegistry, OperationSpec
 
-ExperimentId = Annotated[str, StringConstraints(pattern=r"^EXP-\d{3}$")]
+ExperimentId = Annotated[str, StringConstraints(pattern=r"^(EXP-\d{3}|FLT-\d{2})$")]  # FLT-NN: fault scenarios
 StepId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}$")]
 OpName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{2,47}$")]
 CapabilityName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31}$")]
@@ -103,6 +103,47 @@ class AssertionSpec(_Strict):
         return self
 
 
+# Outputs the recovery engine adds for assertions (never usable as step IDs).
+RESERVED_STEP_IDS = frozenset({"baseline", "fault", "detected", "restored", "recovery"})
+
+
+class ProbeSpec(_Strict):
+    """A read-only functional health probe; ``healthy`` checks reference ``probe.<key>`` and may compare
+    with ``baseline.<key>`` (the probe output captured before the fault)."""
+
+    op: OpName
+    args: dict[str, Scalar | list[Scalar]] = Field(default_factory=dict, max_length=16)
+    healthy: list[AssertionSpec] = Field(min_length=1, max_length=16)
+
+    @model_validator(mode="after")
+    def _refs(self) -> ProbeSpec:
+        for a in self.healthy:
+            if a.ref.split(".", 1)[0] != "probe":
+                raise ValueError(f"health check {a.id!r} must reference 'probe.<key>'")
+            if a.expected_ref is not None and a.expected_ref.split(".", 1)[0] not in ("probe", "baseline"):
+                raise ValueError(f"health check {a.id!r} may compare only with 'probe' or 'baseline' outputs")
+        return self
+
+
+class ActionSpec(_Strict):
+    op: OpName
+    args: dict[str, Scalar | list[Scalar]] = Field(default_factory=dict, max_length=16)
+    timeout_seconds: float | None = Field(default=None, gt=0, le=120)
+
+
+class RecoverySpec(_Strict):
+    """REC-001...012: baseline, health, injected + self-confirmed fault, detection, bounded recovery."""
+
+    probe: ProbeSpec
+    fault: ActionSpec
+    recover: ActionSpec
+    verify: list[OperationStep] = Field(default_factory=list, max_length=8)
+    max_attempts: int = Field(default=3, ge=1, le=5)
+    poll_interval_seconds: float = Field(default=0.5, ge=0.1, le=5.0)
+    detect_timeout_seconds: float = Field(default=15.0, ge=1.0, le=120.0)
+    restore_timeout_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
+
+
 class EvidenceConfig(_Strict):
     capture_output: bool = True
     # Redaction cannot be disabled from YAML (SAFE-09).
@@ -122,6 +163,7 @@ class Experiment(_Strict):
     operations: list[OperationStep] = Field(min_length=1, max_length=MAX_STEPS)
     assertions: list[AssertionSpec] = Field(min_length=1, max_length=MAX_ASSERTIONS)
     cleanup: list[CleanupStep] = Field(default_factory=list, max_length=MAX_STEPS)
+    recovery: RecoverySpec | None = None
     evidence: EvidenceConfig = Field(default_factory=EvidenceConfig)
 
     @model_validator(mode="after")
@@ -137,18 +179,25 @@ class Experiment(_Strict):
         ):
             if len(set(items)) != len(items):
                 raise ValueError(f"duplicate entries in {name!r}")
-        step_ids = [s.id for s in self.operations] + [c.id for c in self.cleanup]
+        if self.id.startswith("FLT-") != (self.recovery is not None):
+            raise ValueError("FLT-NN definitions need a 'recovery' block, and only they may have one")
+        verify_ids = [v.id for v in self.recovery.verify] if self.recovery else []
+        step_ids = [s.id for s in self.operations] + [c.id for c in self.cleanup] + verify_ids
         if len(set(step_ids)) != len(step_ids):
-            raise ValueError("operation and cleanup step IDs must be unique")
+            raise ValueError("operation, verify and cleanup step IDs must be unique")
+        if RESERVED_STEP_IDS & set(step_ids):
+            raise ValueError(f"step IDs {sorted(RESERVED_STEP_IDS & set(step_ids))} are reserved")
         assertion_ids = [a.id for a in self.assertions]
         if len(set(assertion_ids)) != len(assertion_ids):
             raise ValueError("assertion IDs must be unique")
-        op_ids = {s.id for s in self.operations}
+        op_ids = {s.id for s in self.operations} | set(verify_ids)
+        if self.recovery is not None:
+            op_ids |= RESERVED_STEP_IDS
         for a in self.assertions:
             for ref in (a.ref, a.expected_ref):
                 if ref is not None and ref.split(".", 1)[0] not in op_ids:
                     raise ValueError(f"assertion {a.id!r} references unknown operation step in {ref!r}")
-        for s in self.operations:
+        for s in [*self.operations, *(self.recovery.verify if self.recovery else [])]:
             if s.timeout_seconds is not None and s.timeout_seconds > self.timeout_seconds:
                 raise ValueError(f"step {s.id!r} timeout exceeds the experiment timeout")
         return self
@@ -160,6 +209,22 @@ class ResolvedStep:
     spec: OperationSpec
     params: BaseModel
     timeout: float
+
+
+@dataclass(frozen=True)
+class ResolvedAction:
+    spec: OperationSpec
+    params: BaseModel
+    timeout: float
+
+
+@dataclass(frozen=True)
+class ResolvedRecovery:
+    spec: RecoverySpec
+    probe: ResolvedAction
+    fault: ResolvedAction
+    recover: ResolvedAction
+    verify: list[ResolvedStep]
 
 
 def parse_experiment(data: Any, source: str) -> Experiment:
@@ -196,3 +261,48 @@ def resolve(exp: Experiment, registry: OperationRegistry, source: str) -> tuple[
         if r.spec.side_effect != "read_only" and not exp.cleanup and r.spec.side_effect != "workspace":
             raise DefinitionError(f"step {r.step.id!r} has side effects but the experiment declares no cleanup", source)
     return ops, cleanups
+
+
+def resolve_recovery(exp: Experiment, registry: OperationRegistry, source: str) -> ResolvedRecovery | None:
+    """Bind the recovery block: a read-only probe, a self-confirming fault, a side-effecting recovery."""
+    rs = exp.recovery
+    if rs is None:
+        return None
+
+    def bind(op: str, args: dict[str, Any], timeout: float | None, what: str) -> ResolvedAction:
+        spec = registry.get(op, source)
+        if exp.backend not in spec.backends:
+            raise DefinitionError(f"{what} operation {op!r} is not available on backend {exp.backend!r}", source)
+        params = spec.validate_params(args, source)
+        t = float(timeout) if timeout is not None else min(spec.default_timeout, exp.timeout_seconds)
+        if t > spec.max_timeout:
+            raise DefinitionError(f"{what} timeout exceeds operation maximum {spec.max_timeout}s", source)
+        return ResolvedAction(spec, params, t)
+
+    probe = bind(rs.probe.op, rs.probe.args, None, "probe")
+    if not (probe.spec.side_effect == "read_only" or probe.spec.probe):
+        raise DefinitionError(f"probe {probe.spec.name!r} must be a read-only (probe) operation", source)
+    fault = bind(rs.fault.op, rs.fault.args, rs.fault.timeout_seconds, "fault")
+    if fault.spec.side_effect == "read_only" or fault.spec.probe or fault.spec.outputs.get("confirmed") is not bool:
+        raise DefinitionError(f"fault {fault.spec.name!r} must change state and report 'confirmed' (bool)", source)
+    recover = bind(rs.recover.op, rs.recover.args, rs.recover.timeout_seconds, "recovery")
+    if recover.spec.side_effect == "read_only" or recover.spec.probe:
+        raise DefinitionError(f"recovery {recover.spec.name!r} must be a state-changing operation", source)
+    if "lab" in (fault.spec.side_effect, recover.spec.side_effect) and not exp.cleanup:
+        raise DefinitionError("a lab-class fault needs cleanup steps that restore the original configuration", source)
+    for a in rs.probe.healthy:
+        key = a.ref.split(".", 1)[1].split(".", 1)[0]
+        if key not in probe.spec.outputs:
+            raise DefinitionError(f"health check {a.id!r}: probe {probe.spec.name!r} has no output {key!r}", source)
+    verify = []
+    for v in rs.verify:
+        vspec = registry.get(v.op, source)
+        if not (vspec.side_effect == "read_only" or vspec.probe) or exp.backend not in vspec.backends:
+            raise DefinitionError(f"verify step {v.id!r} must be a read-only {exp.backend} operation", source)
+        vt = (
+            float(v.timeout_seconds)
+            if v.timeout_seconds is not None
+            else min(vspec.default_timeout, exp.timeout_seconds)
+        )
+        verify.append(ResolvedStep(v, vspec, vspec.validate_params(v.args, source), vt))
+    return ResolvedRecovery(rs, probe, fault, recover, verify)

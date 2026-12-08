@@ -87,6 +87,7 @@ def register(reg: OperationRegistry) -> None:
         description="Report type, permission bits and ownership of a workspace entry",
         params=NameParams,
         outputs={"name": str, "mode": str, "symbolic": str, "is_regular": bool, "owned_by_me": bool},
+        probe=True,
         **common,
     )
     def ws_stat(ctx: OpContext, p: NameParams) -> dict[str, Any]:
@@ -104,6 +105,7 @@ def register(reg: OperationRegistry) -> None:
         description="Ask the kernel whether this unprivileged process may open the file for read/write",
         params=NameParams,
         outputs={"name": str, "readable": bool, "writable": bool},
+        probe=True,
         **common,
     )
     def ws_probe_access(ctx: OpContext, p: NameParams) -> dict[str, Any]:
