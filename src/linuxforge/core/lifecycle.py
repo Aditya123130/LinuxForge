@@ -105,6 +105,8 @@ class RunRecord:
     evidence_path: str | None = None
     evidence_error: str | None = None
     plan: list[dict[str, Any]] = field(default_factory=list)
+    provenance: dict[str, Any] = field(default_factory=dict)
+    duration_ms: float = 0.0
 
     def summary(self) -> dict[str, Any]:
         passed = sum(a.outcome == "pass" for a in self.assertions)
@@ -263,10 +265,11 @@ class Runner:
         if rec.status == Status.PASS:
             rec.reason = "all mandatory assertions passed and cleanup was verified"
         rec.finished_at = utc_now()
+        rec.duration_ms = (time.monotonic() - t0) * 1000
         self._phase(rec, Phase.FINALIZED)
         if not dry_run:
             try:
-                provenance = {
+                rec.provenance = provenance = {
                     "definition_sha256": definition_sha256(loaded.raw),
                     "definition_path": f"{loaded.path.parent.name}/{loaded.path.name}",
                     **source_revision(self.executor_factory()),

@@ -89,11 +89,81 @@ def test_stale_workspace_discovery_and_removal(tmp_path: Path) -> None:
     assert (tmp_path / "work" / "unmarked").exists() and bad.exists()
 
 
-def test_stale_removal_leaves_non_regular_entries(tmp_path: Path) -> None:
+def test_stale_removal_leaves_special_files(tmp_path: Path) -> None:
     ws = Workspace.create(tmp_path, RID)
-    (ws.root / "sub").mkdir()
+    os.mkfifo(ws.root / "fifo")
     left = remove_stale_workspace(ws.root)
-    assert left and "sub" in left[0] and ws.root.exists()
+    assert left and "fifo" in left[0] and ws.root.exists()
+
+
+def test_stale_removal_unlinks_symlinks_without_following(tmp_path: Path) -> None:
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "keep.txt").write_text("must survive")
+    ws = Workspace.create(tmp_path, RID)
+    sub = ws.root / "sub"
+    sub.mkdir(mode=0o500)  # read-only directory left behind by an interrupted run
+    os.symlink(outside, ws.root / "escape")
+    os.symlink(outside / "keep.txt", ws.root / "escape_file")
+    assert remove_stale_workspace(ws.root) == [] and not ws.root.exists()
+    assert (outside / "keep.txt").read_text() == "must survive"
+
+
+def test_nested_paths_links_and_teardown(tmp_path: Path) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    ws.mkdir("docs")
+    ws.write_file("docs/a.txt", b"alpha\n")
+    ws.hardlink("docs/a.txt", "hard.txt")
+    ws.symlink("docs/a.txt", "soft.txt")
+    assert ws.stat_entry("hard.txt").st_ino == ws.stat_entry("docs/a.txt").st_ino
+    assert ws.stat_entry("docs/a.txt").st_nlink == 2
+    assert ws.read_bytes("soft.txt", follow=True) == b"alpha\n"
+    ws.copy("docs/a.txt", "docs/b.txt")
+    ws.rename("docs", "archive")
+    assert ws.walk() == ["archive", "archive/a.txt", "archive/b.txt", "hard.txt", "soft.txt"]
+    assert ws.resolve_link("soft.txt") == "docs/a.txt"  # link is now dangling
+    with pytest.raises(FileNotFoundError):
+        ws.read_bytes("soft.txt", follow=True)
+    assert ws.teardown() == [] and not ws.root.exists()
+
+
+@pytest.mark.parametrize("target", ["../outside", "/etc/passwd", "a/../../b", ""])
+def test_symlink_targets_must_stay_inside(tmp_path: Path, target: str) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    with pytest.raises(SafetyViolation):
+        ws.symlink(target, "link")
+    assert ws.ledger == []
+
+
+def test_planted_symlink_directory_is_never_traversed(tmp_path: Path) -> None:
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    ws = Workspace.create(tmp_path, RID)
+    ws.mkdir("d")
+    (ws.root / "d").rmdir()
+    os.symlink(outside, ws.root / "d")  # swapped by a concurrent process after creation
+    with pytest.raises(OSError):
+        ws.write_file("d/x.txt", b"x")
+    assert list(outside.iterdir()) == []
+
+
+def test_rename_never_overwrites_foreign_file(tmp_path: Path) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    ws.write_file("a.txt", b"a")
+    (ws.root / "b.txt").write_text("foreign")
+    with pytest.raises(SafetyViolation, match="not overwritten"):
+        ws.rename("a.txt", "b.txt")
+    assert (ws.root / "b.txt").read_text() == "foreign"
+
+
+def test_chgrp_only_to_own_groups_and_chown_away_is_refused(tmp_path: Path) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    ws.write_file("f.txt", b"x")
+    ws.chgrp("f.txt", os.getegid())
+    with pytest.raises(SafetyViolation):
+        ws.chgrp("f.txt", 0 if 0 not in os.getgroups() else 65534)
+    if os.geteuid() != 0:
+        assert ws.try_chown("f.txt", 0) == 1  # EPERM: unprivileged users cannot give files away
 
 
 @pytest.mark.parametrize(

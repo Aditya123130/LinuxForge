@@ -3,8 +3,9 @@
 Design choices that keep the boundary simple and race-resistant:
 * one directory per run: ``<state>/work/<run-id>/``, mode 0700, with an ownership marker file
   containing the run ID;
-* a *flat* namespace: entries are single plain names (no ``/``, no ``..``), so traversal is
-  impossible by construction rather than by string filtering;
+* entries are relative paths of at most ``MAX_DEPTH`` plain components (no ``..``, no absolute
+  paths, no empty components), so traversal is impossible by construction rather than by string
+  filtering; every intermediate directory is opened with ``O_DIRECTORY|O_NOFOLLOW``;
 * every access goes through a directory file descriptor with ``O_NOFOLLOW``/``dir_fd`` calls, so a
   symlink planted in the workspace is never followed and the directory cannot be swapped between
   check and use;
@@ -28,6 +29,22 @@ from linuxforge.safety.guards import validate_plain_name
 
 MARKER = ".linuxforge-owned"
 MAX_FILE_BYTES = 1024 * 1024
+MAX_DEPTH = 4
+MAX_ENTRIES = 256
+
+
+def split_rel(path: str, what: str = "workspace path") -> list[str]:
+    """Validate a workspace-relative path and return its components."""
+    if not isinstance(path, str) or not path or path.startswith("/") or "//" in path or path.endswith("/"):
+        raise SafetyViolation(f"invalid {what} {path!r}: must be a relative path of plain names")
+    parts = path.split("/")
+    if len(parts) > MAX_DEPTH:
+        raise SafetyViolation(f"invalid {what} {path!r}: deeper than {MAX_DEPTH} components")
+    for part in parts:
+        validate_plain_name(part, what)
+    if parts[0] == MARKER:
+        raise SafetyViolation("the ownership marker cannot be used by operations")
+    return parts
 
 
 def default_state_dir() -> Path:
@@ -39,7 +56,8 @@ def default_state_dir() -> Path:
 class Workspace:
     root: Path
     run_id: str
-    ledger: list[str] = field(default_factory=list)
+    ledger: list[str] = field(default_factory=list)  # creation order; relative paths
+    kinds: dict[str, str] = field(default_factory=dict)  # path -> "file" | "dir" | "link"
     _fd: int | None = None
 
     @classmethod
@@ -62,69 +80,288 @@ class Workspace:
             raise SafetyViolation("workspace is closed")
         return self._fd
 
+    # ------------------------------------------------------------------ path plumbing
+    def _open_parent(self, parts: list[str]) -> int:
+        """Descriptor of the directory holding ``parts[-1]``; caller closes it if it is not ``self.fd``."""
+        fd = self.fd
+        for comp in parts[:-1]:
+            nfd = os.open(comp, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=fd)
+            if fd != self.fd:
+                os.close(fd)
+            fd = nfd
+        return fd
+
+    def _close(self, fd: int) -> None:
+        if fd != self.fd:
+            os.close(fd)
+
+    def _record(self, path: str, kind: str) -> None:
+        if len(self.ledger) >= MAX_ENTRIES:
+            raise SafetyViolation(f"workspace entry limit ({MAX_ENTRIES}) reached")
+        self.ledger.append(path)
+        self.kinds[path] = kind
+
+    def _require_owned(self, path: str) -> list[str]:
+        parts = split_rel(path)
+        if path not in self.ledger:
+            raise SafetyViolation(f"{path!r} is not owned by this run (not created by this run)")
+        return parts
+
+    def _new_entry(self, path: str) -> list[str]:
+        parts = split_rel(path)
+        if path in self.ledger:
+            raise SafetyViolation(f"{path!r} already exists in the workspace")
+        if len(parts) > 1 and self.kinds.get("/".join(parts[:-1])) != "dir":
+            raise SafetyViolation(f"parent of {path!r} is not a directory created by this run")
+        return parts
+
+    # ------------------------------------------------------------------ creation
     def write_file(self, name: str, content: bytes, mode: int = 0o600) -> None:
-        validate_plain_name(name, "workspace file name")
-        if name == MARKER:
-            raise SafetyViolation("the ownership marker cannot be written by operations")
+        parts = self._new_entry(name)
         if len(content) > MAX_FILE_BYTES:
             raise SafetyViolation("workspace file larger than 1 MiB refused")
-        fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode & 0o777, dir_fd=self.fd)
-        self.ledger.append(name)
+        pfd = self._open_parent(parts)
+        try:
+            fd = os.open(
+                parts[-1], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, mode & 0o777, dir_fd=pfd
+            )
+        finally:
+            self._close(pfd)
+        self._record(name, "file")
         with os.fdopen(fd, "wb") as fh:
             fh.write(content)
 
+    def mkdir(self, path: str, mode: int = 0o700) -> None:
+        parts = self._new_entry(path)
+        pfd = self._open_parent(parts)
+        try:
+            os.mkdir(parts[-1], mode & 0o777, dir_fd=pfd)
+        finally:
+            self._close(pfd)
+        self._record(path, "dir")
+
+    def symlink(self, target: str, path: str) -> None:
+        """Create a symlink whose target is a relative path *inside its own directory tree*."""
+        split_rel(target, "symlink target")
+        parts = self._new_entry(path)
+        pfd = self._open_parent(parts)
+        try:
+            os.symlink(target, parts[-1], dir_fd=pfd)
+        finally:
+            self._close(pfd)
+        self._record(path, "link")
+
+    def hardlink(self, src: str, path: str) -> None:
+        sparts = self._require_owned(src)
+        if self.kinds[src] != "file":
+            raise SafetyViolation("hard links are only created to regular files of this run")
+        parts = self._new_entry(path)
+        sfd, dfd = self._open_parent(sparts), self._open_parent(parts)
+        try:
+            os.link(sparts[-1], parts[-1], src_dir_fd=sfd, dst_dir_fd=dfd, follow_symlinks=False)
+        finally:
+            self._close(sfd)
+            self._close(dfd)
+        self._record(path, "file")
+
+    def copy(self, src: str, path: str) -> None:
+        self.write_file(path, self.read_bytes(src), mode=0o600)
+
+    def rename(self, src: str, path: str) -> None:
+        sparts = self._require_owned(src)
+        parts = self._new_entry(path)
+        if self.kinds[src] == "dir" and (path + "/").startswith(src + "/"):
+            raise SafetyViolation("cannot move a directory into itself")
+        sfd, dfd = self._open_parent(sparts), self._open_parent(parts)
+        try:
+            # RENAME_NOREPLACE semantics: the destination was checked to be new in the ledger and
+            # an unrecorded file there would be a foreign file; refuse rather than overwrite it.
+            try:
+                os.stat(parts[-1], dir_fd=dfd, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                raise SafetyViolation(f"{path!r} exists but was not created by this run; not overwritten")
+            os.rename(sparts[-1], parts[-1], src_dir_fd=sfd, dst_dir_fd=dfd)
+        finally:
+            self._close(sfd)
+            self._close(dfd)
+        prefix = src + "/"
+        for i, entry in enumerate(self.ledger):
+            if entry == src or entry.startswith(prefix):
+                moved = path + entry[len(src) :]
+                self.kinds[moved] = self.kinds.pop(entry)
+                self.ledger[i] = moved
+
+    # ------------------------------------------------------------------ inspection
     def stat_entry(self, name: str) -> os.stat_result:
-        validate_plain_name(name, "workspace file name")
-        return os.stat(name, dir_fd=self.fd, follow_symlinks=False)
+        parts = split_rel(name)
+        pfd = self._open_parent(parts)
+        try:
+            return os.stat(parts[-1], dir_fd=pfd, follow_symlinks=False)
+        finally:
+            self._close(pfd)
+
+    def readlink(self, path: str) -> str:
+        parts = self._require_owned(path)
+        pfd = self._open_parent(parts)
+        try:
+            return os.readlink(parts[-1], dir_fd=pfd)
+        finally:
+            self._close(pfd)
+
+    def resolve_link(self, path: str) -> str | None:
+        """Workspace path a symlink of this run points to, or None if it would leave its directory."""
+        target = self.readlink(path)
+        try:
+            tparts = split_rel(target)
+        except SafetyViolation:
+            return None
+        return "/".join(path.split("/")[:-1] + tparts)
+
+    def read_bytes(self, path: str, *, follow: bool = False, limit: int = MAX_FILE_BYTES) -> bytes:
+        """Read a regular file of this run. ``follow`` resolves one symlink level inside the workspace."""
+        if follow and self.kinds.get(path) == "link":
+            resolved = self.resolve_link(path)
+            if resolved is None:
+                raise SafetyViolation(f"symlink {path!r} points outside its directory; not followed")
+            if resolved not in self.ledger:
+                self.stat_entry(resolved)  # FileNotFoundError: the link is dangling
+                raise SafetyViolation(f"symlink {path!r} points to {resolved!r}, which this run did not create")
+            path = resolved
+        parts = self._require_owned(path)
+        pfd = self._open_parent(parts)
+        try:
+            fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=pfd)
+        finally:
+            self._close(pfd)
+        with os.fdopen(fd, "rb") as fh:
+            if not stat.S_ISREG(os.fstat(fh.fileno()).st_mode):
+                raise SafetyViolation(f"{path!r} is not a regular file")
+            data = fh.read(limit + 1)
+        if len(data) > limit:
+            raise SafetyViolation(f"{path!r} is larger than {limit} bytes")
+        return data
+
+    def append(self, path: str, content: bytes) -> None:
+        parts = self._require_owned(path)
+        if self.kinds[path] != "file":
+            raise SafetyViolation(f"{path!r} is not a regular file of this run")
+        pfd = self._open_parent(parts)
+        try:
+            fd = os.open(parts[-1], os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=pfd)
+        finally:
+            self._close(pfd)
+        with os.fdopen(fd, "ab") as fh:
+            if not stat.S_ISREG(os.fstat(fh.fileno()).st_mode):
+                raise SafetyViolation(f"{path!r} is not a regular file")
+            if os.fstat(fh.fileno()).st_size + len(content) > MAX_FILE_BYTES:
+                raise SafetyViolation("workspace file larger than 1 MiB refused")
+            fh.write(content)
 
     def probe_access(self, name: str) -> tuple[bool, bool]:
         """Can this process open the entry for reading / for writing? Opens are not followed by any I/O,
         never truncate, never follow symlinks, and are closed immediately."""
-        validate_plain_name(name, "workspace file name")
-        if name not in self.ledger:
-            raise SafetyViolation(f"{name!r} is not owned by this run")
+        parts = self._require_owned(name)
         result = []
-        for flags in (os.O_RDONLY, os.O_WRONLY):
-            try:
-                fd = os.open(name, flags | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=self.fd)
-            except PermissionError:
-                result.append(False)
-                continue
-            os.close(fd)
-            result.append(True)
+        pfd = self._open_parent(parts)
+        try:
+            for flags in (os.O_RDONLY, os.O_WRONLY):
+                try:
+                    fd = os.open(parts[-1], flags | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=pfd)
+                except PermissionError:
+                    result.append(False)
+                    continue
+                os.close(fd)
+                result.append(True)
+        finally:
+            self._close(pfd)
         return result[0], result[1]
 
+    def walk(self) -> list[str]:
+        """Every entry of this run that still exists, sorted."""
+        out = []
+        for path in self.ledger:
+            try:
+                self.stat_entry(path)
+            except FileNotFoundError:
+                continue
+            out.append(path)
+        return sorted(out)
+
+    # ------------------------------------------------------------------ metadata changes
     def chmod(self, name: str, mode: int) -> None:
-        validate_plain_name(name, "workspace file name")
-        if name not in self.ledger:
-            raise SafetyViolation(f"{name!r} is not owned by this run")
+        parts = self._require_owned(name)
         # O_PATH needs no read permission (a 0000 file can still be changed by its owner) and with
         # O_NOFOLLOW never resolves a symlink. The descriptor pins the inode that was checked; the
         # mode is applied through /proc/self/fd, which refers to exactly that inode.
-        fd = os.open(name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self.fd)
+        pfd = self._open_parent(parts)
         try:
-            if not stat.S_ISREG(os.fstat(fd).st_mode):
-                raise SafetyViolation(f"{name!r} is not a regular file")
+            fd = os.open(parts[-1], os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=pfd)
+        finally:
+            self._close(pfd)
+        try:
+            st = os.fstat(fd)
+            if not (stat.S_ISREG(st.st_mode) or stat.S_ISDIR(st.st_mode)):
+                raise SafetyViolation(f"{name!r} is not a regular file or directory")
             os.chmod(f"/proc/self/fd/{fd}", mode & 0o777)
         finally:
             os.close(fd)
 
+    def chgrp(self, name: str, gid: int) -> None:
+        """Change the group of an owned entry to one of this process's own groups (never chown)."""
+        parts = self._require_owned(name)
+        if gid not in {os.getegid(), *os.getgroups()}:
+            raise SafetyViolation(f"gid {gid} is not one of this process's groups")
+        pfd = self._open_parent(parts)
+        try:
+            os.chown(parts[-1], -1, gid, dir_fd=pfd, follow_symlinks=False)
+        finally:
+            self._close(pfd)
+
+    def try_chown(self, name: str, uid: int) -> int:
+        """Attempt to give an owned entry away; returns 0 on success or the errno (EPERM expected)."""
+        parts = self._require_owned(name)
+        pfd = self._open_parent(parts)
+        try:
+            os.chown(parts[-1], uid, -1, dir_fd=pfd, follow_symlinks=False)
+        except PermissionError as exc:
+            return exc.errno or errno.EPERM
+        finally:
+            self._close(pfd)
+        return 0
+
+    # ------------------------------------------------------------------ removal
     def remove(self, name: str) -> None:
-        validate_plain_name(name, "workspace file name")
+        parts = split_rel(name)
         if name not in self.ledger:
             raise SafetyViolation(f"refusing to delete {name!r}: not created by this run")
-        with contextlib.suppress(FileNotFoundError):  # idempotent
-            os.unlink(name, dir_fd=self.fd)
+        if self.kinds.get(name) == "dir" and any(e.startswith(name + "/") for e in self.ledger):
+            raise SafetyViolation(f"directory {name!r} still holds entries of this run")
+        try:
+            pfd = self._open_parent(parts)
+        except FileNotFoundError:
+            pfd = None  # parent already gone: nothing left to delete
+        if pfd is not None:
+            try:
+                with contextlib.suppress(FileNotFoundError):  # idempotent
+                    if self.kinds.get(name) == "dir":
+                        os.rmdir(parts[-1], dir_fd=pfd)
+                    else:
+                        os.unlink(parts[-1], dir_fd=pfd)
+            finally:
+                self._close(pfd)
         self.ledger.remove(name)
+        self.kinds.pop(name, None)
 
     def teardown(self) -> list[str]:
         """Remove ledger entries, then the marker and directory. Returns leftovers (empty = clean)."""
         leftovers: list[str] = []
-        for name in list(self.ledger):
+        for name in reversed(list(self.ledger)):  # children before their directories
             try:
                 self.remove(name)
-            except OSError as exc:
-                leftovers.append(f"{name}: {exc.strerror}")
+            except (OSError, SafetyViolation) as exc:
+                leftovers.append(f"{name}: {getattr(exc, 'strerror', None) or exc}")
         if self._fd is None:
             return leftovers
         unexpected = [n for n in os.listdir(self.fd) if n != MARKER]
@@ -161,12 +398,33 @@ def find_stale_workspaces(state_dir: Path) -> list[Path]:
     return found
 
 
+def _purge_dir(dfd: int, rel: str, depth: int, leftovers: list[str]) -> None:
+    """Remove regular files, symlinks (never followed) and directories below ``dfd``."""
+    for name in os.listdir(dfd):
+        if depth == 0 and name == MARKER:
+            continue
+        st = os.stat(name, dir_fd=dfd, follow_symlinks=False)
+        if stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode):
+            os.unlink(name, dir_fd=dfd)
+        elif stat.S_ISDIR(st.st_mode) and depth < MAX_DEPTH:
+            sub = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=dfd)
+            try:
+                os.chmod(f"/proc/self/fd/{sub}", 0o700)  # an experiment may have left it 0500
+                _purge_dir(sub, f"{rel}/{name}", depth + 1, leftovers)
+            finally:
+                os.close(sub)
+            if not any(x.startswith(f"{rel}/{name}/") for x in leftovers):
+                os.rmdir(name, dir_fd=dfd)
+        else:
+            leftovers.append(f"{rel}/{name}: not a regular file, symlink or directory, left in place")
+
+
 def remove_stale_workspace(path: Path) -> list[str]:
     """Remove a stale run directory created by LinuxForge.
 
-    Without the original in-memory ledger, only regular files directly inside a directory whose
-    marker names the directory are removed; anything else (subdirectories, symlinks, devices)
-    is left in place and reported.
+    Without the original in-memory ledger, only regular files, symlinks (unlinked, never followed)
+    and directories (up to MAX_DEPTH) inside a directory whose marker names the directory are
+    removed; anything else (devices, FIFOs, sockets) is left in place and reported.
     """
     leftovers: list[str] = []
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -174,14 +432,7 @@ def remove_stale_workspace(path: Path) -> list[str]:
         with os.fdopen(os.open(MARKER, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd)) as fh:
             if fh.read().strip() != path.name:
                 return [f"{path.name}: marker does not match, left in place"]
-        for name in os.listdir(fd):
-            if name == MARKER:
-                continue
-            st = os.stat(name, dir_fd=fd, follow_symlinks=False)
-            if stat.S_ISREG(st.st_mode):
-                os.unlink(name, dir_fd=fd)
-            else:
-                leftovers.append(f"{path.name}/{name}: not a regular file, left in place")
+        _purge_dir(fd, path.name, 0, leftovers)
         if not leftovers:
             os.unlink(MARKER, dir_fd=fd)
     finally:

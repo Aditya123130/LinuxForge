@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import re
 import selectors
 import shutil
 import signal
@@ -22,6 +23,7 @@ import subprocess
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from linuxforge.core.errors import SafetyViolation
 
@@ -35,7 +37,16 @@ TERM_GRACE = 2.0
 LEADER_EXIT_DRAIN = 0.25
 
 # Programs LinuxForge may execute at all. Operations narrow this further with fixed argv.
-DEFAULT_ALLOWED_PROGRAMS = frozenset({"uname", "git", "docker", "qemu-system-x86_64", "qemu-img", "id"})
+DEFAULT_ALLOWED_PROGRAMS = frozenset(
+    {
+        "uname", "git", "docker", "qemu-system-x86_64", "qemu-img", "id",
+        # Day 2 read-only inspection and workspace tools (each used with argv fixed in code)
+        "lscpu", "free", "ps", "uptime", "lsblk", "dpkg-query", "apt-cache", "who", "journalctl",
+        "find", "grep", "df", "du", "sha256sum", "tar", "lsattr", "stat", "printenv", "sleep", "nice",
+    }
+)  # fmt: skip
+MAX_STDIN = 60 * 1024  # below the 64 KiB pipe buffer: writing it can never block
+LF_ENV_RE = re.compile(r"^LF_[A-Z0-9_]{1,32}$")
 
 
 @dataclass
@@ -118,6 +129,91 @@ class BoundedExecutor:
             raise FileNotFoundError(f"program {name!r} not found on the system PATH")
         return path
 
+    def _env(self, extra_env: Mapping[str, str] | None) -> dict[str, str]:
+        env = {"PATH": self.search_path, "LC_ALL": "C", "LANG": "C"}
+        for key, value in (extra_env or {}).items():
+            if key in {"HOME", "XDG_RUNTIME_DIR", "DOCKER_CONFIG"}:
+                env[key] = value
+            elif LF_ENV_RE.match(key) and isinstance(value, str) and len(value) <= 256 and "\x00" not in value:
+                env[key] = value  # demonstration variables (EXP-004); never secrets
+            else:
+                raise SafetyViolation(f"environment variable {key!r} may not be passed to subprocesses")
+        return env
+
+    def spawn(self, argv: Sequence[str]) -> subprocess.Popen[bytes]:
+        """Start a long-running owned process in its own process group (no I/O, recorded in the ledger).
+
+        The caller must stop it (``stop_owned``); run cleanup terminates every ledger group anyway.
+        """
+        args = list(argv)
+        if not args or len(args) > MAX_ARGS or any("\x00" in a or len(a) > MAX_ARG_LEN for a in args):
+            raise SafetyViolation("invalid argv")
+        exe = self.resolve_program(args[0])
+        proc = subprocess.Popen(  # noqa: S603 - argv list, allowlisted absolute executable, no shell
+            [exe, *args[1:]],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            env=self._env(None),
+            close_fds=True,
+            start_new_session=True,
+        )
+        self.ledger.groups.add(proc.pid)
+        return proc
+
+    def run_packaged_script(
+        self,
+        script: Path,
+        args: Sequence[str],
+        allowed_dir: Path,
+        *,
+        timeout: float,
+        cwd: str | None = None,
+        stdin_data: bytes | None = None,
+    ) -> ExecResult:
+        """Run one of LinuxForge's own Bash lab scripts (never a script named by YAML content).
+
+        ``bash`` itself stays off the general allowlist; this method only accepts a regular,
+        non-symlink ``*.sh`` file directly inside ``allowed_dir`` (the packaged script directory).
+        """
+        base = allowed_dir.resolve(strict=True)
+        if script.is_symlink() or script.resolve(strict=True).parent != base or script.suffix != ".sh":
+            raise SafetyViolation(f"{script.name!r} is not a packaged LinuxForge lab script")
+        if not script.is_file():
+            raise SafetyViolation(f"{script.name!r} is not a regular file")
+        bash = shutil.which("bash", path=self.search_path)
+        if bash is None:
+            raise FileNotFoundError("bash not found on the system PATH")
+        saved = self.allowed
+        self.allowed = saved | {"bash"}
+        try:
+            return self.run(
+                ["bash", "--norc", "--noprofile", str(script), *args],
+                timeout=timeout,
+                cwd=cwd,
+                stdin_data=stdin_data,
+            )
+        finally:
+            self.allowed = saved
+
+    def stop_owned(self, proc: subprocess.Popen[bytes], grace: float = TERM_GRACE) -> int | None:
+        """Terminate (if needed) and reap a process started by :meth:`spawn`; returns its returncode."""
+        if proc.poll() is None:
+            _signal_group(proc.pid, signal.SIGTERM)
+            try:
+                proc.wait(timeout=grace)
+            except subprocess.TimeoutExpired:
+                _signal_group(proc.pid, signal.SIGKILL)
+                proc.wait(timeout=grace)
+        if _group_alive(proc.pid):
+            _signal_group(proc.pid, signal.SIGKILL)
+        end = time.monotonic() + grace
+        while _group_alive(proc.pid) and time.monotonic() < end:
+            time.sleep(0.01)
+        if not _group_alive(proc.pid):
+            self.ledger.groups.discard(proc.pid)
+        return proc.returncode
+
     def run(
         self,
         argv: Sequence[str],
@@ -126,6 +222,7 @@ class BoundedExecutor:
         output_cap: int = DEFAULT_OUTPUT_CAP,
         cwd: str | None = None,
         extra_env: Mapping[str, str] | None = None,
+        stdin_data: bytes | None = None,
     ) -> ExecResult:
         args = list(argv)
         if not args or len(args) > MAX_ARGS:
@@ -137,18 +234,16 @@ class BoundedExecutor:
             raise SafetyViolation(f"timeout must be in (0, {MAX_TIMEOUT}] seconds; unbounded execution refused")
         if not (0 < output_cap <= MAX_OUTPUT_CAP):
             raise SafetyViolation("output cap out of range")
+        if stdin_data is not None and len(stdin_data) > MAX_STDIN:
+            raise SafetyViolation(f"stdin data larger than {MAX_STDIN} bytes refused")
         exe = self.resolve_program(args[0])
-        env = {"PATH": self.search_path, "LC_ALL": "C", "LANG": "C"}
-        for key, value in (extra_env or {}).items():
-            if key not in {"HOME", "XDG_RUNTIME_DIR", "DOCKER_CONFIG"}:
-                raise SafetyViolation(f"environment variable {key!r} may not be passed to subprocesses")
-            env[key] = value
+        env = self._env(extra_env)
 
         start = time.monotonic_ns()
         deadline = time.monotonic() + timeout
         proc = subprocess.Popen(  # noqa: S603 - argv list, allowlisted absolute executable, no shell
             [exe, *args[1:]],
-            stdin=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL if stdin_data is None else subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             env=env,
@@ -158,6 +253,11 @@ class BoundedExecutor:
         )
         pgid = proc.pid  # start_new_session: the child leads its own process group
         self.ledger.groups.add(pgid)
+        if proc.stdin is not None:
+            with contextlib.suppress(BrokenPipeError):
+                proc.stdin.write(stdin_data or b"")
+            with contextlib.suppress(BrokenPipeError):
+                proc.stdin.close()
         buffers = {"stdout": bytearray(), "stderr": bytearray()}
         truncated = {"stdout": False, "stderr": False}
         timed_out = limit_hit = descendants_killed = False

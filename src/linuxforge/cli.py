@@ -213,32 +213,69 @@ def inspect(
         out.print(f"  assert    {a.id:<12} {a.ref} {a.check} {extra}{'' if a.mandatory else '  (advisory)'}".rstrip())
 
 
+def _record_history(rec: Any, suite: str | None = None, suite_run_id: str | None = None) -> str | None:
+    """Append a finished run to the history database; returns an error text instead of raising."""
+    from linuxforge.core.history import History, HistoryError, default_history_path
+
+    if rec.dry_run:
+        return None
+    try:
+        History(default_history_path()).record(rec, suite=suite, suite_run_id=suite_run_id)
+    except (HistoryError, OSError) as exc:
+        return str(exc)
+    return None
+
+
+def _docker_residue(run_ids: list[str]) -> list[str]:
+    from linuxforge.backends.docker import DockerBackend
+
+    found: list[str] = []
+    try:
+        be = DockerBackend("residue-check")
+        for rid in run_ids:
+            found.extend(f"container {c['name']} of run {rid} still present" for c in be.list_owned(rid))
+    except (LinuxForgeError, OSError) as exc:
+        return [f"docker residue check failed: {exc}"]
+    return found
+
+
 @app.command()
 def run(
-    exp_id: Annotated[str, typer.Argument(help="Experiment ID, e.g. EXP-001")],
+    exp_id: Annotated[str | None, typer.Argument(help="Experiment ID, e.g. EXP-001")] = None,
+    suite: Annotated[str | None, typer.Option("--suite", help="Run a named suite from suites.yaml.")] = None,
+    all_: Annotated[bool, typer.Option("--all", help="Run every implemented experiment.")] = False,
     dry_run: Annotated[bool, typer.Option("--dry-run", help="Validate and preflight only; execute nothing.")] = False,
     evidence_dir: Annotated[
         Path | None, typer.Option("--evidence-dir", help="Evidence root (default: ./evidence).")
     ] = None,
     as_json: JsonOpt = False,
 ) -> None:
-    """Run one experiment through the full lifecycle and write an evidence bundle."""
+    """Run one experiment, a suite (--suite NAME) or every experiment (--all) and write evidence."""
     from linuxforge.core.lifecycle import Runner
     from linuxforge.evidence.writer import default_evidence_root
 
+    if sum((exp_id is not None, suite is not None, all_)) != 1:
+        raise _fail("give exactly one of EXP_ID, --suite NAME or --all", ExitCode.USAGE)
     if running_as_root():
         raise _fail("refusing to run as root (SAFE-01); run LinuxForge as an unprivileged user", ExitCode.BLOCKED)
-    _load(exp_id)  # surface definition errors with exit code 2 before the lifecycle starts
     runner = Runner(default_registry(), evidence_root=(evidence_dir or default_evidence_root()).absolute())
+    if exp_id is None:
+        if dry_run:
+            raise _fail("--dry-run applies to a single experiment", ExitCode.USAGE)
+        _run_suite(runner, suite, all_, as_json)
+        return
+    _load(exp_id)  # surface definition errors with exit code 2 before the lifecycle starts
     try:
         rec = runner.run(exp_id.upper(), dry_run=dry_run)
     except (UnknownExperimentError, DefinitionError) as exc:
         raise _fail(str(exc), ExitCode.USAGE) from None
     except LinuxForgeError as exc:
         raise _fail(str(exc), ExitCode.ERROR) from None
+    history_error = _record_history(rec)
     code = ExitCode.INTERRUPTED if rec.interrupted else STATUS_EXIT[rec.status]
     if as_json:
-        _emit_json(rec.summary() | {"plan": rec.plan} if dry_run else rec.summary())
+        summary = rec.summary() | {"history_error": history_error}
+        _emit_json(summary | {"plan": rec.plan} if dry_run else summary)
         raise typer.Exit(code)
     colour = {Status.PASS: "green", Status.SKIP: "cyan", Status.BLOCKED: "yellow"}.get(rec.status, "red")
     out.print(f"[bold]{rec.experiment_id}[/] {rec.experiment_name}: [bold {colour}]{rec.status}[/]")
@@ -258,7 +295,82 @@ def run(
         out.print(f"evidence: {rec.evidence_path}")
     if rec.evidence_error:
         err.print(f"[red]evidence error:[/] {rec.evidence_error}")
+    if history_error:
+        err.print(f"[yellow]history not recorded:[/] {history_error}")
     raise typer.Exit(code)
+
+
+def _run_suite(runner: Any, suite: str | None, all_: bool, as_json: bool) -> None:
+    from linuxforge.core import suites as suites_mod
+
+    try:
+        label, ids = suites_mod.resolve(default_registry(), suite=suite, all_=all_)
+    except (UnknownExperimentError, DefinitionError) as exc:
+        raise _fail(str(exc), ExitCode.USAGE) from None
+    needs_docker = any(catalogue.load(i, default_registry()).experiment.backend == "docker" for i in ids)
+    res = suites_mod.run_suite(
+        runner,
+        label,
+        ids,
+        on_record=lambda rec, lbl, sid: _record_history(rec, lbl, sid),
+        docker_residue=_docker_residue if needs_docker else None,
+    )
+    code = ExitCode.INTERRUPTED if res.interrupted else STATUS_EXIT[res.status]
+    if as_json:
+        _emit_json(res.to_dict())
+        raise typer.Exit(code)
+    t = Table(title=f"suite {label} ({res.suite_run_id}): {res.status}")
+    for col in ("experiment", "status", "run id", "reason"):
+        t.add_column(col, overflow="fold")
+    for m in res.members:
+        t.add_row(m["experiment"], m["status"], m.get("run_id", "-"), m.get("reason", ""))
+    out.print(t)
+    out.print("counts: " + ", ".join(f"{k}={v}" for k, v in sorted(res.counts().items())))
+    for r in res.residue:
+        err.print(f"[red]residue:[/] {r}")
+    for m in res.members:
+        if m.get("history_error"):
+            err.print(f"[yellow]history not recorded for {m['experiment']}:[/] {m['history_error']}")
+    raise typer.Exit(code)
+
+
+@app.command()
+def history(
+    experiment: Annotated[str | None, typer.Option("--experiment", help="Only this experiment ID.")] = None,
+    status: Annotated[str | None, typer.Option("--status", help="Only runs with this status.")] = None,
+    suite_run: Annotated[str | None, typer.Option("--suite-run", help="Only runs of this suite run ID.")] = None,
+    limit: Annotated[int, typer.Option("--limit", help="Maximum rows (1-1000).")] = 20,
+    as_json: JsonOpt = False,
+) -> None:
+    """Show recorded runs (newest first) from the local SQLite history. Read-only."""
+    from linuxforge.core.history import MAX_QUERY_LIMIT, History, HistoryError, default_history_path
+
+    if not 1 <= limit <= MAX_QUERY_LIMIT:
+        raise _fail(f"--limit must be between 1 and {MAX_QUERY_LIMIT}", ExitCode.USAGE)
+    if status is not None and status.upper() not in {st.value for st in Status}:
+        raise _fail(f"unknown status {status!r}", ExitCode.USAGE)
+    try:
+        rows = History(default_history_path()).query(
+            experiment=experiment.upper() if experiment else None,
+            status=status.upper() if status else None,
+            suite_run_id=suite_run,
+            limit=limit,
+        )
+    except HistoryError as exc:
+        raise _fail(str(exc), ExitCode.ERROR) from None
+    if as_json:
+        _emit_json({"runs": rows})
+        return
+    t = Table(title=f"linuxforge history ({len(rows)} run(s))")
+    for col in ("started", "run id", "experiment", "backend", "status", "ms", "cleanup", "suite"):
+        t.add_column(col, overflow="fold")
+    for r in rows:
+        cleanup_txt = {1: "verified", 0: "FAILED", None: "-"}[r["cleanup_verified"]]
+        t.add_row(
+            r["started_at"], r["run_id"], r["experiment_id"], r["backend"], r["status"],
+            f"{r['duration_ms']:.0f}", cleanup_txt, r["suite"] or "-",
+        )  # fmt: skip
+    out.print(t)
 
 
 @app.command("verify-evidence")

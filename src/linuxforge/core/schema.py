@@ -31,7 +31,9 @@ MAX_STEPS = 32
 MAX_ASSERTIONS = 64
 MAX_EXPERIMENT_TIMEOUT = 600.0
 
-CheckName = Literal["equals", "not_equals", "non_empty", "present", "type_is", "one_of", "int_range"]
+CheckName = Literal[
+    "equals", "not_equals", "non_empty", "present", "type_is", "one_of", "int_range", "contains", "not_contains"
+]
 TypeName = Literal["str", "int", "float", "bool", "list", "null"]
 
 
@@ -74,6 +76,9 @@ class AssertionSpec(_Strict):
                 raise ValueError(f"check {c!r} needs exactly one of 'expected' or 'expected_ref'")
             if isinstance(self.expected, list):
                 raise ValueError(f"check {c!r} compares scalars; use 'one_of' for lists")
+        elif c in ("contains", "not_contains"):
+            if not has_expected or isinstance(self.expected, list) or self.expected is None or self.expected_ref:
+                raise ValueError(f"check {c!r} needs a scalar 'expected' (substring or list element)")
         elif c == "one_of":
             if not isinstance(self.expected, list) or not self.expected or self.expected_ref is not None:
                 raise ValueError("check 'one_of' needs a non-empty list in 'expected'")

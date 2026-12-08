@@ -1,0 +1,7 @@
+# LinuxForge suites (CORE-016). Each suite is an ordered list of implemented experiment IDs.
+# `linuxforge run --suite NAME` validates every member before running any of them.
+schema_version: 1
+suites:
+  smoke:
+    description: Fast native checks that LinuxForge itself works (identity, kernel, permissions)
+    experiments: [EXP-001, EXP-002, EXP-009]

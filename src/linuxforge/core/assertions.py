@@ -108,6 +108,16 @@ def evaluate(spec: AssertionSpec, outputs: dict[str, dict[str, Any]]) -> Asserti
         options = expected if isinstance(expected, list) else []
         ok = any(type(observed) is type(o) and observed == o for o in options)
         return result(ok, "value is an allowed option" if ok else "value not in allowed options")
+    if c in ("contains", "not_contains"):
+        if isinstance(observed, str):
+            found = isinstance(expected, str) and expected in observed
+        elif isinstance(observed, list):
+            found = any(type(item) is type(expected) and item == expected for item in observed)
+        else:
+            return result(False, f"{c} applies to strings/lists, got {type(observed).__name__}")
+        if c == "contains":
+            return result(found, "contained" if found else "not contained")
+        return result(not found, "absent as required" if not found else "unexpectedly contained")
     if c == "int_range":
         if not _is_type(observed, "int"):
             return result(False, f"int_range needs an integer, got {type(observed).__name__}")

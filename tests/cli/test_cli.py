@@ -19,7 +19,7 @@ runner = CliRunner()
 def test_help_lists_day1_commands() -> None:
     r = runner.invoke(app, ["--help"])
     assert r.exit_code == 0
-    for cmd in ("doctor", "list", "inspect", "run", "verify-evidence", "cleanup"):
+    for cmd in ("doctor", "list", "inspect", "run", "verify-evidence", "cleanup", "history"):
         assert cmd in r.stdout
 
 
@@ -179,3 +179,47 @@ def test_doctor_marks_evidence_stale_when_definition_changes(tmp_path: Path, mon
     check = next(c for c in data["checks"] if c["name"] == "previously_verified:EXP-001")
     assert check["state"] == "limited"
     assert "STALE: definition changed since this run" in check["detail"]
+
+
+def test_runs_are_recorded_and_history_is_queryable(tmp_path: Path) -> None:
+    ev = tmp_path / "ev"
+    first = json.loads(runner.invoke(app, ["run", "EXP-001", "--evidence-dir", str(ev), "--json"]).stdout)
+    assert first["history_error"] is None
+    runner.invoke(app, ["run", "EXP-002", "--dry-run", "--evidence-dir", str(ev)])  # dry runs are not history
+    rows = json.loads(runner.invoke(app, ["history", "--json"]).stdout)["runs"]
+    assert [r["run_id"] for r in rows] == [first["run_id"]]
+    assert rows[0]["status"] == "PASS" and rows[0]["evidence_path"] == first["evidence"]
+    assert json.loads(runner.invoke(app, ["history", "--json", "--status", "fail"]).stdout)["runs"] == []
+
+
+@pytest.mark.parametrize("args", [["--limit", "0"], ["--limit", "5000"], ["--status", "GREAT"]])
+def test_history_usage_errors(args: list[str]) -> None:
+    assert runner.invoke(app, ["history", *args]).exit_code == 2
+
+
+def test_unusable_history_never_changes_the_run_result(tmp_path: Path) -> None:
+    from linuxforge.core.history import default_history_path
+
+    db = default_history_path()
+    db.parent.mkdir(parents=True, exist_ok=True)
+    db.write_bytes(b"not a database" * 64)
+    r = runner.invoke(app, ["run", "EXP-001", "--evidence-dir", str(tmp_path / "ev"), "--json"])
+    data = json.loads(r.stdout)
+    assert r.exit_code == 0 and data["status"] == "PASS" and "unusable" in data["history_error"]
+    assert runner.invoke(app, ["history"]).exit_code == 3
+
+
+def test_suite_and_all_from_the_cli(tmp_path: Path) -> None:
+    r = runner.invoke(app, ["run", "--suite", "smoke", "--evidence-dir", str(tmp_path / "ev"), "--json"])
+    data = json.loads(r.stdout)
+    assert r.exit_code == 0 and data["status"] == "PASS" and data["residue"] == []
+    assert [m["experiment"] for m in data["members"]] == ["EXP-001", "EXP-002", "EXP-009"]
+    rows = json.loads(runner.invoke(app, ["history", "--json", "--suite-run", data["suite_run_id"]]).stdout)["runs"]
+    assert len(rows) == 3
+
+
+@pytest.mark.parametrize(
+    "args", [["run"], ["run", "EXP-001", "--all"], ["run", "--suite", "smoke", "--all"], ["run", "--all", "--dry-run"]]
+)
+def test_run_selection_usage_errors(args: list[str]) -> None:
+    assert runner.invoke(app, args).exit_code == 2
