@@ -5,6 +5,7 @@ from __future__ import annotations
 import multiprocessing
 import sqlite3
 from collections.abc import Callable
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -70,7 +71,7 @@ def test_dry_runs_are_not_recorded(tmp_path: Path) -> None:
 def test_newer_schema_is_refused_and_untouched(tmp_path: Path) -> None:
     db = tmp_path / "h.sqlite3"
     History(db).record(_rec("20261208T000000Z-00000001"))
-    with sqlite3.connect(db) as c:
+    with closing(sqlite3.connect(db)) as c, c:  # closing() closes; the inner `with c` commits
         c.execute("UPDATE meta SET value = ? WHERE key = 'schema_version'", (str(SCHEMA_VERSION + 1),))
     before = db.read_bytes()
     with pytest.raises(HistoryError, match="newer"):
@@ -78,11 +79,16 @@ def test_newer_schema_is_refused_and_untouched(tmp_path: Path) -> None:
     assert db.read_bytes() == before
 
 
+def _foreign_db(path: Path) -> None:
+    with closing(sqlite3.connect(path)) as c, c:
+        c.execute("CREATE TABLE other (x)")
+
+
 @pytest.mark.parametrize(
     ("prepare", "match"),
     [
         (lambda p: p.write_bytes(b"this is not a database" * 100), "unusable"),
-        (lambda p: sqlite3.connect(p).execute("CREATE TABLE other (x)").connection.commit(), "did not create"),
+        (_foreign_db, "did not create"),
     ],
 )
 def test_foreign_or_corrupt_files_are_not_replaced(

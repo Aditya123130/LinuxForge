@@ -6,11 +6,11 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | | |
 |---|---|
 | Last updated | 2026-12-08 |
-| Phase | **G1 and G2 PASS and integrated into `main`; Day 3 next** |
+| Phase | **G1, G2 and G3 PASS and integrated into `main`; Day 4 next** |
 | Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
-| Production code | `src/linuxforge/` 1.0.0.dev1; 29 experiments verified (EXP-001...020 except 021-026, 043-048, 058-060); 25 Bash lab scripts; 67 registered operations |
+| Production code | `src/linuxforge/` 1.0.0.dev1; 34 experiments verified (EXP-001...020 except 021-026, 028, 029, 033, 034, 035, 043-048, 058-060); 25 Bash lab scripts; 79 registered operations; default Compose lab (`linuxforge lab up/down/status`) |
 | Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
-| Work in progress | Day 3 on branch `day3/lab` (see the latest checkpoint below for the next exact task) |
+| Work in progress | Day 4 on branch `day4/faults` (see the latest checkpoint below for the next exact task) |
 
 ## Phase 0 deliverables
 | # | Deliverable | Status |
@@ -40,14 +40,14 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 - Environment re-probed 2026-12-08 (`docs/phase0/*_2026-12-08.txt`).
 
 ## Metrics (verified only)
-| Metric | Minimum | Current |
+| Metric | Minimum | Current (after G3, 2026-12-08) |
 |---|---|---|
-| Verified experiments | 30 | 3 (EXP-001, EXP-002, EXP-009: executed PASS + verified evidence, native, 2026-12-08) |
-| Bash scripts | 15 | 0 |
+| Verified experiments | 30 | 34 (executed PASS + verified evidence; 21 native class A, 5 rootless lab container, 5 default Compose lab, 3 Day 1) |
+| Bash scripts | 15 | 25 SCR scripts (+2 helpers), ShellCheck/bash -n clean, tested |
 | Verified fault scenarios | 5 | 0 |
-| Meaningful automated tests | 70 | 303 pytest cases collected/passed, 0 failed/skipped (2026-12-08 final G1 run); coverage 87% |
+| Meaningful automated tests | 70 | 655 collected / 655 passed / 0 failed / 0 skipped (G3 gate run); coverage 88% |
 | Benchmark campaigns | 3 | 0 |
-| Tested backends | 2 | 1 (native via experiments); rootless Docker backend foundation exercised by 8 tests, no Docker experiment yet |
+| Tested backends | 2 | 2 (native; rootless Docker: run containers + Compose lab); Rocky VM boot-qualified only |
 
 ## Owner decisions (2026-12-08)
 A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approved (no `docker` group) · A4 KVM corrected by owner (persistent udev change needs approval) · A5 Rocky Linux 9 VM approved · A6 PCR-04 approved; PCR-01/02/03 pending · A7 Day 1 approved · A8 local commits approved · **A9 push/publication NOT approved** · A10 Codex review withdrawn; Claude Code is the sole agent, performs separate internal review passes (never described as independent), advances automatically through qualified gates and integrates locally (fast-forward preferred); hard boundaries in the 2026-12-08 mandate §23 still need explicit approval.
@@ -67,6 +67,9 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 | D1-DEF-003 | medium | `Workspace.chmod` opened files `O_RDONLY`, so a mode-0000 file could not be restored (EXP-009 ERROR) | FIXED 2026-12-08 (`O_PATH`+`O_NOFOLLOW`) | `tests/unit/test_workspace_guards.py::test_chmod_can_restore_a_mode_0000_file` |
 | D1-DEF-004 | low | VM data-disk check ran `blkid -p` without guest sudo, so "blank" was not evidence | FIXED 2026-12-08 (guest `sudo -n blkid -p`, rc 0/2/other) | corrected re-run in the VM record |
 | D1-DEF-005 | medium | `doctor` showed PASS bundles as previously verified even after the definition or tool version changed | FIXED 2026-12-08 (staleness check) | `tests/cli/test_cli.py::test_doctor_marks_evidence_stale_when_definition_changes` |
+| D2-DEF-001..004 | high..low | See `DAY_02_FINAL_REPORT.md` §6 | FIXED 2026-12-08 | listed there |
+| D3-DEF-001 | high | Generic `cleanup` would force-remove the Compose lab's containers (selected by the ownership label alone), orphaning its networks/state | FIXED 2026-12-08 (per-run label required) | `tests/docker/test_default_lab.py::test_generic_cleanup_never_touches_the_compose_lab` |
+| D3-DEF-002..004 | low | ssh timeout ignored the step deadline; docs said `docker compose cp`; sqlite connections leaked in two tests | FIXED 2026-12-08 | see `DAY_03_FINAL_REPORT.md` §6 |
 | D1-DEF-006 | medium | Deeply nested YAML within the size limit crashed the loader with RecursionError | FIXED 2026-12-08 (event-stream depth bound) | `tests/unit/test_yaml_and_schema.py::test_deep_nesting_within_size_limit_is_rejected_not_crashed` |
 
 ## Daily gates
@@ -74,7 +77,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 |---|---|---|---|
 | G1 | 2026-12-08 | **PASS** (final qualification, internal self-review) | `DAY_01_FINAL_REPORT.md` §11, §14 |
 | G2 | 2026-12-08 | **PASS** (internal self-review) | `DAY_02_FINAL_REPORT.md`; `docs/day2/g2_verification_2026-12-08.txt` |
-| G3 | — | NOT STARTED | — |
+| G3 | 2026-12-08 | **PASS** (internal self-review) | `DAY_03_FINAL_REPORT.md`; `docs/day3/g3_verification_2026-12-08.txt` |
 | G4 | — | NOT STARTED | — |
 | G5 | — | NOT STARTED | — |
 | G6 | — | NOT STARTED | — |
@@ -118,3 +121,11 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 ### Day 3 checkpoint 2026-12-08 (recovery point)
 - `main` fast-forwarded to `a99762b` (G2 PASS integrated). Day 3 branch `day3/lab` created from it. Nothing pushed.
 - Next exact task: write `DAY_03_EXECUTION_PLAN.md` from `MASTER_EXECUTION_PLAN.md` (Day 3 row, G3), then implement `lab up/down` (labelled rootless-Docker network and services built from the pinned Alpine base, ports bound to 127.0.0.1 only), DNS, SSH, Apache, LAMP + HTTPS with a local CA, and EXP-033/034/035.
+- Done since: Day 3 plan; five lab images (`make lab-images`); `laboratories/compose.yaml`; `src/linuxforge/lab/`; CLI `lab up/down/status`; `lab_running`; `operations/lab_services.py`; EXP-028/029/033/034/035; tests; `scripts/g3_verify.sh` (commits `a8ad74e`, `1315544`).
+
+### G3 gate report - 2026-12-08 - PASS
+- `scripts/g3_verify.sh` on clean commit `1315544` (exit 0, 17 checks): make check 655/655 passed, coverage 88%; compose safety + lab unit tests 60 passed; `lab up` twice from a clean state with every published port on 127.0.0.1 and the backend network internal; `run --suite day3` PASS=5 (suite run `20261208T114013Z-24a8159a`), 5/5 bundles verified, no key/cert/password/host/user leak; `lab down` verified with 0 labelled containers/networks and no state dir after each cycle; the wheel brings the lab up, runs EXP-034 and takes it down from outside the repo.
+- Internal review pass (self-review, not external): D3-DEF-001 (generic cleanup could remove the Compose lab) fixed with a regression test; D3-DEF-002..004 low.
+- Not done: EXP-037...042 target services (descope ladder); class C networking stays VM/guided; package install/remove (U4-15) carried; NET-016..018 not started.
+- Requirements: 178 VERIFIED, 19 IN_PROGRESS, 6 IMPLEMENTED, 10 DONE, 6 BLOCKED, 190 NOT_STARTED. Syllabus trace: 59 VERIFIED, 9 IN_PROGRESS.
+- Integration: `main` fast-forwarded to the `day3/lab` head (hash in the Day 4 checkpoint). Nothing pushed.

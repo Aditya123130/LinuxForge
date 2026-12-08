@@ -108,7 +108,7 @@ move some to class A/B **only if approved**.
 | U2-07 | 2 | Linux standard directories |  | EXP-005 | IMPL | A | experiments/filesystem/EXP-005.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
 | U2-08 | 2 | Linux directory structure (FHS) |  | EXP-005 | IMPL | A | experiments/filesystem/EXP-005.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
 | U2-09 | 2 | Basic Linux commands | SYS-001;SYS-002;SYS-012 | EXP-001;EXP-002;EXP-004 | IMPL | A | experiments/system/EXP-001.yaml; experiments/system/EXP-002.yaml; experiments/system/EXP-004.yaml | VERIFIED | EXP-001, EXP-002 (Day 1), EXP-004 (Day 2) verified |
-| U2-10 | 2 | Linux networking commands | NET-001;NET-002;NET-007 | EXP-028 | IMPL | B | experiments/network/EXP-028.yaml | NOT_STARTED |  |
+| U2-10 | 2 | Linux networking commands | NET-001;NET-002;NET-007 | EXP-028 | IMPL | B | experiments/network/EXP-028.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
 | U2-11 | 2 | Viewing files and the Nano editor |  |  | DEMO | D | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Interactive editor: guided demonstration |
 | U2-12 | 2 | Editing files in Vi |  |  | DEMO | D | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Interactive editor: guided demonstration |
 | U2-13 | 2 | Graphical editors |  |  | DEMO | D | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | GUI (WSLg) guided demonstration only |
@@ -122,22 +122,22 @@ move some to class A/B **only if approved**.
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| U3-01 | 2 | Basics of network management | NET-001;NET-002 | EXP-027;EXP-028 | IMPL | A | experiments/network/EXP-027.yaml; experiments/network/EXP-028.yaml | NOT_STARTED |  |
+| U3-01 | 2 | Basics of network management | NET-001;NET-002 | EXP-027;EXP-028 | IMPL | A | experiments/network/EXP-027.yaml; experiments/network/EXP-028.yaml | IN_PROGRESS | EXP-028 verified; EXP-027 (IP configuration) is class C (VM) |
 | U3-02 | 2 | Setting up dynamic and static addressing | NET-003;NET-004 | EXP-027 | IMPL | C | experiments/network/EXP-027.yaml | NOT_STARTED | VM only; host network never changed |
-| U3-03 | 2 | Monitoring network services | NET-008;SCR-16;SCR-17 | EXP-028 | IMPL | B | experiments/network/EXP-028.yaml; scripts/bash_lab/scr-16.sh; scripts/bash_lab/scr-17.sh | NOT_STARTED |  |
-| U3-04 | 2 | Talking with DNS servers | NET-006 | EXP-029 | IMPL | B | experiments/network/EXP-029.yaml | NOT_STARTED |  |
-| U3-05 | 2 | Remote administration with OpenSSH server | NET-013;SVC-03 | EXP-033 | IMPL | B | experiments/network/EXP-033.yaml | NOT_STARTED |  |
+| U3-03 | 2 | Monitoring network services | NET-008;SCR-16;SCR-17 | EXP-028 | IMPL | B | experiments/network/EXP-028.yaml; scripts/bash_lab/scr-16.sh; scripts/bash_lab/scr-17.sh | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
+| U3-04 | 2 | Talking with DNS servers | NET-006 | EXP-029 | IMPL | B | experiments/network/EXP-029.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
+| U3-05 | 2 | Remote administration with OpenSSH server | NET-013;SVC-03 | EXP-033 | IMPL | B | experiments/network/EXP-033.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
 | U3-06 | 2 | Remote administration with PuTTY | NET-014 |  | DEMO | D | docs/installation/ or docs/experiments/ guided record | NOT_STARTED | Windows client; guided demonstration |
-| U3-07 | 2 | TCP/IP networking for administrators | NET-008;NET-009 | EXP-028 | IMPL | B | experiments/network/EXP-028.yaml | NOT_STARTED |  |
-| U3-08 | 2 | DNS and hostnames | NET-006;NET-007 | EXP-029 | IMPL | B | experiments/network/EXP-029.yaml | NOT_STARTED |  |
+| U3-07 | 2 | TCP/IP networking for administrators | NET-008;NET-009 | EXP-028 | IMPL | B | experiments/network/EXP-028.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
+| U3-08 | 2 | DNS and hostnames | NET-006;NET-007 | EXP-029 | IMPL | B | experiments/network/EXP-029.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
 | U3-09 | 2 | DHCP | NET-005;SVC-04 | EXP-030 | IMPL | C | experiments/network/EXP-030.yaml | NOT_STARTED | VM unless PCR-02 approved |
-| U3-10 | 2 | Network troubleshooting | NET-009;NET-016 | EXP-028 | IMPL | B | experiments/network/EXP-028.yaml | NOT_STARTED |  |
-| U3-11 | 2 | LAMP stack | SVC-02;SVC-09 | EXP-035 | IMPL | B | experiments/services/EXP-035.yaml | NOT_STARTED |  |
+| U3-10 | 2 | Network troubleshooting | NET-009;NET-016 | EXP-028 | IMPL | B | experiments/network/EXP-028.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
+| U3-11 | 2 | LAMP stack | SVC-02;SVC-09 | EXP-035 | IMPL | B | experiments/services/EXP-035.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
 | U3-12 | 2 | NFS | SVC-05 | EXP-036 | IMPL | C | experiments/services/EXP-036.yaml | NOT_STARTED | Kernel NFS server needs VM |
 | U3-13 | 2 | FTP | SVC-06 | EXP-038 | IMPL | B | experiments/services/EXP-038.yaml | NOT_STARTED |  |
 | U3-14 | 2 | TFTP | SVC-06 | EXP-039 | IMPL | B | experiments/services/EXP-039.yaml | NOT_STARTED |  |
 | U3-15 | 2 | Squid | SVC-07 | EXP-040 | IMPL | B | experiments/services/EXP-040.yaml | NOT_STARTED |  |
-| U3-16 | 2 | Apache | SVC-01 | EXP-034 | IMPL | B | experiments/services/EXP-034.yaml | NOT_STARTED |  |
+| U3-16 | 2 | Apache | SVC-01 | EXP-034 | IMPL | B | experiments/services/EXP-034.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
 | U3-17 | 2 | Mail | SVC-07 | EXP-041 | IMPL | B | experiments/services/EXP-041.yaml | NOT_STARTED | Local SMTP only; no external relay |
 | U3-18 | 2 | Samba | SVC-05 | EXP-037 | IMPL | B | experiments/services/EXP-037.yaml | NOT_STARTED |  |
 | U3-19 | 2 | TELNET | SVC-08 | EXP-042 | IMPL | B | experiments/services/EXP-042.yaml | NOT_STARTED | Isolated network only |
@@ -277,10 +277,10 @@ move some to class A/B **only if approved**.
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| LAB05-01 | 5 | a. Enable networking services from command line | NET-013 | EXP-033 | IMPL | B | experiments/network/EXP-033.yaml | NOT_STARTED |  |
+| LAB05-01 | 5 | a. Enable networking services from command line | NET-013 | EXP-033 | IMPL | B | experiments/network/EXP-033.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
 | LAB05-02 | 5 | b. Configure IP/network settings from command line | NET-003 | EXP-027 | IMPL | C | experiments/network/EXP-027.yaml | NOT_STARTED |  |
 | LAB05-03 | 5 | c. Configure IP/network settings from configuration files | NET-003 | EXP-027 | IMPL | C | experiments/network/EXP-027.yaml | NOT_STARTED |  |
-| LAB05-04 | 5 | d. SSH services for CLI and GUI access on remote machines | NET-013;NET-014 | EXP-033 | IMPL | B | experiments/network/EXP-033.yaml | NOT_STARTED | GUI/X11 part guided (D) |
+| LAB05-04 | 5 | d. SSH services for CLI and GUI access on remote machines | NET-013;NET-014 | EXP-033 | IMPL | B | experiments/network/EXP-033.yaml | IN_PROGRESS | GUI/X11 part guided (D); SSH CLI access verified (EXP-033); GUI/X11 part is a guided demonstration |
 
 ### LAB06 - LAB06 File sharing
 
@@ -295,22 +295,22 @@ move some to class A/B **only if approved**.
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
 | LAB07-01 | 5 | DHCP server | SVC-04 | EXP-030 | IMPL | C | experiments/network/EXP-030.yaml | NOT_STARTED |  |
-| LAB07-02 | 5 | DNS server | SVC-04 | EXP-029 | IMPL | B | experiments/network/EXP-029.yaml | NOT_STARTED |  |
+| LAB07-02 | 5 | DNS server | SVC-04 | EXP-029 | IMPL | B | experiments/network/EXP-029.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
 
 ### LAB08 - LAB08 TELNET and SSH
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
 | LAB08-01 | 5 | TELNET server | SVC-08 | EXP-042 | IMPL | B | experiments/services/EXP-042.yaml | NOT_STARTED | Isolated only |
-| LAB08-02 | 5 | SSH server | SVC-03 | EXP-033 | IMPL | B | experiments/network/EXP-033.yaml | NOT_STARTED |  |
+| LAB08-02 | 5 | SSH server | SVC-03 | EXP-033 | IMPL | B | experiments/network/EXP-033.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
 
 ### LAB09 - LAB09 LAMP
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| LAB09-01 | 5 | LAMP stack installation | SVC-01;SVC-02 | EXP-034;EXP-035 | IMPL | B | experiments/services/EXP-034.yaml; experiments/services/EXP-035.yaml | NOT_STARTED |  |
-| LAB09-02 | 5 | Full-stack web application deployed | SVC-09 | EXP-035 | IMPL | B | experiments/services/EXP-035.yaml | NOT_STARTED |  |
-| LAB09-03 | 5 | SSL/TLS security | SVC-10;SEC-018 | EXP-035 | IMPL | B | experiments/services/EXP-035.yaml | NOT_STARTED |  |
+| LAB09-01 | 5 | LAMP stack installation | SVC-01;SVC-02 | EXP-034;EXP-035 | IMPL | B | experiments/services/EXP-034.yaml; experiments/services/EXP-035.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
+| LAB09-02 | 5 | Full-stack web application deployed | SVC-09 | EXP-035 | IMPL | B | experiments/services/EXP-035.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
+| LAB09-03 | 5 | SSL/TLS security | SVC-10;SEC-018 | EXP-035 | IMPL | B | experiments/services/EXP-035.yaml | VERIFIED | Day 3 lab experiment(s) PASS with verified evidence |
 
 ### LAB10 - LAB10 Shell scripting
 

@@ -19,7 +19,8 @@ Educational Linux experimentation, fault-injection, recovery-benchmarking and va
 - Claude Code is the sole engineering agent (owner decision A10, 2026-12-08); Codex is not involved. Review = separate internal self-review passes, never described as independent external review.
 - Continuous execution: after a gate passes, integrate locally (fast-forward preferred) and start the next day without asking. Hard boundaries (sudo, system packages, udev, host network/firewall/accounts, destructive storage, push/publish/tag) still need explicit approval.
 - Before starting work, read `PROGRESS_TRACKER.md`; update it at every checkpoint (branch, commit, next exact task).
-- Current state: see `PROGRESS_TRACKER.md` "Current state" and the latest checkpoint (G1 PASS and integrated into `main` 2026-12-08; Day 2 in progress). Push/publication NOT approved.
+- Current state: see `PROGRESS_TRACKER.md` "Current state" and the latest checkpoint (G1-G3 PASS and integrated into `main` 2026-12-08; Day 4 in progress). Push/publication NOT approved.
+- Day 3 lab: `make lab-images`, `linuxforge lab up|down|status` (Compose project `linuxforge`, rootless, ports on 127.0.0.1 only); report `DAY_03_FINAL_REPORT.md`.
 - Docker: use the `rootless` context only (`unix:///run/user/1000/docker.sock`); never the rootful daemon, never the `docker` group. No io.max/cpuset support.
 - KVM: `/dev/kvm` currently `root:kvm` and usable; may revert to `sgx` after a WSL restart (do not fix it yourself; report). VM data lives in `~/.local/share/linuxforge/vm/`.
 

@@ -845,6 +845,63 @@ STATUS_UPDATES.update({
                 "docs/day2/g2_verification_2026-12-08.txt"),
 })
 
+# ---- Day 3 (2026-12-08) ------------------------------------------------------------------
+D3 = "Day 3 2026-12-08: "
+D3_RECORD = "docs/day3/g3_verification_2026-12-08.txt"
+D3_SUITE = "suite run 20261208T114013Z-24a8159a (linuxforge run --suite day3 in the default Compose lab: PASS=5, 5/5 bundles verified; local, git-ignored; " + D3_RECORD + ")"
+D3_BUNDLES = {
+    "EXP-028": "20261208T114013Z-79046ec6", "EXP-029": "20261208T114015Z-314eb4bf",
+    "EXP-033": "20261208T114017Z-510a5cb1", "EXP-034": "20261208T114019Z-f7ed57f1",
+    "EXP-035": "20261208T114020Z-d8884cff",
+}  # fmt: skip
+_D3_TEST = _T + "docker/test_default_lab.py (up -> experiments -> down, twice from clean state)"
+for _exp, _run in D3_BUNDLES.items():
+    STATUS_UPDATES[_exp] = ("VERIFIED", f"default Compose lab PASS, bundle {_run} verified; {D3_SUITE}; {_D3_TEST}")
+STATUS_UPDATES.update({
+    "CLI-06": ("VERIFIED", _T + "docker/test_default_lab.py; " + D3_RECORD + " (lab up twice from clean state; CLI --json)"),
+    "CLI-18": ("VERIFIED", _T + "docker/test_default_lab.py; " + D3_RECORD + " (lab down verified by label, no residue)"),
+    "CLI-13": ("VERIFIED", _T + "cli/test_cli.py; unit/test_history_suites.py; history --suite-run queries in "
+               "docs/day2/g2_verification_2026-12-08.txt and " + D3_RECORD + " (implemented Day 2, status corrected Day 3)"),
+    "PKG-11": ("VERIFIED", "pyproject.toml, requirements.lock, Makefile (lab-images), laboratories/compose.yaml "
+               "(packaged in the wheel; wheel lab up/run/down in " + D3_RECORD + "); " + _T + "security/test_lab_compose.py"),
+    "NET-006": ("VERIFIED", "EXP-029 (A, CNAME, PTR, NXDOMAIN, REFUSED for outside names)"),
+    "NET-008": ("VERIFIED", "EXP-028 (TCP connect checks, closed port refused); EXP-029 (UDP DNS queries)"),
+    "NET-009": ("VERIFIED", "EXP-028 (service reachability; no egress from the internal backend)"),
+    "NET-013": ("VERIFIED", "EXP-033 (key-only login, password refused, pinned host key enforced)"),
+    "NET-001": ("IN_PROGRESS", D3 + "lab client interfaces/addresses verified (EXP-028); host read-only interface "
+                "inspection (class A) not yet implemented"),
+    "NET-002": ("IN_PROGRESS", D3 + "IPv4 addressing in the lab verified (EXP-028); IPv6 not covered yet"),
+    "NET-007": ("IN_PROGRESS", D3 + "lab host names resolve forward and reverse (EXP-029); host hostname "
+                "management (class A) not yet implemented"),
+    "NET-010": ("IN_PROGRESS", D3 + "route table inspection in the lab client verified (EXP-028: no default route); "
+                "routing configuration is class C (VM, EXP-032)"),
+    "SVC-01": ("VERIFIED", "EXP-034 (HTTP/HTTPS body, certificate verified against the lab CA), EXP-035"),
+    "SVC-02": ("VERIFIED", "EXP-035 (PHP + MariaDB: seeded rows, filtered query, injection-shaped input rejected)"),
+    "SVC-03": ("VERIFIED", "EXP-033 (authenticated constant commands over SSH)"),
+    "SVC-04": ("IN_PROGRESS", D3 + "DNS verified (EXP-029); DHCP is class C (EXP-030, VM)"),
+    "SVC-09": ("VERIFIED", "EXP-035 (Experiment Registry: list, filter, register, query, delete in cleanup)"),
+    "SVC-10": ("VERIFIED", "EXP-034/035: lab CA is the only trust anchor, host name checked; the system store "
+               "rejects the lab certificate; " + _T + "unit/test_lab_package.py (wrong CA, untrusted cert)"),
+    "SVC-11": ("IN_PROGRESS", D3 + "backend network internal and DNS non-forwarding verified (EXP-028/029); no "
+               "legacy service or DHCP exists yet (EXP-037..042 not implemented)"),
+    "SEC-018": ("VERIFIED", "EXP-034, EXP-035 (TLS 1.2+ with verified lab certificate)"),
+    "SAFE-03": ("VERIFIED", _T + "security/test_lab_compose.py (cap_drop ALL, no privileged/host namespaces/mounts/"
+                "socket, labels, limits); docker/test_default_lab.py; docker/* (run containers); D3-DEF-001 fixed"),
+    "SAFE-14": ("VERIFIED", "clients.lab_tls_context (no default store, CERT_REQUIRED, check_hostname); EXP-034/035; "
+                + _T + "unit/test_lab_package.py"),
+    "SAFE-06": ("NOT_STARTED", "applies when legacy-protocol services exist (EXP-037..042, not implemented on Day 3)"),
+    "ADV-01": ("IN_PROGRESS", D3 + "default multi-service Compose lab with limits and internal network verified "
+               "(G3); limits enforcement measurement is Day 5"),
+    "SUB-S04": ("IN_PROGRESS", D3 + "NET-006/008/009/013 verified; NET-001/002/007/010 partial; class C items in the VM"),
+    "SUB-S05": ("IN_PROGRESS", D3 + "SVC-01/02/03/09/10 verified; SVC-04/11 partial; SVC-05..08 not implemented"),
+    "TST-01": ("VERIFIED", D3 + "311 unit-marked cases (655 collected in total)"),
+    "TST-02": ("VERIFIED", D3 + "199 integration-marked cases (stretch 30)"),
+    "TST-03": ("VERIFIED", D3 + "178 security-marked cases (stretch 25)"),
+    "TST-06": ("VERIFIED", D3 + "34 cli-marked cases (stretch 10)"),
+    "TST-07": ("IN_PROGRESS", D3 + "655 collected / 655 passed (make check); counted again at G7"),
+    "GATE-G3": ("DONE", "G3 PASS 2026-12-08 (internal self-review, not external): DAY_03_FINAL_REPORT.md; " + D3_RECORD),
+})
+
 TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "U4-14": ("VERIFIED", "EXP-002 PASS with verified evidence (Day 1)"),
     "U2-09": ("VERIFIED", "EXP-001, EXP-002 (Day 1), EXP-004 (Day 2) verified"),
@@ -864,6 +921,12 @@ TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "LAB02-06": ("IN_PROGRESS", "EXP-011 users/groups verified; software installation and GRUB part pending/guided"),
     "U4-12": ("IN_PROGRESS", "EXP-020 inspection verified; partitioning EXP-021 BLOCKED (owner authorization)"),
     "LAB04-10": ("IN_PROGRESS", "EXP-020 inspection verified; mkfs EXP-022 BLOCKED (owner authorization)"),
+    # Day 3: default Compose lab experiments verified with evidence (G3 suite run, see D3_SUITE)
+    **{tid: ("VERIFIED", "Day 3 lab experiment(s) PASS with verified evidence") for tid in (
+        "U2-10", "U3-03", "U3-04", "U3-05", "U3-07", "U3-08", "U3-10", "U3-11", "U3-16", "LAB05-01",
+        "LAB07-02", "LAB08-02", "LAB09-01", "LAB09-02", "LAB09-03")},
+    "U3-01": ("IN_PROGRESS", "EXP-028 verified; EXP-027 (IP configuration) is class C (VM)"),
+    "LAB05-04": ("IN_PROGRESS", "SSH CLI access verified (EXP-033); GUI/X11 part is a guided demonstration"),
 }
 
 

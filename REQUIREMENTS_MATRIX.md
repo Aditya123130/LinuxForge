@@ -40,32 +40,32 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 <!-- BEGIN GENERATED:req-summary -->
 | Category | Count | MIN | TGT | STR | Verified | Implemented | In progress | Done (process) |
 |---|---|---|---|---|---|---|---|---|
-| Subsystem | 12 | 12 | 0 | 0 | 2 | 0 | 4 | 0 |
+| Subsystem | 12 | 12 | 0 | 0 | 2 | 0 | 6 | 0 |
 | Core | 20 | 20 | 0 | 0 | 19 | 0 | 0 | 0 |
 | System | 15 | 15 | 0 | 0 | 15 | 0 | 0 | 0 |
 | Filesystem | 21 | 11 | 2 | 8 | 13 | 0 | 0 | 0 |
-| Networking | 18 | 7 | 4 | 7 | 0 | 0 | 0 | 0 |
-| Service | 11 | 6 | 5 | 0 | 0 | 0 | 0 | 0 |
+| Networking | 18 | 7 | 4 | 7 | 4 | 0 | 4 | 0 |
+| Service | 11 | 6 | 5 | 0 | 5 | 0 | 2 | 0 |
 | Bash script | 27 | 17 | 10 | 0 | 27 | 0 | 0 | 0 |
-| Security | 20 | 8 | 12 | 0 | 5 | 0 | 1 | 0 |
+| Security | 20 | 8 | 12 | 0 | 6 | 0 | 1 | 0 |
 | Fault | 10 | 5 | 3 | 2 | 0 | 0 | 0 | 0 |
 | Recovery | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Advanced OS | 12 | 9 | 3 | 0 | 0 | 0 | 1 | 0 |
+| Advanced OS | 12 | 9 | 3 | 0 | 0 | 0 | 2 | 0 |
 | Benchmark | 8 | 3 | 2 | 3 | 0 | 0 | 0 | 0 |
 | Benchmark method | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Evidence | 15 | 15 | 0 | 0 | 10 | 0 | 0 | 0 |
-| Experiment | 60 | 32 | 15 | 13 | 29 | 0 | 0 | 0 |
-| CLI | 20 | 20 | 0 | 0 | 13 | 0 | 0 | 0 |
-| Packaging | 11 | 11 | 0 | 0 | 3 | 0 | 2 | 2 |
+| Experiment | 60 | 32 | 15 | 13 | 34 | 0 | 0 | 0 |
+| CLI | 20 | 20 | 0 | 0 | 16 | 0 | 0 | 0 |
+| Packaging | 11 | 11 | 0 | 0 | 4 | 0 | 1 | 2 |
 | Testing | 14 | 14 | 0 | 0 | 4 | 1 | 2 | 0 |
 | Negative test | 11 | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
-| Safety | 16 | 16 | 0 | 0 | 6 | 6 | 1 | 0 |
+| Safety | 16 | 16 | 0 | 0 | 8 | 5 | 1 | 0 |
 | Process | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 4 |
-| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 2 |
+| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Acceptance gate | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Release | 16 | 14 | 1 | 1 | 0 | 0 | 0 | 1 |
 | Release metric | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **409** | **318** | **57** | **34** | **157** | **7** | **11** | **9** |
+| **Total** | **409** | **318** | **57** | **34** | **178** | **6** | **19** | **10** |
 <!-- END GENERATED:req-summary -->
 
 ## Full matrix
@@ -77,8 +77,8 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SUB-S01 | Core orchestration (CORE-001..020) | MDP p.5 | MIN | - | IMPL | D1 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: 19 of 20 CORE requirements verified (CORE-015/016 on Day 2); CORE-004 not re-evaluated |  |
 | SUB-S02 | System inspection (SYS-001..015) | MDP p.5 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | VERIFIED | Day 2 2026-12-08: SYS-001..015 verified (EXP-001..004, 015..019, 059) |  |
 | SUB-S03 | Filesystem and storage (FS-001..021) | MDP p.5 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: FS-001..011, FS-020, FS-021 verified; FS-012..019 are class C storage (BLOCKED, owner authorization) |  |
-| SUB-S04 | Networking (NET-001..018) | MDP p.6 | MIN | - | IMPL | D3 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
-| SUB-S05 | Service catalogue (SVC-01..11) | MDP p.6 | MIN | - | IMPL | D3 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
+| SUB-S04 | Networking (NET-001..018) | MDP p.6 | MIN | - | IMPL | D3 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 3 2026-12-08: NET-006/008/009/013 verified; NET-001/002/007/010 partial; class C items in the VM |  |
+| SUB-S05 | Service catalogue (SVC-01..11) | MDP p.6 | MIN | - | IMPL | D3 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 3 2026-12-08: SVC-01/02/03/09/10 verified; SVC-04/11 partial; SVC-05..08 not implemented |  |
 | SUB-S06 | Bash script catalogue (SCR-01..25) | MDP p.7 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | VERIFIED | Day 2 2026-12-08: SCR-01..25 implemented and tested; SCR-QA, SCR-COV verified |  |
 | SUB-S07 | Security validation (SEC-001..020) | MDP p.7 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: SEC-001/002/003/005/019 verified; SEC-004 partial; SELinux/firewalld are Day 4 (VM) |  |
 | SUB-S08 | Fault injection (FLT-01..10) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | NOT_STARTED |  |  |
@@ -162,19 +162,19 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| NET-001 | Interface inspection | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
-| NET-002 | IPv4/IPv6 addressing inspection | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
+| NET-001 | Interface inspection | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: lab client interfaces/addresses verified (EXP-028); host read-only interface inspection (class A) not yet implemented |  |
+| NET-002 | IPv4/IPv6 addressing inspection | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: IPv4 addressing in the lab verified (EXP-028); IPv6 not covered yet |  |
 | NET-003 | Static addressing | MDP p.6 | STR | C | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
 | NET-004 | Dynamic addressing | MDP p.6 | STR | C | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
 | NET-005 | DHCP lease assignment | MDP p.6 | STR | C | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
-| NET-006 | DNS resolution | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
-| NET-007 | Hostnames | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
-| NET-008 | TCP/UDP sockets | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
-| NET-009 | Connectivity checks | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
-| NET-010 | Routing | MDP p.6 | TGT | C | IMPL | D3 | Integration test + evidence | NOT_STARTED |  | Route inspection is class A; route changes only inside VM or namespace. |
+| NET-006 | DNS resolution | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | VERIFIED | EXP-029 (A, CNAME, PTR, NXDOMAIN, REFUSED for outside names) |  |
+| NET-007 | Hostnames | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: lab host names resolve forward and reverse (EXP-029); host hostname management (class A) not yet implemented |  |
+| NET-008 | TCP/UDP sockets | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | VERIFIED | EXP-028 (TCP connect checks, closed port refused); EXP-029 (UDP DNS queries) |  |
+| NET-009 | Connectivity checks | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | VERIFIED | EXP-028 (service reachability; no egress from the internal backend) |  |
+| NET-010 | Routing | MDP p.6 | TGT | C | IMPL | D3 | Integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: route table inspection in the lab client verified (EXP-028: no default route); routing configuration is class C (VM, EXP-032) | Route inspection is class A; route changes only inside VM or namespace. |
 | NET-011 | IP forwarding | MDP p.6 | STR | C | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
 | NET-012 | Linux bridging | MDP p.6 | STR | C | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
-| NET-013 | SSH | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
+| NET-013 | SSH | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | VERIFIED | EXP-033 (key-only login, password refused, pinned host key enforced) |  |
 | NET-014 | PuTTY / X11 GUI access | MDP p.6 | TGT | D | DEMO | D3 | Guided demo record | NOT_STARTED |  | PuTTY is a Windows client: guided demonstration only. |
 | NET-015 | Network namespaces | MDP p.6 | TGT | C | IMPL | D3 | Integration test + evidence | NOT_STARTED |  | Proposal PCR-01: unprivileged user+net namespaces verified working on WSL; could run as class A. |
 | NET-016 | Bandwidth/latency measurement | MDP p.6 | TGT | B | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
@@ -185,17 +185,17 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SVC-01 | Apache/HTTPS: expected body + verified lab TLS certificate | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  |  |
-| SVC-02 | PHP/MariaDB: dynamic page + expected DB query | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  |  |
-| SVC-03 | OpenSSH: authenticated test command | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  |  |
-| SVC-04 | DNS/DHCP: correct lookup and assigned lease | MDP p.6 | TGT | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  | DNS is class B; DHCP is class C (VM) unless proven confined to an internal Docker network. |
+| SVC-01 | Apache/HTTPS: expected body + verified lab TLS certificate | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | VERIFIED | EXP-034 (HTTP/HTTPS body, certificate verified against the lab CA), EXP-035 |  |
+| SVC-02 | PHP/MariaDB: dynamic page + expected DB query | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | VERIFIED | EXP-035 (PHP + MariaDB: seeded rows, filtered query, injection-shaped input rejected) |  |
+| SVC-03 | OpenSSH: authenticated test command | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | VERIFIED | EXP-033 (authenticated constant commands over SSH) |  |
+| SVC-04 | DNS/DHCP: correct lookup and assigned lease | MDP p.6 | TGT | B | IMPL | D3 | Docker integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: DNS verified (EXP-029); DHCP is class C (EXP-030, VM) | DNS is class B; DHCP is class C (VM) unless proven confined to an internal Docker network. |
 | SVC-05 | NFS/Samba: read/write test file, checksum verified | MDP p.6 | TGT | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  | Samba is class B; kernel NFS server needs privileges: class C (EXP-036). |
 | SVC-06 | FTP/TFTP: disposable file transfer, checksum matches | MDP p.6 | TGT | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  |  |
 | SVC-07 | Squid/SMTP: proxy response and local mail receipt | MDP p.6 | TGT | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  |  |
 | SVC-08 | TELNET: isolated legacy protocol comparison | MDP p.6 | TGT | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  |  |
-| SVC-09 | LAMP Experiment Registry app (registration, history, filtering) | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  |  |
-| SVC-10 | Local CA / explicit trust; never disable TLS verification | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  |  |
-| SVC-11 | Legacy services and DHCP never reach home/campus/public networks | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | NOT_STARTED |  |  |
+| SVC-09 | LAMP Experiment Registry app (registration, history, filtering) | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | VERIFIED | EXP-035 (Experiment Registry: list, filter, register, query, delete in cleanup) |  |
+| SVC-10 | Local CA / explicit trust; never disable TLS verification | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | VERIFIED | EXP-034/035: lab CA is the only trust anchor, host name checked; the system store rejects the lab certificate; tests/unit/test_lab_package.py (wrong CA, untrusted cert) |  |
+| SVC-11 | Legacy services and DHCP never reach home/campus/public networks | MDP p.6 | MIN | B | IMPL | D3 | Docker integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: backend network internal and DNS non-forwarding verified (EXP-028/029); no legacy service or DHCP exists yet (EXP-037..042 not implemented) |  |
 
 ### Bash script
 
@@ -250,7 +250,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SEC-015 | Firewalld service assignment to zone | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  |  |
 | SEC-016 | Firewalld rich rules for network range | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  |  |
 | SEC-017 | SSH keys | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
-| SEC-018 | TLS | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
+| SEC-018 | TLS | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | VERIFIED | EXP-034, EXP-035 (TLS 1.2+ with verified lab certificate) |  |
 | SEC-019 | File integrity | MDP p.7 | MIN | A | IMPL | D4 | Integration test + evidence | VERIFIED | EXP-058 |  |
 | SEC-020 | Audit events | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  |  |
 
@@ -290,7 +290,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ADV-01 | Docker/Compose: disposable multi-service lab, limits, networking | MDP p.9; SYL p.3 | MIN | B | IMPL | D5 | Integration test + evidence | NOT_STARTED |  |  |
+| ADV-01 | Docker/Compose: disposable multi-service lab, limits, networking | MDP p.9; SYL p.3 | MIN | B | IMPL | D5 | Integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: default multi-service Compose lab with limits and internal network verified (G3); limits enforcement measurement is Day 5 |  |
 | ADV-02 | KVM/QEMU: capability probe + guided VM/emulation demo | MDP p.9; SYL p.3 | TGT | C | DEMO | D5 | Guided demo record | IN_PROGRESS | doctor KVM probe; Rocky 9 guest boot verified: docs/day1/rocky_vm_qualification_2026-12-08.txt |  |
 | ADV-03 | VirtualBox/Xen (XE): guide; Type 1/Type 2 comparison | MDP p.9; SYL p.3 | MIN | E | CASE | D5 | Case study document review | NOT_STARTED |  |  |
 | ADV-04 | Namespaces/cgroups: isolation + bounded resources | MDP p.9; SYL p.3 | TGT | B | IMPL | D5 | Integration test + evidence | NOT_STARTED |  |  |
@@ -382,14 +382,14 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | EXP-025 | RAID verification | MDP p.11-12 | STR | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | BLOCKED | class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
 | EXP-026 | LUKS encryption | MDP p.11-12 | STR | C | IMPL | D2 | VM run evidence, else guided DEMO (not counted as verified) | BLOCKED | class C destructive storage in the Rocky VM: needs owner authorization and the VM storage backend; safety gate implemented (safety/storage.py); procedure draft docs/experiments/vm_storage.md | plan_env=Disposable VM / guided; fallback=D; dir=experiments/filesystem/ |
 | EXP-027 | Network interfaces and IP configuration | MDP p.11-12 | STR | C | IMPL | D3 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/network/; PCR-01 candidate: unprivileged user+net namespace (class A). |
-| EXP-028 | TCP/IP connectivity | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/network/ |
-| EXP-029 | DNS resolution | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/network/ |
+| EXP-028 | TCP/IP connectivity | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | VERIFIED | default Compose lab PASS, bundle 20261208T114013Z-79046ec6 verified; suite run 20261208T114013Z-24a8159a (linuxforge run --suite day3 in the default Compose lab: PASS=5, 5/5 bundles verified; local, git-ignored; docs/day3/g3_verification_2026-12-08.txt); tests/docker/test_default_lab.py (up -> experiments -> down, twice from clean state) | plan_env=Docker; fallback=-; dir=experiments/network/ |
+| EXP-029 | DNS resolution | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | VERIFIED | default Compose lab PASS, bundle 20261208T114015Z-314eb4bf verified; suite run 20261208T114013Z-24a8159a (linuxforge run --suite day3 in the default Compose lab: PASS=5, 5/5 bundles verified; local, git-ignored; docs/day3/g3_verification_2026-12-08.txt); tests/docker/test_default_lab.py (up -> experiments -> down, twice from clean state) | plan_env=Docker; fallback=-; dir=experiments/network/ |
 | EXP-030 | DHCP assignment | MDP p.11-12 | STR | C | IMPL | D3 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/network/; PCR-02 candidate: dnsmasq on internal Docker network with no external route. |
 | EXP-031 | Linux bridge | MDP p.11-12 | STR | C | IMPL | D3 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/network/; PCR-01 candidate: bridge inside unprivileged user+net namespace. |
 | EXP-032 | Linux packet forwarding | MDP p.11-12 | STR | C | IMPL | D3 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/network/; PCR-01 candidate: forwarding inside unprivileged user+net namespace. |
-| EXP-033 | SSH connectivity | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/network/ |
-| EXP-034 | Apache HTTP | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/services/ |
-| EXP-035 | LAMP over HTTPS | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/services/ |
+| EXP-033 | SSH connectivity | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | VERIFIED | default Compose lab PASS, bundle 20261208T114017Z-510a5cb1 verified; suite run 20261208T114013Z-24a8159a (linuxforge run --suite day3 in the default Compose lab: PASS=5, 5/5 bundles verified; local, git-ignored; docs/day3/g3_verification_2026-12-08.txt); tests/docker/test_default_lab.py (up -> experiments -> down, twice from clean state) | plan_env=Docker; fallback=-; dir=experiments/network/ |
+| EXP-034 | Apache HTTP | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | VERIFIED | default Compose lab PASS, bundle 20261208T114019Z-f7ed57f1 verified; suite run 20261208T114013Z-24a8159a (linuxforge run --suite day3 in the default Compose lab: PASS=5, 5/5 bundles verified; local, git-ignored; docs/day3/g3_verification_2026-12-08.txt); tests/docker/test_default_lab.py (up -> experiments -> down, twice from clean state) | plan_env=Docker; fallback=-; dir=experiments/services/ |
+| EXP-035 | LAMP over HTTPS | MDP p.11-12 | MIN | B | IMPL | D3 | Executed run with PASS + evidence bundle | VERIFIED | default Compose lab PASS, bundle 20261208T114020Z-d8884cff verified; suite run 20261208T114013Z-24a8159a (linuxforge run --suite day3 in the default Compose lab: PASS=5, 5/5 bundles verified; local, git-ignored; docs/day3/g3_verification_2026-12-08.txt); tests/docker/test_default_lab.py (up -> experiments -> down, twice from clean state) | plan_env=Docker; fallback=-; dir=experiments/services/ |
 | EXP-036 | NFS sharing | MDP p.11-12 | STR | C | IMPL | D3 | VM run evidence, else guided DEMO (not counted as verified) | NOT_STARTED |  | plan_env=Disposable VM / guided; fallback=D; dir=experiments/services/ |
 | EXP-037 | Samba sharing | MDP p.11-12 | TGT | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/services/ |
 | EXP-038 | FTP transfer | MDP p.11-12 | TGT | B | IMPL | D3 | Executed run with PASS + evidence bundle | NOT_STARTED |  | plan_env=Docker; fallback=-; dir=experiments/services/ |
@@ -425,19 +425,19 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | CLI-03 | linuxforge doctor | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
 | CLI-04 | linuxforge list | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
 | CLI-05 | linuxforge inspect EXP-ID | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
-| CLI-06 | linuxforge lab up | MDP p.13 | MIN | - | IMPL | D3 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
+| CLI-06 | linuxforge lab up | MDP p.13 | MIN | - | IMPL | D3 | CLI test (CliRunner) + manual run | VERIFIED | tests/docker/test_default_lab.py; docs/day3/g3_verification_2026-12-08.txt (lab up twice from clean state; CLI --json) |  |
 | CLI-07 | linuxforge run EXP-ID | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
 | CLI-08 | linuxforge run --suite NAME | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; unit/test_history_suites.py; suite run 20261208T093951Z-d62a1240 (linuxforge run --suite day2: PASS=26, 26/26 bundles verified; local, git-ignored; docs/day2/g2_verification_2026-12-08.txt) |  |
 | CLI-09 | linuxforge run --all | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; unit/test_history_suites.py (run --all) |  |
 | CLI-10 | linuxforge run EXP-ID --dry-run | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py::test_dry_run_exit_0_and_writes_nothing |  |
 | CLI-11 | linuxforge fault FLT-ID | MDP p.13 | MIN | - | IMPL | D4 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
 | CLI-12 | linuxforge benchmark BENCH-ID --repeat N | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
-| CLI-13 | linuxforge history | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
+| CLI-13 | linuxforge history | MDP p.13 | MIN | - | IMPL | D2 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; unit/test_history_suites.py; history --suite-run queries in docs/day2/g2_verification_2026-12-08.txt and docs/day3/g3_verification_2026-12-08.txt (implemented Day 2, status corrected Day 3) |  |
 | CLI-14 | linuxforge report --format html | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
 | CLI-15 | linuxforge coverage | MDP p.13 | MIN | - | IMPL | D5 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
 | CLI-16 | linuxforge verify-evidence PATH | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; security/test_evidence_tamper.py |  |
 | CLI-17 | linuxforge cleanup | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py::test_cleanup_only_owned_workspaces; docker cleanup tests |  |
-| CLI-18 | linuxforge lab down | MDP p.13 | MIN | - | IMPL | D3 | CLI test (CliRunner) + manual run | NOT_STARTED |  |  |
+| CLI-18 | linuxforge lab down | MDP p.13 | MIN | - | IMPL | D3 | CLI test (CliRunner) + manual run | VERIFIED | tests/docker/test_default_lab.py; docs/day3/g3_verification_2026-12-08.txt (lab down verified by label, no residue) |  |
 | CLI-19 | Stable documented exit codes | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py; src/linuxforge/core/status.py (ADR-10) |  |
 | CLI-20 | Machine-readable output (--json) | MDP p.13 | MIN | - | IMPL | D1 | CLI test (CliRunner) + manual run | VERIFIED | tests/cli/test_cli.py (--json on list, inspect, run, verify-evidence, doctor, cleanup) |  |
 
@@ -455,19 +455,19 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | PKG-08 | Run artifacts, credentials, disk images kept out of Git | MDP p.3,14 | MIN | - | IMPL | D6 | Review | DONE | .gitignore; LICENSE (sha256 cfc7749b...) |  |
 | PKG-09 | Apache-2.0 license | MDP p.3,14 | MIN | - | IMPL | D1 | Review | DONE | .gitignore; LICENSE (sha256 cfc7749b...) |  |
 | PKG-10 | README, ARCHITECTURE, SECURITY, CONTRIBUTING, LIMITATIONS, CHANGELOG, RELEASE_NOTES | MDP p.3,14 | MIN | - | IMPL | D6 | Review | NOT_STARTED |  |  |
-| PKG-11 | pyproject.toml, requirements.lock, compose.yaml, Makefile | MDP p.3,14 | MIN | - | IMPL | D1 | Review | IN_PROGRESS | pyproject.toml, requirements.lock, Makefile done; compose.yaml is Day 3 lab work |  |
+| PKG-11 | pyproject.toml, requirements.lock, compose.yaml, Makefile | MDP p.3,14 | MIN | - | IMPL | D1 | Review | VERIFIED | pyproject.toml, requirements.lock, Makefile (lab-images), laboratories/compose.yaml (packaged in the wheel; wheel lab up/run/down in docs/day3/g3_verification_2026-12-08.txt); tests/security/test_lab_compose.py |  |
 
 ### Testing
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TST-01 | Unit tests (stretch 50) | MDP p.17 | MIN | - | IMPL | D1 | pytest report / CI log | VERIFIED | Day 2 2026-12-08: 276 unit-marked cases (590 collected in total) |  |
-| TST-02 | Integration tests (stretch 30) | MDP p.17 | MIN | - | IMPL | D2 | pytest report / CI log | VERIFIED | Day 2 2026-12-08: 197 integration-marked cases (stretch 30) |  |
-| TST-03 | Security tests (stretch 25) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 2 2026-12-08: 152 security-marked cases (stretch 25) |  |
+| TST-01 | Unit tests (stretch 50) | MDP p.17 | MIN | - | IMPL | D1 | pytest report / CI log | VERIFIED | Day 3 2026-12-08: 311 unit-marked cases (655 collected in total) |  |
+| TST-02 | Integration tests (stretch 30) | MDP p.17 | MIN | - | IMPL | D2 | pytest report / CI log | VERIFIED | Day 3 2026-12-08: 199 integration-marked cases (stretch 30) |  |
+| TST-03 | Security tests (stretch 25) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 3 2026-12-08: 178 security-marked cases (stretch 25) |  |
 | TST-04 | Recovery tests (stretch 20) | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | NOT_STARTED |  |  |
 | TST-05 | Regression tests (stretch 15) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 2 2026-12-08: 9 regression-marked cases (stretch 15); review-finding regressions added |  |
-| TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 2 2026-12-08: 34 cli-marked cases (stretch 10) |  |
-| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 2 2026-12-08: 590 collected / 590 passed (make check); counted again at G7 |  |
+| TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 3 2026-12-08: 34 cli-marked cases (stretch 10) |  |
+| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 3 2026-12-08: 655 collected / 655 passed (make check); counted again at G7 |  |
 | TST-08 | Report real collected/executed/pass/fail/skip counts | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
 | TST-09 | Failed recovery and failed cleanup can never PASS | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | NOT_STARTED |  |  |
 | TST-10 | Interrupted runs and repeatability tested | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | NOT_STARTED |  |  |
@@ -498,10 +498,10 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 |---|---|---|---|---|---|---|---|---|---|---|
 | SAFE-01 | CLI runs unprivileged; native backend inspection-only except owned temporary workspace | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/cli/test_cli.py::test_root_refused; security/test_allowlist.py |  |
 | SAFE-02 | No arbitrary shell from YAML; registered handlers; validated args; bounded subprocesses and output | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/security/test_allowlist.py; unit/test_executor.py |  |
-| SAFE-03 | Docker: only project-owned labeled resources; no host PID/net namespace, privileged containers, socket or broad host mounts | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | backends/docker.py; tests/security/test_allowlist.py, docker/*; Day 1 backend tested, re-verified with the Day 3 lab |  |
+| SAFE-03 | Docker: only project-owned labeled resources; no host PID/net namespace, privileged containers, socket or broad host mounts | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/security/test_lab_compose.py (cap_drop ALL, no privileged/host namespaces/mounts/socket, labels, limits); docker/test_default_lab.py; docker/* (run containers); D3-DEF-001 fixed |  |
 | SAFE-04 | Never change host bootloader, accounts, firewall, routing, disks or system services | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | no registered operation touches host bootloader/accounts/firewall/routing/disks; tests/security/test_allowlist.py; campaign-wide rule, re-reviewed at G6 |  |
 | SAFE-05 | Resource caps, bounded timeouts and scoped network isolation | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/unit/test_executor.py; docker/test_docker_enforcement.py |  |
-| SAFE-06 | Legacy protocols use disposable accounts/data; never exposed to public, home or campus networks | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED | applies from Day 3 (legacy protocol services); no Day 1 code path exposes any service |  |
+| SAFE-06 | Legacy protocols use disposable accounts/data; never exposed to public, home or campus networks | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED | applies when legacy-protocol services exist (EXP-037..042, not implemented on Day 3) |  |
 | SAFE-07 | Clean only owned resources; never global Docker prune or kill arbitrary processes | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/unit/test_workspace_guards.py; docker/test_docker_smoke.py (label-scoped, no prune) |  |
 | SAFE-08 | Preserve failure and cleanup evidence | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/integration/test_lifecycle.py (FAIL/ERROR/BLOCKED runs keep bundles; cleanup.json) |  |
 | SAFE-09 | Redact secrets; escape HTML; verify checksum manifests; publish no private host details | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IN_PROGRESS | redaction + checksum verification verified; HTML escaping is Day 5 |  |
@@ -509,7 +509,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SAFE-11 | Never target physical drives, Windows partitions or unspecified devices | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/security/test_storage_guard.py; unit/test_workspace_guards.py::test_dangerous_targets |  |
 | SAFE-12 | Stop if ownership/isolation unproven, external impact possible, or cleanup failed unsafely | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | unverified cleanup forces FAIL; missing capability -> BLOCKED before execution (tests) |  |
 | SAFE-13 | Human approval before privileged VM setup, system installation, publication or destructive lab operation | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | owner approvals A3-A5 recorded in PROGRESS_TRACKER.md before VM/Docker work |  |
-| SAFE-14 | Local CA or explicit trust; never silently disable TLS verification | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED | applies from Day 3 (HTTPS lab with local CA); no Day 1 TLS code path |  |
+| SAFE-14 | Local CA or explicit trust; never silently disable TLS verification | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | clients.lab_tls_context (no default store, CERT_REQUIRED, check_hostname); EXP-034/035; tests/unit/test_lab_package.py |  |
 | SAFE-15 | No push, publish, release or account change without explicit authorization | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | nothing pushed, tagged or published (A9) |  |
 | SAFE-16 | Container checks never equated with host SELinux enforcement | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED | applies from Day 4 (SELinux in the Rocky VM); doctor already reports SELinux support and enforcement separately (tests/regression/test_selinux_semantics.py) |  |
 
@@ -539,7 +539,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 |---|---|---|---|---|---|---|---|---|---|---|
 | GATE-G1 | install, list, execute one real experiment and inspect evidence | MDP p.19 | MIN | - | PROC | D1 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G1 PASS after final qualification 2026-12-08 (internal self-review, not external): docs/day1/g1_verification_2026-12-08.txt; DAY_01_FINAL_REPORT.md sections 11 and 14 |  |
 | GATE-G2 | system and Bash tests pass; unsafe storage rejected | MDP p.19 | MIN | - | PROC | D2 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G2 PASS 2026-12-08 (internal self-review, not external): DAY_02_FINAL_REPORT.md; docs/day2/g2_verification_2026-12-08.txt |  |
-| GATE-G3 | default lab deploys; core services verified | MDP p.19 | MIN | - | PROC | D3 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
+| GATE-G3 | default lab deploys; core services verified | MDP p.19 | MIN | - | PROC | D3 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G3 PASS 2026-12-08 (internal self-review, not external): DAY_03_FINAL_REPORT.md; docs/day3/g3_verification_2026-12-08.txt |  |
 | GATE-G4 | five verified fault/recovery scenarios | MDP p.19 | MIN | - | PROC | D4 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 | GATE-G5 | feature freeze; scope and exclusions recorded | MDP p.19 | MIN | - | PROC | D5 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 | GATE-G6 | no known critical or high-severity safety defects | MDP p.19 | MIN | - | PROC | D6 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |

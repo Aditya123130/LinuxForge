@@ -1,0 +1,77 @@
+LinuxForge G3 verification - 2026-12-08T11:36:42Z
+branch: day3/lab  commit: 1315544  dirty: no
+python: Python 3.14.4  linuxforge: linuxforge 1.0.0.dev1  docker context: rootless
+
+== 1. make check
+All checks passed!
+Success: no issues found in 43 source files
+24 passed, 0 failed
+TOTAL                                        4453    446   1236    187    88%
+================= 655 passed, 2 warnings in 176.24s (0:02:56) ==================
+CHECK make_check: PASS
+
+== 2. compose safety and lab unit tests
+60 passed in 10.56s
+CHECK lab_static_and_unit_tests: PASS
+
+== 3.1 lab up/down cycle 1 from a clean state
+before: lab containers=0 networks=0 state_dir=absent
+lab up ok=True lab_id=20261208T113959Z-0a0574e7 ready={'db': 0.12, 'dns': 0.46, 'https': 0.14, 'registry': 0.16, 'ssh': 0.32}
+plan: frontend=10.213.7.0/24 backend=10.213.8.0/24 ports http=18000 https=18001 ssh=18002
+CHECK lab_up_cycle_1: PASS
+status up=True running=['linuxforge-client-1', 'linuxforge-db-1', 'linuxforge-dns-1', 'linuxforge-ssh-1', 'linuxforge-web-1'] db_health=healthy
+  published linuxforge-web-1 8080/tcp -> 127.0.0.1:18000
+  published linuxforge-web-1 8443/tcp -> 127.0.0.1:18001
+  published linuxforge-ssh-1 2222/tcp -> 127.0.0.1:18002
+CHECK lab_status_and_loopback_ports_cycle_1: PASS
+linuxforge_frontend internal=false
+linuxforge_backend internal=true
+CHECK backend_internal_cycle_1: PASS
+linuxforge run --suite day3: exit 0
+CHECK suite_day3: PASS
+suite_run_id=20261208T114013Z-24a8159a
+CHECK history_query: PASS
+history rows=5 statuses={'PASS': 5}
+  EXP-028 PASS  docker run=20261208T114013Z-79046ec6 cleanup_verified=1
+  EXP-029 PASS  docker run=20261208T114015Z-314eb4bf cleanup_verified=1
+  EXP-033 PASS  docker run=20261208T114017Z-510a5cb1 cleanup_verified=1
+  EXP-034 PASS  docker run=20261208T114019Z-f7ed57f1 cleanup_verified=1
+  EXP-035 PASS  docker run=20261208T114020Z-d8884cff cleanup_verified=1
+evidence bundles verified=5 failed=0; bundles with key/cert/password/host/user leaks=0
+CHECK evidence_verified: PASS
+CHECK evidence_no_secrets: PASS
+lab down verified=True remaining=[] state_removed=True
+CHECK lab_down_cycle_1: PASS
+after: lab containers=0 networks=0 state_dir=absent
+CHECK no_residue_cycle_1: PASS
+
+== 3.2 lab up/down cycle 2 from a clean state
+before: lab containers=0 networks=0 state_dir=absent
+lab up ok=True lab_id=20261208T114030Z-76d38ab3 ready={'db': 0.13, 'dns': 0.46, 'https': 0.15, 'registry': 0.16, 'ssh': 0.33}
+plan: frontend=10.213.7.0/24 backend=10.213.8.0/24 ports http=18000 https=18001 ssh=18002
+CHECK lab_up_cycle_2: PASS
+status up=True running=['linuxforge-client-1', 'linuxforge-db-1', 'linuxforge-dns-1', 'linuxforge-ssh-1', 'linuxforge-web-1'] db_health=healthy
+  published linuxforge-web-1 8080/tcp -> 127.0.0.1:18000
+  published linuxforge-web-1 8443/tcp -> 127.0.0.1:18001
+  published linuxforge-ssh-1 2222/tcp -> 127.0.0.1:18002
+CHECK lab_status_and_loopback_ports_cycle_2: PASS
+linuxforge_frontend internal=false
+linuxforge_backend internal=true
+CHECK backend_internal_cycle_2: PASS
+lab down verified=True remaining=[] state_removed=True
+CHECK lab_down_cycle_2: PASS
+after: lab containers=0 networks=0 state_dir=absent
+CHECK no_residue_cycle_2: PASS
+
+== 4. wheel: lab up, EXP-034, lab down from a clean venv outside the repository
+CHECK build_wheel: PASS
+packaged compose files in wheel: 1
+lab 20261208T114100Z-aa884787 is up (ready in 0.4s)
+EXP-034 Apache HTTP: PASS
+verified clean: True
+CHECK wheel_lab_up_exp034_down: PASS
+final: lab containers=0 networks=0
+CHECK final_no_residue: PASS
+
+G3 RESULT: all checks PASS
+exit=0
