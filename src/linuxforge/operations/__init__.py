@@ -9,9 +9,18 @@ from linuxforge.core.registry import OperationRegistry
 
 @cache
 def default_registry() -> OperationRegistry:
-    from linuxforge.operations import bash_lab, container, files, inspect, process, system, workspace
+    from linuxforge.operations import (
+        bash_lab,
+        container,
+        files,
+        inspect,
+        lab_services,
+        process,
+        system,
+        workspace,
+    )
 
     reg = OperationRegistry()
-    for module in (system, workspace, inspect, files, process, bash_lab, container):
+    for module in (system, workspace, inspect, files, process, bash_lab, container, lab_services):
         module.register(reg)
     return reg

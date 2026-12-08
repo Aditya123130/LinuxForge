@@ -202,8 +202,9 @@ def test_lab_operations_are_docker_only() -> None:
         if spec.name.startswith("ctr_"):
             assert spec.backends == frozenset({"docker"}) and spec.side_effect == "lab"
             assert "docker_lab_image" in spec.requires
-        if spec.side_effect == "lab":
-            assert spec.name.startswith("ctr_")
+        if spec.side_effect == "lab":  # run container (ctr_) or the Compose lab registry (lab_registry_)
+            assert spec.name.startswith(("ctr_", "lab_registry_"))
+            assert spec.backends == frozenset({"docker"})
 
 
 def test_no_shell_strings_in_the_package() -> None:

@@ -35,7 +35,7 @@ def test_list_json() -> None:
     states = {row["id"]: row["state"] for row in rows}
     assert states["EXP-001"] == states["EXP-002"] == states["EXP-009"] == "implemented"
     assert states["EXP-060"] == states["EXP-047"] == "implemented"
-    assert sum(v == "implemented" for v in states.values()) == 29
+    assert sum(v == "implemented" for v in states.values()) == 34
     assert states["EXP-030"] == states["EXP-021"] == "planned"  # Day 3 lab; storage waits for authorization
 
 
@@ -120,7 +120,7 @@ def test_doctor_json_no_docker() -> None:
 @pytest.mark.parametrize(
     ("cmd", "expected"),
     [
-        (["list"], "29 implemented"),
+        (["list"], "34 implemented"),
         (["inspect", "EXP-001"], "read_os_release"),
         (["run", "EXP-002", "--dry-run"], "would run operation uname"),
         (["doctor", "--no-docker"], "never runs an experiment"),

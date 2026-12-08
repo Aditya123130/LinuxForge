@@ -447,6 +447,87 @@ def cleanup(
     raise typer.Exit(ExitCode.OK if ok else ExitCode.FAIL)
 
 
+lab_app = typer.Typer(help="The default Compose lab (rootless Docker; ports on 127.0.0.1 only).", no_args_is_help=True)
+app.add_typer(lab_app, name="lab")
+
+
+def _lab_guard() -> Any:
+    if running_as_root():
+        raise _fail("refusing to run as root (SAFE-01)", ExitCode.BLOCKED)
+    from linuxforge.lab.environment import Lab
+
+    return Lab()
+
+
+@lab_app.command("up")
+def lab_up(
+    as_json: JsonOpt = False,
+    timeout: Annotated[int, typer.Option("--timeout", min=30, max=600, help="Readiness timeout in seconds.")] = 180,
+) -> None:
+    """Create and start the default lab; wait until HTTPS, SSH, the DB and DNS answer."""
+    lab = _lab_guard()
+    try:
+        state = lab.up(timeout=timeout)
+    except SafetyViolation as exc:
+        raise _fail(str(exc), ExitCode.BLOCKED) from exc
+    except LinuxForgeError as exc:
+        logs = getattr(lab, "_last_logs", "")
+        if logs and not as_json:
+            err.print(logs, markup=False)
+        if as_json:
+            _emit_json({"ok": False, "error": str(exc)})
+        raise _fail(f"lab up failed (torn down again): {exc}", ExitCode.ERROR) from exc
+    if as_json:
+        _emit_json({"ok": True, "state": state})
+        return
+    plan = state["plan"]
+    out.print(f"lab {state['lab_id']} is up (ready in {max(state['ready'].values()):.1f}s)")
+    out.print(f"  https://127.0.0.1:{plan['https_port']}/  (lab CA only; name web.lab.linuxforge.test)")
+    out.print(f"  http://127.0.0.1:{plan['http_port']}/   ssh: 127.0.0.1:{plan['ssh_port']} (key only)")
+    out.print(f"  networks: frontend {plan['frontend_subnet']}, backend {plan['backend_subnet']} (internal)")
+
+
+@lab_app.command("down")
+def lab_down(as_json: JsonOpt = False) -> None:
+    """Remove the default lab and verify by label that nothing remains (images are kept)."""
+    lab = _lab_guard()
+    try:
+        rep = lab.down()
+    except LinuxForgeError as exc:
+        raise _fail(f"lab down failed: {exc}", ExitCode.ERROR) from exc
+    if as_json:
+        _emit_json(rep)
+    else:
+        out.print(f"compose down: {'ok' if rep['compose_down_ok'] else 'failed'}")
+        for name in rep["removed_by_label"]:
+            out.print(f"  removed by label: {name}")
+        for name in rep["remaining"]:
+            err.print(f"[red]still present:[/] {name}")
+        out.print(f"verified clean: {rep['verified']}")
+    raise typer.Exit(ExitCode.OK if rep["verified"] else ExitCode.FAIL)
+
+
+@lab_app.command("status")
+def lab_status(as_json: JsonOpt = False) -> None:
+    """Show whether the default lab is up, its containers, networks and published ports."""
+    lab = _lab_guard()
+    try:
+        st = lab.status()
+        st["ports"] = lab.port_bindings()
+    except LinuxForgeError as exc:
+        raise _fail(f"lab status failed: {exc}", ExitCode.ERROR) from exc
+    if as_json:
+        _emit_json(st)
+        return
+    out.print(f"lab up: {st['up']}" + (f" (lab {st['state']['lab_id']})" if st["state"] else ""))
+    for c in st["containers"]:
+        out.print(f"  {c['name']}: {c['state']}")
+    for n in st["networks"]:
+        out.print(f"  network {n['name']}")
+    for b in st["ports"]:
+        out.print(f"  {b['container']} {b['port']} -> {b['host_ip']}:{b['host_port']}")
+
+
 def main() -> None:
     try:
         app()

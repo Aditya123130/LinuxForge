@@ -1,0 +1,58 @@
+# EXP-028 - TCP/IP connectivity in the isolated lab (class B: default Compose lab)
+schema_version: 1
+id: EXP-028
+name: TCP/IP connectivity
+description: >
+  In the default lab started by `linuxforge lab up`: inspect the client container's address, routes
+  and resolver; check TCP reachability of the lab services (MariaDB 3306, Apache 8080/8443, SSH 2222,
+  DNS 53) from the client on the internal backend network; confirm a closed port is refused; and show
+  that the backend network has no egress (no default route; the TEST-NET-1 address 192.0.2.1 is not
+  reachable). Published ports must be bound to 127.0.0.1 only.
+backend: docker
+requires: [docker_rootless, lab_running]
+timeout_seconds: 120
+syllabus: [U2-10, U3-01, U3-03, U3-07, U3-10, LAB05-01]
+requirements: [EXP-028, NET-001, NET-002, NET-008, NET-009, NET-010, SAFE-05, SVC-11]
+operations:
+  - id: status
+    op: lab_status
+  - id: net
+    op: lab_client_net
+  - id: tcp_db
+    op: lab_tcp_check
+    args: {host: db, port: 3306}
+  - id: tcp_http
+    op: lab_tcp_check
+    args: {host: web, port: 8080}
+  - id: tcp_https
+    op: lab_tcp_check
+    args: {host: web, port: 8443}
+  - id: tcp_ssh
+    op: lab_tcp_check
+    args: {host: ssh, port: 2222}
+  - id: tcp_dns
+    op: lab_tcp_check
+    args: {host: dns, port: 53}
+  - id: tcp_closed
+    op: lab_tcp_check
+    args: {host: db, port: 22}
+  - id: egress
+    op: lab_tcp_check
+    args: {host: 192.0.2.1, port: 80}
+assertions:
+  - {id: lab_up, ref: status.up, check: equals, expected: true}
+  - {id: backend_internal, ref: status.backend_internal, check: equals, expected: true}
+  - {id: ports_loopback_only, ref: status.all_loopback, check: equals, expected: true}
+  - {id: client_address_planned, ref: net.address, check: equals, expected_ref: status.ips.client}
+  - {id: client_in_backend, ref: net.in_backend_subnet, check: equals, expected: true}
+  - {id: no_default_route, ref: net.default_route, check: equals, expected: false}
+  - {id: resolver_set, ref: net.resolv_nameservers, check: non_empty}
+  - {id: db_reachable, ref: tcp_db.reachable, check: equals, expected: true}
+  - {id: http_reachable, ref: tcp_http.reachable, check: equals, expected: true}
+  - {id: https_reachable, ref: tcp_https.reachable, check: equals, expected: true}
+  - {id: ssh_reachable, ref: tcp_ssh.reachable, check: equals, expected: true}
+  - {id: dns_reachable, ref: tcp_dns.reachable, check: equals, expected: true}
+  - {id: closed_port_refused, ref: tcp_closed.reachable, check: equals, expected: false}
+  - {id: no_egress, ref: egress.reachable, check: equals, expected: false}
+evidence:
+  capture_output: true

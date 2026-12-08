@@ -207,7 +207,9 @@ class DockerBackend:
 
     def list_owned(self, run_id: str | None = None) -> list[dict[str, str]]:
         self._require_verified()
-        filters = ["--filter", f"label={OWNED_LABEL}=true"]
+        # per-run containers only (they carry the run label); the Compose lab (``io.linuxforge.lab``)
+        # is owned by `linuxforge lab down`, which also removes its networks and state (D3-DEF-001)
+        filters = ["--filter", f"label={OWNED_LABEL}=true", "--filter", f"label={RUN_LABEL}"]
         if run_id:
             filters += ["--filter", f"label={RUN_LABEL}={validate_plain_name(run_id, 'run id')}"]
         res = self._docker("ps", "--all", "--no-trunc", *filters, "--format", "{{json .}}", timeout=20)
@@ -223,13 +225,14 @@ class DockerBackend:
         ]
 
     def cleanup(self, run_id: str | None = None) -> dict[str, Any]:
-        """Remove containers carrying the ownership label (optionally only one run's). No prune."""
+        """Remove per-run containers (ownership + run label; optionally one run's only). No prune."""
         owned = self.list_owned(run_id)
         removed: list[str] = []
         failed: list[str] = []
         for c in owned:
             labels = c["labels"]
-            if f"{OWNED_LABEL}=true" not in labels.split(","):  # double-check before deleting
+            parts = labels.split(",")
+            if f"{OWNED_LABEL}=true" not in parts or not any(x.startswith(f"{RUN_LABEL}=") for x in parts):
                 failed.append(f"{c['name']}: label check failed, left in place")
                 continue
             r = self._docker("rm", "--force", c["id"], timeout=30, check=False)

@@ -134,10 +134,17 @@ def ssh_argv(port: int, key: Path, known_hosts: Path, remote: str, *, auth: str 
 
 
 def ssh_run(
-    ex: BoundedExecutor, port: int, key: Path, known_hosts: Path, command: str, *, auth: str = "publickey"
+    ex: BoundedExecutor,
+    port: int,
+    key: Path,
+    known_hosts: Path,
+    command: str,
+    *,
+    auth: str = "publickey",
+    timeout: float = 20.0,
 ) -> ExecResult:
     if command not in SSH_COMMANDS:
         raise ValueError(f"unknown lab ssh command {command!r}")
     if auth not in ("publickey", "password"):
         raise ValueError("auth must be publickey or password")
-    return ex.run(ssh_argv(port, key, known_hosts, SSH_COMMANDS[command], auth=auth), timeout=20)
+    return ex.run(ssh_argv(port, key, known_hosts, SSH_COMMANDS[command], auth=auth), timeout=min(timeout, 20.0))

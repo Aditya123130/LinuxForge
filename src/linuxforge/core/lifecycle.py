@@ -398,7 +398,7 @@ class Runner:
         remaining = executor.ledger.terminate_all()
         if remaining:
             problems.append(f"process groups still alive: {remaining}")
-        docker_info: dict[str, Any] | str = "none created (native backend)"
+        docker_info: dict[str, Any] | str = "no run container created"
         if ctx is not None and ctx.lab_session is not None:
             try:
                 docker_info = ctx.close_lab()

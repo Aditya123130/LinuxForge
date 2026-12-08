@@ -34,6 +34,12 @@ LAB = {
     "ctr_user_lock", "ctr_user_del", "ctr_create", "ctr_chown", "ctr_stat", "ctr_access", "ctr_setfacl",
     "ctr_getfacl", "ctr_removeacl", "ctr_umask_create", "ctr_bash_lab_run", "ctr_remove", "ctr_su",
 }  # fmt: skip
+# Default Compose lab (Day 3): probes of the running lab; the one write is undone by cleanup.
+LAB_SERVICES_READ = {
+    "lab_status", "lab_https_get", "lab_http_get", "lab_ssh_run", "lab_dns_lookup", "lab_dns_reverse",
+    "lab_tcp_check", "lab_client_net", "lab_registry_list", "lab_registry_runs",
+}  # fmt: skip
+LAB_SERVICES_WRITE = {"lab_registry_register", "lab_registry_delete"}
 # Parameter names that would let YAML smuggle in commands, host paths, PIDs or raw options.
 FORBIDDEN_PARAMS = {"pid", "command", "cmd", "argv", "shell_command", "script_text", "host_path", "options", "env"}
 
@@ -41,9 +47,13 @@ FORBIDDEN_PARAMS = {"pid", "command", "cmd", "argv", "shell_command", "script_te
 def test_production_registry_is_an_explicit_closed_set() -> None:
     """Adding an operation must be a deliberate, reviewed change to this list."""
     reg = default_registry()
-    assert {s.name for s in reg} == READ_ONLY | WORKSPACE | LAB
+    assert {s.name for s in reg} == READ_ONLY | WORKSPACE | LAB | LAB_SERVICES_READ | LAB_SERVICES_WRITE
     for spec in reg:
-        if spec.name in READ_ONLY:
+        if spec.name in LAB_SERVICES_READ | LAB_SERVICES_WRITE:  # the Compose lab; never started by an op
+            assert spec.backends == frozenset({"docker"})
+            assert spec.side_effect == ("lab" if spec.name in LAB_SERVICES_WRITE else "read_only")
+            assert {"docker_rootless", "lab_running"} <= spec.requires
+        elif spec.name in READ_ONLY:
             assert spec.side_effect == "read_only" and spec.backends == frozenset({"native"})
         elif spec.name in WORKSPACE:
             assert spec.side_effect == "workspace" and spec.backends == frozenset({"native"})

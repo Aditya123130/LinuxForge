@@ -6,7 +6,8 @@
 #   * every service: cap_drop ALL, no-new-privileges, init, memory/pids/cpu limits, LinuxForge labels,
 #     image built locally (pull_policy never), no volumes/bind mounts, no devices, no host namespaces;
 #   * published ports bind to 127.0.0.1 only; db and dns are never published;
-#   * `backend` is internal (no egress); secrets are copied in with `docker compose cp`, never mounted.
+#   * `backend` is internal (no egress); credentials are copied into the created containers as a root-owned tar stream
+#     (`docker cp -`), never mounted.
 name: linuxforge
 
 x-limits: &limits

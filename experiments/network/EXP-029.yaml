@@ -1,0 +1,52 @@
+# EXP-029 - DNS resolution against the lab DNS server (class B: default Compose lab)
+schema_version: 1
+id: EXP-029
+name: DNS resolution
+description: >
+  Query the lab's dnsmasq server (authoritative for lab.linuxforge.test only, no upstream) with dig
+  from the client container: A records match the planned addresses, a CNAME (www) resolves through
+  to the web server, the reverse (PTR) lookup names the web server, an unknown lab name is NXDOMAIN
+  and a name outside the lab domain is REFUSED (the lab resolver never forwards to outside networks).
+backend: docker
+requires: [docker_rootless, lab_running]
+timeout_seconds: 90
+syllabus: [U3-04, U3-08, LAB07-02]
+requirements: [EXP-029, NET-006, NET-007, SVC-04, SVC-11]
+operations:
+  - id: status
+    op: lab_status
+  - id: web_a
+    op: lab_dns_lookup
+    args: {name: web.lab.linuxforge.test}
+  - id: db_a
+    op: lab_dns_lookup
+    args: {name: db.lab.linuxforge.test}
+  - id: www_cname
+    op: lab_dns_lookup
+    args: {name: www.lab.linuxforge.test, rtype: CNAME}
+  - id: www_a
+    op: lab_dns_lookup
+    args: {name: www.lab.linuxforge.test}
+  - id: web_ptr
+    op: lab_dns_reverse
+    args: {service: web}
+  - id: unknown
+    op: lab_dns_lookup
+    args: {name: nothere.lab.linuxforge.test}
+  - id: outside
+    op: lab_dns_lookup
+    args: {name: example.com}
+assertions:
+  - {id: web_noerror, ref: web_a.status, check: equals, expected: NOERROR}
+  - {id: web_address, ref: web_a.address, check: equals, expected_ref: status.ips.web}
+  - {id: db_address, ref: db_a.address, check: equals, expected_ref: status.ips.db}
+  - {id: cname_target, ref: www_cname.target, check: equals, expected: web.lab.linuxforge.test.}
+  - {id: cname_resolves, ref: www_a.address, check: equals, expected_ref: status.ips.web}
+  - {id: ptr_names_web, ref: web_ptr.target, check: equals, expected_ref: web_ptr.expected_name}
+  - {id: ptr_address_planned, ref: web_ptr.address, check: equals, expected_ref: status.ips.web}
+  - {id: unknown_nxdomain, ref: unknown.status, check: equals, expected: NXDOMAIN}
+  - {id: unknown_no_answer, ref: unknown.address, check: equals, expected: ""}
+  - {id: outside_refused, ref: outside.status, check: equals, expected: REFUSED}
+  - {id: server_is_lab_dns, ref: web_a.server, check: equals, expected_ref: status.ips.dns}
+evidence:
+  capture_output: true

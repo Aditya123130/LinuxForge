@@ -1,0 +1,51 @@
+# EXP-034 - Apache HTTP and HTTPS (class B: default Compose lab)
+schema_version: 1
+id: EXP-034
+name: Apache HTTP
+description: >
+  Request the lab Apache server over HTTP and HTTPS on its 127.0.0.1-bound ports and check the
+  expected body. The HTTPS certificate is verified against the per-lab CA only (host name
+  web.lab.linuxforge.test, SAN checked); the same server is rejected by a client that trusts only the
+  system store, so verification is demonstrably on. Protected files (*.inc) are denied (403) and an
+  unknown path is 404.
+backend: docker
+requires: [docker_rootless, lab_running]
+timeout_seconds: 90
+syllabus: [U3-11, U3-16, LAB09-01]
+requirements: [EXP-034, SVC-01, SVC-10, SAFE-14, SEC-018]
+operations:
+  - id: status
+    op: lab_status
+  - id: http
+    op: lab_http_get
+    args: {path: /}
+  - id: https
+    op: lab_https_get
+    args: {path: /}
+  - id: system_trust
+    op: lab_https_get
+    args: {path: /, trust: system}
+  - id: protected
+    op: lab_https_get
+    args: {path: /db.inc}
+  - id: missing
+    op: lab_https_get
+    args: {path: /no-such-page.html}
+assertions:
+  - {id: ports_loopback_only, ref: status.all_loopback, check: equals, expected: true}
+  - {id: http_200, ref: http.status, check: equals, expected: 200}
+  - {id: http_body, ref: http.body, check: contains, expected: "LinuxForge lab web server OK"}
+  - {id: http_scheme, ref: http.body, check: contains, expected: "scheme=http"}
+  - {id: https_verified, ref: https.verified, check: equals, expected: true}
+  - {id: https_200, ref: https.status, check: equals, expected: 200}
+  - {id: https_body, ref: https.body, check: contains, expected: "scheme=https"}
+  - {id: tls_modern, ref: https.tls_version, check: one_of, expected: [TLSv1.2, TLSv1.3]}
+  - {id: cert_cn, ref: https.cert_subject_cn, check: equals, expected: web.lab.linuxforge.test}
+  - {id: cert_san, ref: https.cert_san, check: contains, expected: "DNS:web.lab.linuxforge.test"}
+  - {id: cert_from_lab_ca, ref: https.cert_issuer_cn, check: contains, expected: "LinuxForge Lab CA"}
+  - {id: system_store_rejects, ref: system_trust.verified, check: equals, expected: false}
+  - {id: system_store_no_body, ref: system_trust.status, check: equals, expected: 0}
+  - {id: inc_forbidden, ref: protected.status, check: equals, expected: 403}
+  - {id: missing_404, ref: missing.status, check: equals, expected: 404}
+evidence:
+  capture_output: true

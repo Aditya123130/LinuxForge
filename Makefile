@@ -2,10 +2,10 @@
 # Nothing here uses sudo, touches system configuration, or contacts a remote repository.
 PY      ?= .venv/bin/python
 SHELLCHECK ?= .venv/bin/shellcheck
-SCRIPTS := docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh scripts/g2_verify.sh $(wildcard scripts/bash_lab/*.sh)
+SCRIPTS := docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh scripts/g2_verify.sh scripts/g3_verify.sh $(wildcard scripts/bash_lab/*.sh)
 LAB_IMAGE ?= linuxforge/lab-base:1.0
 
-.PHONY: help venv install lint format typecheck test test-fast test-docker shellcheck matrices check build clean-install demo clean lab-image
+.PHONY: help venv install lint format typecheck test test-fast test-docker shellcheck matrices check build clean-install demo clean lab-image lab-images
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -50,6 +50,15 @@ check: lint typecheck shellcheck matrices test  ## Every local quality gate
 lab-image:  ## Build the lab container image in the ROOTLESS daemon (pinned Alpine digest; labelled)
 	docker --context rootless build --pull=false -t $(LAB_IMAGE) laboratories/docker/lab-base
 	docker --context rootless image inspect --format '{{.Id}} {{index .Config.Labels "io.linuxforge.owned"}}' $(LAB_IMAGE)
+
+LAB_SERVICES := db dns web ssh client
+lab-images:  ## Build the five default-lab images in the ROOTLESS daemon (pinned digest + apk versions; no pull)
+	for s in $(LAB_SERVICES); do \
+		docker --context rootless build --pull=false -t linuxforge/lab-$$s:1.0 laboratories/docker/lab-$$s || exit 1; \
+	done
+	for s in $(LAB_SERVICES); do \
+		docker --context rootless image inspect --format "{{.Id}} {{index .Config.Labels \"io.linuxforge.owned\"}} lab-$$s" linuxforge/lab-$$s:1.0 || exit 1; \
+	done
 
 build:  ## Build sdist + wheel into dist/
 	$(PY) -m build

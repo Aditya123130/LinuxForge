@@ -287,6 +287,14 @@ class Lab:
             "db_health": self._health("db") if containers else "",
         }
 
+    def network_internal(self) -> dict[str, bool]:
+        """``{"frontend": False, "backend": True}``: the Docker ``Internal`` flag of each owned lab network."""
+        out: dict[str, bool] = {}
+        for n in self.owned_networks():
+            res = self._docker("network", "inspect", "--format", "{{.Internal}}", n["id"], timeout=15)
+            out[n["name"].removeprefix(f"{PROJECT}_")] = self._need(res, "network inspect").strip() == "true"
+        return out
+
     def port_bindings(self) -> list[dict[str, str]]:
         """Every published port of every owned lab container (HostIp must be 127.0.0.1)."""
         out: list[dict[str, str]] = []

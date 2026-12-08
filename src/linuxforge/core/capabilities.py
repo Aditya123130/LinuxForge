@@ -188,6 +188,21 @@ def lab_image_check(executor: BoundedExecutor) -> Check:
     return Check("docker_lab_image", "installed", "unavailable", f"{LAB_IMAGE} not built (make lab-image)")
 
 
+def lab_running_check(executor: BoundedExecutor) -> Check:
+    """Is the default Compose lab up (state file + all five services running)? Read-only."""
+    from linuxforge.lab.environment import Lab
+
+    try:
+        st = Lab(executor).status()
+    except Exception as exc:  # doctor reports, never raises
+        return Check("lab_running", "configured", "unknown", f"{type(exc).__name__}: {exc}"[:200])
+    running = sorted(c["name"] for c in st["containers"] if c["state"] == "running")
+    if st["up"]:
+        return Check("lab_running", "configured", "available", f"default lab up ({len(running)} services)")
+    detail = "not up (linuxforge lab up)" if not st["containers"] else f"incomplete: running={running}"
+    return Check("lab_running", "configured", "unavailable", detail)
+
+
 # ------------------------------------------------------------------------- doctor
 def doctor(executor: BoundedExecutor | None = None, include_docker: bool = True) -> list[Check]:
     ex = executor or BoundedExecutor()
@@ -311,6 +326,7 @@ def doctor(executor: BoundedExecutor | None = None, include_docker: bool = True)
                     )
                 )
                 add(lab_image_check(ex))
+                add(lab_running_check(ex))
             elif "context_endpoint" in ds:
                 add(
                     Check(
@@ -369,6 +385,7 @@ KNOWN_CAPABILITIES: dict[str, str] = {
     "non_root": "non_root",
     "docker_rootless": "docker_rootless",
     "docker_lab_image": "docker_lab_image",
+    "lab_running": "lab_running",
     "kvm": "kvm",
     "selinux_enabled": "selinux_enabled",
 }
@@ -378,7 +395,11 @@ def check_capabilities(names: set[str], probe: Callable[[], list[Check]] | None 
     """Evaluate only the named capabilities (Docker is probed only when asked for)."""
     unknown = names - set(KNOWN_CAPABILITIES)
     results = [Check(n, "configured", "unavailable", "unknown capability name") for n in sorted(unknown)]
-    checks = probe() if probe else doctor(include_docker=bool({"docker_rootless", "docker_lab_image"} & names))
+    checks = (
+        probe()
+        if probe
+        else doctor(include_docker=bool({"docker_rootless", "docker_lab_image", "lab_running"} & names))
+    )
     by_name = {c.name: c for c in checks}
     for n in sorted(names - unknown):
         c = by_name.get(KNOWN_CAPABILITIES[n])

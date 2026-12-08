@@ -1,0 +1,49 @@
+# EXP-033 - SSH remote administration (class B: default Compose lab)
+schema_version: 1
+id: EXP-033
+name: SSH connectivity
+description: >
+  Log in to the lab OpenSSH server (127.0.0.1-bound port, user lflab) with the per-lab ed25519 key and
+  a known_hosts that pins the lab host key, and run constant administration commands. Show the
+  server's hardening: password authentication is refused (key-only), and a client without the pinned
+  host key refuses to connect (StrictHostKeyChecking). The host ssh client runs with -F /dev/null,
+  BatchMode, no agent and no forwarding; the user's own SSH configuration is never read.
+backend: docker
+requires: [docker_rootless, lab_running]
+timeout_seconds: 120
+syllabus: [U3-05, LAB05-01, LAB05-04, LAB08-02]
+requirements: [EXP-033, NET-013, SVC-03, SAFE-05]
+operations:
+  - id: status
+    op: lab_status
+  - id: whoami
+    op: lab_ssh_run
+    args: {probe: whoami}
+  - id: identity
+    op: lab_ssh_run
+    args: {probe: id}
+  - id: kernel
+    op: lab_ssh_run
+    args: {probe: uname}
+  - id: remote_os
+    op: lab_ssh_run
+    args: {probe: os_release}
+  - id: password_auth
+    op: lab_ssh_run
+    args: {probe: whoami, auth: password}
+  - id: unpinned_host
+    op: lab_ssh_run
+    args: {probe: whoami, known_hosts: empty}
+assertions:
+  - {id: ssh_published_loopback, ref: status.all_loopback, check: equals, expected: true}
+  - {id: login_ok, ref: whoami.ok, check: equals, expected: true}
+  - {id: login_user, ref: whoami.stdout, check: equals, expected: lflab}
+  - {id: id_user, ref: identity.stdout, check: equals, expected: lflab}
+  - {id: remote_kernel, ref: kernel.stdout, check: equals, expected: Linux}
+  - {id: remote_alpine, ref: remote_os.stdout, check: contains, expected: "ID=alpine"}
+  - {id: password_refused, ref: password_auth.reason, check: equals, expected: permission_denied}
+  - {id: password_no_output, ref: password_auth.stdout, check: equals, expected: ""}
+  - {id: host_key_enforced, ref: unpinned_host.reason, check: equals, expected: host_key_verification_failed}
+  - {id: unpinned_exit, ref: unpinned_host.exit_code, check: equals, expected: 255}
+evidence:
+  capture_output: true
