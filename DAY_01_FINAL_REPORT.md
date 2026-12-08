@@ -245,3 +245,86 @@ To start:
 Then implement history and suites, the storage-target parameter type, the class A system and file experiments, the first rootless-Docker experiments, ≥15 Bash scripts and the VM storage guide draft. No destructive VM storage work happens without the safety gate and owner authorization.
 
 Useful commands: `make check`, `make demo`, `bash scripts/vm_rocky_qualify.sh boot|check|shutdown`, `linuxforge doctor`.
+
+## 14. Final qualification (2026-12-08, after the owner's continuous-execution mandate)
+The owner withdrew the Codex review and made Claude Code the sole engineering agent. This section is a **separate
+internal self-review pass** of the Day 1 candidate; it is not an independent external audit.
+
+### 14.1 Repository integrity
+| Item | Value |
+|---|---|
+| Baseline (`main`) | `6826351ca32ddb7193265ed51f8a308b17d02b3c` (unchanged) |
+| Original candidate | `28e6a4769e60cbc03b7134608256607e7e6bb212`, tree `9486d8e7f97c5f330300e93f0feac902f556b504`; preserved as local branch `day1/candidate-g1` |
+| Ancestry | `main` is an ancestor of the candidate; 12 commits `main..day1/core` |
+| Identity | repository-local `user.name`/`user.email` as approved; global config untouched |
+| Tracked content | 101 files before the corrections below; no PDF, key, image, credential or evidence bundle tracked; PDF checksums OK |
+
+### 14.2 The 16 Day-1-planned requirements that were not VERIFIED
+| ID | Requirement | Classification | Disposition |
+|---|---|---|---|
+| SUB-S01 | Core orchestration roll-up | Legitimately later | CORE-004/015/016 are D2 |
+| SUB-S12 | Evidence contract roll-up | Legitimately later | EVD-008…011, 015 are D5 (report.html, history, publication) |
+| PKG-01 | Repository layout (MDP p.14) | Partially implemented by design | Layout grows with real files (no empty scaffolding). Module-level note: handlers live in `operations/<domain>.py`, evidence in `evidence/` (ARCHITECTURE.md §7). Final review D6 |
+| PKG-09 | Apache-2.0 licence | Documentation/process; already satisfied | `LICENSE`; status DONE is correct |
+| PKG-11 | pyproject, lock, compose.yaml, Makefile | Partially implemented | `compose.yaml` is Day 3 lab work |
+| SAFE-03 | Docker owned resources only | Implemented, tested for the Day 1 backend | Re-verified with the Day 3 lab |
+| SAFE-04 | Never change host boot/accounts/firewall/routing/disks/services | Campaign-wide rule | Holds for every handler (allowlist tests); re-reviewed at G6 |
+| SAFE-06 | Legacy protocols isolated | Legitimately later (D3) | No Day 1 code path exposes a service |
+| SAFE-09 | Redaction, HTML escaping, checksums | Partially implemented | Redaction + checksums verified; HTML escaping is D5 |
+| SAFE-10 | Educational, not a hardened sandbox | Documentation | Final wording in README/LIMITATIONS (D6) |
+| SAFE-12 | Stop when ownership/isolation unproven | Campaign-wide rule | Tested for workspace/cleanup; extends to storage guard (D2) |
+| SAFE-13 | Human approval for privileged/destructive actions | Process | Approvals recorded in the tracker |
+| SAFE-14 | Local CA, never disable TLS verification | Legitimately later (D3) | No Day 1 TLS code path |
+| SAFE-15 | No push/publish without authorization | Process | Nothing pushed, tagged or published |
+| SAFE-16 | Container checks ≠ host SELinux enforcement | Legitimately later (D4) | `doctor` already separates support from enforcement |
+| GATE-G1 | G1 gate | Process | DONE after this qualification |
+
+None is missing mandatory Day 1 functionality needed for G1. Matrix updated through the generator.
+
+### 14.3 Defects found in this pass
+| ID | Severity | Defect | Fix | Regression test |
+|---|---|---|---|---|
+| D1-DEF-005 | medium | `doctor` listed a PASS bundle as "previously verified" even if the experiment definition or tool version had changed since the run, so old evidence could vouch for changed code | `VerifiedRun` carries the recorded definition checksum, tool version and commit; `doctor` marks the entry `limited` with `STALE: …` when they differ | `tests/cli/test_cli.py::test_doctor_marks_evidence_stale_when_definition_changes`, `tests/unit/test_capabilities_catalogue.py::test_staleness_reasons` |
+| D1-DEF-006 | medium | A deeply nested YAML document within the 64 KiB limit (e.g. 30 000 `[`) crashed PyYAML's recursive composer with `RecursionError` instead of a clean definition error | Depth is bounded on the iterative event stream before composition | `tests/unit/test_yaml_and_schema.py::test_deep_nesting_within_size_limit_is_rejected_not_crashed` |
+
+Historical defects D1-DEF-001…004 were re-checked: each fix addresses the root cause and has a regression test or a
+corrected re-run record. The Rocky VM was not re-provisioned.
+
+### 14.4 Review results
+- **Safety source review.** Covered the YAML loader (tags, merge keys, aliases, duplicate keys, nesting), the
+  registry, the executor, the workspace and the evidence code. Only D1-DEF-006 was found.
+- **Evidence.**
+  - The four Day 1 bundles pass `verify-evidence`, and none contains the host name, the username's home path or a
+    host IPv4 address.
+  - The tamper suite covers modification, missing files, unlisted files, duplicate entries, `../` and absolute
+    paths, symlinks, subdirectories and invalid metadata.
+- **`report.html`.** Its deferral to Day 5 stays. G1 check 5 accepts an explicit missing-evidence record (EVD-014),
+  and verification is not weakened.
+- **Python compatibility (R-28 closed).** `scripts/python_compat.sh` was run on CPython 3.12.16, 3.13.18 and 3.14.4.
+  - The 3.12 and 3.13 interpreters are uv-managed and live in `~/.local/share/linuxforge/python/`.
+  - For each version it creates a fresh venv, installs the lock and the wheel, and runs `pip check`, `--version`
+    and `--help`. It then runs 291 non-Docker tests against the installed package, plus EXP-001/002/009 PASS with
+    evidence verified.
+  - All three PASS. Record: `docs/day1/python_compat_2026-12-08.txt`.
+- **Docker.**
+  - The OOM verdict comes from the container's `State.OOMKilled`, not from exit 137 alone.
+  - The rootful endpoint is refused (test).
+  - The argv cannot express privileged mode, host namespaces or mounts (test).
+  - Disk I/O limits remain unsupported.
+- **Rocky VM.**
+  - The base image SHA-256 `4f88f420…d50e` still equals Rocky's published CHECKSUM. The file is mode 0444 and used
+    only as a backing file.
+  - Data disks are identified by serial LFDATA1–3 plus their 1 GiB size, and are blank by `sudo blkid -p`.
+  - Guest readiness is not counted as any storage or SELinux experiment.
+
+### 14.5 Final test run
+`make check` exit 0:
+- ruff, format, mypy --strict, ShellCheck (now including `scripts/python_compat.sh`), the shell regression script
+  24/24, and `build_matrices.py --check`;
+- pytest **303 collected / 303 passed / 0 failed / 0 skipped / 0 deselected**, coverage 87%;
+- by marker: unit 177, integration 43, security 92, cli 24, regression 9, docker 8 (markers overlap);
+- `git diff --check`.
+
+### 14.6 G1 decision
+All eight G1 checks are re-confirmed PASS on the corrected candidate. The `report.html` deferral is recorded.
+**G1 PASS** (re-run record `docs/day1/g1_verification_2026-12-08_final.txt`) — integrated into `main` locally under the owner's 2026-12-08 authorization.

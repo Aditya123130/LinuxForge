@@ -1,0 +1,136 @@
+# G1 verification script (DAY_01_EXECUTION_PLAN.md) re-run on the corrected candidate - 2026-12-08T14:04:42Z
+# source: 624abec7a9661234a9379a9aeaad897ea865b76b (code); working tree has only uncommitted docs/matrix records
+++ python3 -m venv <scratch>/lf-g1-final
+++ <scratch>/lf-g1-final/bin/pip install -q -e .
+++ echo 'pip exit 0'
+pip exit 0
+++ <scratch>/lf-g1-final/bin/linuxforge --version
+linuxforge 1.0.0.dev1
+++ echo 'exit 0'
+exit 0
+++ <scratch>/lf-g1-final/bin/linuxforge --help
+++ echo 'help exit 0'
+help exit 0
+++ <scratch>/lf-g1-final/bin/linuxforge list
+LinuxForge experiment catalogue
+┏━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━┓
+┃ id      ┃ title                                   ┃ class ┃ state       ┃
+┡━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━┩
+│ EXP-001 │ Linux distribution detection            │ A     │ implemented │
+│ EXP-002 │ Kernel and architecture inspection      │ A     │ implemented │
+│ EXP-003 │ Open-source package inventory           │ A     │ planned     │
+│ EXP-004 │ Environment variables                   │ A     │ planned     │
+│ EXP-005 │ Directory structure                     │ A     │ planned     │
+│ EXP-006 │ File lifecycle operations               │ A     │ planned     │
+│ EXP-007 │ Hard and symbolic links                 │ A     │ planned     │
+│ EXP-008 │ File search and filtering               │ A     │ planned     │
+│ EXP-009 │ File permissions                        │ A     │ implemented │
+│ EXP-010 │ File ownership                          │ A     │ planned     │
+│ EXP-011 │ User and group lifecycle                │ B     │ planned     │
+│ EXP-012 │ Account locking                         │ B     │ planned     │
+│ EXP-013 │ File ACLs                               │ B     │ planned     │
+│ EXP-014 │ Default permissions / umask             │ B     │ planned     │
+│ EXP-015 │ Process creation and termination        │ A     │ planned     │
+│ EXP-016 │ Process priority                        │ A     │ planned     │
+│ EXP-017 │ Foreground and background jobs          │ A     │ planned     │
+│ EXP-018 │ CPU and memory inspection               │ A     │ planned     │
+│ EXP-019 │ Device discovery                        │ A     │ planned     │
+│ EXP-020 │ Disk usage                              │ A     │ planned     │
+│ EXP-021 │ Virtual disk partitioning               │ C     │ planned     │
+│ EXP-022 │ Filesystem creation and mounting        │ C     │ planned     │
+│ EXP-023 │ Swap management                         │ C     │ planned     │
+│ EXP-024 │ LVM verification                        │ C     │ planned     │
+│ EXP-025 │ RAID verification                       │ C     │ planned     │
+│ EXP-026 │ LUKS encryption                         │ C     │ planned     │
+│ EXP-027 │ Network interfaces and IP configuration │ C     │ planned     │
+│ EXP-028 │ TCP/IP connectivity                     │ B     │ planned     │
+│ EXP-029 │ DNS resolution                          │ B     │ planned     │
+│ EXP-030 │ DHCP assignment                         │ C     │ planned     │
+│ EXP-031 │ Linux bridge                            │ C     │ planned     │
+│ EXP-032 │ Linux packet forwarding                 │ C     │ planned     │
+│ EXP-033 │ SSH connectivity                        │ B     │ planned     │
+│ EXP-034 │ Apache HTTP                             │ B     │ planned     │
+│ EXP-035 │ LAMP over HTTPS                         │ B     │ planned     │
+│ EXP-036 │ NFS sharing                             │ C     │ planned     │
+│ EXP-037 │ Samba sharing                           │ B     │ planned     │
+│ EXP-038 │ FTP transfer                            │ B     │ planned     │
+│ EXP-039 │ TFTP transfer                           │ B     │ planned     │
+│ EXP-040 │ Squid proxy                             │ B     │ planned     │
+│ EXP-041 │ Local SMTP                              │ B     │ planned     │
+│ EXP-042 │ TELNET comparison                       │ B     │ planned     │
+│ EXP-043 │ Bash control structures                 │ A     │ planned     │
+│ EXP-044 │ Bash arguments and variables            │ A     │ planned     │
+│ EXP-045 │ AWK processing                          │ A     │ planned     │
+│ EXP-046 │ Scientific calculator                   │ A     │ planned     │
+│ EXP-047 │ Cron scheduling                         │ B     │ planned     │
+│ EXP-048 │ Backup and restore                      │ B     │ planned     │
+│ EXP-049 │ SELinux contexts and Booleans           │ C     │ planned     │
+│ EXP-050 │ SELinux port policy                     │ C     │ planned     │
+│ EXP-051 │ Firewalld zones and services            │ C     │ planned     │
+│ EXP-052 │ Firewalld rich rules                    │ C     │ planned     │
+│ EXP-053 │ Docker deployment                       │ B     │ planned     │
+│ EXP-054 │ Docker resource limits                  │ B     │ planned     │
+│ EXP-055 │ Network namespace isolation             │ C     │ planned     │
+│ EXP-056 │ VM isolation                            │ C     │ planned     │
+│ EXP-057 │ Kubernetes deployment                   │ C     │ planned     │
+│ EXP-058 │ File integrity verification             │ A     │ planned     │
+│ EXP-059 │ System health reporting                 │ A     │ planned     │
+│ EXP-060 │ Evidence generation and verification    │ A     │ planned     │
+└─────────┴─────────────────────────────────────────┴───────┴─────────────┘
+3 implemented, 0 invalid, 57 planned. 'implemented' means a valid definition exists; it is not a claim that the experiment has been verified on this host.
+++ echo 'exit 0'
+exit 0
+++ <scratch>/lf-g1-final/bin/linuxforge run EXP-001 --dry-run --evidence-dir <scratch>/g1-final-ev
+EXP-001 Linux distribution detection: SKIP
+run id: 20261208T140458Z-3ec64d65
+reason: dry run: definition validated and capabilities checked; nothing executed
+  would run operation osr -> read_os_release (read_only, 5s)
+++ echo 'exit 0'
+exit 0
+++ <scratch>/lf-g1-final/bin/linuxforge run EXP-001 --evidence-dir <scratch>/g1-final-ev
+EXP-001 Linux distribution detection: PASS
+run id: 20261208T140459Z-c0b88d9f
+reason: all mandatory assertions passed and cleanup was verified
+  pass source_known: value is an allowed option
+  pass id_non_empty: non-empty
+  pass name_non_empty: non-empty
+  pass pretty_name_non_empty: non-empty
+  pass has_fields: within range
+  pass id_declared: equal
+  pass well_formed: within range
+cleanup verified: True
+evidence: <scratch>/g1-final-ev/20261208T140459Z-c0b88d9f
+++ echo 'exit 0'
+exit 0
++++ ls -d <scratch>/g1-final-ev/20261208T140459Z-c0b88d9f/
+++ b=<scratch>/g1-final-ev/20261208T140459Z-c0b88d9f/
+++ ls <scratch>/g1-final-ev/20261208T140459Z-c0b88d9f/
+SHA256SUMS
+assertions.json
+cleanup.json
+environment.json
+experiment.yaml
+manifest.json
+metrics.csv
+recovery.json
+result.json
+stderr.log
+stdout.log
+++ <scratch>/lf-g1-final/bin/linuxforge verify-evidence <scratch>/g1-final-ev/20261208T140459Z-c0b88d9f/
+OK <scratch>/g1-final-ev/20261208T140459Z-c0b88d9f: 10 files match SHA256SUMS; run 20261208T140459Z-c0b88d9f status PASS (integrity only, not authenticity)
+++ echo 'exit 0'
+exit 0
+++ cp -r <scratch>/g1-final-ev/20261208T140459Z-c0b88d9f/ <scratch>/tamper
+++ printf X
+++ dd of=<scratch>/tamper/stdout.log bs=1 seek=0 conv=notrunc
+++ <scratch>/lf-g1-final/bin/linuxforge verify-evidence <scratch>/tamper
+INVALID <scratch>/tamper
+  - stdout.log: SHA-256 mismatch (modified after the bundle was written)
+  warning: directory name 'tamper' differs from run_id (bundle was copied or renamed)
+++ echo 'tampered exit 1'
+tampered exit 1
+++ rm -rf <scratch>/tamper
+++ .venv/bin/python -m pytest -q -p no:cacheprovider
+++ tail -1
+303 passed in 15.31s
+++ set +x

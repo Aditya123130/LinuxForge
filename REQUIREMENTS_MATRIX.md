@@ -56,7 +56,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | Evidence | 15 | 15 | 0 | 0 | 10 | 0 | 0 | 0 |
 | Experiment | 60 | 32 | 15 | 13 | 3 | 0 | 0 | 0 |
 | CLI | 20 | 20 | 0 | 0 | 11 | 0 | 0 | 0 |
-| Packaging | 11 | 11 | 0 | 0 | 2 | 2 | 1 | 2 |
+| Packaging | 11 | 11 | 0 | 0 | 3 | 0 | 2 | 2 |
 | Testing | 14 | 14 | 0 | 0 | 1 | 1 | 1 | 0 |
 | Negative test | 11 | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Safety | 16 | 16 | 0 | 0 | 6 | 6 | 1 | 0 |
@@ -65,7 +65,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | Acceptance gate | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Release | 16 | 14 | 1 | 1 | 0 | 0 | 0 | 1 |
 | Release metric | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **409** | **318** | **57** | **34** | **64** | **9** | **6** | **8** |
+| **Total** | **409** | **318** | **57** | **34** | **65** | **7** | **7** | **8** |
 <!-- END GENERATED:req-summary -->
 
 ## Full matrix
@@ -445,10 +445,10 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| PKG-01 | Repository layout per master plan section 11 | MDP p.3,14 | MIN | - | IMPL | D1 | Review | IMPLEMENTED | src/, experiments/, tests/, scripts/, docs/day1/; awaiting Codex review |  |
+| PKG-01 | Repository layout per master plan section 11 | MDP p.3,14 | MIN | - | IMPL | D1 | Review | IN_PROGRESS | MDP p.14 layout grows as real files arrive (no empty scaffolding); handlers in src/linuxforge/operations/<domain>.py, evidence in evidence/ (ARCHITECTURE.md section 7 note); final layout review Day 6 |  |
 | PKG-02 | Build wheel and source distribution | MDP p.3,14 | MIN | - | IMPL | D6 | Review | VERIFIED | python -m build: wheel + sdist; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
 | PKG-03 | Package default experiment definitions and report assets | MDP p.3,14 | MIN | - | IMPL | D6 | Review | NOT_STARTED |  |  |
-| PKG-04 | Pin tested dependencies (requirements.lock) | MDP p.3,14 | MIN | - | IMPL | D6 | Review | IMPLEMENTED | requirements.lock (validated on CPython 3.14.4 only) |  |
+| PKG-04 | Pin tested dependencies (requirements.lock) | MDP p.3,14 | MIN | - | IMPL | D6 | Review | VERIFIED | requirements.lock + wheel installed and tested on CPython 3.12.16, 3.13.18, 3.14.4: scripts/python_compat.sh; docs/day1/python_compat_2026-12-08.txt |  |
 | PKG-05 | Document prerequisites and supported platforms | MDP p.3,14 | MIN | - | IMPL | D6 | Review | NOT_STARTED |  |  |
 | PKG-06 | Verify clean installation in fresh venv | MDP p.3,14 | MIN | - | IMPL | D6 | Clean-install test | VERIFIED | scripts/day1_demo.sh; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
 | PKG-07 | No claim that all Linux distributions are supported | MDP p.3,14 | MIN | - | IMPL | D6 | Review | NOT_STARTED |  |  |
@@ -498,10 +498,10 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 |---|---|---|---|---|---|---|---|---|---|---|
 | SAFE-01 | CLI runs unprivileged; native backend inspection-only except owned temporary workspace | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/cli/test_cli.py::test_root_refused; security/test_allowlist.py |  |
 | SAFE-02 | No arbitrary shell from YAML; registered handlers; validated args; bounded subprocesses and output | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/security/test_allowlist.py; unit/test_executor.py |  |
-| SAFE-03 | Docker: only project-owned labeled resources; no host PID/net namespace, privileged containers, socket or broad host mounts | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | backends/docker.py; tests/security/test_allowlist.py, docker/*; no Docker experiment yet |  |
-| SAFE-04 | Never change host bootloader, accounts, firewall, routing, disks or system services | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | no registered operation touches host bootloader/accounts/firewall/routing/disks; tests/security/test_allowlist.py; Codex review pending |  |
+| SAFE-03 | Docker: only project-owned labeled resources; no host PID/net namespace, privileged containers, socket or broad host mounts | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | backends/docker.py; tests/security/test_allowlist.py, docker/*; Day 1 backend tested, re-verified with the Day 3 lab |  |
+| SAFE-04 | Never change host bootloader, accounts, firewall, routing, disks or system services | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | no registered operation touches host bootloader/accounts/firewall/routing/disks; tests/security/test_allowlist.py; campaign-wide rule, re-reviewed at G6 |  |
 | SAFE-05 | Resource caps, bounded timeouts and scoped network isolation | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/unit/test_executor.py; docker/test_docker_enforcement.py |  |
-| SAFE-06 | Legacy protocols use disposable accounts/data; never exposed to public, home or campus networks | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED |  |  |
+| SAFE-06 | Legacy protocols use disposable accounts/data; never exposed to public, home or campus networks | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED | applies from Day 3 (legacy protocol services); no Day 1 code path exposes any service |  |
 | SAFE-07 | Clean only owned resources; never global Docker prune or kill arbitrary processes | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/unit/test_workspace_guards.py; docker/test_docker_smoke.py (label-scoped, no prune) |  |
 | SAFE-08 | Preserve failure and cleanup evidence | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/integration/test_lifecycle.py (FAIL/ERROR/BLOCKED runs keep bundles; cleanup.json) |  |
 | SAFE-09 | Redact secrets; escape HTML; verify checksum manifests; publish no private host details | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IN_PROGRESS | redaction + checksum verification verified; HTML escaping is Day 5 |  |
@@ -509,9 +509,9 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SAFE-11 | Never target physical drives, Windows partitions or unspecified devices | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/unit/test_workspace_guards.py::test_dangerous_targets; evidence writer test |  |
 | SAFE-12 | Stop if ownership/isolation unproven, external impact possible, or cleanup failed unsafely | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | unverified cleanup forces FAIL; missing capability -> BLOCKED before execution (tests) |  |
 | SAFE-13 | Human approval before privileged VM setup, system installation, publication or destructive lab operation | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | owner approvals A3-A5 recorded in PROGRESS_TRACKER.md before VM/Docker work |  |
-| SAFE-14 | Local CA or explicit trust; never silently disable TLS verification | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED |  |  |
+| SAFE-14 | Local CA or explicit trust; never silently disable TLS verification | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED | applies from Day 3 (HTTPS lab with local CA); no Day 1 TLS code path |  |
 | SAFE-15 | No push, publish, release or account change without explicit authorization | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | nothing pushed, tagged or published (A9) |  |
-| SAFE-16 | Container checks never equated with host SELinux enforcement | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED |  |  |
+| SAFE-16 | Container checks never equated with host SELinux enforcement | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED | applies from Day 4 (SELinux in the Rocky VM); doctor already reports SELinux support and enforcement separately (tests/regression/test_selinux_semantics.py) |  |
 
 ### Process
 
@@ -537,7 +537,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| GATE-G1 | install, list, execute one real experiment and inspect evidence | MDP p.19 | MIN | - | PROC | D1 | ACCEPTANCE_CRITERIA.md gate checks | DONE | engineering evaluation PASS 2026-12-08 (owner acceptance pending): docs/day1/g1_verification_2026-12-08.txt; DAY_01_FINAL_REPORT.md section 11 |  |
+| GATE-G1 | install, list, execute one real experiment and inspect evidence | MDP p.19 | MIN | - | PROC | D1 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G1 PASS after final qualification 2026-12-08 (internal self-review, not external): docs/day1/g1_verification_2026-12-08.txt; DAY_01_FINAL_REPORT.md sections 11 and 14 |  |
 | GATE-G2 | system and Bash tests pass; unsafe storage rejected | MDP p.19 | MIN | - | PROC | D2 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 | GATE-G3 | default lab deploys; core services verified | MDP p.19 | MIN | - | PROC | D3 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 | GATE-G4 | five verified fault/recovery scenarios | MDP p.19 | MIN | - | PROC | D4 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |

@@ -1,16 +1,16 @@
 # LinuxForge 1.0 — Progress Tracker (gate ledger)
 
-Read this first (both agents). Update at every gate and whenever ownership of work changes.
+Read this first. Claude Code is the sole engineering agent (owner decision A10, 2026-12-08). Update at every gate and checkpoint.
 
 ## Current state
 | | |
 |---|---|
 | Last updated | 2026-12-08 |
-| Phase | **0 CLOSED (owner accepted 2026-12-08); Day 1 COMPLETE - engineering G1 PASS, owner acceptance pending** |
-| Decision | Phase 0 CONDITIONAL GO accepted (A1); Day 1 authorized (A7); push NOT approved (A9) |
+| Phase | **Day 1 G1 PASS and integrated; Day 2 IN PROGRESS** |
+| Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
 | Production code | `src/linuxforge/` 1.0.0.dev1 (Day 1 core); EXP-001, EXP-002, EXP-009 |
-| Git | `main` = baseline `6826351`; Day 1 on local branch `day1/core` (merge to `main` after G1 acceptance + review); origin set (private), **nothing pushed** |
-| Work in progress | None. Waiting for owner G1 acceptance and Codex review of `day1/core`; Day 2 not started |
+| Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
+| Work in progress | Day 2 on branch `day2/system` (see the latest checkpoint below for the next exact task) |
 
 ## Phase 0 deliverables
 | # | Deliverable | Status |
@@ -45,17 +45,16 @@ Read this first (both agents). Update at every gate and whenever ownership of wo
 | Verified experiments | 30 | 3 (EXP-001, EXP-002, EXP-009: executed PASS + verified evidence, native, 2026-12-08) |
 | Bash scripts | 15 | 0 |
 | Verified fault scenarios | 5 | 0 |
-| Meaningful automated tests | 70 | 299 pytest cases from 149 test functions, all passing locally 2026-12-08; coverage 87% (statements+branches) (shell regression script not counted) |
+| Meaningful automated tests | 70 | 303 pytest cases collected/passed, 0 failed/skipped (2026-12-08 final G1 run); coverage 87% |
 | Benchmark campaigns | 3 | 0 |
 | Tested backends | 2 | 1 (native via experiments); rootless Docker backend foundation exercised by 8 tests, no Docker experiment yet |
 
 ## Owner decisions (2026-12-08)
-A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approved (no `docker` group) · A4 KVM corrected by owner (persistent udev change needs approval) · A5 Rocky Linux 9 VM approved · A6 PCR-04 approved; PCR-01/02/03 pending · A7 Day 1 approved · A8 local commits approved · **A9 push/publication NOT approved**.
+A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approved (no `docker` group) · A4 KVM corrected by owner (persistent udev change needs approval) · A5 Rocky Linux 9 VM approved · A6 PCR-04 approved; PCR-01/02/03 pending · A7 Day 1 approved · A8 local commits approved · **A9 push/publication NOT approved** · A10 Codex review withdrawn; Claude Code is the sole agent, performs separate internal review passes (never described as independent), advances automatically through qualified gates and integrates locally (fast-forward preferred); hard boundaries in the 2026-12-08 mandate §23 still need explicit approval.
 
 ## Open blockers / obligations
 - Hosted CI (A15) cannot run: push not approved (A9). Workflow `.github/workflows/ci.yml` written, NOT RUN.
-- `requirements.lock` validated on CPython 3.14.4 only (R-28).
-- G1 owner acceptance and Codex review of `day1/core` pending; merge to `main` waits for both.
+- A18 (separate review) will be met by an internal self-review pass per A10, disclosed as not independent.
 - `/dev/kvm` group and rootless Docker persistence across WSL restart unverified (R-03, R-25).
 - Container enforcement now exercised for memory (OOM kill), pids (fork refused), CPU quota (throttled), network none and read-only rootfs by `tests/docker/test_docker_enforcement.py`; block-I/O limits unsupported (R-24).
 
@@ -67,11 +66,13 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 | D1-DEF-002 | medium | SeaBIOS skipped the virtio root disk of the Rocky GenericCloud image ("No bootable device") | FIXED 2026-12-08 (`bootindex=0`, `-boot strict=on`) | VM boot record `docs/day1/rocky_vm_qualification_2026-12-08.txt` |
 | D1-DEF-003 | medium | `Workspace.chmod` opened files `O_RDONLY`, so a mode-0000 file could not be restored (EXP-009 ERROR) | FIXED 2026-12-08 (`O_PATH`+`O_NOFOLLOW`) | `tests/unit/test_workspace_guards.py::test_chmod_can_restore_a_mode_0000_file` |
 | D1-DEF-004 | low | VM data-disk check ran `blkid -p` without guest sudo, so "blank" was not evidence | FIXED 2026-12-08 (guest `sudo -n blkid -p`, rc 0/2/other) | corrected re-run in the VM record |
+| D1-DEF-005 | medium | `doctor` showed PASS bundles as previously verified even after the definition or tool version changed | FIXED 2026-12-08 (staleness check) | `tests/cli/test_cli.py::test_doctor_marks_evidence_stale_when_definition_changes` |
+| D1-DEF-006 | medium | Deeply nested YAML within the size limit crashed the loader with RecursionError | FIXED 2026-12-08 (event-stream depth bound) | `tests/unit/test_yaml_and_schema.py::test_deep_nesting_within_size_limit_is_rejected_not_crashed` |
 
 ## Daily gates
 | Gate | Date | Result | Report |
 |---|---|---|---|
-| G1 | 2026-12-08 | **PASS (engineering)**; owner acceptance + Codex review pending | `DAY_01_FINAL_REPORT.md` §11, `docs/day1/g1_verification_2026-12-08.txt` |
+| G1 | 2026-12-08 | **PASS** (final qualification, internal self-review) | `DAY_01_FINAL_REPORT.md` §11, §14 |
 | G2 | — | NOT STARTED | — |
 | G3 | — | NOT STARTED | — |
 | G4 | — | NOT STARTED | — |
@@ -92,3 +93,11 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - Requirements: 64 VERIFIED, 9 IMPLEMENTED, 6 IN_PROGRESS, 8 DONE, 322 NOT_STARTED (409). Day-1-planned: 51 VERIFIED / 67.
 - Not verified: hosted CI (not run), lock on 3.12/3.13, WSL-restart persistence of rootless Docker and `/dev/kvm`.
 - Next: owner G1 decision; Codex review; then `DAY_02_EXECUTION_PLAN.md`. Day 2 NOT started.
+
+### G1 final qualification - 2026-12-08 - PASS
+- Separate internal review pass (not external): `DAY_01_FINAL_REPORT.md` §14. 16 outstanding Day-1 rows classified; none blocks G1.
+- Defects fixed: D1-DEF-005 (stale evidence), D1-DEF-006 (YAML nesting crash). Python 3.12.16/3.13.18/3.14.4 qualified (R-28 closed).
+- `make check` exit 0; pytest 303 collected / 303 passed / 0 failed / 0 skipped; coverage 87%.
+- Requirements: 65 VERIFIED, 7 IMPLEMENTED, 7 IN_PROGRESS, 8 DONE, 322 NOT_STARTED. Traceability regenerated (`--check` OK).
+- Integration: fast-forward of `main` to the qualified `day1/core` head (hash recorded in the Day 2 checkpoint).
+- Next: Day 2 (`DAY_02_EXECUTION_PLAN.md`) on `day2/system`.

@@ -21,7 +21,7 @@ Review at every daily gate; closed risks stay listed with their closing evidence
 | R-14 | Interrupted runs leave containers or files behind | 2 | 2 | 4 | Implemented and tested Day 1: cleanup in `finally` with signals deferred, process-group ledger, workspace teardown, `linuxforge cleanup` for marker/label-owned leftovers; interrupt test passes. SIGKILL of LinuxForge itself still leaves the marked workspace for `cleanup` | C | MITIGATED |
 | R-15 | GitHub Actions results (A15) need a push; push not authorised | 2 | 2 | 4 | Local `make ci` mirrors CI; request push approval at G6; report CI as "not run" if refused | O | OPEN |
 | R-16 | Kubernetes has no local cluster tool | 3 | 1 | 3 | Manifests + guided demonstration (EXP-057 stays STR) | C | ACCEPTED |
-| R-17 | Python 3.14 is new; dependency regressions | 1 | 2 | 2 | Validated 3.12/3.13/3.14 in Phase 0; Day 1 code tested on 3.14.4 only; CI matrix 3.12/3.13/3.14 written but NOT RUN; see R-28 | C | MITIGATED (partially) |
+| R-17 | Python 3.14 is new; dependency regressions | 1 | 2 | 2 | Validated 3.12/3.13/3.14 in Phase 0; Day 1 package tested on 3.12.16/3.13.18/3.14.4 (R-28 closed); CI matrix 3.12/3.13/3.14 written but NOT RUN; see R-28 | C | MITIGATED (partially) |
 | R-18 | Project placed on `/mnt/c` (9p) would break permission/ACL semantics | 1 | 2 | 2 | Project lives on ext4; `doctor` warns if workspace is on 9p/drvfs | C | MITIGATED |
 | R-19 | Concurrent edits by Claude and Codex | 2 | 2 | 4 | File ownership rules (`CONTRIBUTING.md`); Codex writes only `reviews/` | C/X | OPEN |
 | R-20 | MDP team assumption (2–3 students) vs. effort actually available | 2 | 2 | 4 | Academic deliverables (A19/A20) are not release blockers; prioritised after A01–A18 | O | OPEN |
@@ -32,7 +32,7 @@ Review at every daily gate; closed risks stay listed with their closing evidence
 | R-25 | Rootless Docker (user service + linger) may not come back after a full WSL restart | 2 | 2 | 4 | `doctor` reports daemon reachability every run; verify after the next natural WSL restart | O | OPEN |
 | R-26 | Agent session environment differs from owner's terminal (groups, env vars, Docker context) | 2 | 2 | 4 | All capabilities re-probed from the agent session; `doctor` reports what the running process can actually do | C | MONITOR |
 | R-27 | Rocky GenericCloud guest not booted by SeaBIOS (virtio disk skipped, "No bootable device") | 1 | 2 | 2 | Root disk attached with `bootindex=0` and `-boot strict=on` (D1-DEF-002); boot verified in 44 s | C | MITIGATED |
-| R-28 | `requirements.lock` pins were validated only on CPython 3.14.4; some dev pins may not resolve on 3.12/3.13 | 2 | 1 | 2 | Run `make install && make check` in 3.12 and 3.13 venvs on Day 2 before relying on the CI matrix | C | OPEN |
+| R-28 | `requirements.lock` pins were validated only on CPython 3.14.4; some dev pins may not resolve on 3.12/3.13 | 2 | 1 | 2 | Lock + wheel installed and tested on 3.12.16, 3.13.18, 3.14.4 (`docs/day1/python_compat_2026-12-08.txt`) | C | CLOSED 2026-12-08 |
 | R-29 | VM guest provisioning downloads packages from Rocky mirrors (lvm2, cryptsetup, firewalld): needs network, versions drift | 2 | 1 | 2 | Versions recorded in the qualification record; instance kept for reuse; rebuilds re-record versions | C | OPEN |
 
 ## Closed / resolved

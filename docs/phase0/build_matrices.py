@@ -709,8 +709,8 @@ STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "EXP-009": ("VERIFIED", "native PASS in owned workspace, bundle 20261208T122619Z-9376010e verified (local, "
                 "git-ignored); docs/day1/clean_install_demo_2026-12-08_r3.txt; delivered on Day 1 per DAY_01 plan step 13"),
     "FS-007": ("VERIFIED", "EXP-009; " + _T + "unit/test_workspace_guards.py, unit/test_workspace_operations.py"),
-    "GATE-G1": ("DONE", "engineering evaluation PASS 2026-12-08 (owner acceptance pending): "
-                "docs/day1/g1_verification_2026-12-08.txt; DAY_01_FINAL_REPORT.md section 11"),
+    "GATE-G1": ("DONE", "G1 PASS after final qualification 2026-12-08 (internal self-review, not external): "
+                "docs/day1/g1_verification_2026-12-08.txt; DAY_01_FINAL_REPORT.md sections 11 and 14"),
     "SYS-001": ("VERIFIED", "EXP-001; " + _T + "unit/test_system_operations.py"),
     "SYS-002": ("VERIFIED", "EXP-002; " + _T + "unit/test_system_operations.py"),
     "CLI-01": ("VERIFIED", _T + "cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
@@ -724,9 +724,12 @@ STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "CLI-17": ("VERIFIED", _T + "cli/test_cli.py::test_cleanup_only_owned_workspaces; docker cleanup tests"),
     "CLI-19": ("VERIFIED", _T + "cli/test_cli.py; src/linuxforge/core/status.py (ADR-10)"),
     "CLI-20": ("VERIFIED", _T + "cli/test_cli.py (--json on list, inspect, run, verify-evidence, doctor, cleanup)"),
-    "PKG-01": ("IMPLEMENTED", "src/, experiments/, tests/, scripts/, docs/day1/; awaiting Codex review"),
+    "PKG-01": ("IN_PROGRESS", "MDP p.14 layout grows as real files arrive (no empty scaffolding); handlers in "
+               "src/linuxforge/operations/<domain>.py, evidence in evidence/ (ARCHITECTURE.md section 7 note); "
+               "final layout review Day 6"),
     "PKG-02": ("VERIFIED", "python -m build: wheel + sdist; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
-    "PKG-04": ("IMPLEMENTED", "requirements.lock (validated on CPython 3.14.4 only)"),
+    "PKG-04": ("VERIFIED", "requirements.lock + wheel installed and tested on CPython 3.12.16, 3.13.18, 3.14.4: "
+               "scripts/python_compat.sh; docs/day1/python_compat_2026-12-08.txt"),
     "PKG-06": ("VERIFIED", "scripts/day1_demo.sh; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
     "PKG-11": ("IN_PROGRESS", "pyproject.toml, requirements.lock, Makefile done; compose.yaml is Day 3 lab work"),
     "TST-01": ("VERIFIED", D1 + "174 unit-marked cases passing (299 total, 149 test functions)"),
@@ -745,9 +748,10 @@ STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "NEG-11": ("VERIFIED", _T + "integration/test_lifecycle.py::test_cleanup_leftovers_force_fail"),
     "SAFE-01": ("VERIFIED", _T + "cli/test_cli.py::test_root_refused; security/test_allowlist.py"),
     "SAFE-02": ("VERIFIED", _T + "security/test_allowlist.py; unit/test_executor.py"),
-    "SAFE-03": ("IMPLEMENTED", "backends/docker.py; " + _T + "security/test_allowlist.py, docker/*; no Docker experiment yet"),
+    "SAFE-03": ("IMPLEMENTED", "backends/docker.py; " + _T + "security/test_allowlist.py, docker/*; Day 1 backend "
+                "tested, re-verified with the Day 3 lab"),
     "SAFE-04": ("IMPLEMENTED", "no registered operation touches host bootloader/accounts/firewall/routing/disks; "
-                + _T + "security/test_allowlist.py; Codex review pending"),
+                + _T + "security/test_allowlist.py; campaign-wide rule, re-reviewed at G6"),
     "SAFE-10": ("IMPLEMENTED", "stated in SAFETY_BOUNDARIES.md and safety/guards.py; README limitations on Day 6"),
     "SAFE-12": ("IMPLEMENTED", "unverified cleanup forces FAIL; missing capability -> BLOCKED before execution (tests)"),
     "SAFE-05": ("VERIFIED", _T + "unit/test_executor.py; docker/test_docker_enforcement.py"),
@@ -757,6 +761,10 @@ STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "SAFE-11": ("VERIFIED", _T + "unit/test_workspace_guards.py::test_dangerous_targets; evidence writer test"),
     "SAFE-13": ("IMPLEMENTED", "owner approvals A3-A5 recorded in PROGRESS_TRACKER.md before VM/Docker work"),
     "SAFE-15": ("IMPLEMENTED", "nothing pushed, tagged or published (A9)"),
+    "SAFE-06": ("NOT_STARTED", "applies from Day 3 (legacy protocol services); no Day 1 code path exposes any service"),
+    "SAFE-14": ("NOT_STARTED", "applies from Day 3 (HTTPS lab with local CA); no Day 1 TLS code path"),
+    "SAFE-16": ("NOT_STARTED", "applies from Day 4 (SELinux in the Rocky VM); doctor already reports SELinux "
+                "support and enforcement separately (tests/regression/test_selinux_semantics.py)"),
     "ADV-02": ("IN_PROGRESS", "doctor KVM probe; Rocky 9 guest boot verified: docs/day1/rocky_vm_qualification_2026-12-08.txt"),
 }
 TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {

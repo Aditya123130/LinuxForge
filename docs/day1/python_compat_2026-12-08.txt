@@ -1,0 +1,48 @@
+# LinuxForge Python compatibility qualification - 2026-12-08T13:58:18Z
+# source commit 28e6a4769e60cbc03b7134608256607e7e6bb212 (+ uncommitted scripts/python_compat.sh); wheel ab762f314eeef5ffd33a7725ec833f9f544a6ac040d90ea54cebd2820720da3c
+=== CPython 3.14.4 (/usr/bin/python3.14)
+No broken requirements found.
+linuxforge 1.0.0.dev1
+--help: exit 0
+........................................................................ [ 98%]
+...                                                                      [100%]
+291 passed, 8 deselected in 4.50s
+package: <scratch>/venv-3.14.4/lib/python3.14/site-packages/linuxforge/__init__.py
+EXP-001: exit 0 (EXP-001 Linux distribution detection: PASS)
+EXP-002: exit 0 (EXP-002 Kernel and architecture inspection: PASS)
+EXP-009: exit 0 (EXP-009 File permissions: PASS)
+verify-evidence 20261208T135842Z-4a245583: OK
+verify-evidence 20261208T135842Z-6fb5fb47: OK
+verify-evidence 20261208T135842Z-776dc2e9: OK
+=== CPython 3.14.4 result: PASS
+=== CPython 3.13.18 (~/.local/share/linuxforge/python/interpreters/cpython-3.13-linux-x86_64-gnu/bin/python3.13)
+No broken requirements found.
+linuxforge 1.0.0.dev1
+--help: exit 0
+........................................................................ [ 98%]
+...                                                                      [100%]
+291 passed, 8 deselected in 5.02s
+package: <scratch>/venv-3.13.18/lib/python3.13/site-packages/linuxforge/__init__.py
+EXP-001: exit 0 (EXP-001 Linux distribution detection: PASS)
+EXP-002: exit 0 (EXP-002 Kernel and architecture inspection: PASS)
+EXP-009: exit 0 (EXP-009 File permissions: PASS)
+verify-evidence 20261208T135916Z-3d71e61c: OK
+verify-evidence 20261208T135917Z-3d599b1b: OK
+verify-evidence 20261208T135918Z-a07d8f01: OK
+=== CPython 3.13.18 result: PASS
+=== CPython 3.12.16 (~/.local/share/linuxforge/python/interpreters/cpython-3.12-linux-x86_64-gnu/bin/python3.12)
+No broken requirements found.
+linuxforge 1.0.0.dev1
+--help: exit 0
+........................................................................ [ 98%]
+...                                                                      [100%]
+291 passed, 8 deselected in 5.20s
+package: <scratch>/venv-3.12.16/lib/python3.12/site-packages/linuxforge/__init__.py
+EXP-001: exit 0 (EXP-001 Linux distribution detection: PASS)
+EXP-002: exit 0 (EXP-002 Kernel and architecture inspection: PASS)
+EXP-009: exit 0 (EXP-009 File permissions: PASS)
+verify-evidence 20261208T135953Z-05767095: OK
+verify-evidence 20261208T135954Z-6d2c8bf0: OK
+verify-evidence 20261208T135955Z-c7bebd73: OK
+=== CPython 3.12.16 result: PASS
+overall exit: 0

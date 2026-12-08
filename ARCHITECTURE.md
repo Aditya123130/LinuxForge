@@ -88,3 +88,5 @@ typed parameters (AR-2). Backend `native` is used here because EXP-009 is class 
 `scripts/{bash_lab,installation,automation,cleanup}/`, `benchmarks/`, `dashboard/`,
 `tests/{unit,integration,security,recovery,regression}/`, `evidence/sample_verified_run/`, `docs/…`, `examples/`,
 `.github/workflows/`, `pyproject.toml`, `requirements.lock`, `compose.yaml`, `Makefile`. Directories are created only when their first real file is written (no empty scaffolding).
+
+Implementation note (Day 1): adapter-layer handlers are grouped by domain as `src/linuxforge/operations/<domain>.py` (e.g. `system.py`, `workspace.py`) and the evidence engine is the `src/linuxforge/evidence/` package; `safety/guards.py` holds host-protection checks. This is a module-naming refinement of the layer→package table in §2, not a change of layers or responsibilities.

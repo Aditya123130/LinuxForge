@@ -15,11 +15,11 @@ Educational Linux experimentation, fault-injection, recovery-benchmarking and va
 - Redact hostname, username, host IPs and MACs in anything tracked (`redact()` in `docs/phase0/env_probe.sh`).
 - Python deps only in `.venv/` (`python3 -m venv .venv`); supported range `>=3.12`.
 
-## Engineering handover (Claude ↔ Codex)
-- Claude Code: primary implementation agent; owns `src/`, `experiments/`, `scripts/`, `laboratories/`, `tests/`, docs.
-- Codex: independent architecture/code/security/regression/release review. Codex writes review reports (e.g. `reviews/`), not implementation files; fixes go back through Claude.
-- Never edit the same file concurrently. Before starting work, read `PROGRESS_TRACKER.md` and update it at every gate.
-- Current state: Phase 0 CLOSED (2026-12-08). Day 1 implemented on branch `day1/core` (local commits only); engineering G1 PASS, awaiting owner acceptance and Codex review before the `--no-ff` merge to `main`. Day 2 NOT started. Push/publication NOT approved.
+## Engineering ownership
+- Claude Code is the sole engineering agent (owner decision A10, 2026-12-08); Codex is not involved. Review = separate internal self-review passes, never described as independent external review.
+- Continuous execution: after a gate passes, integrate locally (fast-forward preferred) and start the next day without asking. Hard boundaries (sudo, system packages, udev, host network/firewall/accounts, destructive storage, push/publish/tag) still need explicit approval.
+- Before starting work, read `PROGRESS_TRACKER.md`; update it at every checkpoint (branch, commit, next exact task).
+- Current state: see `PROGRESS_TRACKER.md` "Current state" and the latest checkpoint (G1 PASS and integrated into `main` 2026-12-08; Day 2 in progress). Push/publication NOT approved.
 - Docker: use the `rootless` context only (`unix:///run/user/1000/docker.sock`); never the rootful daemon, never the `docker` group. No io.max/cpuset support.
 - KVM: `/dev/kvm` currently `root:kvm` and usable; may revert to `sgx` after a WSL restart (do not fix it yourself; report). VM data lives in `~/.local/share/linuxforge/vm/`.
 
@@ -29,4 +29,5 @@ Educational Linux experimentation, fault-injection, recovery-benchmarking and va
 - Evidence of the environment: `docs/phase0/` (never overwrite historical probe outputs; write dated new files).
 - Version control: `CONTRIBUTING.md`. Reviewed local commits are authorized (A8); never push, tag or publish (A9).
 - Day 1 code: `src/linuxforge/` (package), `experiments/` (catalogue), `tests/` (`make check`), `scripts/day1_demo.sh`, `scripts/vm_rocky_qualify.sh`; report `DAY_01_FINAL_REPORT.md`; next plan `DAY_02_EXECUTION_PLAN.md`.
+- Python 3.12/3.13 interpreters (uv-managed): `~/.local/share/linuxforge/python/interpreters/`; `scripts/python_compat.sh OUT PY...` qualifies them.
 - Rocky lab VM: `scripts/vm_rocky_qualify.sh {boot,check,shutdown}`; instance `~/.local/share/linuxforge/vm/rocky9-lab/` (kept powered off). Destructive storage operations need the safety gate + owner authorization.
