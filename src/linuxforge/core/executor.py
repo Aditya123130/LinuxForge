@@ -86,31 +86,45 @@ class ProcessLedger:
         """Terminate every still-registered group; returns groups that could not be confirmed gone."""
         for pgid in list(self.groups):
             _signal_group(pgid, signal.SIGTERM)
-        end = time.monotonic() + grace
-        while self.groups and time.monotonic() < end:
-            for pgid in list(self.groups):
-                if not _group_alive(pgid):
-                    self.groups.discard(pgid)
-            time.sleep(0.05)
+        self._wait_gone(grace)
         for pgid in list(self.groups):
             _signal_group(pgid, signal.SIGKILL)
-            if not _group_alive(pgid):
-                self.groups.discard(pgid)
+        self._wait_gone(grace)
         return sorted(self.groups)
+
+    def _wait_gone(self, grace: float) -> None:
+        end = time.monotonic() + grace
+        while self.groups:
+            for pgid in list(self.groups):
+                _reap_leader(pgid)
+                if not _group_alive(pgid):
+                    self.groups.discard(pgid)
+            if not self.groups or time.monotonic() >= end:
+                return
+            time.sleep(0.05)
+
+
+def _reap_leader(pgid: int) -> None:
+    """Reap the group leader if it is our own exited child (a zombie still counts as a group member).
+
+    Only a child of this process can be reaped, so this never touches anyone else's process."""
+    with contextlib.suppress(ChildProcessError, OSError):
+        os.waitpid(pgid, os.WNOHANG)
 
 
 def _signal_group(pgid: int, sig: int) -> None:
-    with contextlib.suppress(ProcessLookupError):
+    # ESRCH: the group is gone. EPERM: no member can be signalled by us, so the id now belongs to another
+    # user's processes (our own run never changes uid: no setuid program is allowlisted) - never retry.
+    with contextlib.suppress(ProcessLookupError, PermissionError):
         os.killpg(pgid, sig)
 
 
 def _group_alive(pgid: int) -> bool:
+    """True while a member of this group exists that *we* could signal (i.e. still one of ours)."""
     try:
         os.killpg(pgid, 0)
-    except ProcessLookupError:
+    except (ProcessLookupError, PermissionError):
         return False
-    except PermissionError:
-        return True
     return True
 
 

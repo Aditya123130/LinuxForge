@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
+import signal
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -238,3 +241,99 @@ def test_probe_access_follows_permission_bits(tmp_path: Path) -> None:
     with pytest.raises(SafetyViolation):
         ws.probe_access("not-mine")
     assert ws.teardown() == []
+
+
+# ---------------------------------------------------------------- hardening campaign (2026-12-08): adversarial
+
+
+@contextlib.contextmanager
+def _must_not_block(seconds: int = 3) -> Iterator[None]:
+    """Turns a hang (the defect) into a test failure instead of a stuck test run."""
+
+    def fire(*_: object) -> None:
+        raise TimeoutError(f"blocked for more than {seconds}s")
+
+    old = signal.signal(signal.SIGALRM, fire)
+    signal.alarm(seconds)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, old)
+
+
+def test_h_def_append_refuses_a_swapped_in_fifo_without_blocking(tmp_path: Path) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    ws.write_file("f.txt", b"x")
+    os.unlink(ws.root / "f.txt")
+    os.mkfifo(ws.root / "f.txt")  # another same-user process swaps the file for a FIFO
+    with _must_not_block(), pytest.raises(OSError):
+        ws.append("f.txt", b"y")
+    os.unlink(ws.root / "f.txt")
+    ws.ledger.remove("f.txt")
+    assert ws.teardown() == []
+
+
+def test_h_def_replace_and_read_refuse_fifo_without_blocking(tmp_path: Path) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    ws.write_file("f.txt", b"x")
+    os.unlink(ws.root / "f.txt")
+    os.mkfifo(ws.root / "f.txt")
+    with _must_not_block():
+        with pytest.raises(OSError):
+            ws.replace_content("f.txt", b"y")
+        with pytest.raises(SafetyViolation, match="not a regular file"):
+            ws.read_bytes("f.txt")
+    assert ws.teardown() == []  # the FIFO sits at an owned name: unlinked like any entry
+
+
+def test_h_def_teardown_restores_an_owned_directory_left_read_only(tmp_path: Path) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    ws.mkdir("d")
+    ws.write_file("d/f", b"x")
+    ws.chmod("d", 0o000)
+    assert ws.teardown() == [] and not ws.root.exists()
+
+
+def test_h_def_teardown_leftovers_never_call_own_entries_foreign(tmp_path: Path) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    ws.write_file("keep.txt", b"x")
+    ws.ledger.append("ghost/child")  # an entry that cannot be removed (its parent does not exist as a dir)
+    ws.kinds["ghost/child"] = "file"
+    (ws.root / "ghost").write_text("not a dir")  # makes removal of ghost/child fail with ENOTDIR
+    left = ws.teardown()
+    assert left and all("not created by LinuxForge" not in x for x in left)
+    os.unlink(ws.root / "ghost")
+
+
+def test_h_def_stale_cleanup_handles_a_mode_0000_directory(tmp_path: Path) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    (ws.root / "d").mkdir()
+    (ws.root / "d" / "f").write_text("x")
+    os.chmod(ws.root / "d", 0)
+    os.close(ws.fd)  # simulate a run killed by SIGKILL: no in-memory ledger left
+    assert find_stale_workspaces(tmp_path) == [ws.root]
+    assert remove_stale_workspace(ws.root) == [] and not ws.root.exists()
+
+
+def test_h_def_stale_cleanup_never_blocks_on_or_trusts_a_fifo_or_huge_marker(tmp_path: Path) -> None:
+    work = tmp_path / "work"
+    fifo_dir = work / "20261208T000000Z-0000ffff"
+    big_dir = work / "20261208T000000Z-0000eeee"
+    fifo_dir.mkdir(parents=True)
+    big_dir.mkdir()
+    os.mkfifo(fifo_dir / MARKER)
+    (big_dir / MARKER).write_text(big_dir.name + "\n" + "x" * 10_000)
+    with _must_not_block():
+        assert find_stale_workspaces(tmp_path) == []
+        assert "left in place" in remove_stale_workspace(fifo_dir)[0]
+        assert "left in place" in remove_stale_workspace(big_dir)[0]
+    assert fifo_dir.exists() and big_dir.exists()
+
+
+def test_stale_cleanup_leaves_special_files_and_reports_them(tmp_path: Path) -> None:
+    ws = Workspace.create(tmp_path, RID)
+    os.mkfifo(ws.root / "pipe")
+    os.close(ws.fd)
+    left = remove_stale_workspace(ws.root)
+    assert left and "pipe" in left[0] and (ws.root / "pipe").exists()

@@ -249,7 +249,9 @@ class Workspace:
             raise SafetyViolation(f"{path!r} is not a regular file of this run")
         pfd = self._open_parent(parts)
         try:
-            fd = os.open(parts[-1], os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=pfd)
+            # O_NONBLOCK: a FIFO swapped in by another process fails (ENXIO) instead of blocking forever
+            flags = os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
+            fd = os.open(parts[-1], flags, dir_fd=pfd)
         finally:
             self._close(pfd)
         with os.fdopen(fd, "ab") as fh:
@@ -417,12 +419,20 @@ class Workspace:
     def teardown(self) -> list[str]:
         """Remove ledger entries, then the marker and directory. Returns leftovers (empty = clean)."""
         leftovers: list[str] = []
+        # An experiment (or an interrupted one) may have left one of this run's directories 0500 or 0000;
+        # the run owns it, so give the owner rwx back before removing its entries (best effort).
+        for name in self.ledger:
+            if self.kinds.get(name) == "dir":
+                with contextlib.suppress(OSError, SafetyViolation):
+                    self.chmod(name, 0o700)
         for name in reversed(list(self.ledger)):  # children before their directories
             try:
                 self.remove(name)
             except (OSError, SafetyViolation) as exc:
                 leftovers.append(f"{name}: {getattr(exc, 'strerror', None) or exc}")
         if self._fd is None:
+            return leftovers
+        if self.ledger:  # entries of this run that could not be removed are already reported above
             return leftovers
         unexpected = [n for n in os.listdir(self.fd) if n != MARKER]
         if unexpected:
@@ -440,6 +450,24 @@ class Workspace:
         return leftovers
 
 
+MAX_MARKER_BYTES = 256
+
+
+def _read_marker(dir_fd: int) -> str | None:
+    """The ownership marker's text, or None if it is not a small regular file (never blocks, never follows)."""
+    try:
+        fd = os.open(MARKER, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=dir_fd)
+    except OSError:
+        return None
+    with os.fdopen(fd, "rb") as fh:
+        if not stat.S_ISREG(os.fstat(fh.fileno()).st_mode):
+            return None
+        data = fh.read(MAX_MARKER_BYTES + 1)
+    if len(data) > MAX_MARKER_BYTES:
+        return None
+    return data.decode("utf-8", errors="replace").strip()
+
+
 def find_stale_workspaces(state_dir: Path) -> list[Path]:
     """Run directories that still carry a valid ownership marker (e.g. after SIGKILL)."""
     work = state_dir / "work"
@@ -451,10 +479,14 @@ def find_stale_workspaces(state_dir: Path) -> list[Path]:
         if entry.is_symlink() or not entry.is_dir() or marker.is_symlink() or not marker.is_file():
             continue
         try:
-            if marker.read_text().strip() == entry.name:
-                found.append(entry)
+            dfd = os.open(entry, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
         except OSError:
             continue
+        try:
+            if _read_marker(dfd) == entry.name:
+                found.append(entry)
+        finally:
+            os.close(dfd)
     return found
 
 
@@ -467,9 +499,15 @@ def _purge_dir(dfd: int, rel: str, depth: int, leftovers: list[str]) -> None:
         if stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode):
             os.unlink(name, dir_fd=dfd)
         elif stat.S_ISDIR(st.st_mode) and depth < MAX_DEPTH:
-            sub = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=dfd)
+            # An experiment may have left it 0500 or 0000: O_PATH needs no permission on the directory and
+            # pins the inode; the mode is reset through it before the directory is opened for listing.
+            pin = os.open(name, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=dfd)
             try:
-                os.chmod(f"/proc/self/fd/{sub}", 0o700)  # an experiment may have left it 0500
+                os.chmod(f"/proc/self/fd/{pin}", 0o700)
+                sub = os.open(f"/proc/self/fd/{pin}", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+            finally:
+                os.close(pin)
+            try:
                 _purge_dir(sub, f"{rel}/{name}", depth + 1, leftovers)
             finally:
                 os.close(sub)
@@ -489,9 +527,8 @@ def remove_stale_workspace(path: Path) -> list[str]:
     leftovers: list[str] = []
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
-        with os.fdopen(os.open(MARKER, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd)) as fh:
-            if fh.read().strip() != path.name:
-                return [f"{path.name}: marker does not match, left in place"]
+        if _read_marker(fd) != path.name:
+            return [f"{path.name}: marker missing, not a small regular file, or does not match; left in place"]
         _purge_dir(fd, path.name, 0, leftovers)
         if not leftovers:
             os.unlink(MARKER, dir_fd=fd)
