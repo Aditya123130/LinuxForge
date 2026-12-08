@@ -1,0 +1,68 @@
+LinuxForge G2 verification - 2026-12-08T09:37:36Z
+branch: day2/system  commit: 2a6526d  dirty: no
+python: Python 3.14.4  linuxforge: linuxforge 1.0.0.dev1
+
+== 1. make check
+All checks passed!
+Success: no issues found in 37 source files
+24 passed, 0 failed
+TOTAL                                     3783    357   1084    164    88%
+======================= 593 passed in 120.83s (0:02:00) ========================
+CHECK make_check: PASS
+
+== 2. Bash lab scripts (bash -n + ShellCheck)
+scripts=27  SCR-numbered=25  syntax/ShellCheck problems=0
+CHECK scripts_ge_15_clean: PASS
+134 passed in 4.86s
+CHECK script_tests: PASS
+
+== 3. storage guard (physical-device targets rejected)
+51 passed in 0.13s
+CHECK storage_guard: PASS
+
+== 4. suite run and evidence
+linuxforge run --suite day2: exit 0
+CHECK suite_day2: PASS
+suite_run_id=20261208T093951Z-d62a1240
+CHECK history_query: PASS
+history rows=26 statuses={'PASS': 26}
+  EXP-003 PASS  native run=20261208T093951Z-8289aaa0 cleanup_verified=1
+  EXP-004 PASS  native run=20261208T093951Z-0d1f7ac0 cleanup_verified=1
+  EXP-005 PASS  native run=20261208T093951Z-e26aaa88 cleanup_verified=1
+  EXP-006 PASS  native run=20261208T093951Z-953bfd6c cleanup_verified=1
+  EXP-007 PASS  native run=20261208T093951Z-55c0ca6e cleanup_verified=1
+  EXP-008 PASS  native run=20261208T093951Z-5bc567d8 cleanup_verified=1
+  EXP-010 PASS  native run=20261208T093951Z-253a82dc cleanup_verified=1
+  EXP-011 PASS  docker run=20261208T093951Z-54bc7ce1 cleanup_verified=1
+  EXP-012 PASS  docker run=20261208T093958Z-f5bb8382 cleanup_verified=1
+  EXP-013 PASS  docker run=20261208T094003Z-a3e5677b cleanup_verified=1
+  EXP-014 PASS  docker run=20261208T094010Z-f6945a24 cleanup_verified=1
+  EXP-015 PASS  native run=20261208T094013Z-cba4de13 cleanup_verified=1
+  EXP-016 PASS  native run=20261208T094013Z-a019c453 cleanup_verified=1
+  EXP-017 PASS  native run=20261208T094013Z-0d5f6ad4 cleanup_verified=1
+  EXP-018 PASS  native run=20261208T094014Z-07dc351e cleanup_verified=1
+  EXP-019 PASS  native run=20261208T094015Z-a8467831 cleanup_verified=1
+  EXP-020 PASS  native run=20261208T094016Z-45cdad59 cleanup_verified=1
+  EXP-043 PASS  native run=20261208T094016Z-52e0dd78 cleanup_verified=1
+  EXP-044 PASS  native run=20261208T094016Z-70933dce cleanup_verified=1
+  EXP-045 PASS  native run=20261208T094016Z-77185c14 cleanup_verified=1
+  EXP-046 PASS  native run=20261208T094016Z-97c7545e cleanup_verified=1
+  EXP-047 PASS  docker run=20261208T094016Z-f8f896f0 cleanup_verified=1
+  EXP-048 PASS  native run=20261208T094104Z-7eb41973 cleanup_verified=1
+  EXP-058 PASS  native run=20261208T094104Z-acaabd48 cleanup_verified=1
+  EXP-059 PASS  native run=20261208T094104Z-6cf85ea6 cleanup_verified=1
+  EXP-060 PASS  native run=20261208T094104Z-da724004 cleanup_verified=1
+evidence bundles verified=26 failed=0
+CHECK evidence_verified: PASS
+
+== 5. container residue
+owned containers remaining: 0
+CHECK no_container_residue: PASS
+
+== 6. wheel: packaged Bash lab scripts from a clean venv
+CHECK build_wheel: PASS
+packaged scripts in wheel: 27
+EXP-045 AWK processing: PASS
+CHECK wheel_runs_packaged_script: PASS
+
+G2 RESULT: all checks PASS

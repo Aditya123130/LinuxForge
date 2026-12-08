@@ -6,11 +6,11 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | | |
 |---|---|
 | Last updated | 2026-12-08 |
-| Phase | **Day 1 G1 PASS and integrated; Day 2 IN PROGRESS** |
+| Phase | **G1 and G2 PASS and integrated into `main`; Day 3 next** |
 | Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
-| Production code | `src/linuxforge/` 1.0.0.dev1 (Day 1 core); EXP-001, EXP-002, EXP-009 |
+| Production code | `src/linuxforge/` 1.0.0.dev1; 29 experiments verified (EXP-001...020 except 021-026, 043-048, 058-060); 25 Bash lab scripts; 67 registered operations |
 | Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
-| Work in progress | Day 2 on branch `day2/system` (see the latest checkpoint below for the next exact task) |
+| Work in progress | Day 3 on branch `day3/lab` (see the latest checkpoint below for the next exact task) |
 
 ## Phase 0 deliverables
 | # | Deliverable | Status |
@@ -73,7 +73,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 | Gate | Date | Result | Report |
 |---|---|---|---|
 | G1 | 2026-12-08 | **PASS** (final qualification, internal self-review) | `DAY_01_FINAL_REPORT.md` §11, §14 |
-| G2 | — | NOT STARTED | — |
+| G2 | 2026-12-08 | **PASS** (internal self-review) | `DAY_02_FINAL_REPORT.md`; `docs/day2/g2_verification_2026-12-08.txt` |
 | G3 | — | NOT STARTED | — |
 | G4 | — | NOT STARTED | — |
 | G5 | — | NOT STARTED | — |
@@ -107,3 +107,10 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - `make check` exit 0: 561 passed / 0 failed (including 19 rootless-Docker lab tests); coverage 82%. No owned containers left behind.
 - Lab image `linuxforge/lab-base:1.0` built locally (`make lab-image`; pinned Alpine digest). Nothing pushed.
 - Next exact task: write the Day 2 experiment YAMLs (EXP-003...020, 043...048, 058...060) and Day 2 suites, run them and verify their evidence; EXP-021...026 stay BLOCKED (destructive storage needs owner authorization); then the review pass, G2 evaluation, `DAY_02_FINAL_REPORT.md` and integration.
+
+### G2 gate report - 2026-12-08 - PASS
+- `scripts/g2_verify.sh` on clean commit `2a6526d` (exit 0): make check 593/593 passed, coverage 88%; 27 Bash lab scripts clean (25 SCR); storage guard 51 tests; `run --suite day2` PASS=26 (suite run `20261208T093951Z-d62a1240`), 26/26 bundles verified; no container residue; wheel runs a packaged script experiment.
+- Internal review pass (self-review, not external) found and fixed D2-DEF-001 (scripts could run in the caller's cwd), D2-DEF-002 (SCR-16 LAN probing from the host), D2-DEF-003 (zombie crond; `--init`), D2-DEF-004 (gate script history limit).
+- BLOCKED: EXP-021...026 (destructive storage in the VM; owner authorization required). Carried: SEC-004 su-to-root (guided), CORE-004 re-evaluation, package install/remove in a networked disposable container (Day 3).
+- Requirements: 157 VERIFIED, 11 IN_PROGRESS, 7 IMPLEMENTED, 9 DONE, 6 BLOCKED, 219 NOT_STARTED. Syllabus trace: 44 VERIFIED, 7 IN_PROGRESS.
+- Integration: `main` fast-forwarded to the `day2/system` head (hash in the Day 3 checkpoint). Nothing pushed.
