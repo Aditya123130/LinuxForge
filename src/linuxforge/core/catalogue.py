@@ -18,10 +18,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from linuxforge.core.errors import DefinitionError, UnknownExperimentError
+from linuxforge.core.errors import DefinitionError, SafetyViolation, UnknownExperimentError
 from linuxforge.core.registry import OperationRegistry
-from linuxforge.core.schema import Experiment, ResolvedStep, parse_experiment, resolve
+from linuxforge.core.schema import CleanupStep, Experiment, OperationStep, ResolvedStep, parse_experiment, resolve
 from linuxforge.core.yamlsafe import MAX_BYTES, load_strict
+from linuxforge.safety.storage import reject_host_storage_args
 
 CATEGORY_RE_CHARS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_-")
 
@@ -180,6 +181,12 @@ def load(exp_id: str, registry: OperationRegistry, root: Path | None = None) -> 
     exp = parse_experiment(load_strict(raw, source), source)
     if exp.id != path.stem:
         raise DefinitionError(f"file name does not match experiment id {exp.id!r}", source)
+    steps: list[OperationStep | CleanupStep] = [*exp.operations, *exp.cleanup]
+    for step in steps:
+        try:
+            reject_host_storage_args(step.args, f"step {step.id!r}")
+        except SafetyViolation as exc:
+            raise DefinitionError(str(exc), source) from None
     ops, cleanup = resolve(exp, registry, source)
     return LoadedExperiment(exp, ops, cleanup, path, raw)
 

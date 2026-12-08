@@ -24,7 +24,11 @@ CapabilityName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31
 # Trace IDs from SYLLABUS_TRACEABILITY_MATRIX.csv and requirement IDs from REQUIREMENTS_MATRIX.csv
 TraceId = Annotated[str, StringConstraints(pattern=r"^(U[1-6]|LAB(0[1-9]|1[0-3])|CP|TW|LO)-\d{2}$")]
 RequirementId = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,5}-[A-Z]?\d{2,3}$")]
-OutputRef = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}\.[A-Za-z_][A-Za-z0-9_]{0,63}$")]
+# step.output or step.output.key (one level into a mapping output such as a script's key=value results)
+OutputRef = Annotated[
+    str,
+    StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}\.[A-Za-z_][A-Za-z0-9_]{0,63}(\.[A-Za-z_][A-Za-z0-9_]{0,63})?$"),
+]
 Scalar = str | int | float | bool | None
 
 MAX_STEPS = 32

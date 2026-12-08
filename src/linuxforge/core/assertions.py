@@ -37,10 +37,13 @@ class AssertionResult:
 
 
 def _lookup(outputs: dict[str, dict[str, Any]], ref: str) -> Any:
-    step, key = ref.split(".", 1)
-    if step not in outputs:
-        return _MISSING
-    return outputs[step].get(key, _MISSING)
+    step, *keys = ref.split(".")
+    value: Any = outputs.get(step, _MISSING)
+    for key in keys:
+        if not isinstance(value, dict) or key not in value:
+            return _MISSING
+        value = value[key]
+    return value
 
 
 def _is_type(value: Any, name: str) -> bool:

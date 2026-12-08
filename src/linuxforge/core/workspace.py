@@ -289,6 +289,47 @@ class Workspace:
             out.append(path)
         return sorted(out)
 
+    def adopt(self, path: str) -> list[str]:
+        """Record entries that a LinuxForge-packaged tool created below the owned directory ``path``.
+
+        Regular files, directories and symlinks (never followed) are added to the ledger so cleanup
+        removes them; anything else is refused. Returns the newly recorded paths.
+        """
+        self._require_owned(path)
+        if self.kinds[path] != "dir":
+            raise SafetyViolation(f"{path!r} is not a directory of this run")
+        added: list[str] = []
+
+        def walk(rel: str) -> None:
+            parts = split_rel(rel)
+            pfd = self._open_parent([*parts, "x"])  # descriptor of ``rel`` itself
+            try:
+                names = sorted(os.listdir(pfd))
+                for name in names:
+                    child = f"{rel}/{name}"
+                    st = os.stat(name, dir_fd=pfd, follow_symlinks=False)
+                    if child in self.ledger:
+                        kind = self.kinds[child]
+                    elif stat.S_ISREG(st.st_mode):
+                        kind = "file"
+                    elif stat.S_ISDIR(st.st_mode):
+                        kind = "dir"
+                    elif stat.S_ISLNK(st.st_mode):
+                        kind = "link"
+                    else:
+                        raise SafetyViolation(f"{child!r} is a special file; not adopted")
+                    if child not in self.ledger:
+                        split_rel(child)  # depth and name rules apply to adopted entries too
+                        self._record(child, kind)
+                        added.append(child)
+                    if kind == "dir":
+                        walk(child)
+            finally:
+                self._close(pfd)
+
+        walk(path)
+        return added
+
     # ------------------------------------------------------------------ metadata changes
     def chmod(self, name: str, mode: int) -> None:
         parts = self._require_owned(name)

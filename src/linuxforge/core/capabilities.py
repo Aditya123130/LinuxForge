@@ -174,6 +174,20 @@ def docker_status(executor: BoundedExecutor) -> dict[str, object]:
     return info
 
 
+def lab_image_check(executor: BoundedExecutor) -> Check:
+    """Is the pinned lab image present in the rootless daemon? (Never pulls or builds.)"""
+    from linuxforge.backends.docker import LAB_IMAGE, docker_env
+
+    res = executor.run(
+        ["docker", "--context", ROOTLESS_CONTEXT, "image", "inspect", "--format", "{{.Id}}", LAB_IMAGE],
+        timeout=15,
+        extra_env=docker_env(),
+    )
+    if res.ok:
+        return Check("docker_lab_image", "installed", "available", f"{LAB_IMAGE} {res.text().strip()[:19]}")
+    return Check("docker_lab_image", "installed", "unavailable", f"{LAB_IMAGE} not built (make lab-image)")
+
+
 # ------------------------------------------------------------------------- doctor
 def doctor(executor: BoundedExecutor | None = None, include_docker: bool = True) -> list[Check]:
     ex = executor or BoundedExecutor()
@@ -296,6 +310,7 @@ def doctor(executor: BoundedExecutor | None = None, include_docker: bool = True)
                         str(ds.get("compose_version") or "not found"),
                     )
                 )
+                add(lab_image_check(ex))
             elif "context_endpoint" in ds:
                 add(
                     Check(
@@ -353,6 +368,7 @@ KNOWN_CAPABILITIES: dict[str, str] = {
     "uname_binary": "uname_binary",
     "non_root": "non_root",
     "docker_rootless": "docker_rootless",
+    "docker_lab_image": "docker_lab_image",
     "kvm": "kvm",
     "selinux_enabled": "selinux_enabled",
 }
@@ -362,7 +378,7 @@ def check_capabilities(names: set[str], probe: Callable[[], list[Check]] | None 
     """Evaluate only the named capabilities (Docker is probed only when asked for)."""
     unknown = names - set(KNOWN_CAPABILITIES)
     results = [Check(n, "configured", "unavailable", "unknown capability name") for n in sorted(unknown)]
-    checks = probe() if probe else doctor(include_docker="docker_rootless" in names)
+    checks = probe() if probe else doctor(include_docker=bool({"docker_rootless", "docker_lab_image"} & names))
     by_name = {c.name: c for c in checks}
     for n in sorted(names - unknown):
         c = by_name.get(KNOWN_CAPABILITIES[n])

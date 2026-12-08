@@ -2,9 +2,10 @@
 # Nothing here uses sudo, touches system configuration, or contacts a remote repository.
 PY      ?= .venv/bin/python
 SHELLCHECK ?= .venv/bin/shellcheck
-SCRIPTS := docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh
+SCRIPTS := docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh $(wildcard scripts/bash_lab/*.sh)
+LAB_IMAGE ?= linuxforge/lab-base:1.0
 
-.PHONY: help venv install lint format typecheck test test-fast test-docker shellcheck matrices check build clean-install demo clean
+.PHONY: help venv install lint format typecheck test test-fast test-docker shellcheck matrices check build clean-install demo clean lab-image
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -35,8 +36,9 @@ test-fast:  ## Tests without Docker
 test-docker:  ## Rootless Docker smoke + enforcement tests only
 	$(PY) -m pytest -m docker -v
 
-shellcheck:  ## ShellCheck the Phase 0 scripts and run the SELinux regression script
+shellcheck:  ## ShellCheck all project scripts (incl. Bash lab), bash -n, and the SELinux regression script
 	$(SHELLCHECK) $(SCRIPTS)
+	for s in $(SCRIPTS); do bash -n "$$s" || exit 1; done
 	bash docs/phase0/test_env_probe.sh
 
 matrices:  ## Verify generated matrices are up to date
@@ -44,6 +46,10 @@ matrices:  ## Verify generated matrices are up to date
 
 check: lint typecheck shellcheck matrices test  ## Every local quality gate
 	git diff --check
+
+lab-image:  ## Build the lab container image in the ROOTLESS daemon (pinned Alpine digest; labelled)
+	docker --context rootless build --pull=false -t $(LAB_IMAGE) laboratories/docker/lab-base
+	docker --context rootless image inspect --format '{{.Id}} {{index .Config.Labels "io.linuxforge.owned"}}' $(LAB_IMAGE)
 
 build:  ## Build sdist + wheel into dist/
 	$(PY) -m build

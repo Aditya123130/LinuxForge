@@ -1,0 +1,140 @@
+"""Bash lab script operations (S06: SCR-01...25; EXP-043...048).
+
+YAML names one of LinuxForge's *own* packaged scripts (``scripts/bash_lab/*.sh``) and passes plain
+string arguments as separate argv entries; it can never supply script text. Natively the script runs
+with the bounded executor (minimal environment, timeout, output cap) inside an owned workspace
+directory, and whatever it creates there is adopted so cleanup removes it. In the lab container the
+script text is streamed to ``bash -s`` over stdin (no host mount is needed).
+
+Scripts print ``key=value`` result lines; they are returned as ``results`` so assertions can check
+individual values (``step.results.key``).
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Annotated, Any
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from linuxforge.core.context import OpContext
+from linuxforge.core.errors import SafetyViolation
+from linuxforge.core.registry import OperationRegistry
+from linuxforge.operations.files import RelPath
+
+ScriptName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,40}\.sh$")]
+Arg = Annotated[str, StringConstraints(max_length=256)]
+KV_RE = re.compile(r"^([a-z][a-z0-9_]{0,40})=(.*)$")
+CONTAINER_WORKDIR = "/lab"
+
+
+def bash_lab_dir() -> Path:
+    pkg = Path(__file__).resolve().parent.parent / "_bash_lab"
+    if pkg.is_dir():
+        return pkg
+    return Path(__file__).resolve().parents[3] / "scripts" / "bash_lab"
+
+
+def script_path(name: str) -> Path:
+    base = bash_lab_dir()
+    path = base / name
+    if not path.is_file() or path.is_symlink() or path.resolve().parent != base.resolve():
+        raise SafetyViolation(f"{name!r} is not a packaged LinuxForge Bash lab script")
+    return path
+
+
+class RunP(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    script: ScriptName
+    args: list[Arg] = Field(default_factory=list, max_length=16)
+    stdin: Annotated[str, StringConstraints(max_length=4096)] | None = None
+    workdir: RelPath | None = None
+
+
+class CtrRunP(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    script: ScriptName
+    args: list[Arg] = Field(default_factory=list, max_length=16)
+    timeout: float = Field(default=30.0, gt=0, le=150)
+
+
+def _results(stdout: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for line in stdout.splitlines():
+        m = KV_RE.match(line.strip())
+        if m:
+            out[m.group(1)] = m.group(2)
+    return out
+
+
+def _summary(res: Any) -> dict[str, Any]:
+    stdout, stderr = res.text(), res.text("stderr")
+    return {
+        "exit_code": res.returncode if res.returncode is not None else -1,
+        "stdout": stdout,
+        "stderr": stderr,
+        "lines": [ln.rstrip() for ln in stdout.splitlines()],
+        "results": _results(stdout),
+        "truncated": res.stdout_truncated or res.stderr_truncated,
+    }
+
+
+OUTPUTS = {
+    "script": str,
+    "exit_code": int,
+    "stdout": str,
+    "stderr": str,
+    "lines": list,
+    "results": dict,
+    "truncated": bool,
+}
+
+
+def register(reg: OperationRegistry) -> None:
+    @reg.operation(
+        "bash_lab_run",
+        description="Run a packaged LinuxForge Bash lab script natively (optionally inside an owned directory)",
+        params=RunP,
+        outputs=OUTPUTS,
+        backends={"native"},
+        side_effect="workspace",
+        requires={"non_root"},
+        default_timeout=20.0,
+        max_timeout=120.0,
+    )
+    def bash_lab_run(ctx: OpContext, p: RunP) -> dict[str, Any]:
+        path = script_path(p.script)
+        cwd = None
+        ws = None
+        if p.workdir is not None:
+            ws = ctx.ensure_workspace()
+            ws._require_owned(p.workdir)
+            if ws.kinds[p.workdir] != "dir":
+                raise SafetyViolation(f"workdir {p.workdir!r} is not a directory of this run")
+            cwd = str(ws.root / p.workdir)
+        stdin = p.stdin.encode() if p.stdin is not None else None
+        res = ctx.executor.run_packaged_script(
+            path, p.args, bash_lab_dir(), timeout=ctx.remaining(), cwd=cwd, stdin_data=stdin
+        )
+        ctx.exec_log.append(res)
+        if ws is not None and p.workdir is not None:
+            ws.adopt(p.workdir)  # files the script created belong to this run and are cleaned up
+        return {"script": p.script, **_summary(res)}
+
+    @reg.operation(
+        "ctr_bash_lab_run",
+        description="Run a packaged Bash lab script as root inside this run's disposable lab container",
+        params=CtrRunP,
+        outputs=OUTPUTS,
+        backends={"docker"},
+        side_effect="lab",
+        requires={"docker_rootless", "docker_lab_image"},
+        default_timeout=60.0,
+        max_timeout=180.0,
+    )
+    def ctr_bash_lab_run(ctx: OpContext, p: CtrRunP) -> dict[str, Any]:
+        text = script_path(p.script).read_bytes()
+        res = ctx.lab().exec(["bash", "-s", "--", *p.args], stdin=text, timeout=min(p.timeout, ctx.remaining()))
+        ctx.exec_log.append(res)
+        return {"script": p.script, **_summary(res)}

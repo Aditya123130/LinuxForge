@@ -17,17 +17,42 @@ pytestmark = pytest.mark.security
 SRC = REPO / "src" / "linuxforge"
 
 
-def test_production_registry_is_minimal() -> None:
+READ_ONLY = {
+    "read_os_release", "read_kernel_identity", "run_uname", "read_cpu_info", "read_memory_info",
+    "list_processes", "read_uptime", "discover_devices", "inspect_environment", "inspect_directory_layout",
+    "package_inventory", "logged_in_users", "journal_recent", "disk_usage_root",
+}  # fmt: skip
+WORKSPACE = {
+    "ws_create_file", "ws_chmod", "ws_stat", "ws_probe_access", "ws_remove", "ws_mkdir", "ws_write",
+    "ws_append", "ws_read", "ws_try_read", "ws_copy", "ws_move", "ws_hardlink", "ws_symlink", "ws_stat_entry",
+    "ws_list", "ws_remove_entry", "ws_find", "ws_grep", "ws_sha256", "ws_disk_usage", "ws_ownership",
+    "ws_chown_to_root", "ws_lsattr", "ws_stat_tool", "ws_tar_create", "ws_tar_extract", "evidence_roundtrip",
+    "proc_start", "proc_status", "proc_renice", "proc_signal", "proc_wait", "bash_lab_run",
+}  # fmt: skip
+LAB = {
+    "ctr_group_add", "ctr_group_del", "ctr_user_add", "ctr_user_password", "ctr_user_info", "ctr_user_mod",
+    "ctr_user_lock", "ctr_user_del", "ctr_create", "ctr_chown", "ctr_stat", "ctr_access", "ctr_setfacl",
+    "ctr_getfacl", "ctr_removeacl", "ctr_umask_create", "ctr_bash_lab_run",
+}  # fmt: skip
+# Parameter names that would let YAML smuggle in commands, host paths, PIDs or raw options.
+FORBIDDEN_PARAMS = {"pid", "command", "cmd", "argv", "shell_command", "script_text", "host_path", "options", "env"}
+
+
+def test_production_registry_is_an_explicit_closed_set() -> None:
+    """Adding an operation must be a deliberate, reviewed change to this list."""
     reg = default_registry()
-    read_only = {"read_os_release", "read_kernel_identity", "run_uname"}
-    workspace = {"ws_create_file", "ws_chmod", "ws_stat", "ws_probe_access", "ws_remove"}
-    assert {s.name for s in reg} == read_only | workspace
+    assert {s.name for s in reg} == READ_ONLY | WORKSPACE | LAB
     for spec in reg:
-        assert spec.backends == frozenset({"native"})
-        if spec.name in read_only:
-            assert spec.side_effect == "read_only" and spec.params.model_fields == {}
-        else:  # only a plain file name and permission bits inside the owned workspace
-            assert spec.side_effect == "workspace" and set(spec.params.model_fields) <= {"name", "mode"}
+        if spec.name in READ_ONLY:
+            assert spec.side_effect == "read_only" and spec.backends == frozenset({"native"})
+        elif spec.name in WORKSPACE:
+            assert spec.side_effect == "workspace" and spec.backends == frozenset({"native"})
+            assert "non_root" in spec.requires
+        else:  # host-affecting class B work only happens inside the disposable lab container
+            assert spec.side_effect == "lab" and spec.backends == frozenset({"docker"})
+            assert {"docker_rootless", "docker_lab_image"} <= spec.requires
+        assert not FORBIDDEN_PARAMS & set(spec.params.model_fields), spec.name
+        assert spec.params.model_config.get("extra") == "forbid", spec.name
 
 
 @pytest.mark.parametrize(

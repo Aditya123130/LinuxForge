@@ -1,7 +1,7 @@
-"""Rootless Docker backend foundation (ADR-07, PCR-04; SAFE-03, SAFE-06, NEG-05).
+"""Rootless Docker backend (ADR-07, PCR-04; SAFE-03, SAFE-06, NEG-05).
 
-Day 1 scope: probing and a narrow, code-only container API for the backend's own tests. No
-experiment definition can reach this module yet (no docker operation is registered).
+Experiments reach it only through registered ``lab``-class operations (``operations/container.py``,
+``ctr_bash_lab_run``), which build argv lists in code and run them in a per-run ``LabSession``.
 
 Rules enforced here:
 * only the explicit ``rootless`` context is used; its endpoint must be this user's rootless socket
@@ -34,7 +34,15 @@ from linuxforge.safety.guards import validate_plain_name
 CONTEXT = "rootless"
 OWNED_LABEL = "io.linuxforge.owned"
 RUN_LABEL = "io.linuxforge.run"
-ALLOWED_IMAGES = frozenset({"alpine:latest", "hello-world:latest"})
+LAB_IMAGE = "linuxforge/lab-base:1.0"  # built from laboratories/docker/lab-base (pinned base digest)
+ALLOWED_IMAGES = frozenset({"alpine:latest", "hello-world:latest", LAB_IMAGE})
+# Capability profiles are a closed set in code. "sysadmin" lets root *inside* the container manage
+# its own users, groups, ownership and ACLs. Under rootless Docker these capabilities are confined
+# to the user namespace of the container and grant nothing on the host.
+CAP_PROFILES: dict[str, tuple[str, ...]] = {
+    "minimal": (),
+    "sysadmin": ("CHOWN", "DAC_OVERRIDE", "FOWNER", "SETUID", "SETGID"),
+}
 _MEM_RE = re.compile(r"^[1-9]\d{0,4}m$")
 
 
@@ -54,10 +62,13 @@ def expected_endpoint(uid: int | None = None) -> str:
 @dataclass(frozen=True)
 class ContainerSpec:
     """Typed container request. There is deliberately no field for privileged mode, host
-    namespaces, volumes, devices, capabilities to add, or extra CLI options."""
+    namespaces, volumes, devices, free-form capabilities, or extra CLI options."""
 
     image: str
     command: tuple[str, ...]
+    profile: str = "minimal"  # key of CAP_PROFILES; never a free-form capability list
+    detach: bool = False
+    init: bool = False  # docker's minimal init as PID 1: reaps orphaned/zombie processes
     memory: str = "64m"  # also used as memory-swap: no swap beyond the limit
     pids_limit: int = 64
     cpus: float | None = None
@@ -129,8 +140,12 @@ class DockerBackend:
             raise SafetyViolation("cpus must be within 0.01..4")
         if not spec.command or len(spec.command) > 32:
             raise SafetyViolation("command must have 1..32 argv entries")
+        if spec.profile not in CAP_PROFILES:
+            raise SafetyViolation(f"unknown capability profile {spec.profile!r}")
         argv = [
             "run",
+            *(["--detach"] if spec.detach else []),
+            *(["--init"] if spec.init else []),
             "--name",
             name,
             "--label",
@@ -143,6 +158,7 @@ class DockerBackend:
             "ALL",
             "--security-opt",
             "no-new-privileges",
+            *[x for cap in CAP_PROFILES[spec.profile] for x in ("--cap-add", cap)],
             "--memory",
             spec.memory,
             "--memory-swap",
@@ -224,4 +240,84 @@ class DockerBackend:
             "failed": failed,
             "remaining": [c["name"] for c in remaining],
             "verified": not remaining and not failed,
+        }
+
+
+USER_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,30}$")
+
+
+class LabSession:
+    """One long-lived, labelled lab container per run (class B experiments).
+
+    Commands run inside it with ``docker exec`` as argv lists built by operation handlers; the
+    container is the isolation boundary (no network, capability profile, memory/pids limits,
+    no host mounts). ``close`` force-removes it and verifies that no container of the run remains.
+    """
+
+    def __init__(self, backend: DockerBackend, *, profile: str = "sysadmin", lifetime: int = 600) -> None:
+        self.backend = backend
+        self.name = f"lf-{backend.run_id.lower()}-lab"
+        self.profile = profile
+        self.lifetime = lifetime
+        self.started = False
+        self.image_id: str | None = None
+
+    def start(self) -> None:
+        if self.started:
+            return
+        self.backend._require_verified()
+        spec = ContainerSpec(
+            image=LAB_IMAGE,
+            command=("sleep", str(self.lifetime)),
+            profile=self.profile,
+            detach=True,
+            init=True,
+            memory="128m",
+            pids_limit=128,
+            cpus=1.0,
+            read_only_rootfs=False,  # account and ACL experiments write /etc and /lab in the container
+            timeout=60,
+        )
+        res = self.backend.executor.run(
+            ["docker", "--context", CONTEXT, *self.backend.build_run_argv(spec, self.name)],
+            timeout=60,
+            extra_env=docker_env(),
+        )
+        self.started = True  # even on failure: close() must look for a half-created container
+        if not res.ok:
+            msg = (res.text("stderr").strip().splitlines() or ["?"])[-1][:200]
+            raise OperationError(f"lab container did not start: {msg}")
+        insp = self.backend._docker("inspect", "--format", "{{.Image}}", self.name, timeout=15)
+        self.image_id = insp.text().strip()
+
+    def exec(
+        self, argv: list[str], *, user: str | None = None, stdin: bytes | None = None, timeout: float = 30.0
+    ) -> ExecResult:
+        self.start()
+        if not argv or len(argv) > 32:
+            raise SafetyViolation("exec argv must have 1..32 entries")
+        opts = ["exec", "--interactive"] if stdin is not None else ["exec"]
+        if user is not None:
+            if not USER_RE.match(user):
+                raise SafetyViolation(f"invalid container user name {user!r}")
+            opts += ["--user", user]
+        return self.backend.executor.run(
+            ["docker", "--context", CONTEXT, *opts, self.name, *argv],
+            timeout=timeout,
+            extra_env=docker_env(),
+            stdin_data=stdin,
+        )
+
+    def close(self) -> dict[str, Any]:
+        """Remove the session container; returns a cleanup record (verified only if nothing remains)."""
+        if not self.started:
+            return {"created": False, "verified": True, "remaining": []}
+        self.backend._docker("rm", "--force", self.name, timeout=60, check=False)
+        remaining = [c["name"] for c in self.backend.list_owned(self.backend.run_id)]
+        return {
+            "created": True,
+            "container": self.name,
+            "image": self.image_id,
+            "remaining": remaining,
+            "verified": not remaining,
         }

@@ -393,9 +393,19 @@ class Runner:
             except Exception as exc:  # cleanup failures are recorded, never raised past here
                 problems.append(f"cleanup step {r.step.id!r}: {type(exc).__name__}: {exc}")
                 done.append({"id": r.step.id, "op": r.spec.name, "outcome": "error", "error": str(exc)})
+        if ctx is not None:
+            problems.extend(ctx.stop_processes())
         remaining = executor.ledger.terminate_all()
         if remaining:
             problems.append(f"process groups still alive: {remaining}")
+        docker_info: dict[str, Any] | str = "none created (native backend)"
+        if ctx is not None and ctx.lab_session is not None:
+            try:
+                docker_info = ctx.close_lab()
+            except Exception as exc:  # cleanup must record, never raise
+                docker_info = {"created": True, "verified": False, "error": f"{type(exc).__name__}: {exc}"}
+            if not docker_info.get("verified"):
+                problems.append(f"lab container not verified removed: {docker_info}")
         ws_info: dict[str, Any] = {"created": False}
         if ctx is not None and ctx.workspace is not None:
             leftovers = ctx.workspace.teardown()
@@ -406,7 +416,7 @@ class Runner:
             "steps": done,
             "process_groups_remaining": remaining,
             "workspace": ws_info,
-            "docker_resources": "none created (native backend)",
+            "docker_resources": docker_info,
             "verified": not problems,
             "problems": problems,
         }

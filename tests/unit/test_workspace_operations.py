@@ -41,4 +41,8 @@ def test_workspace_operations_are_native_and_workspace_scoped() -> None:
         if spec.name.startswith("ws_"):
             assert spec.side_effect == "workspace" and spec.backends == frozenset({"native"})
             assert "non_root" in spec.requires
-            assert set(spec.params.model_fields) <= {"name", "mode"}
+            # only workspace-relative paths, modes and bounded data; never a host path or a command
+            fields = set(spec.params.model_fields)
+            allowed = {"name", "mode", "path", "src", "dst", "target", "content", "lines", "text", "ignore_case"}
+            allowed |= {"type", "group", "follow", "archive", "members", "into"}
+            assert fields <= allowed, (spec.name, fields)
