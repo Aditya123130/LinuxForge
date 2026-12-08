@@ -207,3 +207,23 @@ def test_benchmark_cli(tmp_path: Path) -> None:
     rep = cli.invoke(app, ["report", data["path"], "--format", "json"])
     assert rep.exit_code == 0 and json.loads(rep.stdout)["kind"] == "campaign"
     assert cli.invoke(app, ["verify-evidence", data["path"]]).exit_code == 0
+
+
+class _HostileReasonRunner(ScriptedRunner):
+    def run(self, exp_id: str) -> Any:
+        rec = super().run(exp_id)
+        rec.reason = ['=HYPERLINK("http://example.invalid","x")', "+1+1", "-2", "@SUM(A1)", "\tx", "ok"][
+            (self.calls - 1) % 6
+        ]
+        return rec
+
+
+def test_hrd_024_trials_csv_neutralises_spreadsheet_formulas_and_keeps_raw_text(tmp_path: Path) -> None:
+    res = _campaign(tmp_path, "BENCH-03", _HostileReasonRunner(), trials=5, warmups=1)
+    reasons = [r["reason"] for r in _rows(res)]
+    assert reasons[:5] == ['\'=HYPERLINK("http://example.invalid","x")', "'+1+1", "'-2", "'@SUM(A1)", "'\tx"]
+    assert reasons[5] == "ok"
+    raw = [t["reason"] for t in res.record["trial_records"]]
+    assert raw[0].startswith("=HYPERLINK") and raw[2] == "-2"  # the unmodified text is kept in campaign.json
+    assert res.path is not None and verify_bundle(res.path).ok
+    assert bench.csv_text_cell("12.5") == "12.5" and bench.csv_text_cell("") == ""

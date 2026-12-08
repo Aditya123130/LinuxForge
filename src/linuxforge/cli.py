@@ -6,6 +6,7 @@ Human output goes to stdout; errors go to stderr. ``--json`` prints one JSON doc
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Annotated, Any
@@ -13,6 +14,7 @@ from typing import Annotated, Any
 import typer
 from rich.console import Console
 from rich.table import Table
+from rich.text import Text
 
 from linuxforge import __version__
 from linuxforge.core import catalogue
@@ -30,8 +32,45 @@ app = typer.Typer(
     add_completion=False,
     pretty_exceptions_enable=False,
 )
-out = Console(highlight=False, soft_wrap=True)
-err = Console(stderr=True, highlight=False, soft_wrap=True)
+# Terminal output safety (HRD-025): text printed here comes partly from evidence bundles, run records,
+# container logs and operation errors. None of it is parsed as Rich markup or emoji, and C0/C1 control
+# characters (ESC sequences, CR, backspace) and bidirectional overrides are shown escaped, so a hostile
+# bundle or log can neither crash the CLI nor rewrite the terminal. Styling is applied only through
+# ``styled()`` (fixed styles on literal words) and ``Text(..., style=...)``.
+_UNSAFE_CHARS = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+
+
+def clean(text: str) -> str:
+    """Make ``text`` inert on a terminal: control and bidi-override characters become visible escapes."""
+    return _UNSAFE_CHARS.sub(lambda m: f"\\x{ord(m.group()):02x}" if ord(m.group()) < 0x100
+                             else f"\\u{ord(m.group()):04x}", text)  # fmt: skip
+
+
+def styled(*parts: str | tuple[str, str]) -> Text:
+    """Build a line from plain parts and (text, style) parts; every text is cleaned, none is markup."""
+    return Text.assemble(*(clean(p) if isinstance(p, str) else (clean(p[0]), p[1]) for p in parts))
+
+
+class SafeConsole(Console):
+    """A Rich console that never interprets markup or emoji codes and cleans every string it prints."""
+
+    def print(self, *objects: Any, **kwargs: Any) -> None:
+        kwargs["markup"], kwargs["emoji"] = False, False
+        super().print(*(clean(o) if isinstance(o, str) else o for o in objects), **kwargs)
+
+
+class SafeTable(Table):
+    """A table whose string title and cells are cleaned and never parsed as markup."""
+
+    def __init__(self, *args: Any, title: str | None = None, **kwargs: Any) -> None:
+        super().__init__(*args, title=Text(clean(title)) if title is not None else None, **kwargs)
+
+    def add_row(self, *cells: Any, **kwargs: Any) -> None:
+        super().add_row(*(Text(clean(c)) if isinstance(c, str) else c for c in cells), **kwargs)
+
+
+out = SafeConsole(highlight=False, soft_wrap=True, markup=False, emoji=False)
+err = SafeConsole(stderr=True, highlight=False, soft_wrap=True, markup=False, emoji=False)
 
 JsonOpt = Annotated[bool, typer.Option("--json", help="Print machine-readable JSON.")]
 
@@ -41,7 +80,7 @@ def _emit_json(obj: Any) -> None:
 
 
 def _fail(message: str, code: int) -> typer.Exit:
-    err.print(f"[bold red]error:[/] {message}", markup=True)
+    err.print(styled(("error:", "bold red"), f" {message}"))
     return typer.Exit(code)
 
 
@@ -101,12 +140,12 @@ def doctor(
             }
         )
         return
-    t = Table(title=f"linuxforge doctor ({__version__})", show_lines=False)
+    t = SafeTable(title=f"linuxforge doctor ({__version__})", show_lines=False)
     for col in ("capability", "kind", "state", "detail"):
         t.add_column(col, overflow="fold")
     colours = {"available": "green", "limited": "yellow", "unavailable": "red", "unknown": "magenta"}
     for c in checks:
-        t.add_row(c.name, c.kind, f"[{colours[c.state]}]{c.state}[/]", c.detail)
+        t.add_row(c.name, c.kind, Text(c.state, style=colours[c.state]), c.detail)
     out.print(t)
     out.print(
         "Kinds: installed / accessible / supported / configured are probed now. 'verified' rows come only from "
@@ -123,12 +162,12 @@ def list_cmd(as_json: JsonOpt = False) -> None:
             [{"id": e.id, "title": e.title, "env_class": e.env_class, "state": e.state, "error": e.error} for e in rows]
         )
         return
-    t = Table(title="LinuxForge experiment catalogue")
+    t = SafeTable(title="LinuxForge experiment catalogue")
     for col in ("id", "title", "class", "state"):
         t.add_column(col)
     for e in rows:
         colour = {"implemented": "green", "invalid": "red", "planned": "dim"}[e.state]
-        t.add_row(e.id, e.title, e.env_class, f"[{colour}]{e.state}[/]")
+        t.add_row(e.id, e.title, e.env_class, Text(e.state, style=colour))
     out.print(t)
     impl = sum(e.state == "implemented" for e in rows)
     out.print(
@@ -138,7 +177,7 @@ def list_cmd(as_json: JsonOpt = False) -> None:
     )
     for e in rows:
         if e.state == "invalid":
-            err.print(f"[red]{e.id}[/]: {e.error}")
+            err.print(styled((e.id, "red"), f": {e.error}"))
 
 
 def _current_definition_sha256(exp_id: str) -> str | None:
@@ -201,7 +240,8 @@ def inspect(
     if as_json:
         _emit_json(info)
         return
-    out.print(f"[bold]{exp.id}[/] {exp.name}  (backend={exp.backend}, timeout={exp.timeout_seconds:g}s, valid)")
+    detail = f" {exp.name}  (backend={exp.backend}, timeout={exp.timeout_seconds:g}s, valid)"
+    out.print(styled((exp.id, "bold"), detail))
     out.print(exp.description.strip())
     out.print(f"syllabus: {', '.join(exp.syllabus)}\nrequirements: {', '.join(exp.requirements)}")
     out.print(f"capabilities: {', '.join(requires) or 'none'}")
@@ -280,14 +320,14 @@ def run(
         _emit_json(summary | {"plan": rec.plan} if dry_run else summary)
         raise typer.Exit(code)
     colour = {Status.PASS: "green", Status.SKIP: "cyan", Status.BLOCKED: "yellow"}.get(rec.status, "red")
-    out.print(f"[bold]{rec.experiment_id}[/] {rec.experiment_name}: [bold {colour}]{rec.status}[/]")
+    out.print(styled((rec.experiment_id, "bold"), f" {rec.experiment_name}: ", (f"{rec.status}", f"bold {colour}")))
     out.print(f"run id: {rec.run_id}\nreason: {rec.reason}")
     if dry_run:
         for p in rec.plan:
             out.print(f"  would run {p['kind']} {p['id']} -> {p['op']} ({p['side_effect']}, {p['timeout_seconds']:g}s)")
     for a in rec.assertions:
-        mark = "[green]pass[/]" if a.outcome == "pass" else "[red]FAIL[/]"
-        out.print(f"  {mark} {a.id}: {a.reason}")
+        mark = ("pass", "green") if a.outcome == "pass" else ("FAIL", "red")
+        out.print(styled("  ", mark, f" {a.id}: {a.reason}"))
     for s in rec.steps:
         if s.error:
             out.print(f"  step {s.id}: {s.outcome}: {s.error}")
@@ -303,9 +343,9 @@ def run(
     if rec.evidence_path:
         out.print(f"evidence: {rec.evidence_path}")
     if rec.evidence_error:
-        err.print(f"[red]evidence error:[/] {rec.evidence_error}")
+        err.print(styled(("evidence error:", "red"), f" {rec.evidence_error}"))
     if history_error:
-        err.print(f"[yellow]history not recorded:[/] {history_error}")
+        err.print(styled(("history not recorded:", "yellow"), f" {history_error}"))
     raise typer.Exit(code)
 
 
@@ -328,7 +368,7 @@ def _run_suite(runner: Any, suite: str | None, all_: bool, as_json: bool) -> Non
     if as_json:
         _emit_json(res.to_dict())
         raise typer.Exit(code)
-    t = Table(title=f"suite {label} ({res.suite_run_id}): {res.status}")
+    t = SafeTable(title=f"suite {label} ({res.suite_run_id}): {res.status}")
     for col in ("experiment", "status", "run id", "reason"):
         t.add_column(col, overflow="fold")
     for m in res.members:
@@ -336,10 +376,10 @@ def _run_suite(runner: Any, suite: str | None, all_: bool, as_json: bool) -> Non
     out.print(t)
     out.print("counts: " + ", ".join(f"{k}={v}" for k, v in sorted(res.counts().items())))
     for r in res.residue:
-        err.print(f"[red]residue:[/] {r}")
+        err.print(styled(("residue:", "red"), f" {r}"))
     for m in res.members:
         if m.get("history_error"):
-            err.print(f"[yellow]history not recorded for {m['experiment']}:[/] {m['history_error']}")
+            err.print(styled((f"history not recorded for {m['experiment']}:", "yellow"), f" {m['history_error']}"))
     raise typer.Exit(code)
 
 
@@ -362,12 +402,12 @@ def fault(
             _emit_json([{"id": e.id, "title": e.title, "env_class": e.env_class, "state": e.state,
                          "error": e.error} for e in rows])  # fmt: skip
             return
-        t = Table(title="LinuxForge fault scenarios")
+        t = SafeTable(title="LinuxForge fault scenarios")
         for col in ("id", "title", "class", "state"):
             t.add_column(col)
         for e in rows:
             colour = {"implemented": "green", "invalid": "red", "planned": "dim"}[e.state]
-            t.add_row(e.id, e.title, e.env_class, f"[{colour}]{e.state}[/]")
+            t.add_row(e.id, e.title, e.env_class, Text(e.state, style=colour))
         out.print(t)
         out.print(f"{sum(e.state == 'implemented' for e in rows)} implemented (a valid definition exists; not a claim "
                   "that it has been verified on this host)")  # fmt: skip
@@ -404,7 +444,7 @@ def history(
     if as_json:
         _emit_json({"runs": rows})
         return
-    t = Table(title=f"linuxforge history ({len(rows)} run(s))")
+    t = SafeTable(title=f"linuxforge history ({len(rows)} run(s))")
     for col in ("started", "run id", "experiment", "backend", "status", "ms", "cleanup", "suite"):
         t.add_column(col, overflow="fold")
     for r in rows:
@@ -432,11 +472,11 @@ def verify_evidence(
     else:
         if rep.ok:
             out.print(
-                f"[green]OK[/] {path}: {rep.files_checked} files match SHA256SUMS; run {rep.run_id} "
-                f"status {rep.status} (integrity only, not authenticity)"
-            )
+                styled(("OK", "green"), f" {path}: {rep.files_checked} files match SHA256SUMS; run {rep.run_id} "
+                       f"status {rep.status} (integrity only, not authenticity)")
+            )  # fmt: skip
         else:
-            out.print(f"[red]INVALID[/] {path}")
+            out.print(styled(("INVALID", "red"), f" {path}"))
             for prob in rep.problems:
                 out.print(f"  - {prob}")
         for w in rep.warnings:
@@ -472,7 +512,7 @@ def benchmark(
         if as_json:
             _emit_json(rows)
             return
-        t = Table(title="LinuxForge benchmark campaigns")
+        t = SafeTable(title="LinuxForge benchmark campaigns")
         for col in ("id", "title", "target", "state"):
             t.add_column(col)
         for r in rows:
@@ -505,7 +545,7 @@ def benchmark(
     else:
         out.print(f"{res.bench_id} {res.record['title']}: {res.status.value} - {res.record['qualifying_text']}")
         out.print(f"campaign: {res.path}")
-        t = Table(title="measured PASS trials")
+        t = SafeTable(title="measured PASS trials")
         for col in ("metric", "unit", "n", "median", "min", "max", "P95"):
             t.add_column(col)
         for srow in res.record["summary"]:
@@ -540,14 +580,14 @@ def coverage(
               f" referenced by an item verified here: {syl['ids_referenced_by_an_item_verified_here']} "
               f"({syl['caveat']})")  # fmt: skip
     if syllabus:
-        t = Table(title="syllabus IDs referenced by implemented definitions")
+        t = SafeTable(title="syllabus IDs referenced by implemented definitions")
         for col in ("syllabus ID", "implemented by", "verified here by"):
             t.add_column(col, overflow="fold")
         for r in data["syllabus"]:
             t.add_row(r["id"], ", ".join(r["items"]), ", ".join(r["verified_by"]) or "-")
         out.print(t)
     else:
-        t = Table(title="experiments and fault scenarios")
+        t = SafeTable(title="experiments and fault scenarios")
         for col in ("id", "class", "state", "verified here"):
             t.add_column(col)
         for i in data["items"]:
@@ -557,8 +597,8 @@ def coverage(
             t.add_row(i["id"], i["env_class"], i["state"], vh)
         out.print(t)
     for prob in data["scan_problems"]:
-        out.print(f"[yellow]evidence scan:[/] {prob}")
-    out.print(f"[dim]{data['note']}[/]")
+        out.print(styled(("evidence scan:", "yellow"), f" {prob}"))
+    out.print(styled((data["note"], "dim")))
 
 
 @app.command()
@@ -584,7 +624,7 @@ def report(
             raise _fail("refusing to write into the bundle (it would no longer verify)", ExitCode.USAGE)
     rep = verify_bundle(path)
     if not rep.ok:
-        out.print(f"[red]INVALID[/] {path}: not rendered")
+        out.print(styled(("INVALID", "red"), f" {path}: not rendered"))
         for prob in rep.problems:
             out.print(f"  - {prob}")
         raise typer.Exit(ExitCode.FAIL)
@@ -646,7 +686,7 @@ def cleanup(
             out.print(f"  {w['action']}: {w['path']}")
         out.print(f"docker: {report['docker']}")
         for prob in report["problems"]:
-            err.print(f"[red]problem:[/] {prob}")
+            err.print(styled(("problem:", "red"), f" {prob}"))
     raise typer.Exit(ExitCode.OK if ok else ExitCode.FAIL)
 
 
@@ -705,7 +745,7 @@ def lab_down(as_json: JsonOpt = False) -> None:
         for name in rep["removed_by_label"]:
             out.print(f"  removed by label: {name}")
         for name in rep["remaining"]:
-            err.print(f"[red]still present:[/] {name}")
+            err.print(styled(("still present:", "red"), f" {name}"))
         out.print(f"verified clean: {rep['verified']}")
     raise typer.Exit(ExitCode.OK if rep["verified"] else ExitCode.FAIL)
 

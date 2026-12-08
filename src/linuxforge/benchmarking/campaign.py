@@ -367,6 +367,10 @@ def run_campaign(
         "trial_bundles": str(trial_root.name) if spec.kind != "report" else None,
         "downtime_resolution_seconds": resolution,
         "summary": summary,
+        "trial_records": [
+            {"trial": t.index, "phase": t.phase, "status": t.status, "run_id": t.run_id, "reason": t.reason}
+            for t in out
+        ],
         "environment": env,
         "method": [
             f"{warmups} warm-up trials are run and recorded but excluded from the summary (BM-02)",
@@ -404,13 +408,25 @@ def _round(v: float | int) -> float | int:
     return v if isinstance(v, int) else round(v, 4)
 
 
+# Spreadsheet applications evaluate a cell that starts with one of these as a formula (CSV injection).
+_FORMULA_LEAD = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_text_cell(text: str) -> str:
+    """Neutralise a free-text CSV cell for spreadsheets by prefixing an apostrophe (OWASP). Only free
+    text goes through this; numbers are written as formatted by LinuxForge. The unmodified text stays
+    in campaign.json ("trial_records")."""
+    return "'" + text if text.startswith(_FORMULA_LEAD) else text
+
+
 def _trials_csv(trials: list[Trial], metric_names: tuple[str, ...]) -> bytes:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["trial", "phase", "status", "run_id", *metric_names, "reason"])
     for t in trials:
         w.writerow([t.index, t.phase, t.status, t.run_id,
-                    *(f"{t.values[m]:.4f}" if m in t.values else "" for m in metric_names), t.reason])  # fmt: skip
+                    *(f"{t.values[m]:.4f}" if m in t.values else "" for m in metric_names),
+                    csv_text_cell(t.reason)])  # fmt: skip
     return buf.getvalue().encode("utf-8")
 
 

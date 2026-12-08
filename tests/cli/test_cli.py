@@ -323,3 +323,33 @@ def test_coverage_human_output(tmp_path: Path) -> None:
     assert r.exit_code == 0 and "experiments: planned 60" in r.stdout and "faults: planned 10" in r.stdout
     s = runner.invoke(app, ["coverage", "--syllabus", "--evidence-dir", str(tmp_path)])
     assert s.exit_code == 0 and "syllabus IDs referenced" in s.stdout
+
+
+def test_hrd_025_hostile_bundle_names_cannot_crash_or_drive_the_terminal(tmp_path: Path) -> None:
+    """Rich markup in a SHA256SUMS entry used to raise MarkupError (traceback); an ESC sequence in a
+    file name used to reach the terminal raw. Both are now inert, escaped text."""
+    r = runner.invoke(app, ["run", "EXP-002", "--evidence-dir", str(tmp_path / "ev"), "--json"])
+    bundle = Path(json.loads(r.stdout)["evidence"])
+    with open(bundle / "SHA256SUMS", "a") as fh:
+        fh.write("0" * 64 + "  [/x]\n")
+    (bundle / "e\x1b[2Jz[bold]‮").write_text("x")
+    v = runner.invoke(app, ["verify-evidence", str(bundle)])
+    assert v.exception is None or isinstance(v.exception, SystemExit), v.exception
+    assert v.exit_code == 1 and "INVALID" in v.stdout and "[/x]" in v.stdout
+    (bundle / "SHA256SUMS").write_text((bundle / "SHA256SUMS").read_text().replace("0" * 64 + "  [/x]\n", ""))
+    v = runner.invoke(app, ["verify-evidence", str(bundle)])
+    assert v.exit_code == 1 and "\x1b" not in v.stdout and "‮" not in v.stdout
+    assert "e\\x1b[2Jz[bold]\\u202e" in v.stdout
+
+
+def test_hrd_025_clean_and_styled_helpers() -> None:
+    from linuxforge.cli import SafeTable, clean, styled
+
+    assert clean("ok\ttab\nline") == "ok\ttab\nline"
+    assert clean("\x1b]0;title\x07\r\x9b⁦") == "\\x1b]0;title\\x07\\x0d\\x9b\\u2066"
+    text = styled(("FAIL", "red"), " [/oops] \x1b[31m")
+    assert text.plain == "FAIL [/oops] \\x1b[31m" and text.spans[0].style == "red"
+    t = SafeTable(title="t \x1b[2J")
+    t.add_column("a")
+    t.add_row("[bold]x\x1b")
+    assert str(t.title) == "t \\x1b[2J" and t.columns[0]._cells[0].plain == "[bold]x\\x1b"

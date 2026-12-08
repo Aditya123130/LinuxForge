@@ -519,7 +519,7 @@ def register(reg: OperationRegistry) -> None:
         ws = ctx.ensure_workspace()
         ws.mkdir("bundles")
         run_id = ctx.run_id
-        result = json.dumps({"run_id": run_id, "status": "PASS"}).encode()
+        result = json.dumps({"run_id": run_id, "experiment": "EXP-060", "status": "PASS"}).encode()
         files = {n: b"{}\n" for n in REQUIRED_FILES if n not in ("SHA256SUMS", "manifest.json")}
         files["result.json"] = result
         path = write_bundle(ws.root / "bundles", run_id, files, {"experiment_id": "EXP-060", "status": "PASS"})
