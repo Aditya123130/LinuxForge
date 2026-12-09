@@ -1,0 +1,81 @@
+LinuxForge G6 verification - 2026-12-09T01:42:33Z
+branch: day6/qualification  commit: 6fcbc94  dirty: no
+python: Python 3.14.4  linuxforge: linuxforge 1.0.0.dev1  docker context: rootless
+
+== 1. defect register (DEFECT_CLOSURE_MATRIX.csv)
+defects: 51 {('High', 'CLOSED'): 4, ('Low', 'CLOSED'): 29, ('Low-Medium', 'CLOSED'): 2, ('Medium', 'CLOSED'): 16}
+not closed: none | open Critical/High: none
+CHECK no_open_critical_high_defect: PASS
+
+== 2. make check with test totals
+collected: 1102 tests collected in 1.64s
+  marker unit         414/1102 tests collected (688 deselected) in 1.64s
+  marker integration  255/1102 tests collected (847 deselected) in 1.69s
+  marker security     438/1102 tests collected (664 deselected) in 1.64s
+  marker regression   112/1102 tests collected (990 deselected) in 1.60s
+  marker cli          49/1102 tests collected (1053 deselected) in 1.70s
+  marker recovery     31/1102 tests collected (1071 deselected) in 1.70s
+  marker docker       37/1102 tests collected (1065 deselected) in 1.65s
+  marker vm           no tests collected (1102 deselected) in 1.69s
+  (markers overlap; vm-marked tests are reported separately here and run only in the disposable VM: none exist in 1.0)
+git diff --check
+TOTAL                                          5778    237   1632    148    95%
+junit: executed=1102 passed=1102 failed=0 errors=0 skipped=0
+CHECK make_check: PASS
+
+== 3. make ci (local run of the CI workflow's steps; no Docker, no VM)
+================ 1065 passed, 37 deselected in 64.31s (0:01:04) ================
+TOTAL                                          5778    694   1632    123    87%
+Docker/VM tests on the CI path: 37 deselected (deselected, not passed); hosted GitHub Actions: NOT RUN (push not approved)
+CI log kept: docs/day6/ci_local_2026-12-09_r2.txt
+CHECK make_ci: PASS
+
+== 4. build: wheel + sdist and their contents
+CHECK build_wheel_sdist: PASS
+  linuxforge-1.0.0.dev1-py3-none-any.whl
+  linuxforge-1.0.0.dev1.tar.gz
+wheel: 70 expected data files, missing none; 36 EXP and 5 FLT definitions, 27 Bash lab scripts
+sdist docs: ['README.md', 'SECURITY.md', 'LIMITATIONS.md', 'CHANGELOG.md', 'LICENSE'] | test files in sdist: 42
+CHECK package_contents: PASS
+
+== 5. clean installation
+=== CPython 3.12.16 (<home>/.local/share/linuxforge/python/interpreters/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12)
+1065 passed, 37 deselected in 60.34s (0:01:00)
+package: <tmp>/compat/venv-3.12.16/lib/python3.12/site-packages/linuxforge/__init__.py
+EXP-001: exit 0 (EXP-001 Linux distribution detection: PASS)
+EXP-002: exit 0 (EXP-002 Kernel and architecture inspection: PASS)
+EXP-009: exit 0 (EXP-009 File permissions: PASS)
+=== CPython 3.12.16 result: PASS
+=== CPython 3.13.18 (<home>/.local/share/linuxforge/python/interpreters/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13)
+1065 passed, 37 deselected in 65.82s (0:01:05)
+package: <tmp>/compat/venv-3.13.18/lib/python3.13/site-packages/linuxforge/__init__.py
+EXP-001: exit 0 (EXP-001 Linux distribution detection: PASS)
+EXP-002: exit 0 (EXP-002 Kernel and architecture inspection: PASS)
+EXP-009: exit 0 (EXP-009 File permissions: PASS)
+=== CPython 3.13.18 result: PASS
+=== CPython 3.14.4 (/usr/bin/python3)
+1065 passed, 37 deselected in 60.57s (0:01:00)
+package: <tmp>/compat/venv-3.14.4/lib/python3.14/site-packages/linuxforge/__init__.py
+EXP-001: exit 0 (EXP-001 Linux distribution detection: PASS)
+EXP-002: exit 0 (EXP-002 Kernel and architecture inspection: PASS)
+EXP-009: exit 0 (EXP-009 File permissions: PASS)
+=== CPython 3.14.4 result: PASS
+CHECK wheel_install_py312_py313_py314: PASS
+OK <tmp>/sev/20261209T015254Z-79c6a58d: 11 files match SHA256SUMS; run 20261209T015254Z-79c6a58d status PASS (integrity only, not authenticity)
+sdist: linuxforge 1.0.0.dev1, EXP-002 run + verify exit 0
+CHECK sdist_install_run_verify: PASS
+
+== 6. documents and residue
+  present: README.md
+  present: ARCHITECTURE.md
+  present: SECURITY.md
+  present: CONTRIBUTING.md
+  present: LIMITATIONS.md
+  present: CHANGELOG.md
+  present: LICENSE
+  pending: RELEASE_NOTES.md (Day 7 deliverable; not a G6 check)
+CHECK release_documents: PASS
+LinuxForge containers=0
+CHECK final_no_residue: PASS
+
+G6 RESULT: all checks PASS

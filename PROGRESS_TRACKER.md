@@ -6,11 +6,11 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | | |
 |---|---|
 | Last updated | 2026-12-09 |
-| Phase | **G1-G5 PASS; Days 1-5 retrospective hardening audit COMPLETE (28 defects closed); G1-G5 requalified PASS on `db79a8d`; freeze FINAL; `main` fast-forwarded to the hardening head; Day 6 (G6) next** |
+| Phase | **G1-G6 PASS (G6 on `6fcbc94`, 2026-12-09); Days 1-5 hardening audit COMPLETE; freeze FINAL; `main` fast-forwarded to the Day 6 head; Day 7 (G7, release decision) in progress** |
 | Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
 | Production code | `src/linuxforge/` 1.0.0.dev1; 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 SCR Bash lab scripts (+2 helpers); 100 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`); 7 qualifying benchmark campaigns (`linuxforge benchmark`); HTML report in every bundle (`linuxforge report`); `linuxforge coverage` |
 | Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
-| Work in progress | Day 6 on branch `day6/qualification` (see the latest checkpoint below for the next exact task) |
+| Work in progress | Day 7 on branch `day7/release` (see the latest checkpoint below for the next exact task) |
 
 ## Phase 0 deliverables
 | # | Deliverable | Status |
@@ -200,3 +200,29 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
   4. clean-install re-run (wheel and sdist, Python 3.12/3.13/3.14);
   5. a G6 script and record;
   6. internal review pass; G6 report.
+
+### G6 gate report - 2026-12-09 - PASS
+- `scripts/g6_verify.sh` on clean commit `6fcbc94` (9/9 checks; `docs/day6/g6_verification_2026-12-09_r2.txt`):
+  - 0 open Critical/High defects (51 defects, all CLOSED);
+  - `make check`: 1102 collected / 1102 passed / 0 failed / 0 errors / 0 skipped (JUnit);
+  - `make ci`: PASS, 1065 passed, 37 Docker tests deselected (not counted as passed);
+  - wheel and sdist contents complete;
+  - wheel on CPython 3.12.16 / 3.13.18 / 3.14.4: 1065 passed each, EXP-001/002/009 verified;
+  - sdist: install, run and verify;
+  - documents present; no residue.
+- Run 1 FAILED one check: D6-DEF-002, in the qualification script. It was fixed, and the failed record is kept as `docs/day6/g6_verification_2026-12-09.txt`.
+- Internal review: D6-DEF-001 (README was still Phase 0) and D6-DEF-002, both Low, both fixed.
+- Requirements: 244 VERIFIED, 16 DONE, 14 IN_PROGRESS, 9 DOCUMENTED, 1 DEMONSTRATED, 4 IMPLEMENTED, 6 BLOCKED, 115 NOT_STARTED.
+- Report: `DAY_06_FINAL_REPORT.md`. Hosted CI not run (A9). A18 outstanding for owner disposition.
+- Integration: `main` fast-forwarded to the Day 6 head. Nothing pushed.
+
+### Day 7 checkpoint 2026-12-09 (recovery point)
+- Branch `day7/release` from `main` (the Day 6 head). Nothing pushed, tagged or published.
+- Next exact task:
+  1. README completion for REL-01: architecture diagram, experiment catalogue, a benchmark chart from the real campaign data, CI status, and a demo transcript;
+  2. `scripts/demo.sh` rehearsal (REL-14/16, A20) with a recorded transcript;
+  3. A01-A20 evaluation with evidence;
+  4. academic report and 14-slide presentation (MDP p.21 sections);
+  5. RELEASE_NOTES, SBOM, release checksums and representative redacted evidence;
+  6. G7 record and release recommendation;
+  7. stop at owner release approval.

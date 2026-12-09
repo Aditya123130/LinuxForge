@@ -1,0 +1,200 @@
+make lint typecheck shellcheck matrices
+make[1]: Entering directory '<home>/projects/LinuxForge'
+.venv/bin/python -m ruff check src tests
+All checks passed!
+.venv/bin/python -m ruff format --check src tests
+92 files already formatted
+.venv/bin/python -m mypy
+Success: no issues found in 50 source files
+.venv/bin/shellcheck docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh scripts/g1_verify.sh scripts/g2_verify.sh scripts/g3_verify.sh scripts/g4_verify.sh scripts/g5_verify.sh scripts/g6_verify.sh scripts/bash_lab/awk_count.sh scripts/bash_lab/awk_fibonacci.sh scripts/bash_lab/awk_patterns.sh scripts/bash_lab/backup.sh scripts/bash_lab/bash_constructs.sh scripts/bash_lab/cleanup.sh scripts/bash_lab/connectivity_check.sh scripts/bash_lab/cpu_monitor.sh scripts/bash_lab/cron_demo.sh scripts/bash_lab/delete_lines.sh scripts/bash_lab/disk_monitor.sh scripts/bash_lab/even_odd.sh scripts/bash_lab/file_attributes.sh scripts/bash_lab/health_report.sh scripts/bash_lab/integrity_check.sh scripts/bash_lab/job_control.sh scripts/bash_lab/logged_in_users.sh scripts/bash_lab/mem_monitor.sh scripts/bash_lab/package_report.sh scripts/bash_lab/permission_check.sh scripts/bash_lab/process_attributes.sh scripts/bash_lab/restore.sh scripts/bash_lab/sci_calc.sh scripts/bash_lab/service_health.sh scripts/bash_lab/user_create.sh scripts/bash_lab/user_lock.sh scripts/bash_lab/user_modify.sh
+for s in docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh scripts/g1_verify.sh scripts/g2_verify.sh scripts/g3_verify.sh scripts/g4_verify.sh scripts/g5_verify.sh scripts/g6_verify.sh scripts/bash_lab/awk_count.sh scripts/bash_lab/awk_fibonacci.sh scripts/bash_lab/awk_patterns.sh scripts/bash_lab/backup.sh scripts/bash_lab/bash_constructs.sh scripts/bash_lab/cleanup.sh scripts/bash_lab/connectivity_check.sh scripts/bash_lab/cpu_monitor.sh scripts/bash_lab/cron_demo.sh scripts/bash_lab/delete_lines.sh scripts/bash_lab/disk_monitor.sh scripts/bash_lab/even_odd.sh scripts/bash_lab/file_attributes.sh scripts/bash_lab/health_report.sh scripts/bash_lab/integrity_check.sh scripts/bash_lab/job_control.sh scripts/bash_lab/logged_in_users.sh scripts/bash_lab/mem_monitor.sh scripts/bash_lab/package_report.sh scripts/bash_lab/permission_check.sh scripts/bash_lab/process_attributes.sh scripts/bash_lab/restore.sh scripts/bash_lab/sci_calc.sh scripts/bash_lab/service_health.sh scripts/bash_lab/user_create.sh scripts/bash_lab/user_lock.sh scripts/bash_lab/user_modify.sh; do bash -n "$s" || exit 1; done
+bash docs/phase0/test_env_probe.sh
+PASS  c1 empty-dir-not-mounted               kernel_support=yes
+PASS  c1 empty-dir-not-mounted               fs_directory=present-empty
+PASS  c1 empty-dir-not-mounted               fs_mounted=no
+PASS  c1 empty-dir-not-mounted               status=disabled
+PASS  c1 empty-dir-not-mounted               mode=not-applicable
+PASS  c1 empty-dir-not-mounted               lsm_active=unknown
+PASS  c1 empty-dir-not-mounted               does not contain "fs_mounted: yes"
+PASS  c1 empty-dir-not-mounted               does not contain "selinuxfs mounted"
+PASS  c2 mounted-enforcing                   fs_mounted=yes
+PASS  c2 mounted-enforcing                   status=enabled
+PASS  c2 mounted-enforcing                   mode=enforcing
+PASS  c2 mounted-enforcing                   lsm_active=yes
+PASS  c3 mounted-permissive                  mode=permissive
+PASS  c4 mounted-mode-unreadable             status=enabled
+PASS  c4 mounted-mode-unreadable             mode=unknown
+PASS  c5 wrong-fstype                        fs_directory=present-populated
+PASS  c5 wrong-fstype                        fs_mounted=no
+PASS  c5 wrong-fstype                        lsm_active=no
+PASS  c6 no-evidence                         kernel_support=unknown
+PASS  c6 no-evidence                         fs_directory=absent
+PASS  c6 no-evidence                         fs_mounted=unknown
+PASS  c6 no-evidence                         status=unknown
+PASS  c6 no-evidence                         mode=unknown
+PASS  c7 kernel-without-selinux              kernel_support=no
+
+24 passed, 0 failed
+.venv/bin/python docs/phase0/build_matrices.py --check
+requirements=409 trace_rows=190 experiments=60 class A=23 B=19 C=18 | MIN exp=32 TGT=15 STR=13
+validation OK (check mode, files current)
+make[1]: Leaving directory '<home>/projects/LinuxForge'
+LINUXFORGE_SKIP_DOCKER=1 .venv/bin/python -m pytest -m "not docker and not vm" --cov=linuxforge --cov-report=term
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
+rootdir: <home>/projects/LinuxForge
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, timeout-2.4.0
+timeout: 60.0s
+timeout method: signal
+timeout func_only: False
+collected 1102 items / 37 deselected / 1065 selected
+
+tests/cli/test_cli.py ................................................   [  4%]
+tests/cli/test_cli_paths.py .......................                      [  6%]
+tests/integration/test_bash_lab_scripts.py ............................. [  9%]
+........................................................................ [ 16%]
+......................................                                   [ 19%]
+tests/integration/test_day1_experiments.py ........                      [ 20%]
+tests/integration/test_day2_experiments.py ......................        [ 22%]
+tests/integration/test_lifecycle.py ..................                   [ 24%]
+tests/integration/test_recovery_engine.py .............................. [ 27%]
+                                                                         [ 27%]
+tests/integration/test_workspace_tar.py ..........                       [ 27%]
+tests/regression/test_selinux_semantics.py .........                     [ 28%]
+tests/security/test_allowlist.py ......................                  [ 30%]
+tests/security/test_evidence_tamper.py ............................      [ 33%]
+tests/security/test_evidence_verify_paths.py ........................... [ 36%]
+.......                                                                  [ 36%]
+tests/security/test_hostile_parameters.py .............................. [ 39%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+..........................                                               [ 55%]
+tests/security/test_lab_compose.py ..........................            [ 57%]
+tests/security/test_report_escaping.py .........                         [ 58%]
+tests/security/test_storage_guard.py ................................... [ 62%]
+................                                                         [ 63%]
+tests/unit/test_assertions.py ............................               [ 66%]
+tests/unit/test_benchmark.py ................                            [ 67%]
+tests/unit/test_capabilities_catalogue.py ...............                [ 69%]
+tests/unit/test_day2_operations.py ....................                  [ 70%]
+tests/unit/test_docker_backend_paths.py .........                        [ 71%]
+tests/unit/test_executor.py .........................                    [ 74%]
+tests/unit/test_fault_operations.py ......................               [ 76%]
+tests/unit/test_guards_paths.py ..........                               [ 77%]
+tests/unit/test_history_suites.py ....................                   [ 79%]
+tests/unit/test_lab_package.py ..................................        [ 82%]
+tests/unit/test_registry_status.py ...................                   [ 84%]
+tests/unit/test_system_operations.py ............................        [ 86%]
+tests/unit/test_workspace_guards.py .................................... [ 90%]
+..................                                                       [ 91%]
+tests/unit/test_workspace_operations.py ..............                   [ 93%]
+tests/unit/test_workspace_paths.py ..................                    [ 94%]
+tests/unit/test_yaml_and_schema.py ..................................... [ 98%]
+...................                                                      [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                                          Stmts   Miss Branch BrPart  Cover
+-------------------------------------------------------------------------------
+src/linuxforge/__init__.py                        3      0      0      0   100%
+src/linuxforge/__main__.py                        3      3      2      0     0%
+src/linuxforge/backends/__init__.py               0      0      0      0   100%
+src/linuxforge/backends/docker.py               172      9     56      9    92%
+src/linuxforge/backends/native.py                12      2      4      2    75%
+src/linuxforge/benchmarking/__init__.py           0      0      0      0   100%
+src/linuxforge/benchmarking/campaign.py         231     11     56      7    94%
+src/linuxforge/cli.py                           490      3    206      2    99%
+src/linuxforge/core/__init__.py                   0      0      0      0   100%
+src/linuxforge/core/assertions.py                87      4     46      4    94%
+src/linuxforge/core/capabilities.py             221     85     42      5    57%
+src/linuxforge/core/catalogue.py                123     12     42      6    89%
+src/linuxforge/core/context.py                   67     13     14      2    77%
+src/linuxforge/core/errors.py                    15      0      0      0   100%
+src/linuxforge/core/executor.py                 219     10     80      8    94%
+src/linuxforge/core/history.py                   99     12     26      2    86%
+src/linuxforge/core/lifecycle.py                349     18     92     12    93%
+src/linuxforge/core/recovery.py                 155      0     38      0   100%
+src/linuxforge/core/registry.py                  86      1     24      1    98%
+src/linuxforge/core/schema.py                   225      1     96      1    99%
+src/linuxforge/core/status.py                    24      0      2      0   100%
+src/linuxforge/core/suites.py                   103      8     34      5    89%
+src/linuxforge/core/workspace.py                405      6    130      4    98%
+src/linuxforge/core/yamlsafe.py                  67      2     32      2    96%
+src/linuxforge/evidence/__init__.py               0      0      0      0   100%
+src/linuxforge/evidence/coverage.py              38      2     14      1    94%
+src/linuxforge/evidence/index.py                 49      4     16      1    92%
+src/linuxforge/evidence/provenance.py            30      5      4      1    82%
+src/linuxforge/evidence/report.py                91      2     24      3    96%
+src/linuxforge/evidence/verify.py               211      0     88      0   100%
+src/linuxforge/evidence/writer.py                91      1     24      1    98%
+src/linuxforge/lab/__init__.py                    0      0      0      0   100%
+src/linuxforge/lab/clients.py                    77     10     12      3    85%
+src/linuxforge/lab/environment.py               200    124     62      5    32%
+src/linuxforge/lab/pki.py                        42      2      6      1    94%
+src/linuxforge/lab/plan.py                       73      2     18      2    96%
+src/linuxforge/operations/__init__.py            10      0      2      0   100%
+src/linuxforge/operations/bash_lab.py            81      6     20      2    92%
+src/linuxforge/operations/container.py          199     96     24      0    46%
+src/linuxforge/operations/faults.py             226     31     46      8    83%
+src/linuxforge/operations/files.py              256     11     20      5    94%
+src/linuxforge/operations/inspect.py            182      7     42      8    93%
+src/linuxforge/operations/lab_services.py       211    101     34      2    50%
+src/linuxforge/operations/process.py            113      5     20      4    93%
+src/linuxforge/operations/system.py             112      8     36      2    93%
+src/linuxforge/operations/virtualization.py     111     75     22      0    27%
+src/linuxforge/operations/workspace.py           52      1      2      1    96%
+src/linuxforge/safety/__init__.py                 0      0      0      0   100%
+src/linuxforge/safety/guards.py                  88      0     32      0   100%
+src/linuxforge/safety/storage.py                 79      1     42      1    98%
+-------------------------------------------------------------------------------
+TOTAL                                          5778    694   1632    123    87%
+================ 1065 passed, 37 deselected in 64.31s (0:01:04) ================
+make clean-install
+make[1]: Entering directory '<home>/projects/LinuxForge'
+.venv/bin/python -m build
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - hatchling>=1.27
+* Getting build dependencies for sdist...
+* Installed build dependency versions:
+  - hatchling==1.33.0
+* Building sdist...
+* Building wheel from sdist
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - hatchling>=1.27
+* Getting build dependencies for wheel...
+* Installed build dependency versions:
+  - hatchling==1.33.0
+* Building wheel...
+Successfully built linuxforge-1.0.0.dev1.tar.gz and linuxforge-1.0.0.dev1-py3-none-any.whl
+rm -rf build/clean-venv
+python3 -m venv build/clean-venv
+build/clean-venv/bin/pip install -q dist/linuxforge-*.whl
+cd /tmp && <home>/projects/LinuxForge/build/clean-venv/bin/linuxforge --version
+linuxforge 1.0.0.dev1
+cd /tmp && <home>/projects/LinuxForge/build/clean-venv/bin/linuxforge inspect EXP-001
+EXP-001 Linux distribution detection  (backend=native, timeout=30s, valid)
+Identify the running Linux distribution from os-release(5). The file is parsed as data, never sourced or executed: quoting and escapes follow the os-release specification, /usr/lib/os-release is used when /etc/os-release is absent, malformed lines are counted and ignored, and a missing ID falls back to the documented default "linux".
+syllabus: U2-09, U4-11
+requirements: EXP-001, SYS-001
+capabilities: os_release
+  operation osr          read_os_release        read_only 5s
+  assert    source_known osr.source one_of ['/etc/os-release', '/usr/lib/os-release']
+  assert    id_non_empty osr.id non_empty
+  assert    name_non_empty osr.name non_empty
+  assert    pretty_name_non_empty osr.pretty_name non_empty
+  assert    has_fields   osr.field_count int_range [1,None]
+  assert    id_declared  osr.id_defaulted equals False  (advisory)
+  assert    well_formed  osr.malformed_lines int_range [None,0]  (advisory)
+cd /tmp && <home>/projects/LinuxForge/build/clean-venv/bin/linuxforge run EXP-002 --dry-run
+EXP-002 Kernel and architecture inspection: SKIP
+run id: 20261209T014754Z-55951ab5
+reason: dry run: definition validated and capabilities checked; nothing executed
+  would run operation kernel -> read_kernel_identity (read_only, 5s)
+  would run operation uname -> run_uname (read_only, 5s)
+make[1]: Leaving directory '<home>/projects/LinuxForge'
+git diff --check 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD

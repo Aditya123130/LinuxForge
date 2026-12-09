@@ -56,16 +56,16 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | Evidence | 15 | 15 | 0 | 0 | 15 | 0 | 0 | 0 |
 | Experiment | 60 | 32 | 15 | 13 | 36 | 0 | 0 | 0 |
 | CLI | 20 | 20 | 0 | 0 | 20 | 0 | 0 | 0 |
-| Packaging | 11 | 11 | 0 | 0 | 4 | 0 | 1 | 2 |
-| Testing | 14 | 14 | 0 | 0 | 8 | 1 | 1 | 0 |
+| Packaging | 11 | 11 | 0 | 0 | 5 | 0 | 2 | 4 |
+| Testing | 14 | 14 | 0 | 0 | 12 | 1 | 1 | 0 |
 | Negative test | 11 | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
-| Safety | 16 | 16 | 0 | 0 | 10 | 4 | 0 | 0 |
+| Safety | 16 | 16 | 0 | 0 | 10 | 3 | 0 | 1 |
 | Process | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 4 |
-| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 5 |
+| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 6 |
 | Acceptance gate | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Release | 16 | 14 | 1 | 1 | 0 | 0 | 0 | 1 |
 | Release metric | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **409** | **318** | **57** | **34** | **239** | **5** | **13** | **12** |
+| **Total** | **409** | **318** | **57** | **34** | **244** | **4** | **14** | **16** |
 <!-- END GENERATED:req-summary -->
 
 ## Full matrix
@@ -447,14 +447,14 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 |---|---|---|---|---|---|---|---|---|---|---|
 | PKG-01 | Repository layout per master plan section 11 | MDP p.3,14 | MIN | - | IMPL | D1 | Review | IN_PROGRESS | MDP p.14 layout grows as real files arrive (no empty scaffolding); handlers in src/linuxforge/operations/<domain>.py, evidence in evidence/ (ARCHITECTURE.md section 7 note); final layout review Day 6 |  |
 | PKG-02 | Build wheel and source distribution | MDP p.3,14 | MIN | - | IMPL | D6 | Review | VERIFIED | python -m build: wheel + sdist; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
-| PKG-03 | Package default experiment definitions and report assets | MDP p.3,14 | MIN | - | IMPL | D6 | Review | NOT_STARTED |  |  |
+| PKG-03 | Package default experiment definitions and report assets | MDP p.3,14 | MIN | - | IMPL | D6 | Review | VERIFIED | Day 6 2026-12-09: wheel carries every experiments/*.yaml (catalogue + suites), the 27 Bash lab scripts and compose.yaml (none missing); reports are rendered from package code; docs/day6/g6_verification_2026-12-09_r2.txt |  |
 | PKG-04 | Pin tested dependencies (requirements.lock) | MDP p.3,14 | MIN | - | IMPL | D6 | Review | VERIFIED | requirements.lock + wheel installed and tested on CPython 3.12.16, 3.13.18, 3.14.4: scripts/python_compat.sh; docs/day1/python_compat_2026-12-08.txt |  |
-| PKG-05 | Document prerequisites and supported platforms | MDP p.3,14 | MIN | - | IMPL | D6 | Review | NOT_STARTED |  |  |
-| PKG-06 | Verify clean installation in fresh venv | MDP p.3,14 | MIN | - | IMPL | D6 | Clean-install test | VERIFIED | scripts/day1_demo.sh; docs/day1/clean_install_demo_2026-12-08_r3.txt |  |
-| PKG-07 | No claim that all Linux distributions are supported | MDP p.3,14 | MIN | - | IMPL | D6 | Review | NOT_STARTED |  |  |
+| PKG-05 | Document prerequisites and supported platforms | MDP p.3,14 | MIN | - | IMPL | D6 | Review | DONE | Day 6 2026-12-09: README 'Supported platforms and prerequisites' (one verified host; requirements table) |  |
+| PKG-06 | Verify clean installation in fresh venv | MDP p.3,14 | MIN | - | IMPL | D6 | Clean-install test | VERIFIED | Day 6 2026-12-09: wheel installed with the pinned set on CPython 3.12.16/3.13.18/3.14.4, 1065 non-Docker tests pass against the installed package, EXP-001/002/009 run + verified outside the checkout; sdist install runs EXP-002 + verify (docs/day6/g6_verification_2026-12-09_r2.txt) |  |
+| PKG-07 | No claim that all Linux distributions are supported | MDP p.3,14 | MIN | - | IMPL | D6 | Review | DONE | Day 6 2026-12-09: README and LIMITATIONS.md: no claim that other distributions are supported |  |
 | PKG-08 | Run artifacts, credentials, disk images kept out of Git | MDP p.3,14 | MIN | - | IMPL | D6 | Review | DONE | .gitignore; LICENSE (sha256 cfc7749b...) |  |
 | PKG-09 | Apache-2.0 license | MDP p.3,14 | MIN | - | IMPL | D1 | Review | DONE | .gitignore; LICENSE (sha256 cfc7749b...) |  |
-| PKG-10 | README, ARCHITECTURE, SECURITY, CONTRIBUTING, LIMITATIONS, CHANGELOG, RELEASE_NOTES | MDP p.3,14 | MIN | - | IMPL | D6 | Review | NOT_STARTED |  |  |
+| PKG-10 | README, ARCHITECTURE, SECURITY, CONTRIBUTING, LIMITATIONS, CHANGELOG, RELEASE_NOTES | MDP p.3,14 | MIN | - | IMPL | D6 | Review | IN_PROGRESS | Day 6 2026-12-09: README, ARCHITECTURE, SECURITY, CONTRIBUTING, LIMITATIONS, CHANGELOG present; RELEASE_NOTES is Day 7 |  |
 | PKG-11 | pyproject.toml, requirements.lock, compose.yaml, Makefile | MDP p.3,14 | MIN | - | IMPL | D1 | Review | VERIFIED | pyproject.toml, requirements.lock, Makefile (lab-images), laboratories/compose.yaml (packaged in the wheel; wheel lab up/run/down in docs/day3/g3_verification_2026-12-08.txt); tests/security/test_lab_compose.py |  |
 
 ### Testing
@@ -467,14 +467,14 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | TST-04 | Recovery tests (stretch 20) | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | Day 4 2026-12-08: 40 recovery cases: 17 engine (integration/test_recovery_engine.py), 22 fault operations (unit/test_fault_operations.py), 1 docker FLT-10 (stretch 20) |  |
 | TST-05 | Regression tests (stretch 15) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Hardening 2026-12-09: 112 regression-marked cases (stretch 15): every HRD/DEF regression test named in DEFECT_CLOSURE_MATRIX.csv carries the marker |  |
 | TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Hardening 2026-12-09: 49 cli-marked cases (stretch 10) |  |
-| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Hardening 2026-12-09: 1102 collected / 1102 passed (G1..G5 requalification on db79a8d, docs/hardening/g1_requalification_2026-12-09.txt); counted again at G7 |  |
-| TST-08 | Report real collected/executed/pass/fail/skip counts | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
+| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 6 2026-12-09: 1102 collected / 1102 passed (make check on 6fcbc94, docs/day6/g6_verification_2026-12-09_r2.txt); counted again at G7 |  |
+| TST-08 | Report real collected/executed/pass/fail/skip counts | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 6 2026-12-09: JUnit totals executed 1102 / passed 1102 / failed 0 / errors 0 / skipped 0, plus per-marker collected counts (scripts/g6_verify.sh; docs/day6/g6_verification_2026-12-09_r2.txt) |  |
 | TST-09 | Failed recovery and failed cleanup can never PASS | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | tests/integration/test_recovery_engine.py::test_recovery_failure_is_fail_and_cleanup_still_restores and ::test_cleanup_failure_is_fail_even_after_recovery; docs/day4/g4_verification_2026-12-08.txt |  |
 | TST-10 | Interrupted runs and repeatability tested | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | tests/integration/test_recovery_engine.py::test_interrupt_during_detection_is_error_and_cleanup_restores; repeatability: suite faults run 3x in docs/day4/g4_verification_2026-12-08.txt |  |
-| TST-11 | GitHub Actions CI workflow (unit, supported integration, ShellCheck, lint, deps, Docker smoke, docs/traceability, package) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IMPLEMENTED | .github/workflows/ci.yml - NOT RUN on hosted runners (push not approved) | CI results require a push; needs separate approval (see PHASE_0_FINAL_REPORT). |
-| TST-12 | Privileged VM tests reported separately | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
-| TST-13 | Preserve CI logs and coverage reports | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
-| TST-14 | Unsupported CI jobs never marked passed | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
+| TST-11 | GitHub Actions CI workflow (unit, supported integration, ShellCheck, lint, deps, Docker smoke, docs/traceability, package) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IMPLEMENTED | .github/workflows/ci.yml - NOT RUN on hosted runners (push not approved); its steps run locally by `make ci` (PASS in docs/day6/g6_verification_2026-12-09_r2.txt) | CI results require a push; needs separate approval (see PHASE_0_FINAL_REPORT). |
+| TST-12 | Privileged VM tests reported separately | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 6 2026-12-09: vm marker reported on its own line (0 tests in 1.0; the Rocky VM is boot-qualified separately: docs/day1/rocky_vm_qualification_2026-12-08.txt); docs/day6/g6_verification_2026-12-09_r2.txt |  |
+| TST-13 | Preserve CI logs and coverage reports | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 6 2026-12-09: local CI logs kept (docs/day6/ci_local_2026-12-09.txt, ..._r2.txt) and coverage summaries (docs/hardening/coverage_2026-12-09.json); hosted CI logs do not exist (not run) |  |
+| TST-14 | Unsupported CI jobs never marked passed | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 6 2026-12-09: make ci deselects Docker/VM tests and the record reports them as '37 deselected (not passed)'; hosted CI recorded as NOT RUN; docs/day6/g6_verification_2026-12-09_r2.txt |  |
 
 ### Negative test
 
@@ -505,7 +505,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SAFE-07 | Clean only owned resources; never global Docker prune or kill arbitrary processes | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/unit/test_workspace_guards.py; docker/test_docker_smoke.py (label-scoped, no prune) |  |
 | SAFE-08 | Preserve failure and cleanup evidence | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/integration/test_lifecycle.py (FAIL/ERROR/BLOCKED runs keep bundles; cleanup.json) |  |
 | SAFE-09 | Redact secrets; escape HTML; verify checksum manifests; publish no private host details | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | Hardening 2026-12-09: redaction incl. host IPv6/MAC (HRD-012), strict manifest JSON and record agreement (HRD-008..011), HTML autoescape + CSP, inert terminal output (HRD-025); tests/security/test_report_escaping.py, test_evidence_tamper.py, test_evidence_verify_paths.py; G3 leak scan 0 in docs/hardening/g3_requalification_2026-12-09.txt |  |
-| SAFE-10 | Educational software; not production-ready or a hardened sandbox | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | stated in SAFETY_BOUNDARIES.md and safety/guards.py; README limitations on Day 6 |  |
+| SAFE-10 | Educational software; not production-ready or a hardened sandbox | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | DONE | Day 6 2026-12-09: stated in README, SECURITY.md and LIMITATIONS.md |  |
 | SAFE-11 | Never target physical drives, Windows partitions or unspecified devices | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/security/test_storage_guard.py; unit/test_workspace_guards.py::test_dangerous_targets |  |
 | SAFE-12 | Stop if ownership/isolation unproven, external impact possible, or cleanup failed unsafely | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | Hardening 2026-12-09: refusals tested: missing capability -> BLOCKED before execution, unverified cleanup -> FAIL, unproven stale-workspace ownership left in place (HRD-004), unlabelled containers never removed; tests/integration/test_lifecycle.py, unit/test_workspace_guards.py, unit/test_docker_backend_paths.py |  |
 | SAFE-13 | Human approval before privileged VM setup, system installation, publication or destructive lab operation | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | owner approvals A3-A5 recorded in PROGRESS_TRACKER.md before VM/Docker work |  |
@@ -542,7 +542,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | GATE-G3 | default lab deploys; core services verified | MDP p.19 | MIN | - | PROC | D3 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G3 PASS 2026-12-08 (internal self-review, not external): DAY_03_FINAL_REPORT.md; docs/day3/g3_verification_2026-12-08.txt |  |
 | GATE-G4 | five verified fault/recovery scenarios | MDP p.19 | MIN | - | PROC | D4 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G4 PASS 2026-12-08 (internal self-review, not external): DAY_04_FINAL_REPORT.md; docs/day4/g4_verification_2026-12-08.txt |  |
 | GATE-G5 | feature freeze; scope and exclusions recorded | MDP p.19 | MIN | - | PROC | D5 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G5 PASS: checks PASS on 948811c pre-audit (docs/day5/g5_verification_2026-12-08.txt), Days 1-5 retrospective audit closed 28 defects, G1-G5 requalified PASS on db79a8d (docs/hardening/g5_requalification_2026-12-09.txt); internal self-review, not external; POST_AUDIT_GATES.md |  |
-| GATE-G6 | no known critical or high-severity safety defects | MDP p.19 | MIN | - | PROC | D6 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
+| GATE-G6 | no known critical or high-severity safety defects | MDP p.19 | MIN | - | PROC | D6 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G6 PASS 2026-12-09 (internal self-review, not external): 0 open Critical/High defects, 1102 tests passed, clean install on 3.12-3.14, make ci PASS; DAY_06_FINAL_REPORT.md; docs/day6/g6_verification_2026-12-09_r2.txt |  |
 | GATE-G7 | GO only if mandatory acceptance gates satisfied | MDP p.19 | MIN | - | PROC | D7 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 
 ### Acceptance gate

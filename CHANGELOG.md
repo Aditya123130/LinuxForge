@@ -4,6 +4,12 @@ LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grou
 
 ## 1.0.0 (unreleased; release approval pending)
 
+### Day 6 (2026-12-09)
+- `make ci`: runs the steps of the CI workflow locally (no Docker, no VM). The workflow itself has never run on GitHub.
+- `scripts/g6_verify.sh`: test totals from JUnit, the defect register, wheel and sdist contents, and clean installs on CPython 3.12, 3.13 and 3.14.
+- README rewritten (D6-DEF-001); `SECURITY.md`, `LIMITATIONS.md` and this changelog added to the sdist.
+- `scripts/python_compat.sh` also copies `laboratories/` and links ShellCheck (D6-DEF-002).
+
 ### Days 1-5 retrospective hardening (2026-12-08 to 2026-12-09)
 - **Security fixes:** 28 defects found by an internal adversarial audit (HRD-001..028), all closed with regression tests. See `DEFECT_CLOSURE_MATRIX.csv` and `SECURITY_ADVERSARIAL_TEST_REPORT.md`:
   - process-group cleanup and workspace file handling: `O_NOFOLLOW`/`O_NONBLOCK`, and stale workspaces whose ownership is unproven are left in place;

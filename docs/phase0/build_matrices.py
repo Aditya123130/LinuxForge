@@ -1071,6 +1071,36 @@ STATUS_UPDATES.update({
                 "external; POST_AUDIT_GATES.md"),
 })
 
+# ---- Day 6 (2026-12-09) ------------------------------------------------------------------
+D6 = "Day 6 2026-12-09: "
+D6_RECORD = "docs/day6/g6_verification_2026-12-09_r2.txt"  # run 1 (FAIL, D6-DEF-002) kept as ..._2026-12-09.txt
+STATUS_UPDATES.update({
+    "TST-07": ("IN_PROGRESS", D6 + "1102 collected / 1102 passed (make check on 6fcbc94, " + D6_RECORD
+               + "); counted again at G7"),
+    "TST-08": ("VERIFIED", D6 + "JUnit totals executed 1102 / passed 1102 / failed 0 / errors 0 / skipped 0, plus "
+               "per-marker collected counts (scripts/g6_verify.sh; " + D6_RECORD + ")"),
+    "TST-12": ("VERIFIED", D6 + "vm marker reported on its own line (0 tests in 1.0; the Rocky VM is boot-qualified "
+               "separately: docs/day1/rocky_vm_qualification_2026-12-08.txt); " + D6_RECORD),
+    "TST-13": ("VERIFIED", D6 + "local CI logs kept (docs/day6/ci_local_2026-12-09.txt, ..._r2.txt) and coverage "
+               "summaries (docs/hardening/coverage_2026-12-09.json); hosted CI logs do not exist (not run)"),
+    "TST-14": ("VERIFIED", D6 + "make ci deselects Docker/VM tests and the record reports them as '37 deselected (not "
+               "passed)'; hosted CI recorded as NOT RUN; " + D6_RECORD),
+    "TST-11": ("IMPLEMENTED", ".github/workflows/ci.yml - NOT RUN on hosted runners (push not approved); its steps "
+               "run locally by `make ci` (PASS in " + D6_RECORD + ")"),
+    "PKG-03": ("VERIFIED", D6 + "wheel carries every experiments/*.yaml (catalogue + suites), the 27 Bash lab "
+               "scripts and compose.yaml (none missing); reports are rendered from package code; " + D6_RECORD),
+    "PKG-05": ("DONE", D6 + "README 'Supported platforms and prerequisites' (one verified host; requirements table)"),
+    "PKG-07": ("DONE", D6 + "README and LIMITATIONS.md: no claim that other distributions are supported"),
+    "PKG-10": ("IN_PROGRESS", D6 + "README, ARCHITECTURE, SECURITY, CONTRIBUTING, LIMITATIONS, CHANGELOG present; "
+               "RELEASE_NOTES is Day 7"),
+    "PKG-06": ("VERIFIED", D6 + "wheel installed with the pinned set on CPython 3.12.16/3.13.18/3.14.4, 1065 "
+               "non-Docker tests pass against the installed package, EXP-001/002/009 run + verified outside the "
+               "checkout; sdist install runs EXP-002 + verify (" + D6_RECORD + ")"),
+    "SAFE-10": ("DONE", D6 + "stated in README, SECURITY.md and LIMITATIONS.md"),
+    "GATE-G6": ("DONE", "G6 PASS 2026-12-09 (internal self-review, not external): 0 open Critical/High defects, "
+                "1102 tests passed, clean install on 3.12-3.14, make ci PASS; DAY_06_FINAL_REPORT.md; " + D6_RECORD),
+})
+
 TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "U4-14": ("VERIFIED", "EXP-002 PASS with verified evidence (Day 1)"),
     "U2-09": ("VERIFIED", "EXP-001, EXP-002 (Day 1), EXP-004 (Day 2) verified"),
