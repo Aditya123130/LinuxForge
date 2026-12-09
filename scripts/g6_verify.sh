@@ -2,7 +2,7 @@
 # LinuxForge G6 gate verification (Day 6: integration, negative, security and regression tests; clean
 # installation; CI workflow locally; defects; SECURITY/LIMITATIONS/CHANGELOG). Prints a redacted record:
 #
-#   bash scripts/g6_verify.sh > docs/day6/g6_verification_<date>.txt
+#   bash scripts/g6_verify.sh docs/day6/ci_local_<date>.txt > docs/day6/g6_verification_<date>.txt
 #
 #  1. defect register: no open Critical/High defect (ACCEPTANCE_CRITERIA G6, A10, A11);
 #  2. make check with a JUnit report: collected / passed / failed / errors / skipped (TST-08), per marker,
