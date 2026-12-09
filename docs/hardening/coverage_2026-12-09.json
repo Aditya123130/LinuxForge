@@ -1,0 +1,643 @@
+{
+ "baseline_a864e59": {
+  "files": {
+   "__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 3,
+    "num_branches": 0,
+    "num_statements": 3
+   },
+   "__main__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 2,
+    "num_statements": 3
+   },
+   "backends/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "backends/docker.py": {
+    "covered_branches": 44,
+    "covered_lines": 160,
+    "num_branches": 56,
+    "num_statements": 172
+   },
+   "backends/native.py": {
+    "covered_branches": 2,
+    "covered_lines": 10,
+    "num_branches": 4,
+    "num_statements": 12
+   },
+   "benchmarking/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "benchmarking/campaign.py": {
+    "covered_branches": 49,
+    "covered_lines": 217,
+    "num_branches": 56,
+    "num_statements": 228
+   },
+   "cli.py": {
+    "covered_branches": 143,
+    "covered_lines": 340,
+    "num_branches": 206,
+    "num_statements": 474
+   },
+   "core/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "core/assertions.py": {
+    "covered_branches": 43,
+    "covered_lines": 84,
+    "num_branches": 46,
+    "num_statements": 87
+   },
+   "core/capabilities.py": {
+    "covered_branches": 26,
+    "covered_lines": 174,
+    "num_branches": 42,
+    "num_statements": 205
+   },
+   "core/catalogue.py": {
+    "covered_branches": 36,
+    "covered_lines": 111,
+    "num_branches": 42,
+    "num_statements": 123
+   },
+   "core/context.py": {
+    "covered_branches": 11,
+    "covered_lines": 61,
+    "num_branches": 14,
+    "num_statements": 67
+   },
+   "core/errors.py": {
+    "covered_branches": 0,
+    "covered_lines": 15,
+    "num_branches": 0,
+    "num_statements": 15
+   },
+   "core/executor.py": {
+    "covered_branches": 61,
+    "covered_lines": 185,
+    "num_branches": 80,
+    "num_statements": 214
+   },
+   "core/history.py": {
+    "covered_branches": 20,
+    "covered_lines": 87,
+    "num_branches": 26,
+    "num_statements": 99
+   },
+   "core/lifecycle.py": {
+    "covered_branches": 81,
+    "covered_lines": 334,
+    "num_branches": 92,
+    "num_statements": 349
+   },
+   "core/recovery.py": {
+    "covered_branches": 32,
+    "covered_lines": 147,
+    "num_branches": 38,
+    "num_statements": 155
+   },
+   "core/registry.py": {
+    "covered_branches": 23,
+    "covered_lines": 85,
+    "num_branches": 24,
+    "num_statements": 86
+   },
+   "core/schema.py": {
+    "covered_branches": 80,
+    "covered_lines": 209,
+    "num_branches": 96,
+    "num_statements": 225
+   },
+   "core/status.py": {
+    "covered_branches": 2,
+    "covered_lines": 24,
+    "num_branches": 2,
+    "num_statements": 24
+   },
+   "core/suites.py": {
+    "covered_branches": 27,
+    "covered_lines": 95,
+    "num_branches": 34,
+    "num_statements": 103
+   },
+   "core/workspace.py": {
+    "covered_branches": 93,
+    "covered_lines": 342,
+    "num_branches": 120,
+    "num_statements": 380
+   },
+   "core/yamlsafe.py": {
+    "covered_branches": 30,
+    "covered_lines": 65,
+    "num_branches": 32,
+    "num_statements": 67
+   },
+   "evidence/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "evidence/coverage.py": {
+    "covered_branches": 13,
+    "covered_lines": 36,
+    "num_branches": 14,
+    "num_statements": 38
+   },
+   "evidence/index.py": {
+    "covered_branches": 15,
+    "covered_lines": 46,
+    "num_branches": 16,
+    "num_statements": 50
+   },
+   "evidence/provenance.py": {
+    "covered_branches": 3,
+    "covered_lines": 25,
+    "num_branches": 4,
+    "num_statements": 30
+   },
+   "evidence/report.py": {
+    "covered_branches": 21,
+    "covered_lines": 88,
+    "num_branches": 24,
+    "num_statements": 90
+   },
+   "evidence/verify.py": {
+    "covered_branches": 64,
+    "covered_lines": 157,
+    "num_branches": 82,
+    "num_statements": 188
+   },
+   "evidence/writer.py": {
+    "covered_branches": 14,
+    "covered_lines": 72,
+    "num_branches": 22,
+    "num_statements": 87
+   },
+   "lab/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "lab/clients.py": {
+    "covered_branches": 11,
+    "covered_lines": 76,
+    "num_branches": 12,
+    "num_statements": 77
+   },
+   "lab/environment.py": {
+    "covered_branches": 43,
+    "covered_lines": 177,
+    "num_branches": 62,
+    "num_statements": 200
+   },
+   "lab/pki.py": {
+    "covered_branches": 5,
+    "covered_lines": 40,
+    "num_branches": 6,
+    "num_statements": 42
+   },
+   "lab/plan.py": {
+    "covered_branches": 17,
+    "covered_lines": 72,
+    "num_branches": 18,
+    "num_statements": 73
+   },
+   "operations/__init__.py": {
+    "covered_branches": 2,
+    "covered_lines": 10,
+    "num_branches": 2,
+    "num_statements": 10
+   },
+   "operations/bash_lab.py": {
+    "covered_branches": 10,
+    "covered_lines": 68,
+    "num_branches": 12,
+    "num_statements": 70
+   },
+   "operations/container.py": {
+    "covered_branches": 19,
+    "covered_lines": 191,
+    "num_branches": 24,
+    "num_statements": 199
+   },
+   "operations/faults.py": {
+    "covered_branches": 37,
+    "covered_lines": 216,
+    "num_branches": 46,
+    "num_statements": 226
+   },
+   "operations/files.py": {
+    "covered_branches": 8,
+    "covered_lines": 221,
+    "num_branches": 20,
+    "num_statements": 256
+   },
+   "operations/inspect.py": {
+    "covered_branches": 26,
+    "covered_lines": 146,
+    "num_branches": 32,
+    "num_statements": 151
+   },
+   "operations/lab_services.py": {
+    "covered_branches": 25,
+    "covered_lines": 196,
+    "num_branches": 30,
+    "num_statements": 202
+   },
+   "operations/process.py": {
+    "covered_branches": 16,
+    "covered_lines": 108,
+    "num_branches": 20,
+    "num_statements": 113
+   },
+   "operations/system.py": {
+    "covered_branches": 34,
+    "covered_lines": 104,
+    "num_branches": 36,
+    "num_statements": 112
+   },
+   "operations/virtualization.py": {
+    "covered_branches": 13,
+    "covered_lines": 100,
+    "num_branches": 22,
+    "num_statements": 111
+   },
+   "operations/workspace.py": {
+    "covered_branches": 1,
+    "covered_lines": 51,
+    "num_branches": 2,
+    "num_statements": 52
+   },
+   "safety/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "safety/guards.py": {
+    "covered_branches": 19,
+    "covered_lines": 58,
+    "num_branches": 24,
+    "num_statements": 66
+   },
+   "safety/storage.py": {
+    "covered_branches": 41,
+    "covered_lines": 78,
+    "num_branches": 42,
+    "num_statements": 79
+   }
+  },
+  "meta": {
+   "branch_coverage": true,
+   "format": 3,
+   "show_contexts": false,
+   "timestamp": "2026-12-09T01:17:14.192943",
+   "version": "7.18.0"
+  },
+  "source_json_sha256": "b31c69a036ca68da4c0c230bba1b1addccb753f575453c8c101b0a1ba7d1c7ad",
+  "totals": {
+   "covered_branches": 1260,
+   "covered_lines": 5084,
+   "excluded_lines": 18,
+   "missing_lines": 529,
+   "num_branches": 1584,
+   "num_statements": 5613
+  }
+ },
+ "final_ab2bd65": {
+  "files": {
+   "__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 3,
+    "num_branches": 0,
+    "num_statements": 3
+   },
+   "__main__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 2,
+    "num_statements": 3
+   },
+   "backends/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "backends/docker.py": {
+    "covered_branches": 55,
+    "covered_lines": 172,
+    "num_branches": 56,
+    "num_statements": 172
+   },
+   "backends/native.py": {
+    "covered_branches": 2,
+    "covered_lines": 10,
+    "num_branches": 4,
+    "num_statements": 12
+   },
+   "benchmarking/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "benchmarking/campaign.py": {
+    "covered_branches": 49,
+    "covered_lines": 220,
+    "num_branches": 56,
+    "num_statements": 231
+   },
+   "cli.py": {
+    "covered_branches": 204,
+    "covered_lines": 487,
+    "num_branches": 206,
+    "num_statements": 490
+   },
+   "core/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "core/assertions.py": {
+    "covered_branches": 43,
+    "covered_lines": 84,
+    "num_branches": 46,
+    "num_statements": 87
+   },
+   "core/capabilities.py": {
+    "covered_branches": 26,
+    "covered_lines": 190,
+    "num_branches": 42,
+    "num_statements": 221
+   },
+   "core/catalogue.py": {
+    "covered_branches": 36,
+    "covered_lines": 111,
+    "num_branches": 42,
+    "num_statements": 123
+   },
+   "core/context.py": {
+    "covered_branches": 11,
+    "covered_lines": 61,
+    "num_branches": 14,
+    "num_statements": 67
+   },
+   "core/errors.py": {
+    "covered_branches": 0,
+    "covered_lines": 15,
+    "num_branches": 0,
+    "num_statements": 15
+   },
+   "core/executor.py": {
+    "covered_branches": 73,
+    "covered_lines": 210,
+    "num_branches": 80,
+    "num_statements": 219
+   },
+   "core/history.py": {
+    "covered_branches": 20,
+    "covered_lines": 87,
+    "num_branches": 26,
+    "num_statements": 99
+   },
+   "core/lifecycle.py": {
+    "covered_branches": 81,
+    "covered_lines": 334,
+    "num_branches": 92,
+    "num_statements": 349
+   },
+   "core/recovery.py": {
+    "covered_branches": 38,
+    "covered_lines": 155,
+    "num_branches": 38,
+    "num_statements": 155
+   },
+   "core/registry.py": {
+    "covered_branches": 23,
+    "covered_lines": 85,
+    "num_branches": 24,
+    "num_statements": 86
+   },
+   "core/schema.py": {
+    "covered_branches": 95,
+    "covered_lines": 224,
+    "num_branches": 96,
+    "num_statements": 225
+   },
+   "core/status.py": {
+    "covered_branches": 2,
+    "covered_lines": 24,
+    "num_branches": 2,
+    "num_statements": 24
+   },
+   "core/suites.py": {
+    "covered_branches": 27,
+    "covered_lines": 95,
+    "num_branches": 34,
+    "num_statements": 103
+   },
+   "core/workspace.py": {
+    "covered_branches": 126,
+    "covered_lines": 399,
+    "num_branches": 130,
+    "num_statements": 405
+   },
+   "core/yamlsafe.py": {
+    "covered_branches": 30,
+    "covered_lines": 65,
+    "num_branches": 32,
+    "num_statements": 67
+   },
+   "evidence/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "evidence/coverage.py": {
+    "covered_branches": 13,
+    "covered_lines": 36,
+    "num_branches": 14,
+    "num_statements": 38
+   },
+   "evidence/index.py": {
+    "covered_branches": 15,
+    "covered_lines": 45,
+    "num_branches": 16,
+    "num_statements": 49
+   },
+   "evidence/provenance.py": {
+    "covered_branches": 3,
+    "covered_lines": 25,
+    "num_branches": 4,
+    "num_statements": 30
+   },
+   "evidence/report.py": {
+    "covered_branches": 21,
+    "covered_lines": 89,
+    "num_branches": 24,
+    "num_statements": 91
+   },
+   "evidence/verify.py": {
+    "covered_branches": 88,
+    "covered_lines": 211,
+    "num_branches": 88,
+    "num_statements": 211
+   },
+   "evidence/writer.py": {
+    "covered_branches": 23,
+    "covered_lines": 90,
+    "num_branches": 24,
+    "num_statements": 91
+   },
+   "lab/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "lab/clients.py": {
+    "covered_branches": 11,
+    "covered_lines": 76,
+    "num_branches": 12,
+    "num_statements": 77
+   },
+   "lab/environment.py": {
+    "covered_branches": 43,
+    "covered_lines": 177,
+    "num_branches": 62,
+    "num_statements": 200
+   },
+   "lab/pki.py": {
+    "covered_branches": 5,
+    "covered_lines": 40,
+    "num_branches": 6,
+    "num_statements": 42
+   },
+   "lab/plan.py": {
+    "covered_branches": 17,
+    "covered_lines": 72,
+    "num_branches": 18,
+    "num_statements": 73
+   },
+   "operations/__init__.py": {
+    "covered_branches": 2,
+    "covered_lines": 10,
+    "num_branches": 2,
+    "num_statements": 10
+   },
+   "operations/bash_lab.py": {
+    "covered_branches": 18,
+    "covered_lines": 79,
+    "num_branches": 20,
+    "num_statements": 81
+   },
+   "operations/container.py": {
+    "covered_branches": 19,
+    "covered_lines": 191,
+    "num_branches": 24,
+    "num_statements": 199
+   },
+   "operations/faults.py": {
+    "covered_branches": 37,
+    "covered_lines": 216,
+    "num_branches": 46,
+    "num_statements": 226
+   },
+   "operations/files.py": {
+    "covered_branches": 15,
+    "covered_lines": 245,
+    "num_branches": 20,
+    "num_statements": 256
+   },
+   "operations/inspect.py": {
+    "covered_branches": 34,
+    "covered_lines": 175,
+    "num_branches": 42,
+    "num_statements": 182
+   },
+   "operations/lab_services.py": {
+    "covered_branches": 28,
+    "covered_lines": 204,
+    "num_branches": 34,
+    "num_statements": 211
+   },
+   "operations/process.py": {
+    "covered_branches": 16,
+    "covered_lines": 108,
+    "num_branches": 20,
+    "num_statements": 113
+   },
+   "operations/system.py": {
+    "covered_branches": 34,
+    "covered_lines": 104,
+    "num_branches": 36,
+    "num_statements": 112
+   },
+   "operations/virtualization.py": {
+    "covered_branches": 13,
+    "covered_lines": 100,
+    "num_branches": 22,
+    "num_statements": 111
+   },
+   "operations/workspace.py": {
+    "covered_branches": 1,
+    "covered_lines": 51,
+    "num_branches": 2,
+    "num_statements": 52
+   },
+   "safety/__init__.py": {
+    "covered_branches": 0,
+    "covered_lines": 0,
+    "num_branches": 0,
+    "num_statements": 0
+   },
+   "safety/guards.py": {
+    "covered_branches": 32,
+    "covered_lines": 88,
+    "num_branches": 32,
+    "num_statements": 88
+   },
+   "safety/storage.py": {
+    "covered_branches": 41,
+    "covered_lines": 78,
+    "num_branches": 42,
+    "num_statements": 79
+   }
+  },
+  "meta": {
+   "branch_coverage": true,
+   "format": 3,
+   "show_contexts": false,
+   "timestamp": "2026-12-09T01:13:22.946580",
+   "version": "7.18.0"
+  },
+  "source_json_sha256": "dc96758d21389b97d8ab614bcf8793442ceb9dd0df951e2d0b90ddd57b1c5fea",
+  "totals": {
+   "covered_branches": 1470,
+   "covered_lines": 5541,
+   "excluded_lines": 18,
+   "missing_lines": 237,
+   "num_branches": 1632,
+   "num_statements": 5778
+  }
+ },
+ "note": "coverage.py JSON summaries (line and branch kept separate). baseline: a864e59 measured 2026-12-09 01:13-01:17 UTC in a temporary worktree (706 passed, 27 ShellCheck cases skipped because the worktree has no .venv/bin/shellcheck); final: ab2bd65, 1102 passed. Full JSON reports stay local in evidence/coverage/ (git-ignored)."
+}
