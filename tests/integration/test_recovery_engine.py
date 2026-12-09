@@ -125,6 +125,11 @@ def fault_registry(t: Target, *, signal_on_probe: int | None = None) -> Operatio
     def t_value_broken(ctx: OpContext, p: NoParams) -> dict[str, Any]:
         raise OperationError("checksum file unreadable")
 
+    @reg.operation("t_docker_probe", description="probe on another backend", outputs={"up": bool, "value": str},
+                   probe=True, backends={"docker"}, side_effect="read_only")  # fmt: skip
+    def t_docker_probe(ctx: OpContext, p: NoParams) -> dict[str, Any]:
+        return {"up": True, "value": "v1"}
+
     @reg.operation("t_readonly_bad_fault", description="no confirmed output", outputs={"x": bool}, **common)
     def t_readonly_bad_fault(ctx: OpContext, p: NoParams) -> dict[str, Any]:
         return {"x": True}
@@ -149,6 +154,7 @@ def write_flt(
 ) -> None:
     d = root / "faults"
     d.mkdir(parents=True, exist_ok=True)
+    cleanup_block = f"cleanup:\n  - id: restore\n    op: t_restore\n    args: {{fail: {str(cleanup_fail).lower()}}}\n"
     (d / "FLT-07.yaml").write_text(
         f"""\
 schema_version: 1
@@ -181,11 +187,7 @@ assertions:
   - {{id: value_kept, ref: after.value, check: equals, expected_ref: baseline.value}}
   - {{id: recovered, ref: recovery.recovered, check: equals, expected: true}}
 {assertions}
-cleanup:
-  - id: restore
-    op: t_restore
-    args: {{fail: {str(cleanup_fail).lower()}}}
-"""
+{cleanup_block}"""
     )
 
 
@@ -409,10 +411,14 @@ def test_d4_repeated_fault_runs_are_independent(make_runner: MakeRunner, catalog
         ({"recover": "{op: t_value}"}, "recovery 't_value' must be a state-changing"),
         ({"setup": "  - id: baseline\n    op: t_setup"}, "reserved"),
         ({"assertions": "  - {id: x, ref: nosuch.value, check: present}"}, "unknown operation step"),
+        ({"probe_op": "t_docker_probe"}, "probe operation 't_docker_probe' is not available on backend"),
+        ({"fault": "{op: t_fault, timeout_seconds: 61}"}, "fault timeout exceeds operation maximum"),
+        ({"probe_op": "t_value"}, "probe 't_value' has no output 'up'"),
+        ({"verify_op": "t_fault"}, "verify step 'after' must be a read-only native operation"),
     ],
 )
 def test_invalid_fault_definitions_are_rejected(
-    make_runner: MakeRunner, catalogue_dir: Path, target: Target, kwargs: dict[str, str], match: str
+    make_runner: MakeRunner, catalogue_dir: Path, target: Target, kwargs: dict[str, Any], match: str
 ) -> None:
     write_flt(catalogue_dir, **kwargs)
     with pytest.raises(DefinitionError, match=match):

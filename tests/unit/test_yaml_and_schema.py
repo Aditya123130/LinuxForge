@@ -117,6 +117,13 @@ def _with(replace: str, by: str) -> dict[str, object]:
         ("    check: non_empty", "    check: non_empty\n    expected: 1", "takes no"),
         ("    op: read_os_release", "    op: read_os_release\n    timeout_seconds: 31", "exceeds the experiment"),
         ("backend: native", "backend: native\nevidence: {redact: false}", "redact"),
+        ("    check: non_empty", "    check: equals\n    expected: [1]", "use 'one_of'"),
+        ("    check: non_empty", "    check: contains", "needs a scalar 'expected'"),
+        ("    check: non_empty", "    check: one_of\n    expected: []", "non-empty list"),
+        ("    check: non_empty", "    check: int_range\n    min: 5\n    max: 1", "min > max"),
+        ("    check: non_empty", "    check: present\n    type: str", "only valid for check 'type_is'"),
+        ("    check: non_empty", "    check: present\n    min: 1", "only valid for check 'int_range'"),
+        ("    check: non_empty", "    check: non_empty\n  - {id: a1, ref: osr.id, check: present}", "assertion IDs"),
     ],
 )
 def test_schema_rejections(old: str, new: str, fragment: str) -> None:
@@ -151,9 +158,45 @@ def test_resolve_fails_closed(old: str, new: str, fragment: str) -> None:
         resolve(exp, default_registry(), "t.yaml")
 
 
+def test_step_timeout_above_the_operation_maximum_is_refused() -> None:
+    data = _with("timeout_seconds: 30", "timeout_seconds: 200").copy()
+    data["operations"] = [{"id": "osr", "op": "read_os_release", "timeout_seconds": 100}]
+    exp = parse_experiment(data, "t.yaml")
+    with pytest.raises(DefinitionError, match="exceeds operation maximum"):
+        resolve(exp, default_registry(), "t.yaml")
+
+
 def test_read_only_operation_cannot_be_cleanup() -> None:
     data = load(VALID + b"cleanup:\n  - id: cl\n    op: read_kernel_identity\n")
     assert isinstance(data, dict)
     exp = parse_experiment(data, "t.yaml")
     with pytest.raises(DefinitionError, match="read-only"):
+        resolve(exp, default_registry(), "t.yaml")
+
+
+@pytest.mark.parametrize(
+    ("check", "fragment"),
+    [
+        ({"id": "h", "ref": "other.up", "check": "present"}, "must reference 'probe.<key>'"),
+        (
+            {"id": "h", "ref": "probe.up", "check": "equals", "expected_ref": "fault.up"},
+            "only with 'probe' or 'baseline'",
+        ),
+    ],
+)
+def test_probe_health_checks_reference_only_probe_and_baseline(check: dict[str, str], fragment: str) -> None:
+    from pydantic import ValidationError
+
+    from linuxforge.core.schema import ProbeSpec
+
+    with pytest.raises(ValidationError, match=fragment):
+        ProbeSpec(op="read_os_release", healthy=[check])  # type: ignore[list-item]
+
+
+def test_state_changing_step_without_cleanup_is_refused() -> None:
+    data = _with("backend: native", "backend: docker").copy()
+    data["operations"] = [{"id": "g", "op": "ctr_group_add", "args": {"group": "lfgrp"}}]
+    data["assertions"] = [{"id": "a1", "ref": "g.group", "check": "present"}]
+    exp = parse_experiment(data, "t.yaml")
+    with pytest.raises(DefinitionError, match="declares no cleanup"):
         resolve(exp, default_registry(), "t.yaml")
