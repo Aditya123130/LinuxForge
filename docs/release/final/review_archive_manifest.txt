@@ -1,22 +1,22 @@
 LinuxForge independent review source archive
-built: 2026-12-09T11:57:06Z
+built: 2026-12-09T13:56:54Z
 archive: LinuxForge_1.0.0_Independent_Review_Source.zip
-sha256: 0fecc24d4cfdcfb7ae966cf7256de5935609d0bf9d3e6e9cbb96e0f03192f7ee
-size_bytes: 14395452
+sha256: af6f54534503d87d9f295b599605c68aeddb690a6dcd54f6d927b2dccf772467
+size_bytes: 14429301
 version: 1.0.0
-commit: ce6235a226956fd9bae15fbaf012be708868b792
-tree: 44ae2e5821140b297b327c02fc8724e6e6cd0fbf
-zip comment (commit id): ce6235a226956fd9bae15fbaf012be708868b792
-files: 498 tracked files; extracted files matching the commit's blobs: 498; mismatches: 0; extra: 0
+commit: 4b0f4a02d3e959ee43696042509e1316d0278e1d
+tree: 48cf23eaec8916090424b20e4e710ff2710d99ad
+zip comment (commit id): 4b0f4a02d3e959ee43696042509e1316d0278e1d
+files: 508 tracked files; extracted files matching the commit's blobs: 508; mismatches: 0; extra: 0
 two archives of the same commit byte-identical: yes
 scan: private keys or tokens: 0 files; this host's user name, host name or home path: 0 files; excluded kinds found (.venv, dist, caches, disk images, PDFs, key files, databases): 0
 kept (owner decision): files naming the repository origin (the owner's GitHub account): CONTRIBUTING.md docs/phase0/closure_verification_2026-12-08.txt 
 excluded by construction (not tracked): .venv/, dist/, build caches, lab state and generated secrets (~/.local/state/linuxforge), VM images (~/.local/share/linuxforge/vm), evidence of local runs (evidence/), the governing PDFs, untracked files
 
 contents by top-level directory (files):
-    240 docs/
+    245 docs/
+     52 tests/
      52 src/
-     49 tests/
      44 scripts/
      42 experiments/
      16 laboratories/
@@ -45,6 +45,8 @@ contents by top-level directory (files):
       1 LICENSE
       1 FINAL_TEST_SUMMARY.md
       1 FINAL_SECURITY_REVIEW_HANDOVER.md
+      1 FINAL_REVIEW_FINDINGS_CLOSURE.md
+      1 FINAL_RELEASE_ARTIFACTS.md
       1 FINAL_KNOWN_LIMITATIONS.md
       1 FINAL_DEFECT_STATUS.md
       1 FINAL_COVERAGE_SUMMARY.md
@@ -75,10 +77,3 @@ contents by top-level directory (files):
       1 .gitignore
       1 .github/
       1 .gitattributes
-
-== post-build verification (run separately after the script, 2026-12-09)
-second, separate scripts/review_archive.sh run for ce6235a: byte-identical archive (cmp)
-extracted archive: verify-evidence on docs/release/evidence/* and docs/day5/benchmarks/*: 13 verify, 0 fail
-extracted archive, its own src/ on PYTHONPATH (CPython 3.14.4), pytest -m "not docker and not vm": 1089 passed, 28 skipped, 0 failed
-  skips: 27 ShellCheck cases (no .venv/bin/shellcheck in the extracted tree; a reviewer's venv from requirements.lock provides it), 1 needs a git checkout
-not included and not needed for review: the wheel and sdist (dist/, listed in docs/release/SHA256SUMS), the governing PDFs (private academic documents)
