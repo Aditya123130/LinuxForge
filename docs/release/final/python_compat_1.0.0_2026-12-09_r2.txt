@@ -1,0 +1,53 @@
+# LinuxForge Python compatibility qualification (scripts/python_compat.sh), version 1.0.0, run 2 (after FIN-DEF-003)
+# run finished: 2026-12-09T11:41:06Z
+# source commit d2e0accd7fb22b696f5f501bd0eeccb343c4349f (clean tree); run 1 on 73f0014 is python_compat_1.0.0_2026-12-09.txt
+# wheel linuxforge-1.0.0-py3-none-any.whl sha256 b77e92c1f3bf424e08bf207f238c8882e0645c2fbc6a9a8ecf873b4a1842bd19
+# per interpreter: isolated venv, pinned requirements.lock, wheel --no-deps, the non-Docker suite against the installed package, EXP-001/002/009 run and verified
+# the 21 skips per interpreter are structural: this run copies only tests/ and laboratories/, so 20 tests that render the tracked docs/ bundles (17 browser, 3 report-view) and 1 that needs a git checkout skip with that reason; all of them run in the checkout (make check, G7)
+
+=== CPython 3.12.16 (<home>/.local/share/linuxforge/python/interpreters/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12)
+No broken requirements found.
+linuxforge 1.0.0
+--help: exit 0
+SKIPPED [1] tests/unit/test_report_views.py:30: tracked bundle not present: 20261209T015711Z-88f7e9a2
+SKIPPED [1] tests/unit/test_report_views.py:30: tracked bundle not present: 20261208T122918Z-2cda4439
+1096 passed, 21 skipped, 37 deselected in 84.69s (0:01:24)
+package: <out>/compat/venv-3.12.16/lib/python3.12/site-packages/linuxforge/__init__.py
+EXP-001: exit 0 (EXP-001 Linux distribution detection: PASS)
+EXP-002: exit 0 (EXP-002 Kernel and architecture inspection: PASS)
+EXP-009: exit 0 (EXP-009 File permissions: PASS)
+verify-evidence 20261209T113225Z-9e54c3f6: OK
+verify-evidence 20261209T113227Z-a300fa36: OK
+verify-evidence 20261209T113228Z-5e751712: OK
+=== CPython 3.12.16 result: PASS
+=== CPython 3.13.18 (<home>/.local/share/linuxforge/python/interpreters/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13)
+No broken requirements found.
+linuxforge 1.0.0
+--help: exit 0
+SKIPPED [1] tests/unit/test_report_views.py:30: tracked bundle not present: 20261209T015711Z-88f7e9a2
+SKIPPED [1] tests/unit/test_report_views.py:30: tracked bundle not present: 20261208T122918Z-2cda4439
+1096 passed, 21 skipped, 37 deselected in 83.34s (0:01:23)
+package: <out>/compat/venv-3.13.18/lib/python3.13/site-packages/linuxforge/__init__.py
+EXP-001: exit 0 (EXP-001 Linux distribution detection: PASS)
+EXP-002: exit 0 (EXP-002 Kernel and architecture inspection: PASS)
+EXP-009: exit 0 (EXP-009 File permissions: PASS)
+verify-evidence 20261209T113423Z-c5b9e5cd: OK
+verify-evidence 20261209T113425Z-c3938104: OK
+verify-evidence 20261209T113426Z-0f02edee: OK
+=== CPython 3.13.18 result: PASS
+=== CPython 3.14.4 (/usr/bin/python3.14)
+No broken requirements found.
+linuxforge 1.0.0
+--help: exit 0
+SKIPPED [1] tests/unit/test_report_views.py:30: tracked bundle not present: 20261209T015711Z-88f7e9a2
+SKIPPED [1] tests/unit/test_report_views.py:30: tracked bundle not present: 20261208T122918Z-2cda4439
+1096 passed, 21 skipped, 37 deselected in 78.62s (0:01:18)
+package: <out>/compat/venv-3.14.4/lib/python3.14/site-packages/linuxforge/__init__.py
+EXP-001: exit 0 (EXP-001 Linux distribution detection: PASS)
+EXP-002: exit 0 (EXP-002 Kernel and architecture inspection: PASS)
+EXP-009: exit 0 (EXP-009 File permissions: PASS)
+verify-evidence 20261209T113615Z-05ab9aba: OK
+verify-evidence 20261209T113615Z-ea870d21: OK
+verify-evidence 20261209T113616Z-d93fd862: OK
+=== CPython 3.14.4 result: PASS
+compat exit 0
