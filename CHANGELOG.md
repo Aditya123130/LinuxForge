@@ -8,6 +8,8 @@ LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grou
 - Version promoted from `1.0.0rc1` to `1.0.0` (local; no tag). Historical `1.0.0rc1` records are unchanged.
 - FIN-DEF-001 (Medium): the representative evidence bundles' `stdout.log`/`stderr.log` were git-ignored, so a fresh clone could not verify them. They are now tracked; regression test `tests/regression/test_tracked_evidence_complete.py`.
 - FIN-DEF-002 (Medium): a definition whose assertions were all optional could report PASS while its only check failed. The schema now requires at least one mandatory assertion; regression tests `tests/regression/test_status_needs_a_mandatory_check.py`.
+- FIN-DEF-003 (Low): the `coverage --html` overview now redacts the user and host name from its evidence-root path, not only the home directory; regression test `tests/regression/test_overview_root_redacted.py`.
+- SBOM regenerated: its LinuxForge version was stale (`1.0.0.dev1`).
 - A16: `scripts/g7_verify.sh` now accepts the quick-start record that matches the current README and version (it used a fixed path); `scripts/quickstart_check.sh` records the installed version.
 - Independent review packages for A11 (security) and A18 (code) in `docs/release/human_review/`; no review conclusion is pre-filled.
 

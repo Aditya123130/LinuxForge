@@ -1,6 +1,6 @@
 # LinuxForge 1.0.0: final known limitations
 
-The authoritative list is `LIMITATIONS.md`. This file summarises it for the release decision and adds what the final qualification established. Nothing here is a defect awaiting correction: every known defect is closed (`FINAL_DEFECT_STATUS.md`).
+The authoritative list is `LIMITATIONS.md`. This file summarises it for the release decision and adds what the final qualification established. Nothing here is a defect awaiting correction: every known defect (56) is closed (`FINAL_DEFECT_STATUS.md`).
 
 ## Scope (not implemented and not claimed)
 

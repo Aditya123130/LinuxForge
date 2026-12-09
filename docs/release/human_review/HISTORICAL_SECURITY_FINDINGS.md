@@ -1,6 +1,6 @@
 # Historical security and safety findings (internal)
 
-All 55 defects found during development are listed, with root cause, correction commit and regression evidence, in `DEFECT_CLOSURE_MATRIX.csv`. Every one is CLOSED.
+All 56 defects found during development are listed, with root cause, correction commit and regression evidence, in `DEFECT_CLOSURE_MATRIX.csv`. Every one is CLOSED.
 
 They were found by:
 - internal testing;
@@ -16,7 +16,7 @@ None was found by an independent reviewer.
 | High | 4 |
 | Medium | 18 |
 | Low-Medium | 2 |
-| Low | 31 |
+| Low | 32 |
 | Critical | 0 |
 
 **Prefixes:**
@@ -50,6 +50,7 @@ None was found by an independent reviewer.
 | HRD-025 | Rich markup and ESC sequences from evidence reached the terminal |
 | FIN-DEF-001 | Release bundle logs were git-ignored, so a clean clone could not verify the representative evidence |
 | FIN-DEF-002 | A definition with only optional assertions could report PASS while its only check failed |
+| FIN-DEF-003 (Low) | The overview page printed an evidence root outside the home directory verbatim, so a user or host name in that path was not redacted |
 
 ## Reproducing the final-campaign findings
 
