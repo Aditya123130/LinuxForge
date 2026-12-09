@@ -496,7 +496,8 @@ def register(reg: OperationRegistry) -> None:
                 "--directory",
                 p.into,
                 "--no-same-owner",
-                "--no-overwrite-dir",
+                # into a directory created just above, so nothing can be overwritten; --keep-old-files makes
+                # that explicit (GNU tar refuses it together with --no-overwrite-dir: HRD-028)
                 "--keep-old-files",
                 "--delay-directory-restore",
             ],
