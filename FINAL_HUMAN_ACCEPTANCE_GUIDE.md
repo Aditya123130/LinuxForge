@@ -81,7 +81,7 @@ Expected: **1,158 passed, 1 skipped, 0 failed**. The skipped test needs a git ch
 |---|---|
 | The gate records you can re-run or compare | `docs/release/final/g7_verification_1.0.0_2026-12-09_r3.txt` (the G7 run on `a4366b7`: `make check` 1,196/1,196), `coverage_…_r3.txt`, `python_compat_…_r3.txt`, `quickstart_…_r3.txt` |
 | Per-criterion results | `FINAL_ACCEPTANCE_MATRIX.csv` (16 PASS, 4 CONDITION, 0 FAIL) |
-| The defect history | `DEFECT_CLOSURE_MATRIX.csv` (60 defects, all CLOSED) and `docs/release/human_review/HISTORICAL_SECURITY_FINDINGS.md` |
+| The defect history | `DEFECT_CLOSURE_MATRIX.csv` (61 defects, all CLOSED) and `docs/release/human_review/HISTORICAL_SECURITY_FINDINGS.md` |
 | Each control, its tests and how to reproduce it | `docs/release/human_review/SECURITY_CONTROLS_MATRIX.csv`, `SECURITY_TEST_EVIDENCE.md` |
 | Evidence integrity | `.venv/bin/linuxforge verify-evidence docs/release/evidence/<bundle>` on each of the 6 bundles. A modified copy must be rejected |
 

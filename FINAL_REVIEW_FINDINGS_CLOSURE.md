@@ -24,6 +24,7 @@ This review is **not** the independent human review that A11 and A18 require (Op
 | LF-REV-001 | High | **High** (agreed) | Yes | Blocking stdin write before the deadline loop | `15e9c6b` | `tests/regression/test_executor_stdin_deadline.py` (7) | 3 failed (the hang cases), 4 passed | 7 passed | CLOSED |
 | LF-REV-002 | High | **High** (agreed; false-PASS rubric) | Yes, and the same flaw in `not_contains` | The negative check was computed as the negation of a type-guarded match | `d1b077e` | `tests/regression/test_negative_checks_type_mismatch.py` (26) | 15 failed, 11 passed | 26 passed | CLOSED |
 | LF-REV-003 | Medium | **Medium** (agreed) | Yes, deterministically | Check-then-act: `os.stat` and then a plain `os.rename` | `0228443` | `tests/regression/test_workspace_rename_noreplace.py` (9) | 7 failed, 2 passed | 9 passed | CLOSED |
+| LF-REV-005 | Medium | **Medium** (agreed) | Yes: `not_contains` with `"abc"` and 5 passed | The same negated type-guarded test as LF-REV-002 | `d1b077e` (with LF-REV-002) | `tests/regression/test_negative_checks_type_mismatch.py` (`not_contains` cases) | Included in the 15 failures | Pass; re-checked on `bb5378a` | CLOSED |
 | LF-REV-004 | Low | **Low** (agreed; documentation) | Yes | The kit pointed to records that are written after the archive | `e6ca7e5` | ZIP-only verification procedure; handover kit with `HANDOVER_SHA256SUMS` | n/a | Tree reconstruction checked | CLOSED |
 
 The "before fix" figures come from running each new test file against the pre-fix module. For LF-REV-003, the module file was stashed and the tests were run against the old version. The tests that pass before the fix are preservation tests. They check that behaviour which must not change still holds.
@@ -153,9 +154,11 @@ The historical 1,154-test run does not certify the modified code. Everything bel
 | Evidence integrity | `a4366b7` | 13 tracked bundles and campaigns verify; tampered copy rejected | G7 r3 A12 |
 | G7 | `a4366b7`, clean | **16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL** | `FINAL_ACCEPTANCE_MATRIX.csv` |
 
+**LF-REV-005.** The owner's final correction brief listed the `not_contains` flaw as a separate finding, LF-REV-005 (Medium). It had already been found and fixed in the LF-REV-002 pass (`d1b077e`), and it is now registered under that ID.
+
 ## Defect register
 
-`DEFECT_CLOSURE_MATRIX.csv` gained four rows under the review's IDs, and every existing row is unchanged. The register now holds **60 defects, all CLOSED**: 0 Critical, 6 High, 19 Medium, 2 Low-Medium and 33 Low.
+`DEFECT_CLOSURE_MATRIX.csv` gained four rows under the review's IDs, and every existing row is unchanged. The register now holds **61 defects, all CLOSED** (with LF-REV-005): 0 Critical, 6 High, 20 Medium, 2 Low-Medium and 33 Low.
 
 ## Remaining limitations and review blockers
 

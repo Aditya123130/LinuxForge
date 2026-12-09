@@ -1,6 +1,6 @@
 # Historical security and safety findings (internal)
 
-All 60 defects found during development are listed, with root cause, correction commit and regression evidence, in `DEFECT_CLOSURE_MATRIX.csv`. Every one is CLOSED.
+All 61 defects found during development are listed, with root cause, correction commit and regression evidence, in `DEFECT_CLOSURE_MATRIX.csv`. Every one is CLOSED.
 
 They were found by:
 - internal testing;
@@ -14,7 +14,7 @@ None was found by an independent *human* reviewer. Four (LF-REV-001..004) came f
 | Severity | Count |
 |---|---|
 | High | 6 |
-| Medium | 19 |
+| Medium | 20 |
 | Low-Medium | 2 |
 | Low | 33 |
 | Critical | 0 |

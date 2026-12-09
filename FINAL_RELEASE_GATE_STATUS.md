@@ -45,7 +45,7 @@ HEAD differs from the qualified implementation only in documents and records. A 
 
 | Decision | Verdict | Basis |
 |---|---|---|
-| **Implementation qualification** | **QUALIFIED** | G7 r3 on the clean `a4366b7`: 16 PASS, 0 FAIL; `make check` 1196/1196; 60 defects, all closed; reproducible packages; HEAD unchanged in code |
+| **Implementation qualification** | **QUALIFIED** | G7 r3 on the clean `a4366b7`: 16 PASS, 0 FAIL; `make check` 1196/1196; 61 defects, all closed; reproducible packages; HEAD unchanged in code |
 | **Independent review readiness** | **READY FOR HANDOVER** | The kit verifies (`HANDOVER_SHA256SUMS`). Hand over the kit plus `FINAL_HUMAN_ACCEPTANCE_GUIDE.md`, `INDEPENDENT_REVIEW_CHECKLIST.md` and `HUMAN_REVIEW_RESULT_FORM.md` as separate attachments. No reviewer has been appointed, and no review has started |
 | **Personal acceptance readiness** | **READY FOR YOU TO ACT; NOT MET** | A19: complete the report, check sections, render (reference render: 22 pages). A20: perform and record the narrated rehearsal |
 | **Public repository readiness** | **NOT READY** | §3 items 2 and 3 should be fixed first (step 0a). Hosted CI has never run |

@@ -1,8 +1,8 @@
-# LinuxForge 1.0
+# LinuxForge 1.0.0
 
 **Build. Break. Recover. Verify.** An educational Linux experimentation, controlled fault-injection, recovery-benchmarking and validation tool for the ETL403 Skill Lab – Linux course.
 
-> **Status: version 1.0.0, built and qualified locally. Not tagged, pushed or published; owner release approval and independent review (A11, A18) pending.**
+> **Status: version 1.0.0, qualified on the development host (release gate G7: 16 of 20 acceptance criteria PASS, 0 FAIL).** Still pending: an independent human security review and code review (A11, A18) and the student's academic deliverables (A19, A20). No `v1.0.0` release tag has been created yet.
 >
 > Everything below is stated with the project's status words:
 > - **VERIFIED**: executed, with evidence.
@@ -28,13 +28,10 @@
 | Bash lab scripts | 15 | 25 (plus 2 helpers), ShellCheck-clean and tested |
 | Fault scenarios | 5 | 5 of 10 planned (FLT-01, 02, 06, 07, 10) |
 | Benchmark campaigns | 3 | 7 of 8 planned |
-| Automated tests | 70 | 1148 collected, 1148 passed on the frontend-enhanced candidate (`make check`, including Docker and headless-browser tests); line coverage 95.81%, branch 90.31% |
+| Automated tests | 70 | 1196 passed, 0 failed, 0 skipped on 1.0.0 (`make check`, including 37 rootless-Docker and 26 headless-browser tests); line coverage 95.80%, branch 90.45% |
 | Backends | 2 | native and rootless Docker |
 
-The sources for this table:
-- `linuxforge coverage`;
-- `POST_AUDIT_GATES.md`;
-- `COVERAGE_IMPROVEMENT_REPORT.md`.
+Sources: `linuxforge coverage`, the G7 record in `docs/release/final/`, `FINAL_TEST_SUMMARY.md` and `FINAL_COVERAGE_SUMMARY.md`.
 
 ## Architecture
 
@@ -125,11 +122,9 @@ Each campaign ran 3 warm-ups and then 30 measured trials, and every campaign qua
 
 ## CI status
 
-The GitHub Actions workflow (`.github/workflows/ci.yml`) has **never run on GitHub**, because push is not approved. Its steps run locally with `make ci`:
-- last run: PASS, 1065 passed and 37 Docker tests deselected;
-- log: `docs/day6/ci_local_2026-12-09_r2.txt`.
+The GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint, type checks, ShellCheck, the matrix check, the tests without Docker on Python 3.12-3.14, and a clean install. Hosted results are in the repository's **Actions** tab; hosted runners have no rootless Docker, so the Docker tests skip there by design. `make ci` runs the same steps locally.
 
-The full local gate (`make check`, including the rootless Docker and headless-browser tests) passed all 1148 tests on the frontend-enhanced candidate (`docs/day7/g7_verification_2026-12-09_r3.txt`). The earlier 1103-test G7 record (`docs/day7/g7_verification_2026-12-09_r2.txt`) qualified the source before the frontend redesign only.
+The full local gate (`make check`, with rootless Docker and headless Chromium) passed 1196 of 1196 tests on 1.0.0; the record is in `docs/release/final/` and the per-criterion result in [FINAL_ACCEPTANCE_MATRIX.csv](FINAL_ACCEPTANCE_MATRIX.csv).
 
 ## Demo
 
@@ -223,7 +218,7 @@ make check
 make ci
 ```
 
-`make ci` runs the steps of `.github/workflows/ci.yml` locally, without Docker or a VM, as on a hosted runner. That workflow has **never run on GitHub**, because push is not approved.
+`make ci` runs the steps of `.github/workflows/ci.yml` locally, without Docker or a VM, as on a hosted runner.
 
 ## Documents
 
@@ -232,6 +227,8 @@ make ci
 | [SECURITY.md](SECURITY.md) | What LinuxForge protects and how; reporting a vulnerability |
 | [LIMITATIONS.md](LIMITATIONS.md) | What it does not do, and what is not verified |
 | [CHANGELOG.md](CHANGELOG.md) | Changes by campaign day |
+| [RELEASE_NOTES.md](RELEASE_NOTES.md), [FINAL_ACCEPTANCE_MATRIX.csv](FINAL_ACCEPTANCE_MATRIX.csv) | 1.0.0 release notes and the A01-A20 acceptance status |
+| [FINAL_REVIEW_FINDINGS_CLOSURE.md](FINAL_REVIEW_FINDINGS_CLOSURE.md) | Findings of a separate AI-assisted review and their corrections |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture and decisions |
 | [SAFETY_BOUNDARIES.md](SAFETY_BOUNDARIES.md) | Authorization tiers, forbidden actions, stop conditions |
 | [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) | Status definitions, gates G1–G7, release gates A01–A20 |
@@ -240,9 +237,13 @@ make ci
 | [DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md](DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md), [SECURITY_ADVERSARIAL_TEST_REPORT.md](SECURITY_ADVERSARIAL_TEST_REPORT.md), [COVERAGE_IMPROVEMENT_REPORT.md](COVERAGE_IMPROVEMENT_REPORT.md), [POST_AUDIT_GATES.md](POST_AUDIT_GATES.md), [REQUIREMENTS_GAP_CLOSURE.md](REQUIREMENTS_GAP_CLOSURE.md), [DEFECT_CLOSURE_MATRIX.csv](DEFECT_CLOSURE_MATRIX.csv) | Retrospective hardening audit (internal self-review, not independent) |
 | `DAY_0N_FINAL_REPORT.md`, `docs/dayN/`, `docs/hardening/` | Per-day reports and gate records |
 | [docs/case_studies/](docs/case_studies/) | Case studies and guides (DOCUMENTED / DEMONSTRATED) |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Version control and agent ownership |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How the project was developed; reporting defects |
 
 **Governing specifications.** The master development plan and the ETL403 syllabus PDF are kept locally and are intentionally **not** tracked in Git. Their SHA-256 checksums are in `docs/phase0/pdf_checksums.sha256`.
+
+## AI assistance
+
+Claude Code, an AI coding agent, was used extensively to develop, test and document LinuxForge, under the direction of the project owner, who set the scope and approved every privileged or outward-facing action. All engineering reviews were internal self-reviews; a separate AI-assisted source review found five issues, all corrected with regression tests ([FINAL_REVIEW_FINDINGS_CLOSURE.md](FINAL_REVIEW_FINDINGS_CLOSURE.md)). **No independent human review has taken place yet.**
 
 ## Academic context
 

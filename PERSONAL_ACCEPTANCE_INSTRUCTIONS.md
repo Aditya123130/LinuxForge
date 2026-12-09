@@ -36,7 +36,7 @@ The report carries release-candidate figures. If you update them, use only these
 | Report location | Now | 1.0.0 value | Source |
 |---|---|---|---|
 | Abstract (line 55), §1.2 O7, §7.1 (line 475), §10 | 1103 tests; 95.90% line / 90.07% branch | 1,196 tests; 95.80% line / 90.45% branch | `docs/release/final/g7_verification_1.0.0_2026-12-09_r3.txt`, `coverage_1.0.0_2026-12-09_r3.txt` |
-| Defects (§7.2, §9.4) | Release-candidate counts | 60 defects, all CLOSED; 6 High | `DEFECT_CLOSURE_MATRIX.csv`, `FINAL_DEFECT_STATUS.md` |
+| Defects (§7.2, §9.4) | Release-candidate counts | 61 defects, all CLOSED; 6 High | `DEFECT_CLOSURE_MATRIX.csv`, `FINAL_DEFECT_STATUS.md` |
 | §9.4, review (line 605) | "No independent review … A18 (a separate review) is met under the student's decision A10 only in that sense" | "No independent review" is still true. **But A18 is now CONDITION**, awaiting an independent human review (Option B), so "is met" is outdated. A separate AI-assisted review also found LF-REV-001..004, all corrected | `FINAL_ACCEPTANCE_MATRIX.csv`, `FINAL_REVIEW_FINDINGS_CLOSURE.md` |
 | §9.4, screenshots (line 608) | "No screenshots" | Outdated: 1.0.0 screenshots of the overview and a run report, at 360 and 1280 px, now exist | `docs/release/final/screenshots/` |
 

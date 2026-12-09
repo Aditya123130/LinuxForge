@@ -1,18 +1,32 @@
 # Contributing to LinuxForge 1.0
 
-LinuxForge is a fixed-scope, seven-day educational project with no planned future development. Contributions
-during the campaign follow the rules below; after release the repository is archived as a completed project.
+LinuxForge 1.0.0 is a completed, fixed-scope educational project (ETL403 Skill Lab – Linux) with no planned feature
+development. Issues reporting a reproducible defect are welcome; feature requests are out of scope.
+
+## How LinuxForge was developed
+- **Human direction.** The project owner (the student) set the scope, made every approval decision and controlled
+  every privileged or outward-facing action (push, tag, publication).
+- **AI-assisted engineering.** Claude Code, an AI coding agent, was used extensively for implementation, testing
+  and documentation under the owner's direction. It was the only engineering agent; no other agent was involved.
+- **Review.** Every engineering review was an internal self-review. A separate AI-assisted source review found
+  LF-REV-001..005, all corrected with regression tests (`FINAL_REVIEW_FINDINGS_CLOSURE.md`). Neither is an
+  independent human review; that review (acceptance items A11 and A18) is still pending.
+
+## Reporting a defect or a security problem
+- **Defects:** open an issue with the LinuxForge commit, the exact command, the expected and the observed behaviour,
+  and the evidence bundle if there is one (`linuxforge verify-evidence` it first).
+- **Security problems:** do not open a public issue; follow [SECURITY.md](SECURITY.md).
+- Never test against systems you do not own, and never run LinuxForge as root.
 
 ## Version-control strategy
-**Repository.** Private GitHub repository, `origin = https://github.com/Aditya123130/LinuxForge.git`. Nothing is
-pushed, tagged, released or made public without the owner's explicit per-action approval.
+**Repository.** `origin = https://github.com/Aditya123130/LinuxForge.git`. Tags and releases are created only with
+the owner's explicit approval.
 
 **Branches.**
 | Branch | Purpose |
 |---|---|
 | `main` | Always passing tests; one merge per completed gate. Starts with the Phase 0 baseline commit |
 | `day<N>/<topic>` | Work for a campaign day (e.g. `day1/core`, `day3/lab`). Merged into `main` locally with `--no-ff` once the day's gate passes |
-| `review/<gate>` | Codex review notes, if kept separate (`reviews/` directory only) |
 
 No long-lived feature branches; no rebasing of `main`.
 
@@ -29,17 +43,6 @@ approval. No pre-release tags. Release artifacts (wheel, sdist, checksums) are a
 and keys, lab TLS material, run evidence (except `evidence/sample_verified_run/`), SQLite history, logs, VM images and
 disk files, and the unredacted Phase 0 probe. Before each commit: `git status --short --ignored` review and a grep for
 personal identifiers (hostname, username, host IP).
-
-## Agent ownership (Claude Code ↔ Codex)
-| Area | Writer | Reviewer |
-|---|---|---|
-| `src/`, `experiments/`, `fault_scenarios/`, `laboratories/`, `scripts/`, `tests/`, `benchmarks/`, `dashboard/`, `docs/`, root documents | Claude Code | Codex |
-| `reviews/` | Codex | Owner |
-| Approvals, scope decisions, `git push`, releases | Owner | — |
-
-- One writer per file at a time. Before starting, read `PROGRESS_TRACKER.md`; record the work in progress there.
-- Codex does not edit implementation files; findings go to `reviews/<gate>-<topic>.md` with severity, file:line and reproduction. Claude applies fixes and links the review ID in the commit.
-- Disagreements are recorded in the review file and decided by the owner.
 
 ## Quality bar for every change
 `make lint test` passes; new behaviour has a test; new scripts pass `bash -n` and ShellCheck; safety-relevant code has
