@@ -6,11 +6,11 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | | |
 |---|---|
 | Last updated | 2026-12-09 |
-| Phase | **G1-G6 PASS (G6 on `6fcbc94`, 2026-12-09); Days 1-5 hardening audit COMPLETE; freeze FINAL; `main` fast-forwarded to the Day 6 head; Day 7 (G7, release decision) in progress** |
+| Phase | **G1-G6 PASS; G7 evaluated on `97f8e59` (1.0.0rc1): 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL; recommendation CONDITIONAL GO (`RELEASE_ACCEPTANCE.md`); STOPPED at the owner release-approval boundary** |
 | Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
-| Production code | `src/linuxforge/` 1.0.0.dev1; 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 SCR Bash lab scripts (+2 helpers); 100 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`); 7 qualifying benchmark campaigns (`linuxforge benchmark`); HTML report in every bundle (`linuxforge report`); `linuxforge coverage` |
+| Production code | `src/linuxforge/` 1.0.0rc1 (release candidate); 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 SCR Bash lab scripts (+2 helpers); 100 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`); 7 qualifying benchmark campaigns (`linuxforge benchmark`); HTML report in every bundle (`linuxforge report`); `linuxforge coverage` |
 | Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
-| Work in progress | Day 7 on branch `day7/release` (see the latest checkpoint below for the next exact task) |
+| Work in progress | None. Awaiting owner decisions: release (CONDITIONAL GO), A18/A11 disposition, and separate approval for 1.0.0 / tag / push / publication |
 
 ## Phase 0 deliverables
 | # | Deliverable | Status |
@@ -45,7 +45,7 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | Verified experiments | 30 | 36 (executed PASS + verified evidence; 21 native class A, 7 rootless lab container incl. EXP-053/054, 5 default Compose lab, 3 Day 1) |
 | Bash scripts | 15 | 25 SCR scripts (+2 helpers), ShellCheck/bash -n clean, tested |
 | Verified fault scenarios | 5 | 5 (FLT-01, 02, 06, 07, 10; separated confirmation/detection/restoration/cleanup timings) |
-| Meaningful automated tests | 70 | 1102 collected / 1102 passed / 0 failed / 0 skipped (`make check` on `403cf1b`); line 95.90%, branch 90.07% (`COVERAGE_IMPROVEMENT_REPORT.md`) |
+| Meaningful automated tests | 70 | 1103 collected / 1103 passed / 0 failed / 0 skipped (`make check` on `97f8e59`, G7); line 95.90%, branch 90.07% measured after the audit (`COVERAGE_IMPROVEMENT_REPORT.md`) |
 | Benchmark campaigns | 3 | 7 qualifying (BENCH-01...06, 08; 3 warm-ups + 30 trials, raw CSV in `docs/day5/benchmarks/`); BENCH-07 not implemented |
 | Tested backends | 2 | 2 (native; rootless Docker: run containers + Compose lab); Rocky VM boot-qualified only |
 
@@ -84,7 +84,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 | G4 | 2026-12-08 | **PASS** (internal self-review) | `DAY_04_FINAL_REPORT.md`; `docs/day4/g4_verification_2026-12-08.txt` |
 | G5 | 2026-12-08 / 2026-12-09 | gate checks **PASS** on `948811c`; after the Days 1-5 audit, G1-G5 requalified **PASS** on `db79a8d` and G5 final **PASS** (internal self-review) | `DAY_05_FINAL_REPORT.md`; `POST_AUDIT_GATES.md`; `docs/hardening/g{1..5}_requalification_2026-12-09.txt` |
 | G6 | 2026-12-09 | **PASS** on `6fcbc94` (internal self-review; run 1 FAIL kept) | `DAY_06_FINAL_REPORT.md`; `docs/day6/g6_verification_2026-12-09_r2.txt` |
-| G7 | — | NOT STARTED | — |
+| G7 | 2026-12-09 | **CONDITIONAL GO** recommended on `97f8e59`: 16 PASS, 4 CONDITION, 0 FAIL (internal self-review); owner decision pending | `DAY_07_FINAL_REPORT.md`; `RELEASE_ACCEPTANCE.md`; `docs/day7/g7_verification_2026-12-09_r2.txt` |
 
 ## Gate reports
 (Appended here from Day 1 using the template in `MASTER_EXECUTION_PLAN.md` §5.)
@@ -226,3 +226,20 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
   5. RELEASE_NOTES, SBOM, release checksums and representative redacted evidence;
   6. G7 record and release recommendation;
   7. stop at owner release approval.
+
+### G7 gate report - 2026-12-09 - CONDITIONAL GO recommended (owner decision pending)
+- `scripts/g7_verify.sh` on clean commit `97f8e59` (`docs/day7/g7_verification_2026-12-09_r2.txt`):
+  - A01-A10, A12-A17 PASS;
+  - A11, A18 CONDITION (no independent review, A10);
+  - A19 CONDITION (student completes and renders the report);
+  - A20 CONDITION (presenter rehearsal);
+  - 0 FAIL.
+- The same run: `make check` 1103/1103; two byte-identical builds; installs on 3.12.16 and 3.14.4 plus the sdist; the whole catalogue re-run on 1.0.0rc1 (36/36 experiments, 5/5 faults, 0 stale); no residue.
+- Run 1 (dirty tree) found D7-DEF-002 (Low, misleading `lab up` message and G7 script line). Fixed in `413d222`; run 1 kept.
+- Defects: 53, all CLOSED. Requirements: 269 VERIFIED, 30 DONE, 19 IN_PROGRESS, 9 DOCUMENTED, 4 IMPLEMENTED, 6 BLOCKED, 1 DEMONSTRATED, 71 NOT_STARTED.
+- After G7 only documents changed. The artifacts and the README quick start were redone on the final commit (`DAY_07_FINAL_REPORT.md` §4).
+- **STOP: owner release-approval boundary.** Nothing pushed, tagged or published.
+- Next exact task, only on owner instruction:
+  1. record the release decision and the A18/A11 disposition;
+  2. if approved: version 1.0.0, rebuild and re-run G7;
+  3. tag, push or publish only with separate approval.

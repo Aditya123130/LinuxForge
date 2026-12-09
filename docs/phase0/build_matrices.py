@@ -1101,6 +1101,79 @@ STATUS_UPDATES.update({
                 "1102 tests passed, clean install on 3.12-3.14, make ci PASS; DAY_06_FINAL_REPORT.md; " + D6_RECORD),
 })
 
+D7 = "Day 7 2026-12-09: "
+D7_RECORD = "docs/day7/g7_verification_2026-12-09_r2.txt"  # run 1 (D7-DEF-002) kept as ..._2026-12-09.txt
+_ACC = "RELEASE_ACCEPTANCE.md; " + D7_RECORD
+STATUS_UPDATES.update({
+    # Release acceptance A01-A20 (scripts/g7_verify.sh). CONDITION items need the owner's disposition and are
+    # never shown as VERIFIED here.
+    "ACC-A01": ("VERIFIED", D7 + "wheel + sdist built twice byte-identical; wheel installed with the lock on CPython "
+                "3.12.16 and 3.14.4, sdist installed; linuxforge --version 1.0.0rc1; " + _ACC),
+    "ACC-A02": ("VERIFIED", D7 + "cli-marked tests pass (CLI-01..18 forms of the 12 commands; exit codes); " + _ACC),
+    "ACC-A03": ("VERIFIED", D7 + "schema/allowlist negative tests pass; " + _ACC),
+    "ACC-A04": ("VERIFIED", D7 + "lab down/up from clean twice: 5 containers, DB healthy, ports on 127.0.0.1; " + _ACC),
+    "ACC-A05": ("VERIFIED", D7 + "full catalogue re-run on 1.0.0rc1: 36/36 PASS, coverage verified_here 36, 0 "
+                "stale; 25 SCR scripts + 2 helpers, 139 script tests; " + _ACC),
+    "ACC-A06": ("VERIFIED", D7 + "FLT-01/02/06/07/10 PASS on 1.0.0rc1 with detected/recovered/phase timings in "
+                "recovery.json; " + _ACC),
+    "ACC-A07": ("VERIFIED", D7 + "executor, allowlist and hostile-parameter tests pass; " + _ACC),
+    "ACC-A08": ("VERIFIED", D7 + "EXP-054 PASS 10/10 (pids.max fork refusal, OOM kill under memory.max); " + _ACC),
+    "ACC-A09": ("VERIFIED", D7 + "after the run: 0 labelled containers/networks/volumes, 0 workspace dirs; " + _ACC),
+    "ACC-A10": ("VERIFIED", D7 + "DEFECT_CLOSURE_MATRIX.csv: 0 Critical, every defect CLOSED; " + _ACC),
+    "ACC-A11": ("IN_PROGRESS", D7 + "no known open High defect (4 High, all CLOSED), but the criterion's method is an "
+                "independent security review and only internal self-review exists (A10): owner disposition; " + _ACC),
+    "ACC-A12": ("VERIFIED", D7 + "release evidence and tracked campaigns verify; a tampered copy is rejected; " + _ACC),
+    "ACC-A13": ("VERIFIED", D7 + "7 qualifying campaigns (3 warm-ups + 30 trials, environment, summary.csv); " + _ACC),
+    "ACC-A14": ("VERIFIED", D7 + "build_matrices.py --check; every row has a status; DEMO/CASE never VERIFIED; " + _ACC),
+    "ACC-A15": ("VERIFIED", D7 + "alternative path of the criterion: hosted CI NOT RUN (push not approved, A9) is "
+                "stated in README/LIMITATIONS/ci.yml; the same steps PASS locally (make ci); " + _ACC),
+    "ACC-A16": ("VERIFIED", D7 + "fresh clone, every README command exit 0, no residue "
+                "(docs/day7/quickstart_rerun_2026-12-09.txt; README unchanged since); " + _ACC),
+    "ACC-A17": ("VERIFIED", D7 + "Apache-2.0 LICENSE; 15 runtime components MIT/BSD/ISC/PSF-2.0, none copyleft or "
+                "unknown (docs/release/sbom.cdx.json); " + _ACC),
+    "ACC-A18": ("IN_PROGRESS", D7 + "separate internal review passes only (A10); no independent review: OUTSTANDING "
+                "for owner disposition (POST_AUDIT_GATES.md section 5); " + _ACC),
+    "ACC-A19": ("IN_PROGRESS", D7 + "docs/report/LinuxForge_Academic_Report.md written with the MDP sections and real "
+                "outputs; student details/certificate and rendering to ~25-30 pages remain; " + _ACC),
+    "ACC-A20": ("IN_PROGRESS", D7 + "scripted rehearsal PASS (docs/day7/demo_rehearsal_2026-12-09.txt); the narrated "
+                "5-8 min presenter rehearsal is not yet done; " + _ACC),
+    "GATE-G7": ("IN_PROGRESS", D7 + "A01-A20 evaluated, none FAIL; recommendation CONDITIONAL GO; awaiting owner "
+                "release decision and A11/A18/A19/A20 dispositions; " + _ACC),
+    # Release deliverables (MDP p.20-21)
+    "REL-01": ("DONE", D7 + "README: quick start, architecture diagram, catalogue, benchmark chart from real data, "
+               "CI status, demo transcript (scripted; no screen recording made)"),
+    "REL-03": ("DONE", D7 + "requirements.lock (exact versions, no hashes: LIMITATIONS.md)"),
+    "REL-04": ("DONE", D7 + "docs/release/sbom.cdx.json (CycloneDX 1.5, runtime components; scripts/sbom.py)"),
+    "REL-05": ("DONE", D7 + "SECURITY.md and SAFETY_BOUNDARIES.md"),
+    "REL-06": ("DONE", D7 + "CONTRIBUTING.md"),
+    "REL-07": ("DONE", D7 + "CHANGELOG.md (Days 1-7)"),
+    "REL-08": ("VERIFIED", D7 + "dist/ wheel + sdist built reproducibly and installed (A01); local only, not "
+               "published; " + D7_RECORD),
+    "REL-09": ("DONE", D7 + "docs/release/evidence: 6 bundles scanned for user/host/home/host IP/MAC/keys (none) "
+               "and verified"),
+    "REL-10": ("DONE", D7 + "docs/release/SHA256SUMS (wheel, sdist, SBOM) written by scripts/g7_verify.sh"),
+    "REL-11": ("DONE", D7 + "no roadmap: README/RELEASE_NOTES maintenance statement"),
+    "REL-12": ("IN_PROGRESS", D7 + "report written; student completion and rendering remain (ACC-A19)"),
+    "REL-13": ("DONE", D7 + "docs/presentation/LinuxForge_Presentation.html: the 14 prescribed slides, offline"),
+    "REL-14": ("IN_PROGRESS", D7 + "scripts/demo.sh + docs/day7/DEMO_RUNBOOK.md cover doctor, FS+Bash, HTTPS+DB, "
+               "owned fault, restoration; live narrated demo not yet given"),
+    "REL-15": ("DONE", D7 + "maintenance statement in README, RELEASE_NOTES and the academic report"),
+    "REL-16": ("VERIFIED", D7 + "offline scripted rehearsal: every step exit 0 (docs/day7/demo_rehearsal_2026-12-09.txt)"),
+    "PKG-10": ("DONE", D7 + "README, ARCHITECTURE, SECURITY, CONTRIBUTING, LIMITATIONS, CHANGELOG, RELEASE_NOTES"),
+    # Metrics (verified values only; minimum / target / stretch from the MDP)
+    "MET-01": ("VERIFIED", D7 + "36 verified on 1.0.0rc1 (min 30 met; target 45 not met); " + D7_RECORD),
+    "MET-02": ("VERIFIED", D7 + "25 SCR scripts (target 25 met); " + D7_RECORD),
+    "MET-03": ("VERIFIED", D7 + "5 verified fault scenarios (min 5 met; target 8 not met); " + D7_RECORD),
+    "MET-04": ("VERIFIED", D7 + "make check 1103 collected / 1103 passed (stretch 150+ met); " + D7_RECORD),
+    "MET-05": ("VERIFIED", D7 + "7 qualifying campaigns (target 5 met; stretch 8 not met); " + D7_RECORD),
+    "MET-06": ("VERIFIED", D7 + "2 tested backends: native and rootless Docker (target 2 met; VM guided only)"),
+    "MET-07": ("DONE", D7 + "all 6 units mapped in SYLLABUS_TRACEABILITY_MATRIX (mapped is not verified)"),
+    "MET-08": ("DONE", D7 + "all 13 practical categories mapped (mapped is not verified; LAB04 storage blocked)"),
+    "TST-07": ("VERIFIED", D7 + "make check on 97f8e59 (1.0.0rc1): 1103 collected / 1103 passed / 0 failed / 0 skipped; "
+               + D7_RECORD),
+})
+
+
 TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "U4-14": ("VERIFIED", "EXP-002 PASS with verified evidence (Day 1)"),
     "U2-09": ("VERIFIED", "EXP-001, EXP-002 (Day 1), EXP-004 (Day 2) verified"),

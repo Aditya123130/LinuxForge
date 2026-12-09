@@ -1,0 +1,121 @@
+LinuxForge G7 release-acceptance verification - 2026-12-09T02:19:14Z
+branch: day7/release  commit: 97f8e59  dirty: no
+python: Python 3.14.4  linuxforge: linuxforge 1.0.0rc1  docker context: rootless
+
+== full quality gate (make check)
+make check: executed=1103 passed=1103 failed=0 errors=0 skipped=0
+make check exit 0
+
+== A01 clean package installation (wheel + sdist; fresh venv on 3.12 and 3.14; reproducible build)
+2968a4a20212be7c98afc6b13641bd9844e197ed3bca4f634df605791ad46ec4  linuxforge-1.0.0rc1-py3-none-any.whl
+59cb9dd31e92b858a61c0dc976ff31945f4a72a8d886c722ee5aedf4e5b5efc5  linuxforge-1.0.0rc1.tar.gz
+two builds byte-identical: yes
+CPython 3.12.16 wheel install: linuxforge 1.0.0rc1
+CPython 3.14.4 wheel install: linuxforge 1.0.0rc1
+sdist install: linuxforge 1.0.0rc1
+docs/release/SHA256SUMS written (3 entries)
+A01: PASS
+
+== A02 CLI functionality (cli-marked tests: every command, exit codes)
+49 passed, 1054 deselected in 16.60s
+commands: 12 (doctor list inspect run fault history verify-evidence benchmark coverage report cleanup lab)
+A02: PASS
+
+== A03 schema enforcement (unknown fields/ops, bad types, malformed YAML, unsafe tags)
+78 passed in 1.50s
+A03: PASS
+
+== A04 reproducible default Docker lab (lab down && lab up from clean state, twice)
+cycle 1: up=True db_health=healthy containers=5 ports=[{'container': 'linuxforge-web-1', 'host_ip': '127.0.0.1', 'host_port': '18000', 'port': '8080/tcp'}, {'container': 'linuxforge-web-1', 'host_ip': '127.0.0.1', 'host_port': '18001', 'port': '8443/tcp'}, {'container': 'linuxforge-ssh-1', 'host_ip': '127.0.0.1', 'host_port': '18002', 'port': '2222/tcp'}]
+cycle 2: up=True db_health=healthy containers=5 ports=[{'container': 'linuxforge-web-1', 'host_ip': '127.0.0.1', 'host_port': '18000', 'port': '8080/tcp'}, {'container': 'linuxforge-web-1', 'host_ip': '127.0.0.1', 'host_port': '18001', 'port': '8443/tcp'}, {'container': 'linuxforge-ssh-1', 'host_ip': '127.0.0.1', 'host_port': '18002', 'port': '2222/tcp'}]
+A04: PASS
+
+== A05 >= 30 verified experiments and >= 15 scripts; A06 >= 5 fault scenarios with REC fields
+(full catalogue re-run on this version into a fresh evidence root: older evidence is stale for a new version)
+run --all: PASS counts {'PASS': 36} members 36 residue none
+FLT-01 exit 0: PASS 20261209T022616Z-0af30d6b
+FLT-02 exit 0: PASS 20261209T022621Z-f6b0726d
+FLT-06 exit 0: PASS 20261209T022622Z-cb8d75b5
+FLT-07 exit 0: PASS 20261209T022623Z-69e1bf8d
+FLT-10 exit 0: PASS 20261209T022624Z-5c4d946d
+verified here on this version: experiments 36 of 60 | faults 5 of 10 | stale 0
+Bash lab scripts: 27 files (25 SCR-numbered + 2 helpers, per the G2 record); script tests: 139 passed in 5.34s
+A05: PASS
+FLT-01: detected=True recovered=True timings={'cleanup': 0.1099, 'confirmation': 0.7389, 'detection': 0.0012, 'restoration': 2.0922} empty REC fields: none
+FLT-02: detected=True recovered=True timings={'cleanup': 0.0013, 'confirmation': 0.0015, 'detection': 0.0004, 'restoration': 0.0518} empty REC fields: none
+FLT-06: detected=True recovered=True timings={'cleanup': 0.0003, 'confirmation': 0.0001, 'detection': 0.0001, 'restoration': 0.0002} empty REC fields: none
+FLT-07: detected=True recovered=True timings={'cleanup': 0.0007, 'confirmation': 0.0004, 'detection': 0.0057, 'restoration': 0.0068} empty REC fields: none
+FLT-10: detected=True recovered=True timings={'cleanup': 0.3736, 'confirmation': 0.1869, 'detection': 0.0602, 'restoration': 0.4115} empty REC fields: none
+A06: PASS
+
+== A07 safe command execution (no shell=True, argv only, timeouts, output caps, no interpolation)
+247 passed in 4.16s
+A07: PASS
+
+== A08 resource limit enforcement (EXP-054, run now)
+EXP-054 PASS assertions {'failed': 0, 'passed': 10, 'total': 10}
+A08: PASS
+
+== A12 evidence integrity (release evidence + tracked campaigns verify; tamper detected)
+verified 13 bundles/campaigns
+tampered copy rejected: INVALID <tmp>/tamper
+A12: PASS
+
+== A13 >= 3 real benchmark campaigns (raw CSV, environment, summary)
+BENCH-01: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-03: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-06: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-02: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-08: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-05: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-04: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+qualifying campaigns: 7
+A13: PASS
+
+== A14 syllabus mapping and honest statuses
+validation OK (check mode, files current)
+syllabus rows: {'DOCUMENTED': 39, 'VERIFIED': 62, 'IN_PROGRESS': 10, 'NOT_STARTED': 77, 'DEMONSTRATED': 2}
+requirements: {'VERIFIED': 244, 'IN_PROGRESS': 14, 'NOT_STARTED': 115, 'DEMONSTRATED': 1, 'DOCUMENTED': 9, 'BLOCKED': 6, 'DONE': 16, 'IMPLEMENTED': 4}
+A14: PASS
+
+== A15 CI results and limitations
+README.md LIMITATIONS.md .github/workflows/ci.yml 
+CHECK make_ci: PASS
+G6 RESULT: all checks PASS
+note: hosted GitHub Actions never ran (push not authorized); the local run of the same steps passed; the limitation is stated (the criterion's alternative path)
+A15: PASS
+
+== A16 README quick start verified from a fresh clone
+QUICK START RESULT: every README command exit 0
+README sha256 now 8d8de853dbeb6323, at the re-run 8d8de853dbeb6323
+A16: PASS
+
+== A17 licence and dependency compliance
+LICENSE is Apache-2.0: True | runtime components: 15 | copyleft: none | unknown: none
+A17: PASS
+
+== A10 / A11 defects
+defects: 53 {'Medium': 16, 'Low': 31, 'High': 4, 'Low-Medium': 2} | not closed: none
+A10: PASS
+A11: CONDITION - no known high-severity safety defect (all 4 High defects are closed), but the criterion's method is an independent (Codex) security review; only internal self-review exists (A10 owner decision)
+
+== A09 cleanup verification (after every suite: no labelled containers/networks/volumes, no workspace residue)
+containers=0 networks=0 volumes=0 workspace dirs=0
+A09: PASS
+
+== A18 separate review pass
+A18: CONDITION - separate internal review passes were done at every gate and in the retrospective audit, by the same agent that wrote the code; no independent review (owner decision A10 withdrew Codex). Owner disposition required (POST_AUDIT_GATES.md §5)
+
+== A19 academic report
+words=6033; page count not measured (no document renderer on this host; the MDP asks for ~25-30 pages); certificate, student details and acknowledgements are left for the student
+A19: CONDITION - the student must complete the cover, certificate and acknowledgements, adapt the AI-assistance declaration to institutional policy, and render the report to check it reaches ~25-30 pages
+
+== A20 live demo rehearsal
+command execution time: 0 min 36 s (the 5-8 min of MDP p.21 is the narrated live demo; see docs/day7/DEMO_RUNBOOK.md)
+DEMO RESULT: every step exit 0
+A20: CONDITION - the scripted rehearsal passed; a narrated 5-8 min rehearsal by the presenter (docs/day7/DEMO_RUNBOOK.md) is still to be done and recorded
+
+== make check (from the start of this run)
+quality_gate: PASS
+
+G7 RESULT: no item FAILED; items marked CONDITION need the owner's disposition (see RELEASE_ACCEPTANCE.md)

@@ -52,7 +52,7 @@ On the development host (Ubuntu 26.04 under WSL2, rootless Docker), version 1.0 
 - 36 of 60 planned experiments, 5 of 10 fault scenarios and 7 of 8 benchmark campaigns;
 - 25 numbered Bash lab scripts.
 
-1102 automated tests pass, with 95.90% line and 90.07% branch coverage. A retrospective adversarial audit of the first five days found 28 defects, none critical or high; all were fixed with regression tests. Measured recovery downtime ranges from a median of 0.2 ms (restoring file permissions) to 2170.7 ms (restarting the HTTPS web service). The limitations are stated explicitly:
+All 1103 automated tests pass on the release candidate, with 95.90% line and 90.07% branch coverage (measured after the audit). A retrospective adversarial audit of the first five days found 28 defects, none critical or high; all were fixed with regression tests. Measured recovery downtime ranges from a median of 0.2 ms (restoring file permissions) to 2170.7 ms (restarting the HTTPS web service). The limitations are stated explicitly:
 - one host only;
 - no hosted CI run;
 - no independent review;
@@ -111,7 +111,7 @@ The master development plan (MDP) for LinuxForge 1.0 set these objectives. Each 
 | O4 | Measure recovery rigorously | 3 benchmark campaigns | **7** qualifying campaigns |
 | O5 | Produce verifiable evidence for every run | all runs | every bundle checksummed; `verify-evidence` |
 | O6 | Be honest about coverage | statuses for every syllabus topic | 190 syllabus rows, each with a status |
-| O7 | Be tested | 70 meaningful tests | **1102** tests passing |
+| O7 | Be tested | 70 meaningful tests | **1103** tests passing |
 | O8 | Never harm the host | zero host changes | enforced by design and tests (§3, §7) |
 
 ### 1.3 Approach and timeline
@@ -472,7 +472,7 @@ The fix (D4-DEF-002, High) made the lab services restartable. The same review fo
 
 | Measure | Value | Source |
 |---|---|---|
-| Tests collected and passed (`make check`, rootless Docker up) | 1102 / 1102 (0 failed, 0 errors, 0 skipped) | `docs/day6/g6_verification_2026-12-09_r2.txt` |
+| Tests collected and passed (`make check`, rootless Docker up) | 1102 / 1102 at G6; **1103 / 1103** on the release candidate (one D7-DEF-002 regression test added); 0 failed, 0 errors, 0 skipped | `docs/day6/g6_verification_2026-12-09_r2.txt`; `docs/day7/g7_verification_2026-12-09_r2.txt` |
 | By marker (overlapping) | unit 414, integration 255, security 438, regression 112, cli 49, recovery 31, docker 37, vm 0 | same |
 | CI steps run locally (`make ci`, no Docker) | 1065 passed, 37 deselected (not counted as passed) | `docs/day6/ci_local_2026-12-09_r2.txt` |
 | Installed wheel on CPython 3.12.16 / 3.13.18 / 3.14.4 | 1065 passed on each | G6 record |
@@ -509,7 +509,7 @@ All 28 were fixed, each with a regression test, except HRD-027, a case-study cor
 - **HRD-024:** benchmark CSV cells could start with `=` and run as spreadsheet formulas. They are now neutralised.
 - **HRD-028:** the archive-extraction operation had never worked, because of an invalid pair of `tar` options. No experiment used it, so only a new test exposed it.
 
-After the audit, gates G1-G5 were **re-run** on the audited commit, and all 70 checks passed (`POST_AUDIT_GATES.md`). The project's register (`DEFECT_CLOSURE_MATRIX.csv`) now holds 52 defects, all closed.
+After the audit, gates G1-G5 were **re-run** on the audited commit, and all 70 checks passed (`POST_AUDIT_GATES.md`). The project's register (`DEFECT_CLOSURE_MATRIX.csv`) now holds 53 defects, all closed (the last, D7-DEF-002, a misleading CLI message found by the G7 run itself).
 
 ### 7.3 Benchmark results (this host only)
 
@@ -615,7 +615,7 @@ LinuxForge 1.0 shows that Linux laboratory work can be made safe, repeatable and
 - 25 Bash lab scripts;
 - 5 verified fault scenarios;
 - 7 qualifying benchmark campaigns;
-- 1102 passing tests.
+- 1103 passing tests.
 
 The project's safety rules, a closed operation registry with no shell and ownership-checked cleanup in particular, held up under a retrospective adversarial audit. That audit found 28 defects, none critical or high, and each fix is guarded by a regression test.
 
@@ -662,7 +662,7 @@ A tool that reports such failures is more useful for teaching than one that alwa
 | Coverage | `scripts/coverage_summary.py <json> --critical` | `docs/hardening/coverage_2026-12-09.json` |
 | Benchmarks | `linuxforge benchmark BENCH-NN` | `docs/day5/benchmarks/` |
 | Defects | — | `DEFECT_CLOSURE_MATRIX.csv` |
-| Release acceptance A01-A20 | `bash scripts/g7_verify.sh` | `RELEASE_ACCEPTANCE.md`, `docs/day7/g7_verification_2026-12-09.txt` |
+| Release acceptance A01-A20 | `bash scripts/g7_verify.sh` | `RELEASE_ACCEPTANCE.md`, `docs/day7/g7_verification_2026-12-09_r2.txt` (run 1 kept) |
 
 ## Appendix B: glossary
 

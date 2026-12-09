@@ -11,6 +11,8 @@ LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grou
 - `ARCHITECTURE.md` section 0, as built (D7-DEF-001).
 - `scripts/demo.sh` and the demo runbook; `scripts/quickstart_check.sh` (fresh-clone quick start); `scripts/g7_verify.sh` (A01-A20).
 - Academic report, 14-slide presentation, and the U1 open-source case study (documented).
+- D7-DEF-002 (Low): a refused `lab up` (lab already running) no longer claims the lab was "torn down again"; the running lab was never touched. Regression tests added (1103 tests).
+- G7: A01-A20 evaluated on `97f8e59`: 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL. Recommendation CONDITIONAL GO (`RELEASE_ACCEPTANCE.md`).
 
 ### Day 6 (2026-12-09)
 - `make ci`: runs the steps of the CI workflow locally (no Docker, no VM). The workflow itself has never run on GitHub.
