@@ -25,12 +25,12 @@ There are two baseline measurements of `a864e59`, the commit that started the au
 
 | Measurement | When / how | Lines | Branches |
 |---|---|---|---|
-| Recorded at audit start (`DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`) | 2026-12-08 12:59 UTC, in the repository 12 s after `a864e59` was committed; full suite, 733 passed | 5048 / 5638 = **89.54%** | 1236 / 1588 = **77.83%** |
+| Recorded at audit start (`DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`) | 2026-12-08 12:59 UTC, in the repository 12 s after `a864e59` was committed; full suite, 733 passed; overlapped edits to three source files | 5048 / 5638 = **89.54%** | 1236 / 1588 = **77.83%** |
 | Re-measured for this report | 2026-12-09 01:13 UTC, in a temporary `git worktree` of `a864e59` with the project venv (`PYTHONPATH` pointed at the worktree source, confirmed by the per-file statement counts); 706 passed, 27 skipped | 5084 / 5613 = **90.58%** | 1260 / 1584 = **79.55%** |
 
 - **Why re-measure.** The per-module JSON of the first measurement was lost when WSL restarted at 2026-12-09 00:18. The re-measurement exists to give a like-for-like per-module comparison.
 - **Why 27 were skipped.** The 27 skipped cases are the parametrized ShellCheck tests. They look for `.venv/bin/shellcheck` relative to the checkout, and the worktree had no `.venv`. They exercise ShellCheck, not `linuxforge` code.
-- **Unexplained difference.** The two baselines differ by 25 statements and 4 branches. The same 50 files are measured in both. The cause was not established, and neither figure is preferred: the improvement is stated against both.
+- **Cause of the difference.** The two baselines differ by 25 statements and 4 branches, over the same 50 files. The audit document records why: the first run overlapped edits to `core/capabilities.py`, `operations/lab_services.py` and `operations/inspect.py` (the start of the CORE-004 and NET-001/002 work), so it did not measure `a864e59` exactly. The worktree re-measurement is therefore the clean baseline, and the per-module table uses it. The improvement is still stated against both:
   - Lines: +6.36 points against the recorded baseline, +5.32 against the re-measured one.
   - Branches: +12.24 points against the recorded baseline, +10.52 against the re-measured one.
 

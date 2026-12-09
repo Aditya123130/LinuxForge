@@ -22,6 +22,7 @@ Companion documents:
   - lines 5048/5638 = 89.54%;
   - branches 1236/1588 = 77.83%.
   - The baseline run overlapped edits to three files (`capabilities.py`, `lab_services.py`, `inspect.py`), so their per-file baseline is approximate. The totals are as measured.
+  - A clean re-measurement of `a864e59` in a temporary worktree (2026-12-09) gives lines 5084/5613 = 90.58% and branches 1260/1584 = 79.55% (`COVERAGE_IMPROVEMENT_REPORT.md` §2).
 - Matrices on `a864e59`: 230 VERIFIED, 20 IN_PROGRESS, 6 IMPLEMENTED, 11 DONE, 9 DOCUMENTED, 1 DEMONSTRATED, 6 BLOCKED, 126 NOT_STARTED (409 requirements).
 
 ## 2. Consolidated gap inventory (Days 1-5 scope)
@@ -133,7 +134,19 @@ Container runtime review (`docker inspect`): no privileged containers, no host n
 - Defects from Days 1-5 before the audit: 21 (D1-DEF-001..006, D2-DEF-001..004, D3-DEF-001..004, D4-DEF-001..004, D5-DEF-001..003), all closed. See `DEFECT_CLOSURE_MATRIX.csv`.
 - Gap closures: CORE-004, SEC-017, NET-001, NET-002, NET-007 (`inspect_hostname` in EXP-019, `91aca5f`), SAFE-09.
 
-## 5. Incident during the audit
+## 5. Outcome
+
+- **Coverage** on `ab2bd65` (source identical to `db79a8d`):
+  - lines 5541/5778 = 95.90%;
+  - branches 1470/1632 = 90.07%;
+  - the 11 critical modules all at 95.9% line or above.
+- **Requalification.** G1-G5 requalified PASS on `db79a8d` (70 checks; 1102/1102 tests in every `make check`). See `POST_AUDIT_GATES.md`.
+- **Matrices:**
+  - 239 VERIFIED (230 at G5);
+  - 13 IN_PROGRESS, 5 IMPLEMENTED, 12 DONE, 9 DOCUMENTED, 1 DEMONSTRATED, 6 BLOCKED, 124 NOT_STARTED.
+- **Regression tests:** 112 regression-marked cases (9 at G5).
+
+## 6. Incident during the audit
 
 A WSL restart at 2026-12-09 00:18 cleared the session's scratch directory. Lost were the hardening re-run bundles and a baseline coverage JSON file.
 - The re-run results printed at the time are kept in `docs/hardening/reruns_2026-12-08.txt`, labelled as no longer re-verifiable.
@@ -141,7 +154,7 @@ A WSL restart at 2026-12-09 00:18 cleared the session's scratch directory. Lost 
 - Gate evidence comes only from the post-audit requalification runs.
 - `/dev/kvm` stayed `root:kvm` and the rootless Docker daemon came back in rootless mode. Nothing on the host was changed to recover.
 
-## 6. What this audit does not establish
+## 7. What this audit does not establish
 
 - It is not an independent review. MDP acceptance item A18 named an external (Codex) review; the owner removed Codex from the project (decision A10). The condition is recorded as outstanding for owner disposition, not as satisfied.
 - Passing adversarial tests show that the specific attacks fail, not that no other attack exists.

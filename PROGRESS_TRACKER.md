@@ -5,12 +5,12 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 ## Current state
 | | |
 |---|---|
-| Last updated | 2026-12-08 |
-| Phase | **G1-G4 PASS and integrated into `main`; G5 gate checks PASS on `948811c` (pre-audit); Days 1-5 retrospective hardening audit in progress (owner instruction 2026-12-08); G5 final decision, freeze and integration follow the audit** |
+| Last updated | 2026-12-09 |
+| Phase | **G1-G5 PASS; Days 1-5 retrospective hardening audit COMPLETE (28 defects closed); G1-G5 requalified PASS on `db79a8d`; freeze FINAL; `main` fast-forwarded to the hardening head; Day 6 (G6) next** |
 | Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
-| Production code | `src/linuxforge/` 1.0.0.dev1; 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 Bash lab scripts; 98 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`); 7 qualifying benchmark campaigns (`linuxforge benchmark`); HTML report in every bundle (`linuxforge report`); `linuxforge coverage` |
+| Production code | `src/linuxforge/` 1.0.0.dev1; 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 SCR Bash lab scripts (+2 helpers); 100 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`); 7 qualifying benchmark campaigns (`linuxforge benchmark`); HTML report in every bundle (`linuxforge report`); `linuxforge coverage` |
 | Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
-| Work in progress | Days 1-5 retrospective audit on branch `hardening/days1-5` (see the latest checkpoint below for the next exact task) |
+| Work in progress | Day 6 on branch `day6/qualification` (see the latest checkpoint below for the next exact task) |
 
 ## Phase 0 deliverables
 | # | Deliverable | Status |
@@ -40,12 +40,12 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 - Environment re-probed 2026-12-08 (`docs/phase0/*_2026-12-08.txt`).
 
 ## Metrics (verified only)
-| Metric | Minimum | Current (after G5, 2026-12-08) |
+| Metric | Minimum | Current (after the hardening requalification, 2026-12-09) |
 |---|---|---|
 | Verified experiments | 30 | 36 (executed PASS + verified evidence; 21 native class A, 7 rootless lab container incl. EXP-053/054, 5 default Compose lab, 3 Day 1) |
 | Bash scripts | 15 | 25 SCR scripts (+2 helpers), ShellCheck/bash -n clean, tested |
 | Verified fault scenarios | 5 | 5 (FLT-01, 02, 06, 07, 10; separated confirmation/detection/restoration/cleanup timings) |
-| Meaningful automated tests | 70 | 733 collected / 733 passed / 0 failed / 0 skipped (G5 gate run on `948811c`); coverage 88% |
+| Meaningful automated tests | 70 | 1102 collected / 1102 passed / 0 failed / 0 skipped (`make check` on `403cf1b`); line 95.90%, branch 90.07% (`COVERAGE_IMPROVEMENT_REPORT.md`) |
 | Benchmark campaigns | 3 | 7 qualifying (BENCH-01...06, 08; 3 warm-ups + 30 trials, raw CSV in `docs/day5/benchmarks/`); BENCH-07 not implemented |
 | Tested backends | 2 | 2 (native; rootless Docker: run containers + Compose lab); Rocky VM boot-qualified only |
 
@@ -161,3 +161,42 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - Not done: BENCH-07, EXP-055/056/057, Kubernetes local run (guide only), FLT-03/04/05/08/09, EXP-037...042, U4-15, destructive storage; hosted CI not run.
 - Requirements: 230 VERIFIED, 20 IN_PROGRESS, 6 IMPLEMENTED, 11 DONE, 9 DOCUMENTED, 1 DEMONSTRATED, 6 BLOCKED, 126 NOT_STARTED. Syllabus trace: 62 VERIFIED, 10 IN_PROGRESS, 33 DOCUMENTED, 2 DEMONSTRATED, 83 NOT_STARTED.
 - Integration: deferred. The owner's hardening instruction (2026-12-08) requires the Days 1-5 retrospective audit and G1-G5 requalification before the freeze is finalized and `main` is fast-forwarded. Nothing pushed.
+
+### Days 1-5 retrospective hardening audit - 2026-12-08/09 - COMPLETE
+- Branch `hardening/days1-5` from `a864e59`. Internal self-review only: no independent review.
+- **Documents:**
+  - `DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`;
+  - `SECURITY_ADVERSARIAL_TEST_REPORT.md` (campaigns A-H);
+  - `COVERAGE_IMPROVEMENT_REPORT.md`;
+  - `DEFECT_CLOSURE_MATRIX.csv` (49 defects, all CLOSED);
+  - `REQUIREMENTS_GAP_CLOSURE.md`;
+  - `POST_AUDIT_GATES.md`.
+- **Defects:** HRD-001..028. None Critical or High; 8 Medium, 2 Low-Medium, 18 Low. All closed with regression tests, except HRD-027, closed by document review.
+- **Gap closures:** CORE-004, SEC-017, NET-001/002/007, SAFE-09, SAFE-12, TST-05.
+- **Supply chain:** H-05 closed (`lab-base` packages pinned). Open for owner disposition: H-01 (CI actions pinned by tag), H-02 (lock without hashes), H-03 (no vulnerability scan).
+- **Coverage:** line 89.54% → 95.90% and branch 77.83% → 90.07% (clean worktree baseline: 90.58% / 79.55%). The 11 critical modules are all at 95.9% line or above.
+- **Requalification:** G1-G5 PASS on `db79a8d` (70 checks; records in `docs/hardening/g{1..5}_requalification_2026-12-09.txt`). Original gate records unchanged.
+- **Requirements:** 239 VERIFIED, 13 IN_PROGRESS, 5 IMPLEMENTED, 12 DONE, 9 DOCUMENTED, 1 DEMONSTRATED, 6 BLOCKED, 124 NOT_STARTED.
+- **A18:** independent review is OUTSTANDING for owner disposition at G7 (`POST_AUDIT_GATES.md` §5).
+- **Incident:** a WSL restart (2026-12-09 00:18) wiped the session scratchpad. The hardening re-run bundles were lost; they are listed in `docs/hardening/reruns_2026-12-08.txt` and are not gate evidence. Nothing on the host was changed to recover.
+
+### G5 final decision - 2026-12-09 - PASS
+- G5 gate checks PASS on `948811c` (pre-audit) and again on `db79a8d` after the audit (`docs/hardening/g5_requalification_2026-12-09.txt`). Internal self-review.
+
+### Feature freeze (G5) - 2026-12-09 - FINAL
+- The scope recorded in the provisional freeze above stands.
+- Gap closures added during the audit, under the owner's hardening instruction and before the freeze was finalized (no new experiment, fault, benchmark or command):
+  - CORE-004 package discovery in `doctor`;
+  - the SEC-017 negative control in EXP-033;
+  - host interface, address and host-name inspection in EXP-019 (operations `inspect_network_interfaces`, `inspect_hostname`; 100 registered operations).
+- Days 6-7: fixes, tests, hardening and documents only.
+
+### Day 6 checkpoint 2026-12-09 (recovery point)
+- `main` fast-forwarded from `7f59d2f` to the `hardening/days1-5` head; the hash is in the Day 6 gate report. Day 6 branch `day6/qualification` created from it. Nothing pushed. No LinuxForge container left.
+- Next exact task: Day 6 (MASTER_EXECUTION_PLAN §2 and ACCEPTANCE_CRITERIA G6):
+  1. `make ci` target mirroring `.github/workflows/ci.yml`;
+  2. `SECURITY.md`, `LIMITATIONS.md`, `CHANGELOG.md`;
+  3. test totals as collected/passed/failed/skipped;
+  4. clean-install re-run (wheel and sdist, Python 3.12/3.13/3.14);
+  5. a G6 script and record;
+  6. internal review pass; G6 report.
