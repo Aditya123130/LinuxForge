@@ -63,6 +63,10 @@ def test_lab_up_twice_from_clean_state(clean_lab: Lab, tmp_path: Path) -> None:
 
         st = lab.status()
         assert st["up"], cycle
+        if cycle == 1:  # D7-DEF-002: a second up is refused before creating anything; the lab stays up
+            with pytest.raises(LinuxForgeError, match="already up"):
+                lab.up(timeout=180)
+            assert lab.torn_down is False and lab.status()["up"]
         bindings = lab.port_bindings()
         assert {(b["container"], b["port"]) for b in bindings} == {
             ("linuxforge-web-1", "8080/tcp"), ("linuxforge-web-1", "8443/tcp"), ("linuxforge-ssh-1", "2222/tcp"),

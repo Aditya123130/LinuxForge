@@ -133,6 +133,7 @@ class Lab:
 
     # ------------------------------------------------------------------ up
     def up(self, timeout: float = 180) -> dict[str, Any]:
+        self.torn_down = False  # set only when a partial lab was created and removed again (D7-DEF-002)
         self.backend.verify_rootless()
         if self.owned_containers() or self.owned_networks():
             raise OperationError("a LinuxForge lab is already up (run `linuxforge lab down` first)")
@@ -155,6 +156,7 @@ class Lab:
             logs = self._compose("logs", "--no-color", "--tail", "20", env=env, timeout=30)
             self._last_logs = logs.text()[-4000:]
             self.down()
+            self.torn_down = True
             raise
         state = {
             "lab_id": lab_id,

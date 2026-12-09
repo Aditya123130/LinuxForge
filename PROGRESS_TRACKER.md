@@ -82,8 +82,8 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 | G2 | 2026-12-08 | **PASS** (internal self-review) | `DAY_02_FINAL_REPORT.md`; `docs/day2/g2_verification_2026-12-08.txt` |
 | G3 | 2026-12-08 | **PASS** (internal self-review) | `DAY_03_FINAL_REPORT.md`; `docs/day3/g3_verification_2026-12-08.txt` |
 | G4 | 2026-12-08 | **PASS** (internal self-review) | `DAY_04_FINAL_REPORT.md`; `docs/day4/g4_verification_2026-12-08.txt` |
-| G5 | 2026-12-08 | gate checks **PASS** on `948811c` (internal self-review); **final decision pending the Days 1-5 retrospective audit** | `DAY_05_FINAL_REPORT.md`; `docs/day5/g5_verification_2026-12-08.txt` |
-| G6 | — | NOT STARTED | — |
+| G5 | 2026-12-08 / 2026-12-09 | gate checks **PASS** on `948811c`; after the Days 1-5 audit, G1-G5 requalified **PASS** on `db79a8d` and G5 final **PASS** (internal self-review) | `DAY_05_FINAL_REPORT.md`; `POST_AUDIT_GATES.md`; `docs/hardening/g{1..5}_requalification_2026-12-09.txt` |
+| G6 | 2026-12-09 | **PASS** on `6fcbc94` (internal self-review; run 1 FAIL kept) | `DAY_06_FINAL_REPORT.md`; `docs/day6/g6_verification_2026-12-09_r2.txt` |
 | G7 | — | NOT STARTED | — |
 
 ## Gate reports

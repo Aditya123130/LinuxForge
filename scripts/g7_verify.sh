@@ -93,30 +93,47 @@ done
 verdict A04 "$rc"
 
 echo; echo "== A05 >= 30 verified experiments and >= 15 scripts; A06 >= 5 fault scenarios with REC fields"
-$LF run EXP-034 --json > "$T/e34.json" 2>&1 || true
-$LF coverage --json > "$T/cov.json"; rc=$?
-$PY - "$T/cov.json" <<'EOF'; rc5=$?
+echo "(full catalogue re-run on this version into a fresh evidence root: older evidence is stale for a new version)"
+EV="evidence/g7-$(date -u +%Y%m%dT%H%M%SZ)"
+$LF lab down > /dev/null 2>&1  # A04 leaves its second lab up; start the catalogue run from a clean lab
+$LF lab up > "$T/up_all.log" 2>&1 || { echo "lab up FAILED: $(tail -1 "$T/up_all.log" | redact)"; rca=1; }
+rca=${rca:-0}
+$LF run --all --evidence-dir "$EV" --json > "$T/all.json" 2> "$T/all.err" || rca=1
+$PY - "$T/all.json" <<'PYEOF'
+import json, sys
+d = json.load(open(sys.argv[1]))
+print("run --all:", d["status"], "counts", d["counts"], "members", len(d["members"]), "residue", d["residue"] or "none")
+PYEOF
+for f in FLT-01 FLT-02 FLT-06 FLT-07 FLT-10; do
+    $LF fault "$f" --evidence-dir "$EV" --json > "$T/$f.json" 2>&1; r=$?
+    echo "$f exit $r: $($PY -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['status'], d['evidence'].split('/')[-1])" "$T/$f.json" 2>/dev/null | redact)"
+    rca=$(( rca | r ))
+done
+$LF lab down > /dev/null 2>&1
+$LF coverage --evidence-dir "$EV" --json > "$T/cov.json"; rc=$?
+$PY - "$T/cov.json" <<'PYEOF'; rc5=$?
 import json, sys
 t = json.load(open(sys.argv[1]))["totals"]
-print("experiments verified here:", t["experiment"]["verified_here"], "| faults verified here:", t["fault"]["verified_here"])
-sys.exit(0 if t["experiment"]["verified_here"] >= 30 else 1)
-EOF
+print("verified here on this version: experiments", t["experiment"]["verified_here"], "of", t["experiment"]["planned"],
+      "| faults", t["fault"]["verified_here"], "of", t["fault"]["planned"], "| stale", t["experiment"]["stale_here"] + t["fault"]["stale_here"])
+sys.exit(0 if t["experiment"]["verified_here"] >= 30 and t["fault"]["verified_here"] >= 5 else 1)
+PYEOF
 $PY -m pytest -q -p no:cacheprovider tests/integration/test_bash_lab_scripts.py > "$T/a05s.log" 2>&1; rcs=$?
 nscr=$(find scripts/bash_lab -maxdepth 1 -name '*.sh' | wc -l)
 echo "Bash lab scripts: $nscr files (25 SCR-numbered + 2 helpers, per the G2 record); script tests: $(tail -1 "$T/a05s.log")"
-verdict A05 "$(( rc | rc5 | rcs | (nscr < 15) ))"
-$PY - "$T/cov.json" docs/release/evidence <<'EOF'; rc=$?
+verdict A05 "$(( rca | rc | rc5 | rcs | (nscr < 15) ))"
+$PY - "$T/cov.json" "$EV" <<'EOF'; rc=$?
 import json, sys
 from pathlib import Path
 t = json.load(open(sys.argv[1]))["totals"]
 need = ["detected", "recovered", "attempts", "timings_seconds", "phases", "baseline", "fault", "probe"]
 ok = t["fault"]["verified_here"] >= 5
-for b in Path(sys.argv[2]).iterdir():
+for b in sorted(Path(sys.argv[2]).iterdir()):
     r = json.loads((b / "result.json").read_text())
     if r.get("experiment", "").startswith("FLT"):
         rec = json.loads((b / "recovery.json").read_text())
         missing = [k for k in need if rec.get(k) in (None, "", [], {})]
-        print(f"{r['experiment']} {b.name}: detected={rec['detected']} recovered={rec['recovered']} "
+        print(f"{r['experiment']}: detected={rec['detected']} recovered={rec['recovered']} "
               f"timings={rec['timings_seconds']} empty REC fields: {missing or 'none'}")
         ok = ok and not missing and rec["detected"] and rec["recovered"]
 sys.exit(0 if ok else 1)
@@ -220,8 +237,8 @@ r=docs/report/LinuxForge_Academic_Report.md
 words=$(wc -w < "$r")
 missing=0
 for s in "Abstract" "Introduction: problem and objectives" "Background" "Architecture" "Implementation" "Fault injection and recovery" "Testing" "Syllabus mapping" "Limitations" "Conclusion" "References"; do grep -q "^## .*$s" "$r" || { echo "missing section: $s"; missing=1; }; done
-echo "words=$words (about 22-26 formatted pages; not rendered to PDF here); certificate, student details and acknowledgements are left for the student"
-verdict A19 "$missing" "the student must complete the cover, certificate and acknowledgements, adapt the AI-assistance declaration to institutional policy, and render/paginate the report"
+echo "words=$words; page count not measured (no document renderer on this host; the MDP asks for ~25-30 pages); certificate, student details and acknowledgements are left for the student"
+verdict A19 "$missing" "the student must complete the cover, certificate and acknowledgements, adapt the AI-assistance declaration to institutional policy, and render the report to check it reaches ~25-30 pages"
 
 echo; echo "== A20 live demo rehearsal"
 grep -h 'DEMO RESULT\|command execution time' docs/day7/demo_rehearsal_2026-12-09.txt

@@ -26,6 +26,7 @@ class FakeLab:
     fail_down: Exception | None = None
     fail_status: Exception | None = None
     verified = True
+    torn_down = False
 
     def __init__(self) -> None:
         self._last_logs = "web: AH00558 could not start\x1b[2J"
@@ -74,11 +75,22 @@ def test_lab_up_failures(lab: type[FakeLab]) -> None:
     lab.fail_up = SafetyViolation("subnet collides with a host route")
     assert runner.invoke(app, ["lab", "up"]).exit_code == ExitCode.BLOCKED
     lab.fail_up = OperationError("web not ready")
+    lab.torn_down = True  # a partial lab was created and removed again
     r = runner.invoke(app, ["lab", "up"])
     assert r.exit_code == ExitCode.ERROR and "torn down again" in r.stderr
     assert "AH00558" in r.stderr and "\x1b" not in r.stderr  # container logs are shown inert
     r = runner.invoke(app, ["lab", "up", "--json"])
     assert r.exit_code == ExitCode.ERROR and json.loads(r.stdout)["ok"] is False
+
+
+@pytest.mark.regression
+def test_d7_def_002_refused_lab_up_does_not_claim_a_teardown(lab: type[FakeLab]) -> None:
+    """A second `lab up` is refused before anything is created; the running lab is untouched, so the
+    message must not say it was torn down (D7-DEF-002)."""
+    lab.fail_up = OperationError("a LinuxForge lab is already up (run `linuxforge lab down` first)")
+    r = runner.invoke(app, ["lab", "up"])
+    assert r.exit_code == ExitCode.ERROR
+    assert "lab up refused" in r.stderr and "torn down" not in r.stderr
 
 
 def test_lab_down_and_status(lab: type[FakeLab]) -> None:

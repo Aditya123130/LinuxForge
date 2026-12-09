@@ -718,7 +718,10 @@ def lab_up(
             err.print(logs, markup=False)
         if as_json:
             _emit_json({"ok": False, "error": str(exc)})
-        raise _fail(f"lab up failed (torn down again): {exc}", ExitCode.ERROR) from exc
+        # D7-DEF-002: say "torn down" only when a partial lab was created and removed; a refusal before
+        # anything was created (lab already up, images missing) leaves any running lab untouched.
+        what = "lab up failed (torn down again)" if getattr(lab, "torn_down", False) else "lab up refused"
+        raise _fail(f"{what}: {exc}", ExitCode.ERROR) from exc
     if as_json:
         _emit_json({"ok": True, "state": state})
         return
