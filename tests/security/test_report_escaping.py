@@ -161,6 +161,7 @@ def test_report_command_html_json_and_refusals(tmp_path: Path) -> None:
     assert verify_bundle(bundle).ok  # rendering never modifies the bundle
 
 
+@pytest.mark.regression
 def test_d5_def_002_report_into_a_missing_directory_is_a_clean_error(tmp_path: Path) -> None:
     r = runner.invoke(app, ["run", "EXP-002", "--evidence-dir", str(tmp_path / "ev"), "--json"])
     bundle = Path(json.loads(r.stdout)["evidence"])

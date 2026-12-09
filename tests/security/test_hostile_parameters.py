@@ -105,6 +105,7 @@ def test_option_injection_rejected_where_value_lands_in_argv(op: str, field: str
     assert accepted == [], f"{op}.{field} accepted option-like {accepted}"
 
 
+@pytest.mark.regression
 def test_hrd_014_identifier_patterns_are_ascii_only() -> None:
     from linuxforge.core.schema import parse_experiment
     from linuxforge.evidence.writer import RUN_ID_RE
@@ -119,11 +120,13 @@ def test_hrd_014_identifier_patterns_are_ascii_only() -> None:
     "args",
     [["/etc/passwd"], ["../x"], ["a/../../b"], [".."], ["x/.."], ["~/.ssh/id_ed25519"], ["ok", "/home"]],
 )
+@pytest.mark.regression
 def test_hrd_016_native_script_arguments_stay_in_the_workspace(args: list[str]) -> None:
     with pytest.raises(SafetyViolation):
         check_native_args("file_attributes.sh", args)
 
 
+@pytest.mark.regression
 def test_hrd_016_explicit_read_only_exception_and_ordinary_arguments_pass() -> None:
     check_native_args("disk_monitor.sh", ["/", "100"])
     check_native_args("even_odd.sh", ["0", "7", "-4", "13"])

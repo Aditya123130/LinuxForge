@@ -40,14 +40,14 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 <!-- BEGIN GENERATED:req-summary -->
 | Category | Count | MIN | TGT | STR | Verified | Implemented | In progress | Done (process) |
 |---|---|---|---|---|---|---|---|---|
-| Subsystem | 12 | 12 | 0 | 0 | 4 | 0 | 8 | 0 |
-| Core | 20 | 20 | 0 | 0 | 19 | 0 | 0 | 0 |
+| Subsystem | 12 | 12 | 0 | 0 | 5 | 0 | 7 | 0 |
+| Core | 20 | 20 | 0 | 0 | 20 | 0 | 0 | 0 |
 | System | 15 | 15 | 0 | 0 | 15 | 0 | 0 | 0 |
 | Filesystem | 21 | 11 | 2 | 8 | 13 | 0 | 0 | 0 |
-| Networking | 18 | 7 | 4 | 7 | 4 | 0 | 4 | 0 |
+| Networking | 18 | 7 | 4 | 7 | 7 | 0 | 1 | 0 |
 | Service | 11 | 6 | 5 | 0 | 5 | 0 | 2 | 0 |
 | Bash script | 27 | 17 | 10 | 0 | 27 | 0 | 0 | 0 |
-| Security | 20 | 8 | 12 | 0 | 6 | 0 | 1 | 0 |
+| Security | 20 | 8 | 12 | 0 | 7 | 0 | 1 | 0 |
 | Fault | 10 | 5 | 3 | 2 | 5 | 0 | 0 | 0 |
 | Recovery | 12 | 12 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Advanced OS | 12 | 9 | 3 | 0 | 2 | 0 | 0 | 0 |
@@ -57,15 +57,15 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | Experiment | 60 | 32 | 15 | 13 | 36 | 0 | 0 | 0 |
 | CLI | 20 | 20 | 0 | 0 | 20 | 0 | 0 | 0 |
 | Packaging | 11 | 11 | 0 | 0 | 4 | 0 | 1 | 2 |
-| Testing | 14 | 14 | 0 | 0 | 7 | 1 | 2 | 0 |
+| Testing | 14 | 14 | 0 | 0 | 8 | 1 | 1 | 0 |
 | Negative test | 11 | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
-| Safety | 16 | 16 | 0 | 0 | 8 | 5 | 1 | 0 |
+| Safety | 16 | 16 | 0 | 0 | 10 | 4 | 0 | 0 |
 | Process | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 4 |
-| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 1 | 4 |
+| Daily gate | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 5 |
 | Acceptance gate | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Release | 16 | 14 | 1 | 1 | 0 | 0 | 0 | 1 |
 | Release metric | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **409** | **318** | **57** | **34** | **230** | **6** | **20** | **11** |
+| **Total** | **409** | **318** | **57** | **34** | **239** | **5** | **13** | **12** |
 <!-- END GENERATED:req-summary -->
 
 ## Full matrix
@@ -74,13 +74,13 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SUB-S01 | Core orchestration (CORE-001..020) | MDP p.5 | MIN | - | IMPL | D1 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: 19 of 20 CORE requirements verified (CORE-015/016 on Day 2); CORE-004 not re-evaluated |  |
+| SUB-S01 | Core orchestration (CORE-001..020) | MDP p.5 | MIN | - | IMPL | D1 | All child requirements traced; subsystem has tests | VERIFIED | Hardening 2026-12-09: CORE-001..020 verified (CORE-004 closed by the audit) |  |
 | SUB-S02 | System inspection (SYS-001..015) | MDP p.5 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | VERIFIED | Day 2 2026-12-08: SYS-001..015 verified (EXP-001..004, 015..019, 059) |  |
 | SUB-S03 | Filesystem and storage (FS-001..021) | MDP p.5 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: FS-001..011, FS-020, FS-021 verified; FS-012..019 are class C storage (BLOCKED, owner authorization) |  |
-| SUB-S04 | Networking (NET-001..018) | MDP p.6 | MIN | - | IMPL | D3 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 3 2026-12-08: NET-006/008/009/013 verified; NET-001/002/007/010 partial; class C items in the VM |  |
+| SUB-S04 | Networking (NET-001..018) | MDP p.6 | MIN | - | IMPL | D3 | All child requirements traced; subsystem has tests | IN_PROGRESS | Hardening 2026-12-09: NET-001/002/006/007/008/009/013 verified; NET-010 partial; class C items in the VM |  |
 | SUB-S05 | Service catalogue (SVC-01..11) | MDP p.6 | MIN | - | IMPL | D3 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 3 2026-12-08: SVC-01/02/03/09/10 verified; SVC-04/11 partial; SVC-05..08 not implemented |  |
 | SUB-S06 | Bash script catalogue (SCR-01..25) | MDP p.7 | MIN | - | IMPL | D2 | All child requirements traced; subsystem has tests | VERIFIED | Day 2 2026-12-08: SCR-01..25 implemented and tested; SCR-QA, SCR-COV verified |  |
-| SUB-S07 | Security validation (SEC-001..020) | MDP p.7 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 2 2026-12-08: SEC-001/002/003/005/019 verified; SEC-004 partial; SELinux/firewalld are Day 4 (VM) |  |
+| SUB-S07 | Security validation (SEC-001..020) | MDP p.7 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | IN_PROGRESS | Hardening 2026-12-09: SEC-001/002/003/005/017/019 verified; SEC-004 partial; SELinux/firewalld class C (not attempted) |  |
 | SUB-S08 | Fault injection (FLT-01..10) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 4 2026-12-08: FLT-01/02/06/07/10 verified (minimum 5 met); FLT-03/04/05/08/09 not implemented |  |
 | SUB-S09 | Recovery contract (REC-001..012) | MDP p.8 | MIN | - | IMPL | D4 | All child requirements traced; subsystem has tests | VERIFIED | Day 4 2026-12-08: REC-001...REC-012 verified (core/recovery.py; docs/day4/g4_verification_2026-12-08.txt) |  |
 | SUB-S10 | Virtualization, cloud and IoT (ADV-01..12) | MDP p.9 | MIN | - | IMPL | D5 | All child requirements traced; subsystem has tests | IN_PROGRESS | Day 5 2026-12-08: ADV-01/04 verified; ADV-02 demonstrated; ADV-03/05..12 documented; EXP-055/056/057 (class C) not implemented | S10 label inferred: MDP section 08 carries no S-number; S08/S09 and S11/S12 are explicit. |
@@ -94,7 +94,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | CORE-001 | YAML loading with safe loader | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/unit/test_yaml_and_schema.py |  |
 | CORE-002 | Schema validation rejecting unknown fields | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/unit/test_yaml_and_schema.py |  |
 | CORE-003 | OS discovery | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/unit/test_capabilities_catalogue.py; linuxforge doctor |  |
-| CORE-004 | Package discovery | MDP p.4-5,13 | MIN | - | IMPL | D2 | Unit + negative tests | NOT_STARTED |  |  |
+| CORE-004 | Package discovery | MDP p.4-5,13 | MIN | - | IMPL | D2 | Unit + negative tests | VERIFIED | Hardening 2026-12-09: doctor reports the package manager, native programs and allowlisted programs without running them (core/capabilities.py, 2cfc551); tests/unit/test_capabilities_catalogue.py::test_core_004_package_discovery_finds_manager_and_programs_without_running_them; doctor in docs/hardening/g1_requalification_2026-12-09.txt |  |
 | CORE-005 | Backend detection | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/unit/test_capabilities_catalogue.py; docker/test_docker_smoke.py |  |
 | CORE-006 | Registered operation handlers only | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/unit/test_registry_status.py; security/test_allowlist.py |  |
 | CORE-007 | Monotonic timeouts | MDP p.4-5,13 | MIN | - | IMPL | D1 | Unit + negative tests | VERIFIED | tests/unit/test_executor.py; integration/test_lifecycle.py (timeouts) |  |
@@ -162,13 +162,13 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| NET-001 | Interface inspection | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: lab client interfaces/addresses verified (EXP-028); host read-only interface inspection (class A) not yet implemented |  |
-| NET-002 | IPv4/IPv6 addressing inspection | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: IPv4 addressing in the lab verified (EXP-028); IPv6 not covered yet |  |
+| NET-001 | Interface inspection | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | VERIFIED | Hardening 2026-12-09: lab interfaces (EXP-028) + host interfaces read-only, addresses counted never recorded (inspect_network_interfaces in EXP-019, 2cfc551); EXP-019 PASS run 20261209T005205Z-1cad8885 in docs/hardening/g2_requalification_2026-12-09.txt |  |
+| NET-002 | IPv4/IPv6 addressing inspection | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | VERIFIED | Hardening 2026-12-09: lab IPv4 (EXP-028) + host IPv4/IPv6 addresses by scope, counted (EXP-019); EXP-019 PASS run 20261209T005205Z-1cad8885 in docs/hardening/g2_requalification_2026-12-09.txt |  |
 | NET-003 | Static addressing | MDP p.6 | STR | C | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
 | NET-004 | Dynamic addressing | MDP p.6 | STR | C | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
 | NET-005 | DHCP lease assignment | MDP p.6 | STR | C | IMPL | D3 | Integration test + evidence | NOT_STARTED |  |  |
 | NET-006 | DNS resolution | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | VERIFIED | EXP-029 (A, CNAME, PTR, NXDOMAIN, REFUSED for outside names) |  |
-| NET-007 | Hostnames | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: lab host names resolve forward and reverse (EXP-029); host hostname management (class A) not yet implemented |  |
+| NET-007 | Hostnames | MDP p.6 | MIN | A | IMPL | D3 | Integration test + evidence | VERIFIED | Hardening 2026-12-09: lab names forward/reverse (EXP-029) + host name properties (set, RFC 1123 valid, consistent with /etc/hostname and /etc/hosts; the name never recorded; inspect_hostname, 91aca5f) in EXP-019 PASS 20261209T005205Z-1cad8885 (docs/hardening/g2_requalification_2026-12-09.txt); changing the host name is out of scope |  |
 | NET-008 | TCP/UDP sockets | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | VERIFIED | EXP-028 (TCP connect checks, closed port refused); EXP-029 (UDP DNS queries) |  |
 | NET-009 | Connectivity checks | MDP p.6 | MIN | B | IMPL | D3 | Integration test + evidence | VERIFIED | EXP-028 (service reachability; no egress from the internal backend) |  |
 | NET-010 | Routing | MDP p.6 | TGT | C | IMPL | D3 | Integration test + evidence | IN_PROGRESS | Day 3 2026-12-08: route table inspection in the lab client verified (EXP-028: no default route); routing configuration is class C (VM, EXP-032) | Route inspection is class A; route changes only inside VM or namespace. |
@@ -249,7 +249,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SEC-014 | Firewalld custom service | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  |  |
 | SEC-015 | Firewalld service assignment to zone | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  |  |
 | SEC-016 | Firewalld rich rules for network range | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  |  |
-| SEC-017 | SSH keys | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | NOT_STARTED |  |  |
+| SEC-017 | SSH keys | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | VERIFIED | Hardening 2026-12-09: EXP-033 key-only login plus negative control: an ephemeral unauthorized ed25519 key is refused with no command output (2cfc551); EXP-033 PASS run 20261209T005826Z-6eddc09b in docs/hardening/g3_requalification_2026-12-09.txt |  |
 | SEC-018 | TLS | MDP p.7 | MIN | B | IMPL | D4 | Integration test + evidence | VERIFIED | EXP-034, EXP-035 (TLS 1.2+ with verified lab certificate) |  |
 | SEC-019 | File integrity | MDP p.7 | MIN | A | IMPL | D4 | Integration test + evidence | VERIFIED | EXP-058 |  |
 | SEC-020 | Audit events | MDP p.7 | TGT | C | IMPL | D4 | Rocky/Fedora VM evidence (DEMO fallback) | NOT_STARTED |  |  |
@@ -461,13 +461,13 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 
 | ID | Requirement | Source | Pri | Env | Cov | Day | Verification | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TST-01 | Unit tests (stretch 50) | MDP p.17 | MIN | - | IMPL | D1 | pytest report / CI log | VERIFIED | Day 5 2026-12-08: 348 unit-marked cases (733 collected in total) |  |
-| TST-02 | Integration tests (stretch 30) | MDP p.17 | MIN | - | IMPL | D2 | pytest report / CI log | VERIFIED | Day 5 2026-12-08: 218 integration-marked cases (stretch 30) |  |
-| TST-03 | Security tests (stretch 25) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 5 2026-12-08: 187 security-marked cases (stretch 25) |  |
+| TST-01 | Unit tests (stretch 50) | MDP p.17 | MIN | - | IMPL | D1 | pytest report / CI log | VERIFIED | Hardening 2026-12-09: 414 unit-marked cases (1102 collected in total) |  |
+| TST-02 | Integration tests (stretch 30) | MDP p.17 | MIN | - | IMPL | D2 | pytest report / CI log | VERIFIED | Hardening 2026-12-09: 255 integration-marked cases (stretch 30) |  |
+| TST-03 | Security tests (stretch 25) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Hardening 2026-12-09: 438 security-marked cases (stretch 25) |  |
 | TST-04 | Recovery tests (stretch 20) | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | Day 4 2026-12-08: 40 recovery cases: 17 engine (integration/test_recovery_engine.py), 22 fault operations (unit/test_fault_operations.py), 1 docker FLT-10 (stretch 20) |  |
-| TST-05 | Regression tests (stretch 15) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 2 2026-12-08: 9 regression-marked cases (stretch 15); review-finding regressions added |  |
-| TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Day 5 2026-12-08: 47 cli-marked cases (stretch 10) |  |
-| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Day 5 2026-12-08: 733 collected / 733 passed (make check on 948811c in docs/day5/g5_verification_2026-12-08.txt); counted again at G7 |  |
+| TST-05 | Regression tests (stretch 15) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Hardening 2026-12-09: 112 regression-marked cases (stretch 15): every HRD/DEF regression test named in DEFECT_CLOSURE_MATRIX.csv carries the marker |  |
+| TST-06 | Packaging/CLI tests (stretch 10) | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | VERIFIED | Hardening 2026-12-09: 49 cli-marked cases (stretch 10) |  |
+| TST-07 | Total meaningful tests: min 70 / target 120 / stretch 150+ | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | IN_PROGRESS | Hardening 2026-12-09: 1102 collected / 1102 passed (G1..G5 requalification on db79a8d, docs/hardening/g1_requalification_2026-12-09.txt); counted again at G7 |  |
 | TST-08 | Report real collected/executed/pass/fail/skip counts | MDP p.17 | MIN | - | IMPL | D6 | pytest report / CI log | NOT_STARTED |  |  |
 | TST-09 | Failed recovery and failed cleanup can never PASS | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | tests/integration/test_recovery_engine.py::test_recovery_failure_is_fail_and_cleanup_still_restores and ::test_cleanup_failure_is_fail_even_after_recovery; docs/day4/g4_verification_2026-12-08.txt |  |
 | TST-10 | Interrupted runs and repeatability tested | MDP p.17 | MIN | - | IMPL | D4 | pytest report / CI log | VERIFIED | tests/integration/test_recovery_engine.py::test_interrupt_during_detection_is_error_and_cleanup_restores; repeatability: suite faults run 3x in docs/day4/g4_verification_2026-12-08.txt |  |
@@ -504,10 +504,10 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | SAFE-06 | Legacy protocols use disposable accounts/data; never exposed to public, home or campus networks | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | NOT_STARTED | applies when legacy-protocol services exist (EXP-037..042, not implemented on Day 3) |  |
 | SAFE-07 | Clean only owned resources; never global Docker prune or kill arbitrary processes | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/unit/test_workspace_guards.py; docker/test_docker_smoke.py (label-scoped, no prune) |  |
 | SAFE-08 | Preserve failure and cleanup evidence | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/integration/test_lifecycle.py (FAIL/ERROR/BLOCKED runs keep bundles; cleanup.json) |  |
-| SAFE-09 | Redact secrets; escape HTML; verify checksum manifests; publish no private host details | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IN_PROGRESS | redaction + checksum verification verified; HTML escaping is Day 5 |  |
+| SAFE-09 | Redact secrets; escape HTML; verify checksum manifests; publish no private host details | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | Hardening 2026-12-09: redaction incl. host IPv6/MAC (HRD-012), strict manifest JSON and record agreement (HRD-008..011), HTML autoescape + CSP, inert terminal output (HRD-025); tests/security/test_report_escaping.py, test_evidence_tamper.py, test_evidence_verify_paths.py; G3 leak scan 0 in docs/hardening/g3_requalification_2026-12-09.txt |  |
 | SAFE-10 | Educational software; not production-ready or a hardened sandbox | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | stated in SAFETY_BOUNDARIES.md and safety/guards.py; README limitations on Day 6 |  |
 | SAFE-11 | Never target physical drives, Windows partitions or unspecified devices | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | tests/security/test_storage_guard.py; unit/test_workspace_guards.py::test_dangerous_targets |  |
-| SAFE-12 | Stop if ownership/isolation unproven, external impact possible, or cleanup failed unsafely | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | unverified cleanup forces FAIL; missing capability -> BLOCKED before execution (tests) |  |
+| SAFE-12 | Stop if ownership/isolation unproven, external impact possible, or cleanup failed unsafely | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | Hardening 2026-12-09: refusals tested: missing capability -> BLOCKED before execution, unverified cleanup -> FAIL, unproven stale-workspace ownership left in place (HRD-004), unlabelled containers never removed; tests/integration/test_lifecycle.py, unit/test_workspace_guards.py, unit/test_docker_backend_paths.py |  |
 | SAFE-13 | Human approval before privileged VM setup, system installation, publication or destructive lab operation | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | owner approvals A3-A5 recorded in PROGRESS_TRACKER.md before VM/Docker work |  |
 | SAFE-14 | Local CA or explicit trust; never silently disable TLS verification | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | VERIFIED | clients.lab_tls_context (no default store, CERT_REQUIRED, check_hostname); EXP-034/035; tests/unit/test_lab_package.py |  |
 | SAFE-15 | No push, publish, release or account change without explicit authorization | MDP p.5-7,18,22 | MIN | - | IMPL | D1 | Safety/negative tests + review | IMPLEMENTED | nothing pushed, tagged or published (A9) |  |
@@ -541,7 +541,7 @@ The minimum set deliberately avoids depending on the VM, so a VM delay cannot bl
 | GATE-G2 | system and Bash tests pass; unsafe storage rejected | MDP p.19 | MIN | - | PROC | D2 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G2 PASS 2026-12-08 (internal self-review, not external): DAY_02_FINAL_REPORT.md; docs/day2/g2_verification_2026-12-08.txt |  |
 | GATE-G3 | default lab deploys; core services verified | MDP p.19 | MIN | - | PROC | D3 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G3 PASS 2026-12-08 (internal self-review, not external): DAY_03_FINAL_REPORT.md; docs/day3/g3_verification_2026-12-08.txt |  |
 | GATE-G4 | five verified fault/recovery scenarios | MDP p.19 | MIN | - | PROC | D4 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G4 PASS 2026-12-08 (internal self-review, not external): DAY_04_FINAL_REPORT.md; docs/day4/g4_verification_2026-12-08.txt |  |
-| GATE-G5 | feature freeze; scope and exclusions recorded | MDP p.19 | MIN | - | PROC | D5 | ACCEPTANCE_CRITERIA.md gate checks | IN_PROGRESS | G5 gate checks PASS on 948811c (internal self-review, not external): DAY_05_FINAL_REPORT.md; docs/day5/g5_verification_2026-12-08.txt; final decision after the Days 1-5 retrospective audit |  |
+| GATE-G5 | feature freeze; scope and exclusions recorded | MDP p.19 | MIN | - | PROC | D5 | ACCEPTANCE_CRITERIA.md gate checks | DONE | G5 PASS: checks PASS on 948811c pre-audit (docs/day5/g5_verification_2026-12-08.txt), Days 1-5 retrospective audit closed 28 defects, G1-G5 requalified PASS on db79a8d (docs/hardening/g5_requalification_2026-12-09.txt); internal self-review, not external; POST_AUDIT_GATES.md |  |
 | GATE-G6 | no known critical or high-severity safety defects | MDP p.19 | MIN | - | PROC | D6 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 | GATE-G7 | GO only if mandatory acceptance gates satisfied | MDP p.19 | MIN | - | PROC | D7 | ACCEPTANCE_CRITERIA.md gate checks | NOT_STARTED |  |  |
 

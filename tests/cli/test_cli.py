@@ -164,6 +164,7 @@ def test_doctor_previously_verified_only_from_intact_pass_bundles(tmp_path: Path
     assert verified["evidence_scan"]["state"] == "limited"
 
 
+@pytest.mark.regression
 def test_doctor_marks_evidence_stale_when_definition_changes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """D1-DEF-005: a PASS bundle must not certify a definition that changed after the run."""
     import shutil
@@ -325,6 +326,7 @@ def test_coverage_human_output(tmp_path: Path) -> None:
     assert s.exit_code == 0 and "syllabus IDs referenced" in s.stdout
 
 
+@pytest.mark.regression
 def test_hrd_025_hostile_bundle_names_cannot_crash_or_drive_the_terminal(tmp_path: Path) -> None:
     """Rich markup in a SHA256SUMS entry used to raise MarkupError (traceback); an ESC sequence in a
     file name used to reach the terminal raw. Both are now inert, escaped text."""
@@ -342,6 +344,7 @@ def test_hrd_025_hostile_bundle_names_cannot_crash_or_drive_the_terminal(tmp_pat
     assert "e\\x1b[2Jz[bold]\\u202e" in v.stdout
 
 
+@pytest.mark.regression
 def test_hrd_025_clean_and_styled_helpers() -> None:
     from linuxforge.cli import SafeTable, clean, styled
 

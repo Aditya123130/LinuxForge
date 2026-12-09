@@ -54,6 +54,7 @@ def test_modify_line_is_constrained(fctx: OpContext) -> None:
             call(fctx, "fault_file_modify", path="cfg.txt", line=bad)
 
 
+@pytest.mark.regression
 def test_restore_refuses_symlink_target(fctx: OpContext) -> None:
     call(fctx, "ws_write", path="cfg.txt", content="alpha\n")
     call(fctx, "ws_snapshot", path="cfg.txt")
@@ -208,6 +209,7 @@ def test_lab_service_start_settles_and_confirms(tmp_path: Path, fake_lab: Any) -
     assert [c[0] for c in lab.calls].count("inspect") == 3  # before, after start, after settling
 
 
+@pytest.mark.regression
 def test_d4_def_001_crash_looping_service_is_not_reported_started(tmp_path: Path, fake_lab: Any) -> None:
     """D4-DEF-001 regression: 'running' for a moment, then restarting/exited, must raise (never ok)."""
     fake_lab(["exited", "running", "restarting"])

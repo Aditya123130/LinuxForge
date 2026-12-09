@@ -104,6 +104,7 @@ def test_shellcheck_clean(name: str) -> None:
         ("user_lock.sh", ["explode", "lfx"]),
     ],
 )
+@pytest.mark.regression
 def test_invalid_input_is_a_usage_error(tmp_path: Path, name: str, args: list[str]) -> None:
     (tmp_path / "data").mkdir()
     res = run(name, *args, cwd=tmp_path)
@@ -344,12 +345,14 @@ def test_scr17_service_health_reports_an_active_unit(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------- hardening campaign (2026-12-08): awkward names
+@pytest.mark.regression
 def test_hrd_017_awk_count_reads_a_file_named_like_an_assignment(tmp_path: Path) -> None:
     (tmp_path / "n=1").write_text("a b\nc\n")
     res = run("awk_count.sh", "n=1", cwd=tmp_path)
     assert res.returncode == 0 and kv(res) == {"lines": "2", "words": "3", "chars": "6"}
 
 
+@pytest.mark.regression
 def test_hrd_018_delete_lines_handles_leading_hyphen_and_spaces(tmp_path: Path) -> None:
     (tmp_path / "-v.txt").write_text("keep\ndrop me\n")
     (tmp_path / "my file.txt").write_text("drop\nkeep\n")
@@ -360,6 +363,7 @@ def test_hrd_018_delete_lines_handles_leading_hyphen_and_spaces(tmp_path: Path) 
     assert sorted(p.name for p in tmp_path.iterdir()) == ["-v.txt", "my file.txt"]  # no temp file left
 
 
+@pytest.mark.regression
 def test_hrd_019_backup_and_restore_with_hyphen_and_space_names(tmp_path: Path) -> None:
     (tmp_path / "-src dir").mkdir()
     (tmp_path / "-src dir" / "f.txt").write_text("hello\n")
@@ -371,6 +375,7 @@ def test_hrd_019_backup_and_restore_with_hyphen_and_space_names(tmp_path: Path) 
     assert (tmp_path / "-dest" / "-src dir" / "f.txt").read_text() == "hello\n"
 
 
+@pytest.mark.regression
 def test_hrd_020_restore_refuses_a_dotdot_member_hidden_behind_a_space(tmp_path: Path) -> None:
     import hashlib
     import io

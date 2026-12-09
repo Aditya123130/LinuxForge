@@ -75,6 +75,7 @@ def test_depth_limit() -> None:
 
 
 @pytest.mark.parametrize("doc", [b"[" * 30000 + b"]" * 30000, b"a: " + b"[" * 30000])
+@pytest.mark.regression
 def test_deep_nesting_within_size_limit_is_rejected_not_crashed(doc: bytes) -> None:
     """D1-DEF-006: PyYAML's recursive composer must never see an over-deep document."""
     assert len(doc) <= MAX_BYTES

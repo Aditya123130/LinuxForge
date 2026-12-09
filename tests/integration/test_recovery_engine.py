@@ -417,6 +417,7 @@ def test_d4_repeated_fault_runs_are_independent(make_runner: MakeRunner, catalog
         ({"verify_op": "t_fault"}, "verify step 'after' must be a read-only native operation"),
     ],
 )
+@pytest.mark.regression
 def test_invalid_fault_definitions_are_rejected(
     make_runner: MakeRunner, catalogue_dir: Path, target: Target, kwargs: dict[str, Any], match: str
 ) -> None:

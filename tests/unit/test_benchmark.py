@@ -118,6 +118,7 @@ class InterruptingRunner(ScriptedRunner):
         return super().run(exp_id)
 
 
+@pytest.mark.regression
 def test_d5_def_001_interrupt_outside_a_run_still_writes_the_campaign(tmp_path: Path) -> None:
     res = _campaign(tmp_path, "BENCH-06", InterruptingRunner(interrupt_at=5))
     assert res.status == Status.ERROR and "outside a run" in res.record["reason"]
@@ -134,6 +135,7 @@ class SigtermRunner(ScriptedRunner):
         return super().run(exp_id)
 
 
+@pytest.mark.regression
 def test_d5_def_001_sigterm_between_runs_is_an_interrupt_and_the_handler_is_restored(tmp_path: Path) -> None:
     before = signal.getsignal(signal.SIGTERM)
     res = _campaign(tmp_path, "BENCH-06", SigtermRunner(interrupt_at=2))
@@ -218,6 +220,7 @@ class _HostileReasonRunner(ScriptedRunner):
         return rec
 
 
+@pytest.mark.regression
 def test_hrd_024_trials_csv_neutralises_spreadsheet_formulas_and_keeps_raw_text(tmp_path: Path) -> None:
     res = _campaign(tmp_path, "BENCH-03", _HostileReasonRunner(), trials=5, warmups=1)
     reasons = [r["reason"] for r in _rows(res)]

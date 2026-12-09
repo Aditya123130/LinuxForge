@@ -223,6 +223,7 @@ def test_no_shell_strings_in_the_package() -> None:
     assert offenders == [], offenders
 
 
+@pytest.mark.regression
 def test_bash_lab_run_never_uses_the_callers_working_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Review finding D2-DEF-001: without ``workdir`` a script must not see LinuxForge's own cwd."""
     victim = tmp_path / "victim"

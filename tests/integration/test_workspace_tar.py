@@ -31,6 +31,7 @@ def ctx(tmp_path: Path) -> Any:
         c.workspace.teardown()
 
 
+@pytest.mark.regression
 def test_archive_round_trip(ctx: OpContext) -> None:
     ws = ctx.ensure_workspace()
     ws.mkdir("data")
@@ -79,6 +80,7 @@ def _member(name: str, kind: bytes = tarfile.REGTYPE, link: str = "") -> tarfile
         ([_member("a/b/c/d/e/f")], SafetyViolation),
     ],
 )
+@pytest.mark.regression
 def test_hostile_archives_are_refused_before_extraction(
     ctx: OpContext, members: list[tarfile.TarInfo], error: type[Exception]
 ) -> None:

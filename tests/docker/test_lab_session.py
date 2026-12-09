@@ -49,6 +49,7 @@ def call(ctx: OpContext, op: str, **args: Any) -> dict[str, Any]:
     return spec.check_output(spec.handler(ctx, spec.validate_params(args, "t")))
 
 
+@pytest.mark.regression
 def test_lab_container_is_confined(lab_ctx: OpContext) -> None:
     lab = lab_ctx.lab()
     raw = lab.backend._docker("inspect", "--format", "{{json .HostConfig}}", lab.name).text()

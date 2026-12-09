@@ -207,12 +207,14 @@ def full_rewrite(p: Path, name: str, data: bytes) -> None:
     (p / "SHA256SUMS").write_text("".join(f"{hashlib.sha256((p / n).read_bytes()).hexdigest()}  {n}\n" for n in names))
 
 
+@pytest.mark.regression
 def test_hrd_008_pathologically_nested_json_fails_verification_instead_of_crashing(bundle: Path) -> None:
     full_rewrite(bundle, "result.json", b"[" * 200_000 + b"]" * 200_000)
     rep = verify_bundle(bundle)
     assert not rep.ok and any("nested too deeply" in x for x in rep.problems)
 
 
+@pytest.mark.regression
 def test_hrd_009_duplicate_json_keys_are_rejected(bundle: Path) -> None:
     text = (bundle / "result.json").read_text()
     forged = text.replace('"status": "PASS"', '"status": "FAIL", "status": "PASS"', 1)
@@ -223,6 +225,7 @@ def test_hrd_009_duplicate_json_keys_are_rejected(bundle: Path) -> None:
 
 
 @pytest.mark.parametrize(("key", "value"), [("status", "FAIL"), ("experiment_id", "EXP-999")])
+@pytest.mark.regression
 def test_hrd_010_manifest_contradicting_its_record_is_rejected(bundle: Path, key: str, value: str) -> None:
     manifest = json.loads((bundle / "manifest.json").read_text())
     manifest[key] = value
@@ -232,6 +235,7 @@ def test_hrd_010_manifest_contradicting_its_record_is_rejected(bundle: Path, key
     assert not rep.ok and any("contradicts result.json" in x for x in rep.problems)
 
 
+@pytest.mark.regression
 def test_hrd_011_history_index_uses_the_verified_bytes(bundle: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Swapping manifest.json after verification (TOCTOU) cannot change what doctor/coverage believe."""
     import linuxforge.evidence.index as index

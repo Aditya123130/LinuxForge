@@ -1028,6 +1028,49 @@ STATUS_UPDATES.update({
                 "DAY_05_FINAL_REPORT.md; " + D5_RECORD + "; final decision after the Days 1-5 retrospective audit"),
 })
 
+# ---- Days 1-5 retrospective hardening (2026-12-08/09) ---------------------------------------
+# Gaps closed in code during the audit and verified by the G1-G5 requalification on db79a8d (dated records in
+# docs/hardening/; the original gate records are unchanged). Defects: DEFECT_CLOSURE_MATRIX.csv.
+H = "Hardening 2026-12-09: "
+HQ = {g: f"docs/hardening/g{g}_requalification_2026-12-09.txt" for g in range(1, 6)}
+STATUS_UPDATES.update({
+    "CORE-004": ("VERIFIED", H + "doctor reports the package manager, native programs and allowlisted programs without "
+                 "running them (core/capabilities.py, 2cfc551); " + _T + "unit/test_capabilities_catalogue.py::"
+                 "test_core_004_package_discovery_finds_manager_and_programs_without_running_them; doctor in " + HQ[1]),
+    "SUB-S01": ("VERIFIED", H + "CORE-001..020 verified (CORE-004 closed by the audit)"),
+    "SEC-017": ("VERIFIED", H + "EXP-033 key-only login plus negative control: an ephemeral unauthorized ed25519 key is "
+                "refused with no command output (2cfc551); EXP-033 PASS run 20261209T005826Z-6eddc09b in " + HQ[3]),
+    "NET-001": ("VERIFIED", H + "lab interfaces (EXP-028) + host interfaces read-only, addresses counted never recorded "
+                "(inspect_network_interfaces in EXP-019, 2cfc551); EXP-019 PASS run 20261209T005205Z-1cad8885 in " + HQ[2]),
+    "NET-002": ("VERIFIED", H + "lab IPv4 (EXP-028) + host IPv4/IPv6 addresses by scope, counted (EXP-019); "
+                "EXP-019 PASS run 20261209T005205Z-1cad8885 in " + HQ[2]),
+    "NET-007": ("VERIFIED", H + "lab names forward/reverse (EXP-029) + host name properties (set, RFC 1123 valid, "
+                "consistent with /etc/hostname and /etc/hosts; the name never recorded; inspect_hostname, 91aca5f) "
+                "in EXP-019 PASS 20261209T005205Z-1cad8885 (" + HQ[2] + "); changing the host name is out of scope"),
+    "SUB-S04": ("IN_PROGRESS", H + "NET-001/002/006/007/008/009/013 verified; NET-010 partial; class C items in the VM"),
+    "SUB-S07": ("IN_PROGRESS", H + "SEC-001/002/003/005/017/019 verified; SEC-004 partial; SELinux/firewalld class C "
+                "(not attempted)"),
+    "SAFE-09": ("VERIFIED", H + "redaction incl. host IPv6/MAC (HRD-012), strict manifest JSON and record agreement "
+                "(HRD-008..011), HTML autoescape + CSP, inert terminal output (HRD-025); " + _T + "security/"
+                "test_report_escaping.py, test_evidence_tamper.py, test_evidence_verify_paths.py; G3 leak scan 0 in "
+                + HQ[3]),
+    "SAFE-12": ("VERIFIED", H + "refusals tested: missing capability -> BLOCKED before execution, unverified cleanup "
+                "-> FAIL, unproven stale-workspace ownership left in place (HRD-004), unlabelled containers never "
+                "removed; " + _T + "integration/test_lifecycle.py, unit/test_workspace_guards.py, "
+                "unit/test_docker_backend_paths.py"),
+    "TST-01": ("VERIFIED", H + "414 unit-marked cases (1102 collected in total)"),
+    "TST-02": ("VERIFIED", H + "255 integration-marked cases (stretch 30)"),
+    "TST-03": ("VERIFIED", H + "438 security-marked cases (stretch 25)"),
+    "TST-05": ("VERIFIED", H + "112 regression-marked cases (stretch 15): every HRD/DEF regression test named in "
+               "DEFECT_CLOSURE_MATRIX.csv carries the marker"),
+    "TST-06": ("VERIFIED", H + "49 cli-marked cases (stretch 10)"),
+    "TST-07": ("IN_PROGRESS", H + "1102 collected / 1102 passed (G1..G5 requalification on db79a8d, " + HQ[1]
+               + "); counted again at G7"),
+    "GATE-G5": ("DONE", "G5 PASS: checks PASS on 948811c pre-audit (" + D5_RECORD + "), Days 1-5 retrospective "
+                "audit closed 28 defects, G1-G5 requalified PASS on db79a8d (" + HQ[5] + "); internal self-review, not "
+                "external; POST_AUDIT_GATES.md"),
+})
+
 TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "U4-14": ("VERIFIED", "EXP-002 PASS with verified evidence (Day 1)"),
     "U2-09": ("VERIFIED", "EXP-001, EXP-002 (Day 1), EXP-004 (Day 2) verified"),

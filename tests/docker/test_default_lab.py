@@ -99,6 +99,7 @@ def test_lab_up_twice_from_clean_state(clean_lab: Lab, tmp_path: Path) -> None:
 
 
 @pytest.mark.timeout(300)
+@pytest.mark.regression
 def test_generic_cleanup_never_touches_the_compose_lab(clean_lab: Lab) -> None:
     """D3-DEF-001: `linuxforge cleanup` removes per-run containers only; the lab belongs to `lab down`."""
     lab = clean_lab

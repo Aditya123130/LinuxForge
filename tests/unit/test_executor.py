@@ -75,6 +75,7 @@ def test_output_cap_stops_runaway_writer() -> None:
     assert r.output_limit_exceeded and r.stdout_truncated and len(r.stdout) == 4096 and not r.ok
 
 
+@pytest.mark.regression
 def test_background_descendant_is_killed_without_waiting_for_timeout() -> None:
     e = ex()
     start = time.monotonic()
@@ -102,6 +103,7 @@ def test_stderr_flood_is_capped_like_stdout() -> None:
     assert r.output_limit_exceeded and r.stderr_truncated and len(r.stderr) == 2048 and not r.stdout_truncated
 
 
+@pytest.mark.regression
 def test_terminate_all_escalates_to_sigkill_for_a_group_ignoring_sigterm() -> None:
     e = ex()
     proc = e.spawn(["sh", "-c", "trap '' TERM; sleep 30 & wait; sleep 30"])
@@ -114,6 +116,7 @@ def test_terminate_all_escalates_to_sigkill_for_a_group_ignoring_sigterm() -> No
         os.killpg(proc.pid, 0)
 
 
+@pytest.mark.regression
 def test_stop_owned_escalates_and_reaps() -> None:
     e = ex()
     proc = e.spawn(["sh", "-c", "trap '' TERM; sleep 30"])
@@ -122,6 +125,7 @@ def test_stop_owned_escalates_and_reaps() -> None:
     assert rc is not None and rc < 0 and e.ledger.groups == set()
 
 
+@pytest.mark.regression
 def test_eperm_on_a_reused_group_id_never_crashes_cleanup(monkeypatch: pytest.MonkeyPatch) -> None:
     """A recorded group that vanished and whose id now belongs to another user's process (EPERM) is not ours.
 

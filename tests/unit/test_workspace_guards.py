@@ -207,6 +207,7 @@ def test_redactor() -> None:
     assert out == ("<user>@<host>:<home>/x <host-ipv4> 192.168.1.70 fe80::<redacted> <mac> <redacted-secret> malice")
 
 
+@pytest.mark.regression
 def test_chmod_can_restore_a_mode_0000_file(tmp_path: Path) -> None:
     """D1-DEF-003 regression: chmod must not need read permission on the file."""
     ws = Workspace.create(tmp_path, RID)
@@ -262,6 +263,7 @@ def _must_not_block(seconds: int = 3) -> Iterator[None]:
         signal.signal(signal.SIGALRM, old)
 
 
+@pytest.mark.regression
 def test_h_def_append_refuses_a_swapped_in_fifo_without_blocking(tmp_path: Path) -> None:
     ws = Workspace.create(tmp_path, RID)
     ws.write_file("f.txt", b"x")
@@ -274,6 +276,7 @@ def test_h_def_append_refuses_a_swapped_in_fifo_without_blocking(tmp_path: Path)
     assert ws.teardown() == []
 
 
+@pytest.mark.regression
 def test_h_def_replace_and_read_refuse_fifo_without_blocking(tmp_path: Path) -> None:
     ws = Workspace.create(tmp_path, RID)
     ws.write_file("f.txt", b"x")
@@ -287,6 +290,7 @@ def test_h_def_replace_and_read_refuse_fifo_without_blocking(tmp_path: Path) -> 
     assert ws.teardown() == []  # the FIFO sits at an owned name: unlinked like any entry
 
 
+@pytest.mark.regression
 def test_h_def_teardown_restores_an_owned_directory_left_read_only(tmp_path: Path) -> None:
     ws = Workspace.create(tmp_path, RID)
     ws.mkdir("d")
@@ -295,6 +299,7 @@ def test_h_def_teardown_restores_an_owned_directory_left_read_only(tmp_path: Pat
     assert ws.teardown() == [] and not ws.root.exists()
 
 
+@pytest.mark.regression
 def test_h_def_teardown_leftovers_never_call_own_entries_foreign(tmp_path: Path) -> None:
     ws = Workspace.create(tmp_path, RID)
     ws.write_file("keep.txt", b"x")
@@ -306,6 +311,7 @@ def test_h_def_teardown_leftovers_never_call_own_entries_foreign(tmp_path: Path)
     os.unlink(ws.root / "ghost")
 
 
+@pytest.mark.regression
 def test_h_def_stale_cleanup_handles_a_mode_0000_directory(tmp_path: Path) -> None:
     ws = Workspace.create(tmp_path, RID)
     (ws.root / "d").mkdir()
@@ -316,6 +322,7 @@ def test_h_def_stale_cleanup_handles_a_mode_0000_directory(tmp_path: Path) -> No
     assert remove_stale_workspace(ws.root) == [] and not ws.root.exists()
 
 
+@pytest.mark.regression
 def test_h_def_stale_cleanup_never_blocks_on_or_trusts_a_fifo_or_huge_marker(tmp_path: Path) -> None:
     work = tmp_path / "work"
     fifo_dir = work / "20261208T000000Z-0000ffff"
@@ -339,6 +346,7 @@ def test_stale_cleanup_leaves_special_files_and_reports_them(tmp_path: Path) -> 
     assert left and "pipe" in left[0] and (ws.root / "pipe").exists()
 
 
+@pytest.mark.regression
 def test_hrd_012_host_global_ipv6_addresses_are_redacted_in_both_spellings(tmp_path: Path) -> None:
     from linuxforge.safety.guards import _host_ipv6_addresses
 
@@ -356,6 +364,7 @@ def test_hrd_012_host_global_ipv6_addresses_are_redacted_in_both_spellings(tmp_p
     assert _host_ipv6_addresses(tmp_path / "absent") == []
 
 
+@pytest.mark.regression
 def test_hrd_013_writer_refuses_caller_supplied_reserved_manifest_keys(tmp_path: Path) -> None:
     from linuxforge.core.errors import EvidenceError
     from linuxforge.evidence.writer import REQUIRED_FILES, write_bundle
