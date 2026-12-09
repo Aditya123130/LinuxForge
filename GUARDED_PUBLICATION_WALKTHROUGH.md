@@ -1,5 +1,12 @@
 # Guarded publication walkthrough (NOT executed)
 
+**Progress (2026-12-09).** Steps 0a-6 are done:
+- `main` was pushed to the empty repository (no force) at `5d789cd`.
+- The repository was made public on the owner's authorization.
+- Hosted CI passed on 3.12, 3.13 and 3.14 (https://github.com/Aditya123130/LinuxForge/actions/runs/48352873833).
+
+Final artifact hashes are now in `docs/release/SHA256SUMS` and `FINAL_RELEASE_ARTIFACTS.md`; the `fa25afd0…`/`9d9feb05…` values below are superseded. Steps 7-8 (tag and release) wait for A11 and A18.
+
 **Who runs it.** The owner, by hand. The engineering agent has not executed any step that changes a remote, and will not do so without explicit, per-step authorization (CLAUDE.md, A9).
 
 **Marking.**

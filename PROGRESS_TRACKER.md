@@ -359,3 +359,22 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
   2. Owner completes A19 and A20.
   3. Owner decides on the presentation items in `FINAL_RELEASE_GATE_STATUS.md` §3.
   4. Any publication step only with explicit per-step authorization.
+
+## Checkpoint: final correction, qualification and GitHub publication (2026-12-09)
+- **Findings:** LF-REV-001..005 all confirmed fixed on current HEAD and re-checked. LF-REV-005 (`not_contains`) was fixed in `d1b077e` and is now registered. 61 defects, all CLOSED.
+- **Docs:**
+  - README: 1.0.0 figures and an AI-assistance disclosure.
+  - CONTRIBUTING: the actual workflow; the Codex split is removed.
+  - CI whitespace exemptions for verbatim records.
+- **G7 r4 on the clean `c0f1e99`:** 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL; `make check` 1196/1196; coverage 95.80% line, 90.45% branch; quick start r4 12/12.
+- **Final packages:** wheel `241dcb4b…`, sdist `5b3e4338…` (built from `bde7860`); review ZIP of `46e7808`, `eca590ac…`.
+- **Publication** (owner-authorized):
+  - outgoing history scanned clean (107 commits; noreply commit e-mail);
+  - `main` pushed to github.com/Aditya123130/LinuxForge, no force;
+  - repository made PUBLIC;
+  - hosted CI passed on 3.12, 3.13 and 3.14 (https://github.com/Aditya123130/LinuxForge/actions/runs/48352873833).
+- **Not done:** no `v1.0.0` tag and no GitHub release. A11 and A18 (independent human review) are release blockers.
+- **Next:**
+  1. Human reviewers examine the `46e7808` kit.
+  2. The owner completes A19 and A20.
+  3. Then tag and release per `GUARDED_PUBLICATION_WALKTHROUGH.md` steps 7-8.
