@@ -1,87 +1,72 @@
-# LinuxForge 1.0.0: final release artifacts (local; not published)
+# LinuxForge 1.0.0: final release artifacts
 
-Everything below was built on the release host. Nothing was uploaded, tagged or pushed.
+Built on the release host. The packages are not uploaded to any package index. No `v1.0.0` tag or GitHub release exists yet.
 
 ## Source identity
 
 | | |
 |---|---|
 | Version | 1.0.0 |
-| Branch | `day7/release` (`main` is fast-forwarded locally to the same head) |
-| Final qualified source (G7 r3, clean tree; after LF-REV-001..004) | `a4366b74f02d37440cf7b5a0e5e9abf8ee70050d` |
-| **Review source commit** (the archive) | **`4b0f4a02d3e959ee43696042509e1316d0278e1d`** |
-| Review source tree | **`48cf23eaec8916090424b20e4e710ff2710d99ad`** |
-| Superseded review archive | Commit `ce6235a`, tree `44ae2e58…`, SHA-256 `0fecc24d…`. This is the archive the AI-assisted review examined. Do not use it for A11 or A18 |
+| Final qualification (G7 r4, clean tree) | `c0f1e99` |
+| **Final source commit** (review archive; packages built from `bde7860`, which has the same tree contents for every packaged file) | **`46e7808d55b32814e848d6b9e9c6de3607e0b412`** |
+| Final source tree | **`84bc84a65e7431ee79e7fe72f41a011ffc277ace`** |
+| Superseded review archives | `4b0f4a0` (`af6f5453…`) and `ce6235a` (`0fecc24d…`). Do not use them for A11 or A18 |
 
-**What changed between `a4366b7` and `4b0f4a0`:** documents only (the closure report, summaries, acceptance matrix, tracker). Product source and scripts are identical. To check:
+**What changed between `c0f1e99` and `46e7808`:**
+- `CHANGELOG.md` and `RELEASE_NOTES.md` status lines;
+- `.gitattributes` whitespace exemptions for verbatim records;
+- one trailing space in `docs/frontend/DESIGN_SYSTEM.md`;
+- an extra blank line at the end of `RELEASE_ACCEPTANCE.md`;
+- records.
+
+No code, test, dependency or configuration change. Re-checked on `bde7860` with `make ci`: 1159 passed.
 
 ```bash
-git diff --stat a4366b7 4b0f4a0 -- src tests scripts laboratories experiments pyproject.toml requirements.lock Makefile
+git diff --stat c0f1e99 46e7808 -- src tests scripts laboratories experiments pyproject.toml requirements.lock Makefile .github
 ```
 
-The expected output is empty.
+Expected: no output.
 
-## Independent review archive
-
-| | |
-|---|---|
-| File | `dist/review/LinuxForge_1.0.0_Independent_Review_Source.zip` (git-ignored; hand it over out of band) |
-| SHA-256 | **`af6f54534503d87d9f295b599605c68aeddb690a6dcd54f6d927b2dccf772467`** (also in `dist/review/…zip.sha256`) |
-| Size | 14,429,301 bytes, 508 files, prefix `LinuxForge-1.0.0/` |
-| Built by | `bash scripts/review_archive.sh 4b0f4a0 dist/review` (`git archive` of the commit). The ZIP comment is the full commit hash |
-| Manifest | `docs/release/final/review_archive_manifest.txt` |
-| Handover kit | `bash scripts/review_archive.sh --kit dist/review` adds this file, the manifest and `HANDOVER_SHA256SUMS` next to the ZIP (LF-REV-004) |
-
-**Verification:**
-- 508/508 files match the commit's blobs, with no extras.
-- Two builds within the script and a second separate run were all byte-identical.
-- Following `REVIEWER_INSTRUCTIONS.md` §1 on the extracted ZIP, `git add -A -f && git write-tree` reconstructs the tree `48cf23ea…`.
-- No file from `review_inputs/` (the owner's AI-assisted review inputs) is in the archive.
-- Scan: 0 private keys or tokens, 0 files naming this host's user, host or home path, and 0 excluded file kinds.
-- From the extracted archive (fresh venv, `requirements.lock`):
-  - 13 evidence bundles and campaigns verify;
-  - its non-Docker tests: 1,131 passed, 28 skipped, 0 failed. Of the skips, 27 are ShellCheck tests (ShellCheck is not in the runtime lock) and 1 needs a git checkout.
-- A planted fake key in a throwaway clone was detected again with this version of the script: the scan reported 1 file and the script exited 1.
-
-**Excluded by construction (not tracked):**
-- `.venv/`, `dist/`, caches;
-- lab state and generated secrets;
-- VM images;
-- local evidence runs;
-- the governing PDFs;
-- untracked files.
-
-**Kept, for the owner to decide:** the repository origin naming the owner's GitHub account, in `CONTRIBUTING.md`, `PHASE_0_FINAL_REPORT.md` and `docs/phase0/closure_verification_2026-12-08.txt`. Also the WSL NAT subnet and gateway in the Phase 0 probe records; the host's own addresses there are redacted. Removing them would make the archive differ from the commit.
-
-## Package artifacts (built by G7 r3 from `a4366b7`)
+## Packages (`docs/release/SHA256SUMS`)
 
 | File | SHA-256 |
 |---|---|
-| `dist/linuxforge-1.0.0-py3-none-any.whl` | `fa25afd0d02774cff491254ff7dc41c169f33e04f654bb06db7728814d71b83b` |
-| `dist/linuxforge-1.0.0.tar.gz` | `9d9feb05db1ccb3b479db2e79f3014f714ff735ae9e30ac62f2bf7126747c24e` |
-| `docs/release/sbom.cdx.json` (CycloneDX 1.5, 15 runtime components) | `827a921f070f34f244c06aac14f0c58450b4f628c2340fc7046fc692d2ca426b` |
+| `dist/linuxforge-1.0.0-py3-none-any.whl` | `241dcb4b70825c23aae041c41205a629959278c0fb95389ca87a3de6cd760701` (identical to G7 r4) |
+| `dist/linuxforge-1.0.0.tar.gz` | `5b3e43384461bb389dbd15ee37d288b52bac714ac4b9266a4c92319618ab4850` (G7 r4 built `db9b627d…`; it differs only by the `CHANGELOG.md` line) |
+| `docs/release/sbom.cdx.json` (CycloneDX 1.5, 15 runtime components; regenerated, unchanged) | `827a921f070f34f244c06aac14f0c58450b4f628c2340fc7046fc692d2ca426b` |
 
-**Reproducibility:**
-- Checksums are listed in `docs/release/SHA256SUMS` (`sha256sum -c` passes).
-- Two builds were byte-identical in G7 r3.
-- The wheel built from `9e6ebd5` for the Python qualification has the same SHA-256.
-- The SBOM is unchanged: the review corrections did not change any dependency.
-- Superseded artifacts from the first 1.0.0 source (`502a959`): wheel `b77e92c1…` and sdist `9b396d1e…`.
+**Verification:**
+- Two builds were byte-identical.
+- The sdist was installed into a fresh venv: `linuxforge 1.0.0`.
+- Wheel installation on 3.12 and 3.14 was checked in G7 r4.
+- The sdist contains only `src`, `experiments`, `scripts/bash_lab`, `laboratories`, `tests` and the listed root files. It contains no PDFs, review inputs, evidence runs, keys or caches.
 
-## Records and documents
+## Independent review archive (`dist/review/`, git-ignored)
 
-| Item | Path |
+| | |
 |---|---|
-| Final G7 record | `docs/release/final/g7_verification_1.0.0_2026-12-09_r3.txt` (r1 and r2 kept, superseded) |
-| Quick start | `docs/release/final/quickstart_1.0.0_2026-12-09_r3.txt` |
-| Python 3.12/3.13/3.14 | `docs/release/final/python_compat_1.0.0_2026-12-09_r3.txt` |
-| Coverage | `docs/release/final/coverage_1.0.0_2026-12-09_r3.txt` |
-| Review findings closure | `FINAL_REVIEW_FINDINGS_CLOSURE.md` (LF-REV-001..004) |
-| Screenshots | `docs/release/final/screenshots/` (1.0.0); `docs/frontend/screenshots/` (rc1 redesign, before/after) |
-| Representative evidence | `docs/release/evidence/` (6 bundles) |
-| Release notes, changelog | `RELEASE_NOTES.md`, `CHANGELOG.md` |
-| Acceptance | `FINAL_ACCEPTANCE_MATRIX.csv`, `RELEASE_ACCEPTANCE.md` §8 |
-| Reports | `FINAL_1_0_0_ENGINEERING_REPORT.md`, `FINAL_TEST_SUMMARY.md`, `FINAL_COVERAGE_SUMMARY.md`, `FINAL_DEFECT_STATUS.md`, `FINAL_KNOWN_LIMITATIONS.md` |
-| Review handovers | `FINAL_SECURITY_REVIEW_HANDOVER.md`, `FINAL_CODE_REVIEW_HANDOVER.md`, `docs/release/human_review/` |
+| File | `LinuxForge_1.0.0_Independent_Review_Source.zip` |
+| SHA-256 | **`eca590ac0464c4f5dc6adb3d7e2bd8b194f51cf6d30abb65e1d299aac1a5e1b8`** |
+| Size | 14,459,886 bytes, 518 files |
+| ZIP comment | `46e7808d55b32814e848d6b9e9c6de3607e0b412` |
+| Manifest | `docs/release/final/review_archive_manifest.txt` |
+| Handover kit | `bash scripts/review_archive.sh --kit dist/review` |
 
-**Note.** This file and the manifest were committed after the archive was built, because an archive cannot contain its own hash. They reach the reviewer as separate attachments in the handover kit (LF-REV-004). The reviewer checks the archive against the SHA-256 above, which the owner also gives through a second channel. The ZIP comment and the reconstructed tree identify the source without this file.
+**Verification:**
+- 518/518 files match the commit, with no extras.
+- Two builds were byte-identical.
+- Scan: 0 keys or tokens, 0 identity hits, 0 excluded kinds.
+- The review inputs are not included.
+
+## Records
+
+| Record | Path |
+|---|---|
+| G7 r4 (final) | `docs/release/final/g7_verification_1.0.0_2026-12-09_r4.txt` |
+| Coverage r4 | `docs/release/final/coverage_1.0.0_2026-12-09_r4.txt` |
+| Quick start r4 (README `d17a21eb`) | `docs/release/final/quickstart_1.0.0_2026-12-09_r4.txt` |
+| Python 3.12/3.13/3.14 (same code, `9e6ebd5`) | `docs/release/final/python_compat_1.0.0_2026-12-09_r3.txt` |
+| Acceptance | `FINAL_ACCEPTANCE_MATRIX.csv` |
+| Review findings | `FINAL_REVIEW_FINDINGS_CLOSURE.md` (LF-REV-001..005) |
+
+This file and the manifest were committed after the archive was built, because an archive cannot contain its own hash.

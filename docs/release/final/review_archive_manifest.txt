@@ -1,20 +1,20 @@
 LinuxForge independent review source archive
-built: 2026-12-09T13:56:54Z
+built: 2026-12-09T16:43:33Z
 archive: LinuxForge_1.0.0_Independent_Review_Source.zip
-sha256: af6f54534503d87d9f295b599605c68aeddb690a6dcd54f6d927b2dccf772467
-size_bytes: 14429301
+sha256: eca590ac0464c4f5dc6adb3d7e2bd8b194f51cf6d30abb65e1d299aac1a5e1b8
+size_bytes: 14459886
 version: 1.0.0
-commit: 4b0f4a02d3e959ee43696042509e1316d0278e1d
-tree: 48cf23eaec8916090424b20e4e710ff2710d99ad
-zip comment (commit id): 4b0f4a02d3e959ee43696042509e1316d0278e1d
-files: 508 tracked files; extracted files matching the commit's blobs: 508; mismatches: 0; extra: 0
+commit: 46e7808d55b32814e848d6b9e9c6de3607e0b412
+tree: 84bc84a65e7431ee79e7fe72f41a011ffc277ace
+zip comment (commit id): 46e7808d55b32814e848d6b9e9c6de3607e0b412
+files: 518 tracked files; extracted files matching the commit's blobs: 518; mismatches: 0; extra: 0
 two archives of the same commit byte-identical: yes
 scan: private keys or tokens: 0 files; this host's user name, host name or home path: 0 files; excluded kinds found (.venv, dist, caches, disk images, PDFs, key files, databases): 0
 kept (owner decision): files naming the repository origin (the owner's GitHub account): CONTRIBUTING.md docs/phase0/closure_verification_2026-12-08.txt 
 excluded by construction (not tracked): .venv/, dist/, build caches, lab state and generated secrets (~/.local/state/linuxforge), VM images (~/.local/share/linuxforge/vm), evidence of local runs (evidence/), the governing PDFs, untracked files
 
 contents by top-level directory (files):
-    245 docs/
+    248 docs/
      52 tests/
      52 src/
      44 scripts/
@@ -33,21 +33,28 @@ contents by top-level directory (files):
       1 REQUIREMENTS_MATRIX.csv
       1 REQUIREMENTS_GAP_CLOSURE.md
       1 RELEASE_NOTES.md
+      1 RELEASE_IDENTITY_VERIFICATION.md
       1 RELEASE_ACCEPTANCE.md
       1 README.md
       1 PROJECT_CHARTER.md
       1 PROGRESS_TRACKER.md
       1 POST_AUDIT_GATES.md
       1 PHASE_0_FINAL_REPORT.md
+      1 PERSONAL_ACCEPTANCE_INSTRUCTIONS.md
       1 Makefile
       1 MASTER_EXECUTION_PLAN.md
       1 LIMITATIONS.md
       1 LICENSE
+      1 INDEPENDENT_REVIEW_CHECKLIST.md
+      1 HUMAN_REVIEW_RESULT_FORM.md
+      1 GUARDED_PUBLICATION_WALKTHROUGH.md
       1 FINAL_TEST_SUMMARY.md
       1 FINAL_SECURITY_REVIEW_HANDOVER.md
       1 FINAL_REVIEW_FINDINGS_CLOSURE.md
+      1 FINAL_RELEASE_GATE_STATUS.md
       1 FINAL_RELEASE_ARTIFACTS.md
       1 FINAL_KNOWN_LIMITATIONS.md
+      1 FINAL_HUMAN_ACCEPTANCE_GUIDE.md
       1 FINAL_DEFECT_STATUS.md
       1 FINAL_COVERAGE_SUMMARY.md
       1 FINAL_CODE_REVIEW_HANDOVER.md
