@@ -18,9 +18,11 @@ files it can write; LinuxForge is not a sandbox against the invoking user.
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import errno
 import os
 import stat
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -50,6 +52,40 @@ def split_rel(path: str, what: str = "workspace path") -> list[str]:
 def default_state_dir() -> Path:
     base = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local" / "state")
     return Path(base) / "linuxforge"
+
+
+_RENAME_NOREPLACE = 1  # <linux/fs.h>
+
+
+def _load_renameat2() -> Callable[[int, bytes, int, bytes, int], int] | None:
+    try:
+        fn = ctypes.CDLL(None, use_errno=True).renameat2  # glibc >= 2.28, musl >= 1.2.5
+    except (AttributeError, OSError):
+        return None
+    fn.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+    fn.restype = ctypes.c_int
+    return fn
+
+
+_RENAMEAT2 = _load_renameat2()
+
+
+def rename_noreplace(src_dir_fd: int, src: str, dst_dir_fd: int, dst: str) -> None:
+    """``renameat2(..., RENAME_NOREPLACE)``: FileExistsError if ``dst`` exists, checked atomically.
+
+    There is deliberately no fallback to plain ``rename`` (which would replace a destination): where the
+    C library or the filesystem cannot provide the atomic semantics, the rename is refused.
+    """
+    if _RENAMEAT2 is None:
+        raise SafetyViolation("atomic no-replace rename (renameat2) is unavailable here; rename refused")
+    if _RENAMEAT2(src_dir_fd, os.fsencode(src), dst_dir_fd, os.fsencode(dst), _RENAME_NOREPLACE) == 0:
+        return
+    err = ctypes.get_errno()
+    if err == errno.EEXIST:
+        raise FileExistsError(err, os.strerror(err), dst)
+    if err in (errno.EINVAL, errno.ENOSYS, errno.EOPNOTSUPP):
+        raise SafetyViolation(f"this filesystem cannot rename without replacing ({os.strerror(err)}); rename refused")
+    raise OSError(err, os.strerror(err), dst)
 
 
 @dataclass
@@ -168,21 +204,20 @@ class Workspace:
         self.write_file(path, self.read_bytes(src), mode=0o600)
 
     def rename(self, src: str, path: str) -> None:
+        """Move an owned entry to a new name; an existing destination is never replaced (atomically)."""
         sparts = self._require_owned(src)
         parts = self._new_entry(path)
         if self.kinds[src] == "dir" and (path + "/").startswith(src + "/"):
             raise SafetyViolation("cannot move a directory into itself")
         sfd, dfd = self._open_parent(sparts), self._open_parent(parts)
         try:
-            # RENAME_NOREPLACE semantics: the destination was checked to be new in the ledger and
-            # an unrecorded file there would be a foreign file; refuse rather than overwrite it.
+            # The destination is new in the ledger, so anything found there is foreign. The kernel checks
+            # and renames in one step (RENAME_NOREPLACE); a separate stat + rename could overwrite a file
+            # created in between (LF-REV-003).
             try:
-                os.stat(parts[-1], dir_fd=dfd, follow_symlinks=False)
-            except FileNotFoundError:
-                pass
-            else:
-                raise SafetyViolation(f"{path!r} exists but was not created by this run; not overwritten")
-            os.rename(sparts[-1], parts[-1], src_dir_fd=sfd, dst_dir_fd=dfd)
+                rename_noreplace(sfd, sparts[-1], dfd, parts[-1])
+            except FileExistsError:
+                raise SafetyViolation(f"{path!r} exists but was not created by this run; not overwritten") from None
         finally:
             self._close(sfd)
             self._close(dfd)
