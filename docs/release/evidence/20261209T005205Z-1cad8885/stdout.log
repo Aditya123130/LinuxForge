@@ -1,0 +1,30 @@
+### step=devices op=discover_devices argv=['lsblk', '-J', '-b', '-d', '-o', 'NAME,TYPE,SIZE,RO,MODEL'] rc=0 timed_out=False truncated=False duration_ms=7.059
+{
+   "blockdevices": [
+      {
+         "name": "sda",
+         "type": "disk",
+         "size": 374251520,
+         "ro": true,
+         "model": "Virtual Disk"
+      },{
+         "name": "sdb",
+         "type": "disk",
+         "size": 167149568,
+         "ro": true,
+         "model": "Virtual Disk"
+      },{
+         "name": "sdc",
+         "type": "disk",
+         "size": 3221229568,
+         "ro": false,
+         "model": "Virtual Disk"
+      },{
+         "name": "sdd",
+         "type": "disk",
+         "size": 1099511627776,
+         "ro": false,
+         "model": "Virtual Disk"
+      }
+   ]
+}

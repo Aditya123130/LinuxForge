@@ -1,0 +1,15 @@
+### step=recovery.fault op=fault_lab_stop argv=['docker', '--context', 'rootless', 'inspect', '--format', '{{.State.Status}}', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=29.072
+running
+### step=recovery.fault op=fault_lab_stop argv=['docker', '--context', 'rootless', 'stop', '--time', '5', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=642.040
+Flag --time has been deprecated, use --timeout instead
+linuxforge-web-1
+### step=recovery.fault op=fault_lab_stop argv=['docker', '--context', 'rootless', 'inspect', '--format', '{{.State.Status}}', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=29.442
+exited
+### step=recovery.recover.1 op=lab_service_start argv=['docker', '--context', 'rootless', 'inspect', '--format', '{{.State.Status}}', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=30.218
+exited
+### step=recovery.recover.1 op=lab_service_start argv=['docker', '--context', 'rootless', 'start', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=417.402
+linuxforge-web-1
+### step=recovery.recover.1 op=lab_service_start argv=['docker', '--context', 'rootless', 'inspect', '--format', '{{.State.Status}}', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=32.235
+running
+### step=recovery.recover.1 op=lab_service_start argv=['docker', '--context', 'rootless', 'inspect', '--format', '{{.State.Status}}', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=31.252
+running

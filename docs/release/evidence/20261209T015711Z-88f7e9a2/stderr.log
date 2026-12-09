@@ -1,0 +1,7 @@
+### step=recovery.fault op=fault_lab_stop argv=['docker', '--context', 'rootless', 'inspect', '--format', '{{.State.Status}}', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=29.072
+### step=recovery.fault op=fault_lab_stop argv=['docker', '--context', 'rootless', 'stop', '--time', '5', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=642.040
+### step=recovery.fault op=fault_lab_stop argv=['docker', '--context', 'rootless', 'inspect', '--format', '{{.State.Status}}', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=29.442
+### step=recovery.recover.1 op=lab_service_start argv=['docker', '--context', 'rootless', 'inspect', '--format', '{{.State.Status}}', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=30.218
+### step=recovery.recover.1 op=lab_service_start argv=['docker', '--context', 'rootless', 'start', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=417.402
+### step=recovery.recover.1 op=lab_service_start argv=['docker', '--context', 'rootless', 'inspect', '--format', '{{.State.Status}}', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=32.235
+### step=recovery.recover.1 op=lab_service_start argv=['docker', '--context', 'rootless', 'inspect', '--format', '{{.State.Status}}', 'linuxforge-web-1'] rc=0 timed_out=False truncated=False duration_ms=31.252

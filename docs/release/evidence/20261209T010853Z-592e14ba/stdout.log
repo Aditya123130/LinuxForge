@@ -1,0 +1,162 @@
+### step=limits op=ctr_cgroup_limits argv=['docker', '--context', 'rootless', 'exec', 'lf-20261209t010853z-592e14ba-lab', 'cat', '/sys/fs/cgroup/cgroup.controllers', '/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory.swap.max', '/sys/fs/cgroup/pids.max', '/sys/fs/cgroup/cpu.max', '/sys/fs/cgroup/memory.current', '/sys/fs/cgroup/pids.current'] rc=0 timed_out=False truncated=False duration_ms=99.015
+cpu memory pids
+134217728
+0
+128
+100000 100000
+7327744
+3
+### step=pids op=ctr_pids_probe argv=['docker', '--context', 'rootless', 'exec', 'lf-20261209t010853z-592e14ba-lab', 'cat', '/sys/fs/cgroup/pids.max'] rc=0 timed_out=False truncated=False duration_ms=91.986
+128
+### step=pids op=ctr_pids_probe argv=['docker', '--context', 'rootless', 'exec', 'lf-20261209t010853z-592e14ba-lab', 'sh', '-c', 'i=0; while [ "$i" -lt "$1" ]; do sleep 3 & echo +; i=$((i+1)); done; echo done', 'pids_probe', '200'] rc=2 timed_out=False truncated=False duration_ms=2489.714
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+### step=pids op=ctr_pids_probe argv=['docker', '--context', 'rootless', 'exec', 'lf-20261209t010853z-592e14ba-lab', 'cat', '/sys/fs/cgroup/pids.current'] rc=0 timed_out=False truncated=False duration_ms=100.870
+3
+### step=mem op=ctr_memory_probe argv=['docker', '--context', 'rootless', 'exec', 'lf-20261209t010853z-592e14ba-lab', 'cat', '/sys/fs/cgroup/memory.events'] rc=0 timed_out=False truncated=False duration_ms=96.971
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+### step=mem op=ctr_memory_probe argv=['docker', '--context', 'rootless', 'exec', 'lf-20261209t010853z-592e14ba-lab', 'dd', 'if=/dev/zero', 'of=/dev/null', 'bs=256M', 'count=1'] rc=137 timed_out=False truncated=False duration_ms=267.238
+### step=mem op=ctr_memory_probe argv=['docker', '--context', 'rootless', 'exec', 'lf-20261209t010853z-592e14ba-lab', 'cat', '/sys/fs/cgroup/memory.events'] rc=0 timed_out=False truncated=False duration_ms=98.022
+low 0
+high 0
+max 38
+oom 1
+oom_kill 1
+oom_group_kill 0
+### step=mem op=ctr_memory_probe argv=['docker', '--context', 'rootless', 'exec', 'lf-20261209t010853z-592e14ba-lab', 'true'] rc=0 timed_out=False truncated=False duration_ms=96.178
+### step=after op=ctr_cgroup_limits argv=['docker', '--context', 'rootless', 'exec', 'lf-20261209t010853z-592e14ba-lab', 'cat', '/sys/fs/cgroup/cgroup.controllers', '/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory.swap.max', '/sys/fs/cgroup/pids.max', '/sys/fs/cgroup/cpu.max', '/sys/fs/cgroup/memory.current', '/sys/fs/cgroup/pids.current'] rc=0 timed_out=False truncated=False duration_ms=97.886
+cpu memory pids
+134217728
+0
+128
+100000 100000
+7839744
+3

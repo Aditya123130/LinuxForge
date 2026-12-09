@@ -62,6 +62,9 @@ laboratories/**/private/
 *.db
 /logs/
 *.log
+# Tracked evidence bundles list their logs in SHA256SUMS: the logs must be tracked too or a clone cannot verify (FIN-DEF-001)
+!/docs/release/evidence/*/stdout.log
+!/docs/release/evidence/*/stderr.log
 /reports/generated/
 /benchmarks/results/raw/
 

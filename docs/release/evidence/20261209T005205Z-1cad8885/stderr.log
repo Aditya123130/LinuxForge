@@ -1,0 +1,1 @@
+### step=devices op=discover_devices argv=['lsblk', '-J', '-b', '-d', '-o', 'NAME,TYPE,SIZE,RO,MODEL'] rc=0 timed_out=False truncated=False duration_ms=7.059
