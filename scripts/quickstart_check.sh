@@ -2,7 +2,7 @@
 # A16: re-run the README quick start from a fresh clone of this repository's HEAD. Prints a redacted
 # transcript with exit codes:
 #
-#   bash scripts/quickstart_check.sh > docs/day7/quickstart_rerun_<date>.txt
+#   bash scripts/quickstart_check.sh > docs/release/final/quickstart_<version>_<date>.txt
 #
 # The clone (local, `git clone` of this checkout: no network for the source) and its venv live in a
 # temporary directory. pip fetches the pinned set from the package index (or its cache). The commands are
@@ -30,6 +30,7 @@ echo "fresh clone of commit $(git rev-parse --short HEAD); README sha256 $(sha25
 
 TAIL=2 run python3 -m venv .venv
 TAIL=3 run bash -c ".venv/bin/pip install -q -r requirements.lock && .venv/bin/pip install -q -e . --no-deps"
+echo "installed: $(.venv/bin/linuxforge --version 2>/dev/null) (version of the clone; informational, not a README command)"
 TAIL=6 run .venv/bin/linuxforge doctor
 TAIL=4 run .venv/bin/linuxforge list
 run .venv/bin/linuxforge run EXP-001

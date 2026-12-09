@@ -1,0 +1,22 @@
+A16 reconciliation - 2026-12-09T04:09:14Z
+repository HEAD: 36bee5381dc5d8d316c7fa1efa3ab1c0f6624a5c  README last changed in: 0ea863120c00b89e19ee4a2d21ca397a0667be5b
+README sha256 (first 16): 44e6e8a0073f3b4f  version: linuxforge 1.0.0rc1
+
+docs/day7/quickstart_rerun_2026-12-09.txt: fresh clone of commit 0e4b51d; README sha256 8d8de853dbeb6323 | QUICK START RESULT: every README command exit 0 | commands: 12 | non-zero exits: 0
+docs/day7/quickstart_rerun_2026-12-09_r2.txt: fresh clone of commit 421e6b7; README sha256 bbffdf6fa254ca07 | QUICK START RESULT: every README command exit 0 | commands: 12 | non-zero exits: 0
+docs/day7/quickstart_rerun_2026-12-09_r3.txt: fresh clone of commit 0ea8631; README sha256 44e6e8a0073f3b4f | QUICK START RESULT: every README command exit 0 | commands: 12 | non-zero exits: 0
+
+README diff between the r3 clone commit 0ea8631 and HEAD: 
+src/ or tests/ changed since 0ea8631: tests/regression/test_tracked_evidence_complete.py 
+LinuxForge containers now: 0
+
+Conclusion for the 1.0.0rc1 source (0ea8631 .. 36bee53):
+- README.md has not changed since 0ea8631. The r3 re-run used a fresh `git clone` of 0ea8631 with exactly
+  this README (sha256 44e6e8a0...). It recorded 12 README commands, all with exit status 0, and 0 LinuxForge
+  containers left after `lab down`.
+- A16 was CONDITION in g7_verification_2026-12-09_r3.txt only because scripts/g7_verify.sh compared
+  against the first record (quickstart_rerun_2026-12-09.txt). The script now selects the newest record
+  matching the current README and version. The historical G7 records are not edited.
+- A16 for 1.0.0rc1: PASS on the evidence of quickstart_rerun_2026-12-09_r3.txt. This gives the
+  intermediate result 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL.
+- This does not qualify 1.0.0. The quick start is re-run on the final 1.0.0 source (docs/release/final/).

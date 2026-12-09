@@ -190,12 +190,22 @@ echo "note: hosted GitHub Actions never ran (push not authorized); the local run
 verdict A15 0
 
 echo; echo "== A16 README quick start verified from a fresh clone"
-rec=docs/day7/quickstart_rerun_2026-12-09.txt
-cur=$(sha256sum README.md | cut -c1-16); was=$(grep -oE 'README sha256 [0-9a-f]+' "$rec" | awk '{print $3}')
-grep -h 'RESULT' "$rec"; echo "README sha256 now $cur, at the re-run $was"
-cond=""
-if [[ "$cur" != "$was" ]]; then cond="README changed since the recorded re-run; re-run scripts/quickstart_check.sh"; fi
-verdict A16 "$(( $(grep -c 'every README command exit 0' "$rec") != 1 ))" "$cond"
+# The newest recorded re-run (docs/day7, then docs/release/final) whose README hash is the current README's
+# and, where the record states it, whose installed version is the current version. Records are never edited.
+cur=$(sha256sum README.md | cut -c1-16); ver=$($LF --version | awk '{print $2}'); rec=""
+for r in docs/day7/quickstart_rerun_*.txt docs/release/final/quickstart_*.txt; do
+    [[ -f "$r" ]] || continue
+    grep -q "README sha256 $cur" "$r" || continue
+    if grep -q '^installed: ' "$r" && ! grep -q "^installed: linuxforge $ver " "$r"; then continue; fi
+    rec="$r"
+done
+echo "README sha256 now $cur; current version $ver"
+if [[ -z "$rec" ]]; then
+    verdict A16 0 "no recorded quick-start re-run matches the current README and version; run scripts/quickstart_check.sh"
+else
+    echo "matching record: $rec ($(grep -h 'fresh clone of commit' "$rec"))"; grep -h 'RESULT' "$rec"
+    verdict A16 "$(( $(grep -c 'every README command exit 0' "$rec") != 1 ))"
+fi
 
 echo; echo "== A17 licence and dependency compliance"
 $PY - <<'EOF'; rc=$?
