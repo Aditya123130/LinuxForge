@@ -32,6 +32,7 @@ from linuxforge.evidence.coverage import coverage
 from linuxforge.evidence.index import MAX_BUNDLES, previously_verified
 from linuxforge.evidence.verify import strict_json, verify_bundle
 from linuxforge.evidence.writer import RUN_ID_RE
+from linuxforge.safety.guards import Redactor
 
 SCRIPT = """(()=>{const $=s=>document.querySelector(s),q=$('#q'),kind=$('#kind'),cls=$('#cls'),count=$('#count'),
 none=$('#none'),rows=[...document.querySelectorAll('#cat tbody tr')],radios=[...document.querySelectorAll(
@@ -189,10 +190,12 @@ def _href(target: Path, out_dir: Path) -> str:
     return quote(Path(os.path.relpath(target, out_dir)).as_posix(), safe="/")
 
 
-def _display_root(root: Path) -> str:
+def _display_root(root: Path, redactor: Redactor | None = None) -> str:
     home = str(Path.home())
     text = str(root.resolve())
-    return "~" + text[len(home) :] if text == home or text.startswith(home + os.sep) else text
+    text = "~" + text[len(home) :] if text == home or text.startswith(home + os.sep) else text
+    # FIN-DEF-003: a root outside the home directory can still name the user or the host
+    return (redactor if redactor is not None else Redactor())(text)
 
 
 def _scan_runs(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, dict[str, bytes]]]:
