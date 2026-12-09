@@ -19,12 +19,18 @@ from typing import Any
 from linuxforge.core import catalogue
 from linuxforge.core.errors import LinuxForgeError
 from linuxforge.core.registry import OperationRegistry
-from linuxforge.evidence.index import previously_verified, staleness
+from linuxforge.evidence.index import VerifiedRun, previously_verified, staleness
 from linuxforge.evidence.provenance import definition_sha256
 
 
-def coverage(registry: OperationRegistry, evidence_root: Path, tool_version: str) -> dict[str, Any]:
-    verified, scan_problems = previously_verified(evidence_root)
+def coverage(
+    registry: OperationRegistry,
+    evidence_root: Path,
+    tool_version: str,
+    scan: tuple[dict[str, VerifiedRun], list[str]] | None = None,
+) -> dict[str, Any]:
+    """``scan`` reuses a ``previously_verified(evidence_root)`` result (the overview page scans once)."""
+    verified, scan_problems = scan if scan is not None else previously_verified(evidence_root)
     items: list[dict[str, Any]] = []
     syllabus: dict[str, dict[str, Any]] = {}
     for kind, label in (("experiments", "experiment"), ("faults", "fault")):
@@ -32,6 +38,7 @@ def coverage(registry: OperationRegistry, evidence_root: Path, tool_version: str
             item: dict[str, Any] = {
                 "id": e.id, "kind": label, "title": e.title, "env_class": e.env_class, "state": e.state,
                 "syllabus": [], "verified_here": False, "verified_run": None, "stale": [],
+                "backend": None, "requires": [],
             }  # fmt: skip
             if e.state == "implemented":
                 try:
@@ -40,6 +47,8 @@ def coverage(registry: OperationRegistry, evidence_root: Path, tool_version: str
                     loaded = None
                 if loaded is not None:
                     item["syllabus"] = list(loaded.experiment.syllabus)
+                    item["backend"] = loaded.experiment.backend
+                    item["requires"] = list(loaded.experiment.requires)
                     run = verified.get(e.id)
                     if run is not None:
                         stale = staleness(run, definition_sha256(loaded.raw), tool_version)

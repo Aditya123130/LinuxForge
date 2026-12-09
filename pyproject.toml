@@ -42,6 +42,9 @@ dev = [
     "types-PyYAML",
     "build>=1.6",
     "shellcheck-py>=0.11",
+    # browser checks (tests/browser): the Chromium build itself is not a Python package; without it they skip
+    "playwright>=1.65",
+    "axe-playwright-python>=0.1.10",
 ]
 
 [project.scripts]
@@ -89,6 +92,7 @@ markers = [
     "cli: command-line interface and packaging",
     "regression: reproduces a fixed defect",
     "recovery: fault injection and recovery engine (REC-*, FLT-*)",
+    "browser: real headless-browser checks of rendered pages (skipped if Playwright/Chromium is unavailable)",
 ]
 
 [tool.ruff]
@@ -101,6 +105,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "RUF", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S104", "S105", "S108", "S603", "S604", "S607"]  # S104: 0.0.0.0 fixtures; S105/S604: passwd status letters and the `shell=` account field
+"src/linuxforge/evidence/theme.py" = ["UP031"]  # %-formatting on purpose: the CSS is full of braces
 
 [tool.mypy]
 python_version = "3.12"

@@ -22,7 +22,7 @@ Ubuntu 26.04 LTS under WSL2, x86_64, CPython 3.12 / 3.13 / 3.14, rootless Docker
 | Bash lab scripts (numbered) | 25 (+2 helpers) | 25 |
 | Fault scenarios | 5 (FLT-01, 02, 06, 07, 10) | 10 |
 | Benchmark campaigns (3 warm-ups + 30 trials, raw CSV) | 7 | 8 |
-| Automated tests | 1103 passed on this candidate (line 95.90%, branch 90.07%, measured after the audit) | — |
+| Automated tests | 1148 passed on the frontend-enhanced candidate (line 95.81%, branch 90.31%); 1103 on the pre-frontend candidate | — |
 
 Gates G1-G6 passed. G1-G5 were re-run after a retrospective adversarial audit (`POST_AUDIT_GATES.md`). G7 evaluated A01-A20 on this candidate: 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL (`docs/day7/g7_verification_2026-12-09_r2.txt`). The recommendation and the owner decisions needed are in `RELEASE_ACCEPTANCE.md`.
 

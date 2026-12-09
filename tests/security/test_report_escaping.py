@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import json
-from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
+from tests.html_audit import HOSTILE, Audit, audit
 from typer.testing import CliRunner
 
 from linuxforge.cli import app
@@ -16,62 +16,9 @@ from linuxforge.evidence.verify import verify_bundle
 pytestmark = pytest.mark.security
 runner = CliRunner()
 
-HOSTILE = [
-    "<script>alert(1)</script>",
-    "</pre><script src=//evil.example/x.js></script>",
-    '"><img src=x onerror=alert(1)>',
-    '<a href="javascript:alert(1)">click</a>',
-    "<iframe srcdoc='<script>1</script>'></iframe>",
-    "{{ 7*7 }}{% raw %}",
-    "<style>@import url(https://evil.example/a.css)</style>",
-    "<meta http-equiv=refresh content='0;url=https://evil.example'>",
-]
-ALLOWED_TAGS = {
-    "html", "head", "meta", "title", "style", "body", "h1", "h2", "p", "span", "table", "tr", "th", "td", "pre",
-    "code", "ul", "li",
-}  # fmt: skip
-ALLOWED_ATTRS = {"lang", "charset", "http-equiv", "content", "name", "class", "colspan"}
 
-
-class _Audit(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.tags: list[str] = []
-        self.attrs: list[tuple[str, str | None]] = []
-        self.style_blocks = 0
-        self._in_style = False
-        self.style_text = ""
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        self.tags.append(tag)
-        self.attrs += attrs
-        if tag == "style":
-            self.style_blocks += 1
-            self._in_style = True
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag == "style":
-            self._in_style = False
-
-    def handle_data(self, data: str) -> None:
-        if self._in_style:
-            self.style_text += data
-
-
-def _audit(html: bytes) -> _Audit:
-    text = html.decode("utf-8")
-    a = _Audit()
-    a.feed(text)
-    assert set(a.tags) <= ALLOWED_TAGS, set(a.tags) - ALLOWED_TAGS
-    assert {k for k, _ in a.attrs} <= ALLOWED_ATTRS, a.attrs
-    for k, v in a.attrs:  # no attribute carries data-derived URLs or handlers
-        assert not k.startswith("on")
-        if k == "content" and v and "http" in v:
-            raise AssertionError(f"URL in meta content: {v}")
-    assert a.style_blocks == 1 and "import" not in a.style_text and "url(" not in a.style_text
-    assert ("content", CSP) in a.attrs and "default-src 'none'" in CSP
-    assert "<script" not in text.lower() and "<iframe" not in text.lower() and "<img" not in text.lower()
-    return a
+def _audit(html: bytes) -> Audit:
+    return audit(html, CSP)
 
 
 def _hostile_files() -> dict[str, bytes]:
@@ -81,11 +28,18 @@ def _hostile_files() -> dict[str, bytes]:
         "started_at": h, "finished_at": h, "cleanup_verified": True, "interrupted": False,
         "requirements": HOSTILE, "syllabus": HOSTILE, "status_semantics": h,
         "steps": [{"id": h, "op": h, "outcome": h, "duration_ms": h, "subprocesses": h, "error": h}],
+        "phases": [{"phase": h, "at": h}, {"phase": "CREATED", "at": "2026-12-09T00:00:00Z"},
+                   {"phase": h, "at": "2026-12-09T00:00:01Z"}, {"phase": "FINALIZED", "at": h}, h, 7],
+        "provenance": {"git_commit": h, "git_dirty": h, "definition_sha256": h, "tool_version": h},
     }  # fmt: skip
     assertions = {"assertions": [{"id": h, "ref": h, "check": h, "expected": HOSTILE, "observed": {"k": h},
                                   "outcome": h, "mandatory": False, "reason": h}]}  # fmt: skip
     recovery = {"applicable": True, "detected": h, "recovered": h, "attempts_used": h, "reason": h,
-                "timings_seconds": {h: 0.5}}  # fmt: skip
+                "timings_seconds": {h: 0.5, "detection": "1e308", "restoration": float("inf")},
+                "limits": {"max_attempts": h}, "probe": {"op": h},
+                "phases": [{"phase": h, "outcome": h, "duration_s": h, "start_offset_s": h},
+                           {"phase": "recover_attempt_" + h, "outcome": "restored", "duration_s": 1e308},
+                           {"phase": "detect", "outcome": h, "duration_s": -5}, h, None]}  # fmt: skip
     return {
         "result.json": json.dumps(result).encode(),
         "assertions.json": json.dumps(assertions).encode(),
@@ -104,7 +58,8 @@ def test_every_untrusted_field_is_escaped() -> None:
     _audit(html)
     text = html.decode()
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in text
-    assert "{{ 7*7 }}" in text and "49" not in text  # data is never evaluated as a template
+    assert "{{ 7*7 }}" in text and ">49<" not in text and " 49 " not in text  # data is never a template
+    assert "not recorded" in text  # absurd or non-numeric durations are never drawn or computed with
 
 
 def test_unknown_status_cannot_inject_a_css_class() -> None:
@@ -113,7 +68,8 @@ def test_unknown_status_cannot_inject_a_css_class() -> None:
     r["status"] = 'PASS" onclick="x'
     files["result.json"] = json.dumps(r).encode()
     a = _audit(render_run_report(files, "1"))
-    assert ("class", "st ERROR") in a.attrs
+    assert ("class", "badge s-ERROR lg") in a.attrs
+    assert not any(v and "onclick" in v for _, v in a.attrs if _ == "class")
 
 
 def test_corrupt_records_still_render_safely() -> None:
@@ -133,8 +89,25 @@ def test_campaign_report_escapes_too() -> None:
     campaign = {"bench_id": h, "title": h, "status": "PASS", "qualifying_text": h, "campaign_id": h, "target": h,
                 "warmups": 3, "trials": 30, "failed_trials": 0, "started_at": h, "finished_at": h,
                 "method": HOSTILE, "limitations": HOSTILE, "environment": {h: h}}  # fmt: skip
-    summary = [{"metric": h, "unit": h, "n": 30, "median": h, "min": 1, "max": 2, "p95": h}]
-    _audit(render_campaign_report(campaign, summary, "1"))
+    summary = [
+        {"metric": h, "unit": h, "n": 30, "median": h, "min": 1, "max": 2, "p95": h},
+        {"metric": "downtime_ms", "unit": h, "n": h, "median": float("nan"), "min": -1, "max": 1e308, "p95": 2},
+    ]
+    trials = (
+        "trial,phase,status,run_id,downtime_ms,reason\n"
+        + "".join(f'{i},"{x}","{x}","{x}",{i}.5,"{x}"\n' for i, x in enumerate(HOSTILE, start=1))
+        + "1,measured,PASS,x,nan,\n2,measured,PASS,x,inf,\n3,measured,PASS,x,-1e308,\n4,warmup,PASS,x,1,\n"
+    )
+    html = render_campaign_report(campaign, summary, "1", trials.encode())
+    a = _audit(html)
+    assert any(t == "circle" for t in a.tags)  # the hostile rows still plot as points, as text-only tooltips
+    assert b"&lt;script&gt;" in html and b"{{ 7*7 }}" in html
+
+
+def test_campaign_report_without_trials_or_numbers_renders_an_empty_state() -> None:
+    html = render_campaign_report({"status": "PASS"}, [], "1", b"\xff\xfe")
+    a = _audit(html)
+    assert "circle" not in a.tags and b"No trials were recorded" in html
 
 
 # ---------------------------------------------------------------- end to end through the runner and CLI

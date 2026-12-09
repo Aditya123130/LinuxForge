@@ -4,6 +4,13 @@ LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grou
 
 ## 1.0.0 (unreleased; release approval pending)
 
+### Frontend redesign (2026-12-09, after G7)
+- Run and campaign reports redesigned (`docs/frontend/DESIGN_SYSTEM.md`): verdict first, failures first, recovery phase rail drawn to scale from `recovery.json`, per-trial benchmark chart from `trials.csv`, no horizontal overflow at 360 px. Same CSP, no script, autoescape unchanged.
+- New output format: `linuxforge coverage --html FILE` writes a static, offline verification overview (catalogue with search and filters, recovery, benchmarks, last verified lab results). One inline script, allowed only by its SHA-256 hash.
+- Historical evidence bundles are not rewritten; `linuxforge report BUNDLE -o FILE` renders the new view of any bundle.
+- Values outside +/-1e15 (and NaN/inf) in records are shown as recorded but never drawn or computed with (a crash on such records was found by the new hostile tests).
+- Tests: shared HTML audit (`tests/html_audit.py`), report semantics, overview end to end, and `make test-browser` (Playwright + axe-core; skips without Chromium). `scripts/frontend_contrast.py` measures the palette. Report: `docs/frontend/FRONTEND_REPORT.md`.
+
 ### Day 7 (2026-12-09)
 - Version `1.0.0rc1`, the release candidate. Final `1.0.0` only on owner approval; no tag.
 - `RELEASE_NOTES.md`; SBOM (`docs/release/sbom.cdx.json`, `scripts/sbom.py`); release checksums (`docs/release/SHA256SUMS`); six representative evidence bundles (`docs/release/evidence/`).

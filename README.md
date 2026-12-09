@@ -28,7 +28,7 @@
 | Bash lab scripts | 15 | 25 (plus 2 helpers), ShellCheck-clean and tested |
 | Fault scenarios | 5 | 5 of 10 planned (FLT-01, 02, 06, 07, 10) |
 | Benchmark campaigns | 3 | 7 of 8 planned |
-| Automated tests | 70 | 1103 collected, 1103 passed on the release candidate (G7); line coverage 95.90%, branch 90.07% (measured after the audit) |
+| Automated tests | 70 | 1148 collected, 1148 passed on the frontend-enhanced candidate (`make check`, including Docker and headless-browser tests); line coverage 95.81%, branch 90.31% |
 | Backends | 2 | native and rootless Docker |
 
 The sources for this table:
@@ -129,7 +129,7 @@ The GitHub Actions workflow (`.github/workflows/ci.yml`) has **never run on GitH
 - last run: PASS, 1065 passed and 37 Docker tests deselected;
 - log: `docs/day6/ci_local_2026-12-09_r2.txt`.
 
-The full local gate (`make check`, including the rootless Docker tests) passed all 1103 tests on the release candidate (`docs/day7/g7_verification_2026-12-09_r2.txt`).
+The full local gate (`make check`, including the rootless Docker and headless-browser tests) passed all 1148 tests on the frontend-enhanced candidate (`docs/day7/g7_verification_2026-12-09_r3.txt`). The earlier 1103-test G7 record (`docs/day7/g7_verification_2026-12-09_r2.txt`) qualified the source before the frontend redesign only.
 
 ## Demo
 
@@ -209,7 +209,7 @@ make lab-images
 .venv/bin/linuxforge lab down
 ```
 
-Other suites: `smoke`, `system`, `filesystem`, `bash`, `lab`, `day2`, `network`, `services`, `faults`, `day4`, `virtualization`. Benchmarks: `linuxforge benchmark --list`. Honest coverage on your host: `linuxforge coverage`. Remove leftovers that LinuxForge owns: `linuxforge cleanup` (never prunes).
+Other suites: `smoke`, `system`, `filesystem`, `bash`, `lab`, `day2`, `network`, `services`, `faults`, `day4`, `virtualization`. Benchmarks: `linuxforge benchmark --list`. Honest coverage on your host: `linuxforge coverage` (add `--html overview.html` for a static, offline overview page). Remove leftovers that LinuxForge owns: `linuxforge cleanup` (never prunes).
 
 ## Developer checks
 

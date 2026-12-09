@@ -561,12 +561,33 @@ def coverage(
     ] = None,
     syllabus: Annotated[bool, typer.Option("--syllabus", help="Show the per-syllabus-ID table.")] = False,
     as_json: JsonOpt = False,
+    html: Annotated[
+        Path | None,
+        typer.Option("--html", help="Also write a static offline overview page to this new file."),
+    ] = None,
 ) -> None:
     """Planned vs implemented vs verified-on-this-host, per experiment, fault scenario and syllabus ID."""
     from linuxforge.evidence.coverage import coverage as compute
     from linuxforge.evidence.writer import default_evidence_root
 
-    data = compute(default_registry(), evidence_dir or default_evidence_root(), __version__)
+    root = evidence_dir or default_evidence_root()
+    if html is not None:
+        from linuxforge.evidence.overview import render_overview
+
+        if html.exists() or html.is_symlink():
+            raise _fail(f"refusing to overwrite {html}", ExitCode.USAGE)
+        if (html.resolve().parent / "SHA256SUMS").exists():
+            raise _fail("refusing to write into an evidence bundle (it would no longer verify)", ExitCode.USAGE)
+        page = render_overview(default_registry(), root, __version__, html)
+        try:
+            with open(html, "xb") as fh:
+                fh.write(page)
+        except OSError as exc:
+            raise _fail(f"cannot write {html}: {exc.strerror or exc}", ExitCode.ERROR) from None
+        err.print(f"wrote {html}")
+        if not as_json:
+            return
+    data = compute(default_registry(), root, __version__)
     if as_json:
         _emit_json(data)
         return

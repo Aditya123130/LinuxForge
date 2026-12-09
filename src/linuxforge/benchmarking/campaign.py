@@ -398,7 +398,7 @@ def run_campaign(
         "trials.csv": _trials_csv(out, metric_names),
         "summary.csv": _summary_csv(summary),
     }
-    files["report.html"] = render_campaign_report(record, summary, __version__)
+    files["report.html"] = render_campaign_report(record, summary, __version__, files["trials.csv"])
     path = write_bundle(bench_root, campaign_id, files, {"bench_id": spec.id, "status": status.value},
                         kind="campaign")  # fmt: skip
     return CampaignResult(campaign_id, spec.id, status, path, record, out)

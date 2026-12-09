@@ -41,6 +41,12 @@ The 24 experiments that are not implemented:
 - A same-user process can race LinuxForge's owned workspace. The design narrows that window but cannot close it.
 - All reviews, including the security campaign, were internal self-reviews by Claude Code, the sole engineering agent. No independent review took place. MDP acceptance item A18 (external review) is outstanding for owner disposition.
 
+## Rendered pages
+
+- Reports and the `coverage --html` overview were checked in one browser engine (headless Chromium, through Playwright) on one host, with axe-core. Firefox, WebKit and screen readers were not tested, and no formal WCAG audit was done.
+- The overview is a snapshot of recorded evidence, not a live view; its lab section shows previous verification results. Links open each bundle's own `report.html`, which keeps the design it was written with (historical bundles are never rewritten).
+- Browser tests need the Playwright Chromium build (`playwright install chromium`, a download); without it they are skipped with a reason.
+
 ## Process
 
 - The CI workflow (`.github/workflows/ci.yml`) has never run on hosted runners, because push is not approved. Its steps run locally through `make ci`.

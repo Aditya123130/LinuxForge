@@ -5,7 +5,7 @@ SHELLCHECK ?= .venv/bin/shellcheck
 SCRIPTS := docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh scripts/g1_verify.sh scripts/g2_verify.sh scripts/g3_verify.sh scripts/g4_verify.sh scripts/g5_verify.sh scripts/g6_verify.sh scripts/g7_verify.sh scripts/demo.sh scripts/quickstart_check.sh $(wildcard scripts/bash_lab/*.sh)
 LAB_IMAGE ?= linuxforge/lab-base:1.0
 
-.PHONY: help venv install lint format typecheck test test-fast test-docker shellcheck matrices check ci build clean-install demo clean lab-image lab-images
+.PHONY: test-browser help venv install lint format typecheck test test-fast test-docker shellcheck matrices check ci build clean-install demo clean lab-image lab-images
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -32,6 +32,9 @@ test:  ## Full test suite with branch coverage (Docker tests skip with a reason 
 
 test-fast:  ## Tests without Docker
 	$(PY) -m pytest -m "not docker"
+
+test-browser:  ## Headless-browser checks of the rendered pages (skip if Playwright/Chromium is unavailable)
+	$(PY) -m pytest -m browser -v
 
 test-docker:  ## Rootless Docker smoke + enforcement tests only
 	$(PY) -m pytest -m docker -v
