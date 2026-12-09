@@ -22,9 +22,9 @@ Ubuntu 26.04 LTS under WSL2, x86_64, CPython 3.12 / 3.13 / 3.14, rootless Docker
 | Bash lab scripts (numbered) | 25 (+2 helpers) | 25 |
 | Fault scenarios | 5 (FLT-01, 02, 06, 07, 10) | 10 |
 | Benchmark campaigns (3 warm-ups + 30 trials, raw CSV) | 7 | 8 |
-| Automated tests | 1154 passed on 1.0.0 (line 95.82%, branch 90.32%); earlier: 1148 on the frontend-enhanced candidate, 1103 on the pre-frontend candidate | — |
+| Automated tests | 1196 passed on 1.0.0 after the review corrections (line 95.80%, branch 90.45%); earlier: 1154 on the first 1.0.0 source, 1148 on the frontend-enhanced candidate, 1103 on the pre-frontend candidate | — |
 
-Gates G1-G6 passed. G1-G5 were re-run after a retrospective adversarial audit (`POST_AUDIT_GATES.md`). G7 evaluated A01-A20 on this candidate: 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL (`docs/day7/g7_verification_2026-12-09_r2.txt`). On the final 1.0.0 source (`502a959`), G7 again gave 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL (`docs/release/final/g7_verification_1.0.0_2026-12-09_r2.txt`). Three defects found in the final qualification are closed (`FINAL_DEFECT_STATUS.md`). The independent reviews A11 and A18 have not yet taken place; their package is `docs/release/human_review/`. The recommendation and the owner decisions needed are in `RELEASE_ACCEPTANCE.md`.
+Gates G1-G6 passed. G1-G5 were re-run after a retrospective adversarial audit (`POST_AUDIT_GATES.md`). G7 evaluated A01-A20 on this candidate: 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL (`docs/day7/g7_verification_2026-12-09_r2.txt`). On the final 1.0.0 source (`502a959`), G7 again gave 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL (`docs/release/final/g7_verification_1.0.0_2026-12-09_r2.txt`). Three defects found in the final qualification are closed (`FINAL_DEFECT_STATUS.md`). A separate AI-assisted review then reported LF-REV-001..004, and all four are corrected. On the corrected source (`a4366b7`), G7 r3 gave 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL (`docs/release/final/g7_verification_1.0.0_2026-12-09_r3.txt`; `FINAL_REVIEW_FINDINGS_CLOSURE.md`). The independent human reviews A11 and A18 have not yet taken place; their package is `docs/release/human_review/`. The recommendation and the owner decisions needed are in `RELEASE_ACCEPTANCE.md`.
 
 ## Contents of the release
 
@@ -55,7 +55,8 @@ For the quick start, see `README.md`.
   - optional legacy services;
   - 5 fault scenarios and BENCH-07.
 - The CI workflow has **never run on GitHub**; its steps run locally (`make ci`).
-- **No independent review.** All reviews, including the security audit, were internal self-reviews by the engineering agent. Acceptance item A18 needs the owner's disposition.
+- **No independent human review.** All engineering reviews, including the security audit, were internal self-reviews by the engineering agent. A separate AI-assisted source review found four issues (LF-REV-001..004). All four are corrected with regression tests and requalified (`FINAL_REVIEW_FINDINGS_CLOSURE.md`), but that review is not an attestation. A11 and A18 still need an independent human reviewer.
+- Workspace renames need `renameat2(RENAME_NOREPLACE)`. They are refused where it is unavailable.
 - Evidence proves integrity, not authorship (it is not signed).
 - Supply chain:
   - lock without hashes;

@@ -6,11 +6,11 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | | |
 |---|---|
 | Last updated | 2026-12-09 |
-| Phase | **Final 1.0.0 qualification COMPLETE (2026-12-09). G7 r2 on the clean final source `502a959` (version 1.0.0): 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL; recommendation CONDITIONAL GO (`RELEASE_ACCEPTANCE.md` §7, `FINAL_1_0_0_ENGINEERING_REPORT.md`); STOPPED at the owner release boundary** |
+| Phase | **AI-assisted review remediation COMPLETE (2026-12-09). LF-REV-001..004 reproduced, corrected and regression-tested (`FINAL_REVIEW_FINDINGS_CLOSURE.md`). G7 r3 on the clean corrected source `a4366b7` (version 1.0.0): 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL; `make check` 1196/1196; CONDITIONAL GO (`RELEASE_ACCEPTANCE.md` §8). A11/A18 still need an independent HUMAN review of the new archive. STOPPED at the owner release boundary** |
 | Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
 | Production code | `src/linuxforge/` **1.0.0** (local, untagged); 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 SCR Bash lab scripts (+2 helpers); 100 registered operations; default Compose lab; 5 fault scenarios (FLT-01, 02, 06, 07, 10); 7 qualifying benchmark campaigns; HTML reports and `coverage --html` overview; 56 defects, all CLOSED |
 | Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
-| Work in progress | None. Awaiting: independent human reviews A11/A18 (package `docs/release/human_review/`, exact source in `FINAL_RELEASE_ARTIFACTS.md`); A19/A20 (student); owner decisions on release, tag, push, publication |
+| Work in progress | None. Awaiting: independent human reviews A11/A18 of the NEW archive (handover kit in `dist/review/`; exact source in `FINAL_RELEASE_ARTIFACTS.md`); A19/A20 (student); owner decisions on release |
 
 ## Phase 0 deliverables
 | # | Deliverable | Status |
@@ -309,3 +309,35 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
   2. Reproduce and fix any finding, with a regression test, then requalify G7.
   3. Student work on A19 and A20.
   4. Owner release decision. Any tag, push or publication needs separate approval.
+
+## Checkpoint: AI-assisted A11/A18 review remediation (2026-12-09)
+- **Input:** an AI-assisted review of the archive of `ce6235a`, stored locally in `review_inputs/` (git-ignored; never built or archived). It is not a human attestation.
+- **Branch:** `day7/release`.
+- **Fixes:**
+
+  | Finding | Commit |
+  |---|---|
+  | LF-REV-001 (High): stdin written non-blocking under the deadline | `15e9c6b` |
+  | LF-REV-002 (High): a type mismatch fails negative checks | `d1b077e` |
+  | LF-REV-003 (Medium): `renameat2(RENAME_NOREPLACE)` | `0228443` |
+  | LF-REV-004 (Low): ZIP-only verification and the handover kit | `e6ca7e5` |
+  | Register and security docs | `9e6ebd5` |
+
+- **Records** (in `docs/release/final/`):
+
+  | Record | File |
+  |---|---|
+  | Python 3.12/3.13/3.14, 1138 passed + 21 structural skips each | `python_compat_1.0.0_2026-12-09_r3.txt` |
+  | Quick start, 12/12 | `quickstart_1.0.0_2026-12-09_r3.txt` |
+  | G7 r3 on `a4366b7`: 16 PASS, 4 CONDITION, 0 FAIL; `make check` 1196/1196 | `g7_verification_1.0.0_2026-12-09_r3.txt` |
+  | Coverage: line 95.80%, branch 90.45% | `coverage_1.0.0_2026-12-09_r3.txt` |
+
+  The G7 r2 records are kept and superseded.
+- **Defects:** 60, all CLOSED (6 High).
+- **Closure report:** `FINAL_REVIEW_FINDINGS_CLOSURE.md`.
+- **New review archive:** built from the documents commit. Commit, tree and SHA-256 are in `FINAL_RELEASE_ARTIFACTS.md`. The handover kit is `bash scripts/review_archive.sh --kit dist/review`.
+- **Next exact task, only on owner instruction:**
+  1. Hand the NEW kit to independent human reviewers for A11 and A18.
+  2. Student work on A19 and A20.
+  3. Owner release decision. No tag, push or publication without separate approval.
+

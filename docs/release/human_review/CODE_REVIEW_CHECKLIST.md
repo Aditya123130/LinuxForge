@@ -27,7 +27,7 @@ Sections 1-6 are reference material compiled by the engineering agent. Sections 
 | safety | `guards` (111), `storage` (113) |
 | benchmarking | `campaign` (387) |
 
-**Total:** 52 files, 10,164 non-blank lines.
+**Total:** 52 files, 10,164 non-blank lines at `086ce87`. At the final source `a4366b7` it is 52 files and 10,230 lines. The modules changed by LF-REV-001..003 are `core/executor` (349), `core/assertions` (124) and `core/workspace` (513). Review those changes in `git log 06f432d..a4366b7 -- src` or in `FINAL_REVIEW_FINDINGS_CLOSURE.md`.
 
 **Other code:**
 - 27 Bash lab scripts in `scripts/bash_lab/`.
@@ -75,7 +75,7 @@ There are also 5 fault scenarios (`linuxforge fault --list`): FLT-01, FLT-02, FL
 | Topic | Details |
 |---|---|
 | Strategy | `TEST_STRATEGY.md` |
-| Tests | 1,154 at 1.0.0 (`502a959`, all passed in G7 r2): unit 400, integration 227, security 377, CLI 72, regression 15, Docker 37, browser 26 |
+| Tests | 1,196 at 1.0.0 (`a4366b7`, all passed in G7 r3): unit 400, integration 227, security 377, CLI 72, regression 57, Docker 37, browser 26 |
 | Markers | Markers overlap with directories |
 | `make check` | ruff (lint and format), mypy (strict, 52 source files), ShellCheck, the matrix check, then pytest with line and branch coverage |
 | Coverage | Line and branch coverage for the reviewed revision are in `FINAL_COVERAGE_SUMMARY.md`. The critical-module view comes from `scripts/coverage_summary.py JSON --critical` |

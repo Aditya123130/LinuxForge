@@ -1,15 +1,15 @@
 # LinuxForge 1.0.0: final coverage summary
 
-**Run.** The full suite ran on the final 1.0.0 source (`502a959`, the commit G7 r2 qualified, clean tree) with `pytest --cov=linuxforge` and branch coverage on. Rootless Docker and Chromium were available, so nothing was skipped. Result: **1,154 passed**, 0 failed, 0 skipped.
+**Run.** The full suite ran on the corrected 1.0.0 source (`a4366b7`, the commit G7 r3 qualified, clean tree) with `pytest --cov=linuxforge` and branch coverage on. Rootless Docker and Chromium were available, so nothing was skipped. Result: **1,196 passed**, 0 failed, 0 skipped. One warning was raised: a TLS 1.1 deprecation warning from the test that checks the lab refuses TLS 1.1. It is intended.
 
-**Record.** `docs/release/final/coverage_1.0.0_2026-12-09.txt` (per-module table).
+**Record.** `docs/release/final/coverage_1.0.0_2026-12-09_r3.txt` (per-module table). The run on `502a959` (`coverage_1.0.0_2026-12-09.txt`: 95.82% line, 90.32% branch) is kept as a superseded record.
 
 | Measure | Covered | Total | Percent |
 |---|---|---|---|
-| Lines | 5,907 | 6,165 | **95.82%** |
-| Branches | 1,586 | 1,756 | **90.32%** |
+| Lines | 5,953 | 6,214 | **95.80%** |
+| Branches | 1,610 | 1,780 | **90.45%** |
 
-**Comparison.** The rc1 baseline (`0ea8631`) gave line 95.81% and branch 90.31%. The three final-campaign fixes each came with their own tests, so coverage held.
+**Comparison.** The rc1 baseline (`0ea8631`) gave line 95.81% and branch 90.31%. The final-campaign fixes (FIN-DEF-001..003) and the review corrections (LF-REV-001..003) each came with their own tests, so coverage held.
 
 ## Security-critical modules (`scripts/coverage_summary.py --critical`)
 
@@ -21,9 +21,9 @@
 | evidence/writer.py | 98.9% | 95.8% |
 | core/registry.py | 98.8% | 95.8% |
 | safety/storage.py | 98.7% | 97.6% |
-| core/workspace.py | 98.5% | 96.9% |
+| core/workspace.py | 98.1% | 97.1% |
 | core/yamlsafe.py | 97.0% | 93.8% |
-| core/executor.py | 95.9% | 91.2% |
+| core/executor.py | 95.8% | 92.0% |
 
 ## Lowest-covered modules
 
@@ -42,8 +42,8 @@ There is **no** `omit` list. There are three `# pragma: no cover` lines, each wi
 
 | Location | Reason |
 |---|---|
-| `core/executor.py:283` | Pipes are always requested, so the `None` case is unreachable |
+| `core/executor.py:296` | Pipes are always requested, so the `None` case is unreachable |
 | `core/history.py:120` | No older history schema exists in 1.0 |
 | `core/lifecycle.py:408` | The caller guards it |
 
-No exclusion was added in the final campaign.
+No exclusion was added in the final campaign or in the review corrections.

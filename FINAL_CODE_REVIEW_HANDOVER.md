@@ -7,7 +7,7 @@
 - **The source.** The same handover kit (archive) or commit as for A11. See `FINAL_SECURITY_REVIEW_HANDOVER.md` item 1 and `REVIEWER_INSTRUCTIONS.md` §1.
 - **The checklist.** `docs/release/human_review/CODE_REVIEW_CHECKLIST.md`. It contains:
   - the architecture summary;
-  - the module inventory (52 files, 10,164 non-blank lines);
+  - the module inventory (52 files; 10,230 non-blank lines at `a4366b7`);
   - the repository structure and design-decision pointers;
   - requirement coverage (409 requirements, by status);
   - the catalogue (36 implemented, 24 planned, 5 faults);

@@ -3,21 +3,22 @@
 All results below were obtained on the release host: Ubuntu 26.04 under WSL2, x86_64, rootless Docker 29.1.3, CPython 3.14.4 for the main runs.
 
 **Source.**
-- The final source is `502a959` (G7 r2).
-- `d2e0acc` is the same code, two record-only commits earlier; the quick start and Python checks ran there.
-- The first 1.0.0 qualification (G7 r1 on `d5980e6`) is kept as a record. FIN-DEF-003 superseded it.
+- The final source is `a4366b7` (G7 r3), which includes the LF-REV-001..004 corrections (`FINAL_REVIEW_FINDINGS_CLOSURE.md`).
+- `9e6ebd5` is the same code, one record-only commit earlier; the quick start and Python checks ran there.
+- The earlier 1.0.0 qualifications are kept as records and are superseded: G7 r1 on `d5980e6` (by FIN-DEF-003) and G7 r2 on `502a959` (by LF-REV-001..003). The 1,154-test run does not certify the corrected code.
 - Historical rc1 results remain in `docs/day7/` and are not restated as 1.0.0 results.
 
 ## Automated tests
 
 | Run | Source | Total | Passed | Failed | Skipped | Record |
 |---|---|---|---|---|---|---|
-| `make check` inside G7 r2: ruff, ruff format, mypy (52 files), ShellCheck and `bash -n` of every project script, matrix check, full pytest | `502a959` | 1,154 | 1,154 | 0 | 0 | `docs/release/final/g7_verification_1.0.0_2026-12-09_r2.txt` |
-| Full pytest with coverage | `502a959` | 1,154 | 1,154 | 0 | 0 | `docs/release/final/coverage_1.0.0_2026-12-09.txt` |
-| Installed wheel on CPython 3.12.16, 3.13.18 and 3.14.4 (non-Docker suite, per interpreter) | `d2e0acc` wheel (byte-identical to the G7 r2 wheel) | 1,117 | 1,096 | 0 | 21 (structural; see the record) | `docs/release/final/python_compat_1.0.0_2026-12-09_r2.txt` |
+| `make check` inside G7 r3: ruff, ruff format, mypy (52 files), ShellCheck and `bash -n` of every project script, matrix check, full pytest | `a4366b7` | 1,196 | 1,196 | 0 | 0 | `docs/release/final/g7_verification_1.0.0_2026-12-09_r3.txt` |
+| Full pytest with coverage | `a4366b7` | 1,196 | 1,196 | 0 | 0 | `docs/release/final/coverage_1.0.0_2026-12-09_r3.txt` |
+| Installed wheel on CPython 3.12.16, 3.13.18 and 3.14.4 (non-Docker suite, per interpreter) | `9e6ebd5` wheel (byte-identical to the G7 r3 wheel) | 1,159 | 1,138 | 0 | 21 (structural; see the record) | `docs/release/final/python_compat_1.0.0_2026-12-09_r3.txt` |
+| *Superseded:* G7 r2 `make check` | `502a959` | 1,154 | 1,154 | 0 | 0 | `docs/release/final/g7_verification_1.0.0_2026-12-09_r2.txt` |
 | First 1.0.0 G7 (`make check`) | `d5980e6` | 1,151 | 1,151 | 0 | 0 | `docs/release/final/g7_verification_1.0.0_2026-12-09.txt` |
 
-**Composition.** Collected at `086ce87`; three regression tests (FIN-DEF-003) were added since, bringing the total to 1,154.
+**Composition.** Collected at `a4366b7`: 1,196 tests. 42 regression tests were added for LF-REV-001..003 (7, 26 and 9).
 
 | Directory | Tests |
 |---|---|
@@ -25,18 +26,18 @@ All results below were obtained on the release host: Ubuntu 26.04 under WSL2, x8
 | integration | 227 |
 | security | 377 |
 | CLI | 72 |
-| regression | 15 |
+| regression | 57 |
 | Docker | 37 |
 | browser | 26 |
 
-Markers overlap these directories. For example, 448 tests are marked `security`.
+Markers overlap these directories. For example, 490 tests are marked `security`.
 
 **The 26 browser tests.** They use Playwright with Chromium, run at 360, 768, 1280 and 1920 px, and include axe-core checks. All passed inside `make check`.
 - Chromium is the only browser engine tested.
 - Automated accessibility checks do not prove WCAG conformance.
 - No screen reader was used.
 
-## Functional checks (G7 r2, `502a959`)
+## Functional checks (G7 r3, `a4366b7`)
 
 **Experiments.** `run --all` gave 36 of 36 PASS, re-run on 1.0.0 into a fresh evidence root, with no residue. Catalogue: 36 of 60 implemented. The 24 optional targets are not implemented and not claimed.
 
@@ -46,14 +47,14 @@ Markers overlap these directories. For example, 448 tests are marked `security`.
 
 | Scenario | Detection | Restoration |
 |---|---|---|
-| FLT-01 | 0.0013 | 2.0902 |
-| FLT-10 | 0.0608 | 0.4291 |
+| FLT-01 | 0.0012 | 2.1145 |
+| FLT-10 | 0.0666 | 0.4354 |
 
 **Docker lab.** Two down/up cycles from a clean state. Each cycle brought up 5 containers with the DB healthy and ports on 127.0.0.1 only.
 
 **Resource limits.** EXP-054 passed 10 of 10 assertions.
 
-**LAMP.** EXP-034 and EXP-035 are inside `run --all`. The 12 manual negative probes are recorded in `docs/release/human_review/SECURITY_TEST_EVIDENCE.md` §3. They were run on `086ce87`; the LAMP code is unchanged in 1.0.0.
+**LAMP.** EXP-034 and EXP-035 are inside `run --all`. The 12 manual negative probes are recorded in `docs/release/human_review/SECURITY_TEST_EVIDENCE.md` §3. They were run on `086ce87` and re-run on `a4366b7` after the corrections; all 12 behaved as expected. In that re-run EXP-034 and EXP-035 PASS and both bundles verify.
 
 **Benchmarks.** 7 qualifying campaigns (3 warm-ups and 30 measured trials each, with raw CSV, environment and summary). These are the tracked Day 5 campaigns, re-verified, not re-measured.
 
@@ -61,8 +62,8 @@ Markers overlap these directories. For example, 448 tests are marked `security`.
 
 **Cleanup.** After G7: 0 containers, 0 networks, 0 volumes, 0 workspace directories.
 
-**Quick start.** On a fresh clone of `d2e0acc` (version 1.0.0), all 12 README commands exited 0 (`docs/release/final/quickstart_1.0.0_2026-12-09_r2.txt`).
+**Quick start.** On a fresh clone of `9e6ebd5` (version 1.0.0), all 12 README commands exited 0 (`docs/release/final/quickstart_1.0.0_2026-12-09_r3.txt`).
 
 **Demo.** The scripted rehearsal passed (every step exit 0). A narrated rehearsal is still owed by the presenter (A20).
 
-**Builds.** Two builds of the wheel and sdist were byte-identical. They installed on 3.12 and 3.14, and the sdist installed too.
+**Builds.** Two builds of the wheel (`fa25afd0…`) and sdist (`9d9feb05…`) were byte-identical. They installed on 3.12 and 3.14, and the sdist installed too.

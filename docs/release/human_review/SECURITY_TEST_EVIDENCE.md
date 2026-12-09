@@ -13,7 +13,7 @@ Everything below was run **internally by the engineering agent** (Claude Code). 
 ```bash
 .venv/bin/python -m pytest -q -p no:cacheprovider -m "not docker and not vm"
 ```
-- What it is: the full suite without Docker (1,114 tests on `086ce87`, all passed; the full suite on the final source is 1,154, see `FINAL_TEST_SUMMARY.md`).
+- What it is: the full suite without Docker (1,114 tests on `086ce87`, all passed; the full suite on the final source `a4366b7` is 1,196, see `FINAL_TEST_SUMMARY.md`).
 
 ```bash
 .venv/bin/python -m pytest -q -p no:cacheprovider tests/regression
@@ -50,20 +50,20 @@ Manual probes against the lab's registry endpoint:
 - Use the lab CA from `~/.local/state/linuxforge/lab/ca.crt`.
 - Add `--resolve web.lab.linuxforge.test:18001:127.0.0.1` to each command.
 
-| # | Probe | Expected | Observed internally, 2026-12-09, on `086ce87` |
-|---|---|---|---|
-| 1 | `GET /registry.php` | 200 JSON list | 200 |
-| 2 | `GET ?runs=EXP-001' OR '1'='1` | 400 invalid experiment id | 400 |
-| 3 | `GET ?category=x' UNION SELECT 1--` | 400 | 400 |
-| 4 | `GET ?category=<script>alert(1)</script>` | 400, nothing reflected | 400 `{"error":"invalid category"}` |
-| 5 | `PUT` and `DELETE` | 405 | 405, 405 |
-| 6 | `POST action=drop` | 400 unknown action | 400 |
-| 7 | `POST run_id=lf-x'; DROP TABLE runs;--` | 400 invalid run id | 400 |
-| 8 | `POST status=<b>PASS</b>` | 400 | 400 invalid registration |
-| 9 | `GET /db.inc` | 403 (never served) | 403 |
-| 10 | `GET /.htaccess` | 403 or 404 | 404 |
-| 11 | `curl --tlsv1.1 --tls-max 1.1` | Handshake failure | curl exit 35 |
-| 12 | Runs for EXP-001 after probes 6-8 | Unchanged | `{"runs":[],"count":0}` |
+| # | Probe | Expected | Observed internally, 2026-12-09, on `086ce87` | Re-run on `a4366b7` (after LF-REV-001..004) |
+|---|---|---|---|---|
+| 1 | `GET /registry.php` | 200 JSON list | 200 | 200 |
+| 2 | `GET ?runs=EXP-001' OR '1'='1` | 400 invalid experiment id | 400 | 400 |
+| 3 | `GET ?category=x' UNION SELECT 1--` | 400 | 400 | 400 |
+| 4 | `GET ?category=<script>alert(1)</script>` | 400, nothing reflected | 400 `{"error":"invalid category"}` | 400 `{"error":"invalid category"}` |
+| 5 | `PUT` and `DELETE` | 405 | 405, 405 | 405, 405 |
+| 6 | `POST action=drop` | 400 unknown action | 400 | 400 |
+| 7 | `POST run_id=lf-x'; DROP TABLE runs;--` | 400 invalid run id | 400 | 400 |
+| 8 | `POST status=<b>PASS</b>` | 400 | 400 invalid registration | 400 (sent without other fields: `invalid run id`) |
+| 9 | `GET /db.inc` | 403 (never served) | 403 | 403 |
+| 10 | `GET /.htaccess` | 403 or 404 | 404 | 404 |
+| 11 | `curl --tlsv1.1 --tls-max 1.1` | Handshake failure | curl exit 35 | curl exit 35 |
+| 12 | Runs for EXP-001 after probes 6-8 | Unchanged | `{"runs":[],"count":0}` | `{"runs":[],"count":0}` |
 
 Afterwards:
 
@@ -72,7 +72,9 @@ Afterwards:
 ```
 - Expected: `verified clean: True`.
 
-Observed internally:
+Re-run on `a4366b7`: EXP-034 and EXP-035 PASS, and both bundles verify. `verified clean: True`; 0 owned containers and networks left. The certificate verified for `web.lab.linuxforge.test` through the lab CA. Its full SAN list was not re-inspected.
+
+Observed internally on `086ce87`:
 - `verified clean: True`;
 - 0 owned containers left;
 - certificate names `web.lab.linuxforge.test`, `www.lab.linuxforge.test`, `localhost` and `IP:127.0.0.1` (the IP name is intentional; see `lab/pki.py`).

@@ -138,3 +138,31 @@ The owner's final-completion mandate authorized promoting the version locally to
 3. the owner's separate authorizations for any tag, push or publication.
 
 Any source change made after a review finding requires G7 requalification on the new commit.
+
+## 8. Requalification after the AI-assisted review findings (2026-12-09, final source `a4366b7`)
+
+The owner supplied a separate AI-assisted source review of the 1.0.0 archive (`ce6235a`). It reported four findings, LF-REV-001..004. **The review is not an independent human review and does not satisfy A11 or A18.**
+
+**Findings.** Each was reproduced, assessed, corrected minimally and regression-tested (`FINAL_REVIEW_FINDINGS_CLOSURE.md`):
+- LF-REV-001 (High): stdin stall past the timeout; fixed in `15e9c6b`.
+- LF-REV-002 (High): negative checks passed on a type mismatch; fixed in `d1b077e`.
+- LF-REV-003 (Medium): non-atomic no-replace rename; fixed in `0228443`.
+- LF-REV-004 (Low): the review kit referenced records outside the archive; fixed in `e6ca7e5`.
+
+The defect register now holds 60 defects, all CLOSED.
+
+**Results.** Fresh G7 r3 on the clean tree at `a4366b7`: **16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL** (`docs/release/final/g7_verification_1.0.0_2026-12-09_r3.txt`, `FINAL_ACCEPTANCE_MATRIX.csv`).
+
+| Item | Result |
+|---|---|
+| Quality gate | `make check` 1196/1196; coverage line 95.80%, branch 90.45% (`coverage_1.0.0_2026-12-09_r3.txt`) |
+| A01 | PASS. Wheel `fa25afd0…` and sdist `9d9feb05…`, byte-identical across two builds. 3.12/3.13/3.14 wheel qualification on `9e6ebd5` (same code): 1,138 passed and 21 structural skips each |
+| A02-A10, A12-A15, A17 | PASS. Catalogue 36/36 and faults 5/5 re-run; lab cycled twice; 0 residue; 60 defects, all closed. The 12 LAMP negative probes were re-run and behaved as expected |
+| A16 | PASS. Fresh clone of `9e6ebd5`: 12/12 exit 0 |
+| A11, A18 | **CONDITION.** No independent human review exists. The reviewer must examine the **new** archive named in `FINAL_RELEASE_ARTIFACTS.md`, received in the handover kit (`REVIEWER_INSTRUCTIONS.md` §1) |
+| A19, A20 | CONDITION (student and presenter) |
+
+**Superseded.** G7 r2 (`502a959`) is kept unchanged as a record. It no longer certifies the current source.
+
+**Recommendation: CONDITIONAL GO**, with the same conditions as §7.
+
