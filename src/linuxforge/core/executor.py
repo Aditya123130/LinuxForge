@@ -4,6 +4,8 @@
   resolved against a fixed system PATH (never the caller's PATH);
 * minimal environment (PATH, LC_ALL=C), stdin closed, new session so the child and its
   descendants form one process group that LinuxForge owns;
+* bounded stdin data (when given) is written non-blocking inside the same deadline loop as the
+  output, so a child that never reads its input cannot stall the timeout, whatever the pipe size;
 * output is read incrementally; when a stream exceeds its cap the process group is killed —
   output is never buffered without bound and truncated afterwards;
 * a monotonic deadline is mandatory; on expiry the group gets SIGTERM, then SIGKILL;
@@ -49,7 +51,7 @@ DEFAULT_ALLOWED_PROGRAMS = frozenset(
         "nc",
     }
 )  # fmt: skip
-MAX_STDIN = 60 * 1024  # below the 64 KiB pipe buffer: writing it can never block
+MAX_STDIN = 60 * 1024  # an input bound only; it is written non-blocking under the deadline (LF-REV-001)
 LF_ENV_RE = re.compile(r"^LF_[A-Z0-9_]{1,32}$")
 
 
@@ -126,6 +128,22 @@ def _group_alive(pgid: int) -> bool:
     except (ProcessLookupError, PermissionError):
         return False
     return True
+
+
+def _feed_stdin(sel: selectors.BaseSelector, key: selectors.SelectorKey, pending: memoryview) -> memoryview:
+    """Write as much pending stdin as the pipe accepts now; close it when done or when the reader is gone."""
+    try:
+        written = os.write(key.fd, pending[:65536])
+    except BlockingIOError:  # spurious readiness: try again on the next event
+        return pending
+    except BrokenPipeError:  # the child closed its input or exited: the rest is discarded, as before
+        written = len(pending)
+    pending = pending[written:]
+    if not pending:
+        sel.unregister(key.fileobj)
+        with contextlib.suppress(BrokenPipeError):
+            key.fileobj.close()  # type: ignore[union-attr]
+    return pending
 
 
 class BoundedExecutor:
@@ -271,11 +289,6 @@ class BoundedExecutor:
         )
         pgid = proc.pid  # start_new_session: the child leads its own process group
         self.ledger.groups.add(pgid)
-        if proc.stdin is not None:
-            with contextlib.suppress(BrokenPipeError):
-                proc.stdin.write(stdin_data or b"")
-            with contextlib.suppress(BrokenPipeError):
-                proc.stdin.close()
         buffers = {"stdout": bytearray(), "stderr": bytearray()}
         truncated = {"stdout": False, "stderr": False}
         timed_out = limit_hit = descendants_killed = False
@@ -284,6 +297,15 @@ class BoundedExecutor:
             raise RuntimeError("subprocess pipes were not created")
         sel.register(proc.stdout, selectors.EVENT_READ, "stdout")
         sel.register(proc.stderr, selectors.EVENT_READ, "stderr")
+        # LF-REV-001: stdin is fed from the same loop, non-blocking, under the same deadline. A blocking
+        # write before the loop could stall forever when the child does not read and the pipe is small.
+        pending = memoryview(stdin_data or b"")
+        if proc.stdin is not None:
+            if pending:
+                os.set_blocking(proc.stdin.fileno(), False)
+                sel.register(proc.stdin, selectors.EVENT_WRITE, "stdin")
+            else:
+                proc.stdin.close()
         try:
             leader_exit: float | None = None
             while sel.get_map():
@@ -299,6 +321,9 @@ class BoundedExecutor:
                 if leader_exit is not None and now - leader_exit > LEADER_EXIT_DRAIN:
                     break
                 for skey, _ in sel.select(timeout=min(remaining, 0.2)):
+                    if skey.data == "stdin":
+                        pending = _feed_stdin(sel, skey, pending)
+                        continue
                     chunk = os.read(skey.fd, 65536)
                     if not chunk:
                         sel.unregister(skey.fileobj)
@@ -333,8 +358,10 @@ class BoundedExecutor:
                 _signal_group(pgid, signal.SIGKILL)
         finally:
             sel.close()
-            for stream in (proc.stdout, proc.stderr):
-                stream.close()
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                if stream is not None and not stream.closed:
+                    with contextlib.suppress(OSError):  # an unread stdin buffer is empty: nothing to flush
+                        stream.close()
             if proc.poll() is None:
                 _signal_group(pgid, signal.SIGKILL)
                 proc.wait()
