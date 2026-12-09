@@ -4,6 +4,13 @@ LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grou
 
 ## 1.0.0 (unreleased; release approval pending)
 
+### Final 1.0.0 qualification (2026-12-09)
+- Version promoted from `1.0.0rc1` to `1.0.0` (local; no tag). Historical `1.0.0rc1` records are unchanged.
+- FIN-DEF-001 (Medium): the representative evidence bundles' `stdout.log`/`stderr.log` were git-ignored, so a fresh clone could not verify them. They are now tracked; regression test `tests/regression/test_tracked_evidence_complete.py`.
+- FIN-DEF-002 (Medium): a definition whose assertions were all optional could report PASS while its only check failed. The schema now requires at least one mandatory assertion; regression tests `tests/regression/test_status_needs_a_mandatory_check.py`.
+- A16: `scripts/g7_verify.sh` now accepts the quick-start record that matches the current README and version (it used a fixed path); `scripts/quickstart_check.sh` records the installed version.
+- Independent review packages for A11 (security) and A18 (code) in `docs/release/human_review/`; no review conclusion is pre-filled.
+
 ### Frontend redesign (2026-12-09, after G7)
 - Run and campaign reports redesigned (`docs/frontend/DESIGN_SYSTEM.md`): verdict first, failures first, recovery phase rail drawn to scale from `recovery.json`, per-trial benchmark chart from `trials.csv`, no horizontal overflow at 360 px. Same CSP, no script, autoescape unchanged.
 - New output format: `linuxforge coverage --html FILE` writes a static, offline verification overview (catalogue with search and filters, recovery, benchmarks, last verified lab results). One inline script, allowed only by its SHA-256 hash.

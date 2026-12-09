@@ -101,7 +101,7 @@ This is one superfamily used in two clearly distinct roles. Ubuntu is the verifi
 
 **Run report:**
 ```
- LinuxForge              Run report                    linuxforge 1.0.0rc1
+ LinuxForge              Run report                    linuxforge 1.0.0   
  ─────────────────────────────────────────────────────────────────────────
  FLT-01                                     ← record ID, 40 px mono
  Stop test web service, HTTPS health restored

@@ -1,5 +1,5 @@
 """LinuxForge: reproducible Linux experimentation and validation (ETL403 educational tool)."""
 
-__version__ = "1.0.0rc1"
+__version__ = "1.0.0"
 EVIDENCE_SCHEMA_VERSION = 1
 EXPERIMENT_SCHEMA_VERSIONS = frozenset({1})

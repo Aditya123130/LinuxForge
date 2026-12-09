@@ -1,6 +1,6 @@
-# LinuxForge 1.0.0: release notes (candidate `1.0.0rc1`)
+# LinuxForge 1.0.0: release notes
 
-- **Status:** **release candidate, not released.** The release needs the owner's approval, which is pending.
+- **Status:** **version 1.0.0, built locally, not released.** The release needs the owner's approval and the independent reviews A11 and A18, which are pending. Earlier qualification was on the release candidate `1.0.0rc1`.
 - **Not done** without separate authorization: no tag, no push, no published package.
 - **Date:** 2026-12-09.
 - **Licence:** Apache-2.0.
@@ -30,7 +30,7 @@ Gates G1-G6 passed. G1-G5 were re-run after a retrospective adversarial audit (`
 
 | Item | Where |
 |---|---|
-| Wheel and sdist | `dist/linuxforge-1.0.0rc1-py3-none-any.whl`, `dist/linuxforge-1.0.0rc1.tar.gz`. Built locally by `scripts/g7_verify.sh`; not published |
+| Wheel and sdist | `dist/linuxforge-1.0.0-py3-none-any.whl`, `dist/linuxforge-1.0.0.tar.gz`. Built locally by `scripts/g7_verify.sh`; not published |
 | Checksums | `docs/release/SHA256SUMS` |
 | SBOM (runtime, CycloneDX 1.5) | `docs/release/sbom.cdx.json` |
 | Dependency lock | `requirements.lock` (exact versions, not hashes) |
@@ -42,7 +42,7 @@ Gates G1-G6 passed. G1-G5 were re-run after a retrospective adversarial audit (`
 ## Install (from the built wheel)
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.lock && .venv/bin/pip install --no-deps dist/linuxforge-1.0.0rc1-py3-none-any.whl
+python3 -m venv .venv && .venv/bin/pip install -r requirements.lock && .venv/bin/pip install --no-deps dist/linuxforge-1.0.0-py3-none-any.whl
 ```
 
 For the quick start, see `README.md`.

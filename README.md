@@ -2,7 +2,7 @@
 
 **Build. Break. Recover. Verify.** An educational Linux experimentation, controlled fault-injection, recovery-benchmarking and validation tool for the ETL403 Skill Lab – Linux course.
 
-> **Status: 1.0 release candidate. Not yet released or published; owner release approval pending.**
+> **Status: version 1.0.0, built and qualified locally. Not tagged, pushed or published; owner release approval and independent review (A11, A18) pending.**
 >
 > Everything below is stated with the project's status words:
 > - **VERIFIED**: executed, with evidence.
