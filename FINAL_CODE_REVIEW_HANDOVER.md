@@ -1,0 +1,26 @@
+# A18: code review handover
+
+**Status of A18: CONDITION.** ACCEPTANCE_CRITERIA.md calls for a separate review pass. Every review pass so far was an internal self-review by the engineering agent. Owner decision A10 made Claude Code the sole engineering agent; Codex was not involved. These internal passes are recorded as self-review, never as independent review.
+
+## What the owner hands to the reviewer
+
+- **The source.** The same archive (or commit) as for A11; see `FINAL_RELEASE_ARTIFACTS.md`.
+- **The checklist.** `docs/release/human_review/CODE_REVIEW_CHECKLIST.md`. It contains:
+  - the architecture summary;
+  - the module inventory (52 files, 10,164 non-blank lines);
+  - the repository structure and design-decision pointers;
+  - requirement coverage (409 requirements, by status);
+  - the catalogue (36 implemented, 24 planned, 5 faults);
+  - the test strategy and quality gates;
+  - the fault, recovery and benchmark design;
+  - 14 review questions, left blank.
+- **Supporting records.**
+  - Test, coverage and gate results for the reviewed revision: `FINAL_TEST_SUMMARY.md`, `FINAL_COVERAGE_SUMMARY.md`, and the G7 record `docs/release/final/g7_verification_1.0.0_2026-12-09.txt`.
+  - Defect history: `FINAL_DEFECT_STATUS.md`, `DEFECT_CLOSURE_MATRIX.csv`.
+  - Earlier internal audit: `DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`.
+
+Findings go in `docs/release/human_review/REVIEW_FINDINGS.csv` (`review=A18`). The conclusion goes in `REVIEWER_ATTESTATION_TEMPLATE.md`.
+
+## What closes A18
+
+A completed attestation from a reviewer who did not write the code, with every blocking finding closed and re-inspected. Source changes require G7 requalification on the new commit.
