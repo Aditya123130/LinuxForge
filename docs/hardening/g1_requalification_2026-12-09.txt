@@ -1,0 +1,38 @@
+# G1 requalification - 2026-12-09T00:43:07Z
+# source: db79a8df2c0e9086441242f6897d1f96db82f3dc (branch hardening/days1-5); tree 1 modified path(s)
+
+== 1. fresh venv, editable install
+CHECK install: PASS
+
+== 2. version, help, list
+linuxforge 1.0.0.dev1
+CHECK version: PASS
+CHECK help: PASS
+catalogue: {'implemented': 36, 'planned': 24}
+CHECK list: PASS
+
+== 3. EXP-001: dry run, run, verify
+dry run exit=0 bundles_written=0
+CHECK dry_run_writes_nothing: PASS
+EXP-001 PASS run 20261209T004327Z-4acd884c cleanup_verified True
+CHECK run_EXP-001: PASS
+OK <tmp>/ev/20261209T004327Z-4acd884c: 11 files match SHA256SUMS; run 20261209T004327Z-4acd884c status PASS (integrity only, not authenticity)
+CHECK verify_EXP-001: PASS
+EXP-002 PASS run 20261209T004328Z-e9bc3732 cleanup_verified True
+CHECK run_EXP-002: PASS
+OK <tmp>/ev/20261209T004328Z-e9bc3732: 11 files match SHA256SUMS; run 20261209T004328Z-e9bc3732 status PASS (integrity only, not authenticity)
+CHECK verify_EXP-002: PASS
+EXP-009 PASS run 20261209T004330Z-5ff4e0bc cleanup_verified True
+CHECK run_EXP-009: PASS
+OK <tmp>/ev/20261209T004330Z-5ff4e0bc: 11 files match SHA256SUMS; run 20261209T004330Z-5ff4e0bc status PASS (integrity only, not authenticity)
+CHECK verify_EXP-009: PASS
+
+== 4. doctor (read-only)
+doctor checks: {'available': 65, 'unavailable': 3, 'limited': 1}
+CHECK doctor: PASS
+
+== 5. test suite
+1102 passed, 1 warning in 240.53s (0:04:00)
+CHECK pytest: PASS
+
+G1 RESULT: all checks PASS
