@@ -1,0 +1,9 @@
+Release artifact check - 2026-12-09T02:30:30Z - commit 421e6b7
+built twice with 'make clean && python -m build': byte-identical (hashes in docs/release/SHA256SUMS)
+  dist/linuxforge-1.0.0rc1-py3-none-any.whl: OK
+  dist/linuxforge-1.0.0rc1.tar.gz: OK
+  docs/release/sbom.cdx.json: OK
+fresh venv (Python 3.14.4), lock + wheel: linuxforge 1.0.0rc1
+EXP-002 from the installed wheel (outside the repository): exit 0, status PASS
+verify-evidence: OK
+nothing published; dist/ is git-ignored and local only

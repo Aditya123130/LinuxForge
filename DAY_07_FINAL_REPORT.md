@@ -53,7 +53,23 @@ Register: 53 defects, 0 Critical, 4 High, all CLOSED (`DEFECT_CLOSURE_MATRIX.csv
 
 ## 4. Final artifacts and the quick start on the final commit
 
-After G7, only documents changed. But the wheel and sdist embed README and CHANGELOG, so the release artifacts and the fresh-clone quick start were redone on the final commit. Results are in `docs/release/SHA256SUMS` and `docs/day7/quickstart_rerun_2026-12-09_r2.txt` (see §7 and `PROGRESS_TRACKER.md` for the commit).
+After G7, only documents changed (no file under `src/` or `tests/`). But the wheel and sdist embed README and CHANGELOG, so on commit `421e6b7` the following was redone.
+
+**Artifacts** (`docs/release/artifacts_check_2026-12-09.txt`):
+- built twice, byte-identical;
+- `docs/release/SHA256SUMS` checks OK:
+  - wheel `1475e42c…`;
+  - sdist `913b3d96…`;
+  - SBOM;
+- installed with the lock into a fresh venv (CPython 3.14.4): `linuxforge 1.0.0rc1`;
+- EXP-002 PASS from outside the repository, and its evidence verified.
+
+**Quick start** (`docs/day7/quickstart_rerun_2026-12-09_r2.txt`):
+- fresh clone of `421e6b7`, README sha256 `bbffdf6f…`;
+- all 12 README commands exit 0;
+- 0 LinuxForge containers left.
+
+The commits after `421e6b7` add only these records and the tracker. None is part of the wheel or sdist, so the checksummed artifacts are those of the final head. This was re-checked by rebuilding there (§7).
 
 ## 5. Requirements (generator, `--check` OK)
 

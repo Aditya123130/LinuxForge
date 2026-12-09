@@ -1,0 +1,4 @@
+# LinuxForge release artifacts, built 2026-12-09 from commit 421e6b7 (two builds byte-identical; not published)
+1475e42cb6da65f773c1bbfdb5dc52500685dddf6b4570d3fdcac2b35570189b  dist/linuxforge-1.0.0rc1-py3-none-any.whl
+913b3d96639e1aa16ed6748a2112f17cce8776607b96ce7c6a41fcb8741fa3bf  dist/linuxforge-1.0.0rc1.tar.gz
+1c51579b78209995adf749db7f540225d24b1ba2949eb57ff5d7b4524ee4b577  docs/release/sbom.cdx.json
