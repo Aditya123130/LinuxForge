@@ -4,6 +4,13 @@ LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grou
 
 ## 1.0.0 (unreleased; release approval pending)
 
+### Remediation of the separate AI-assisted A11/A18 review (2026-12-09)
+These findings came from a separate AI-assisted review of the 1.0.0 archive (`ce6235a`). It is not a human attestation; A11 and A18 stay CONDITION. Closure: `FINAL_REVIEW_FINDINGS_CLOSURE.md`.
+- LF-REV-001 (High): the executor writes stdin non-blocking inside its deadline loop. A child that never reads its input can no longer stall a timeout, whatever the pipe size. Regression: `tests/regression/test_executor_stdin_deadline.py`.
+- LF-REV-002 (High): a type mismatch now fails `not_equals` and `not_contains` instead of passing them. List membership uses the same int/float rule as `equals`. Regression: `tests/regression/test_negative_checks_type_mismatch.py`.
+- LF-REV-003 (Medium): workspace renames are atomic no-replace (`renameat2`), with no replacing fallback. Regression: `tests/regression/test_workspace_rename_noreplace.py`.
+- LF-REV-004 (Low): the review kit verifies the source from the ZIP alone. The post-archive records travel in a handover kit (`scripts/review_archive.sh --kit`).
+
 ### Final 1.0.0 qualification (2026-12-09)
 - Version promoted from `1.0.0rc1` to `1.0.0` (local; no tag). Historical `1.0.0rc1` records are unchanged.
 - FIN-DEF-001 (Medium): the representative evidence bundles' `stdout.log`/`stderr.log` were git-ignored, so a fresh clone could not verify them. They are now tracked; regression test `tests/regression/test_tracked_evidence_complete.py`.

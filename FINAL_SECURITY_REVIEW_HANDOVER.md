@@ -17,7 +17,7 @@
 | File | Contents |
 |---|---|
 | `SECURITY_REVIEW_SCOPE.md` | 16 in-scope areas; what is out of scope |
-| `THREAT_MODEL.md` | Assets, actors, trust boundaries, threats T1-T15 with claimed mitigations, accepted limitations |
+| `THREAT_MODEL.md` | Assets, actors, trust boundaries, threats T1-T16 with claimed mitigations, accepted limitations |
 | `SECURITY_ARCHITECTURE.md` | The four entry points for untrusted input; where effects leave LinuxForge |
 | `SECURITY_CONTROLS_MATRIX.csv` | 25 controls → source → tests → reproduction command → environment. All 43 test references collect |
 | `SECURITY_TEST_EVIDENCE.md` | Commands, expected results, and internal observations (including 12 LAMP negative probes) |

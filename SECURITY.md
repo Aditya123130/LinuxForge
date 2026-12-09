@@ -10,9 +10,9 @@ Only 1.0, the fixed release of a seven-day campaign. No later versions are plann
 
 | Boundary | Mechanism | Tested by |
 |---|---|---|
-| No arbitrary commands | Experiments are YAML data bound to a closed registry of 100 Python operations. There is no shell, `eval` or string-built command. Subprocesses are argv lists of allowlisted programs, with a fixed `PATH`, timeouts and bounded output. | `tests/security/test_allowlist.py`, `tests/unit/test_executor.py` |
+| No arbitrary commands | Experiments are YAML data bound to a closed registry of 100 Python operations. There is no shell, `eval` or string-built command. Subprocesses are argv lists of allowlisted programs, with a fixed `PATH`, timeouts and bounded output. Bounded stdin data is written non-blocking under the same deadline. | `tests/security/test_allowlist.py`, `tests/unit/test_executor.py`, `tests/regression/test_executor_stdin_deadline.py` |
 | Hostile parameters | Every operation parameter is a strict Pydantic model (ASCII-only IDs, plain names, no option-like values where they could become options). | `tests/security/test_hostile_parameters.py` (200 cases over every string parameter) |
-| Host files | Native operations write only inside an owned workspace: a 0700 directory with an ownership marker and an in-memory ledger. Files are opened `O_NOFOLLOW`/`O_NONBLOCK` through directory descriptors. Nothing outside the ledger is deleted. | `tests/unit/test_workspace_guards.py`, `test_workspace_paths.py`, `tests/integration/test_workspace_tar.py` |
+| Host files | Native operations write only inside an owned workspace: a 0700 directory with an ownership marker and an in-memory ledger. Files are opened `O_NOFOLLOW`/`O_NONBLOCK` through directory descriptors. Renames never replace an existing entry: `renameat2(RENAME_NOREPLACE)`, refused where unsupported. Nothing outside the ledger is deleted. | `tests/unit/test_workspace_guards.py`, `test_workspace_paths.py`, `tests/integration/test_workspace_tar.py`, `tests/regression/test_workspace_rename_noreplace.py` |
 | Host processes | Only process groups that LinuxForge started are signalled, escalating from SIGTERM to SIGKILL. There is no `pkill` or `killall`. | `tests/unit/test_executor.py` |
 | Privilege | The CLI refuses to run as root. sudo is never used. | `tests/cli/test_cli.py::test_root_refused` |
 | Containers | Rootless Docker context only. Containers are labelled, with `cap_drop: ALL` plus named minimal capabilities, `no-new-privileges`, and memory and pids limits (the Compose lab also sets CPU limits). There is no `--privileged`, no host namespaces, no `docker.sock` or host mounts, and no prune. Lab ports bind to 127.0.0.1 only. | `tests/docker/*`, `tests/unit/test_docker_backend_paths.py` |
@@ -26,7 +26,7 @@ Only 1.0, the fixed release of a seven-day campaign. No later versions are plann
 - A same-user process can race the workspace between checks. Directory descriptors, `O_NOFOLLOW` and `O_PATH` narrow that window; they do not eliminate it.
 - SHA256SUMS detects modification, but anyone who can rewrite the whole bundle can recompute it.
 - Lab services are deliberately simple. They are for local learning, not exposure to a network.
-- The security testing was an internal self-review (`SECURITY_ADVERSARIAL_TEST_REPORT.md`). No independent audit has been done.
+- The security testing was an internal self-review (`SECURITY_ADVERSARIAL_TEST_REPORT.md`). A separate AI-assisted source review found four issues (LF-REV-001..004), all corrected (`FINAL_REVIEW_FINDINGS_CLOSURE.md`). No independent human audit has been done.
 
 See `LIMITATIONS.md` for the full list.
 

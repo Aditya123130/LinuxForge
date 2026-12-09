@@ -39,7 +39,8 @@ The 24 experiments that are not implemented:
 - SHA256SUMS and `manifest.json` prove that a bundle was not modified after writing. They do not prove who wrote it; the bundles are not signed.
 - Redaction covers the host name, user name, home path, host IP addresses and MACs. It cannot recognise secrets that an experiment author puts into free-text fields.
 - A same-user process can race LinuxForge's owned workspace. The design narrows that window but cannot close it.
-- All reviews, including the security campaign, were internal self-reviews by Claude Code, the sole engineering agent. No independent review took place. MDP acceptance item A18 (external review) is outstanding for owner disposition.
+- All engineering reviews, including the security campaign, were internal self-reviews by Claude Code, the sole engineering agent. A separate AI-assisted source review of the 1.0.0 archive found four issues (LF-REV-001..004), all corrected with regression tests. It is not a human attestation. The independent human reviews for A11 and A18 are outstanding.
+- Workspace renames need `renameat2(RENAME_NOREPLACE)` (glibc 2.28 or later, and a filesystem that supports it, such as ext4, tmpfs, xfs or btrfs). Where it is unavailable, a rename is refused rather than done unsafely.
 
 ## Rendered pages
 

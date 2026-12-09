@@ -97,3 +97,6 @@ seed/*.iso
 # --- Tracked exceptions (must stay last) --------------------------------------
 !/evidence/sample_verified_run/
 !/evidence/sample_verified_run/**
+
+# External review inputs supplied by the owner (kept local: never committed, built or archived)
+/review_inputs/

@@ -43,7 +43,7 @@ Written for the reviewer. It states what the design *claims* so the review can t
 | # | Threat (STRIDE) | Claimed mitigation | Where |
 |---|---|---|---|
 | T1 | Command injection through YAML or a parameter (E) | No shell; closed registry; Pydantic models reject option-like and non-ASCII values; argv lists | `core/executor.py`, `core/registry.py`, `operations/*` |
-| T2 | Writing or deleting outside LinuxForge's resources: symlink, hard link, `..`, FIFO, device (T, D) | Owned workspace with marker and ledger; descriptor-relative opens; `O_NOFOLLOW`/`O_NONBLOCK`; only ledgered paths are removed; storage guard | `core/workspace.py`, `safety/*` |
+| T2 | Writing or deleting outside LinuxForge's resources: symlink, hard link, `..`, FIFO, device (T, D) | Owned workspace with marker and ledger; descriptor-relative opens; `O_NOFOLLOW`/`O_NONBLOCK`; only ledgered paths are removed; renames are atomic no-replace (`renameat2`, LF-REV-003); storage guard | `core/workspace.py`, `safety/*` |
 | T3 | Signalling processes that are not ours (D) | Only process groups LinuxForge started; EPERM tolerated (HRD-001); no `pkill`/`killall` | `core/executor.py` |
 | T4 | Root-equivalent Docker access or escape (E) | Rootless context only (endpoint plus `name=rootless` checked); no privileged mode, host namespaces, `docker.sock` or broad mounts; `cap_drop ALL` | `backends/docker.py`, `laboratories/compose.yaml` |
 | T5 | Deleting other projects' containers, or the lab by accident (D) | Ownership label **and** per-run label required; the Compose lab only by `lab down`; never prune (D3-DEF-001) | `backends/docker.py`, `lab/environment.py` |
@@ -51,12 +51,13 @@ Written for the reviewer. It states what the design *claims* so the review can t
 | T7 | SQL injection or XSS in the lab app (T, I) | Allow-list regex per input; prepared statements; JSON responses; 405 for other methods; `.inc` denied | `laboratories/docker/lab-web/app/*.php`, `httpd-lab.conf` |
 | T8 | Weak TLS or wrong identity (S, I) | Per-lab CA; TLS 1.2/1.3 only; clients verify against the lab CA and name | `lab/pki.py`, `httpd-lab.conf`, `lab/clients.py` |
 | T9 | Secrets in git or evidence (I) | Generated at `lab up` under the user's state directory; mode 0600; deleted from the inbound copy; evidence is redacted | `lab/pki.py`, entrypoints, `safety/guards.py` |
-| T10 | A false PASS (R, academic integrity) | Status precedence `worst()`; failed cleanup forces FAIL; recovery PASS only after confirm, detect, restore and verify; at least one mandatory assertion required (FIN-DEF-002) | `core/lifecycle.py`, `core/recovery.py`, `core/schema.py` |
+| T10 | A false PASS (R, academic integrity) | Status precedence `worst()`; failed cleanup forces FAIL; recovery PASS only after confirm, detect, restore and verify; at least one mandatory assertion required (FIN-DEF-002); a type mismatch fails every comparison (LF-REV-002) | `core/lifecycle.py`, `core/recovery.py`, `core/schema.py` |
 | T11 | Undetected evidence tampering (T) | SHA256SUMS plus manifest file list and agreement with the record; strict JSON; no symlinks or special files. **Integrity only, not authorship**: a full rewrite with recomputed sums verifies | `evidence/verify.py` |
 | T12 | Hostile evidence crashing or deceiving the verifier, renderer or terminal (D, S) | Depth limits; duplicate-key rejection; display truncation; Jinja2 autoescape; CSP; markup-free console | `evidence/*`, `cli.py` |
 | T13 | Script execution from a rendered page (E in the browser) | Reports: CSP `default-src 'none'`, no script. Overview: exactly one inline script, allowed by its SHA-256 hash; links only to run-ID-named `report.html` files | `evidence/report.py`, `evidence/overview.py` |
 | T14 | Host identity leaking through shared bundles (I) | Redactor for host name, user, home, IPv4/IPv6 and MAC in every evidence file | `safety/guards.py`, `evidence/writer.py` |
 | T15 | Supply chain (T) | Exact-version lock (not hashes); SBOM; reproducible build; GitHub Actions pinned by tag | `requirements.lock`, `docs/release/` |
+| T16 | A run stalling past its timeout, so cleanup never happens (D) | One monotonic deadline for every stream: stdout, stderr and, since LF-REV-001, the stdin data (written non-blocking, whatever the pipe size); the process group is terminated on expiry | `core/executor.py` |
 
 ## 5. Accepted limitations (not to be counted as findings unless the reviewer disagrees with the acceptance)
 

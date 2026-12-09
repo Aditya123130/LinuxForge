@@ -1,22 +1,22 @@
 # Historical security and safety findings (internal)
 
-All 56 defects found during development are listed, with root cause, correction commit and regression evidence, in `DEFECT_CLOSURE_MATRIX.csv`. Every one is CLOSED.
+All 60 defects found during development are listed, with root cause, correction commit and regression evidence, in `DEFECT_CLOSURE_MATRIX.csv`. Every one is CLOSED.
 
 They were found by:
 - internal testing;
 - internal self-review passes;
 - gate runs.
 
-None was found by an independent reviewer.
+None was found by an independent *human* reviewer. Four (LF-REV-001..004) came from a separate AI-assisted source review of the 1.0.0 archive (`ce6235a`). That review is not an attestation. Its findings and their closure are in `FINAL_REVIEW_FINDINGS_CLOSURE.md` for the reviewer to re-inspect.
 
 **Severity distribution:**
 
 | Severity | Count |
 |---|---|
-| High | 4 |
-| Medium | 18 |
+| High | 6 |
+| Medium | 19 |
 | Low-Medium | 2 |
-| Low | 32 |
+| Low | 33 |
 | Critical | 0 |
 
 **Prefixes:**
@@ -26,6 +26,7 @@ None was found by an independent reviewer.
 | D1-D7 | Found on that day |
 | HRD | Days 1-5 hardening audit |
 | FIN | Final 1.0.0 qualification |
+| LF-REV | Separate AI-assisted A11/A18 review, remediated |
 
 ## High-severity findings (all closed)
 
@@ -35,6 +36,14 @@ None was found by an independent reviewer.
 | D3-DEF-001 | Generic cleanup selected containers by the ownership label alone | `linuxforge cleanup` would have removed the persistent Compose lab | `1315544`: both the ownership and per-run labels are now required (`backends/docker.py::list_owned`); test `tests/docker/test_default_lab.py::test_generic_cleanup_never_touches_the_compose_lab` |
 | D4-DEF-001 | `lab_service_start` reported ok for a crash-looping service | Recovery could have claimed a broken lab restored (false PASS) | `6ae8f15`: start settles, re-checks the state and raises if the service is not stably running; `tests/unit/test_fault_operations.py::test_d4_def_001_crash_looping_service_is_not_reported_started` |
 | D4-DEF-002 | Lab entrypoints deleted secrets on first start, and tini lacked CAP_KILL | Services were not restartable, so recovery could not work | `6ae8f15`: restart-safe entrypoints (secrets kept in a 0600 runtime location) and `KILL` added to the minimal capability set; FLT-01 PASS evidence, `tests/docker/test_fault_scenarios.py` |
+
+## High and Medium findings from the AI-assisted review (closed)
+
+| ID | Severity | Root cause | Correction |
+|---|---|---|---|
+| LF-REV-001 | High | `BoundedExecutor.run` wrote stdin with a blocking write before its deadline loop, assuming a 64 KiB pipe | `15e9c6b`: non-blocking stdin in the same selector loop and under the same deadline as the output |
+| LF-REV-002 | High | `not_equals`/`not_contains` returned the negation of a type-guarded match, so a mismatch passed | `d1b077e`: a type mismatch fails every comparison |
+| LF-REV-003 | Medium | `Workspace.rename` used `os.stat` and then `os.rename` (TOCTOU) | `0228443`: `renameat2(RENAME_NOREPLACE)`, with no replacing fallback |
 
 ## Security-relevant Medium findings
 

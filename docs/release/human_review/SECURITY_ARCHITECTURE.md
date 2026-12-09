@@ -7,7 +7,7 @@ This file is a short map. It does not repeat the existing documents:
 | `ARCHITECTURE.md` §0 ("as built") | The layers and packages as implemented: interface `cli.py`; orchestration `core/`; engines (executor, lifecycle, recovery, evidence); adapters `operations/`; backends (`backends/`, `lab/`); safety `safety/` |
 | `SECURITY.md` | Each boundary, its mechanism, and the test that covers it |
 | `SAFETY_BOUNDARIES.md` | The operating rules (no root, no sudo, environment classes A/B/C, rootless Docker only, no destructive storage outside the VM) |
-| `THREAT_MODEL.md` (this directory) | Assets, actors, trust boundaries, and threats T1-T15 |
+| `THREAT_MODEL.md` (this directory) | Assets, actors, trust boundaries, and threats T1-T16 |
 | `SECURITY_CONTROLS_MATRIX.csv` (this directory) | Each control mapped to its source files, tests and a reproduction command |
 
 ## The four places where untrusted input enters

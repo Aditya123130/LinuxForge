@@ -1,6 +1,6 @@
 # LinuxForge 1.0.0: final known limitations
 
-The authoritative list is `LIMITATIONS.md`. This file summarises it for the release decision and adds what the final qualification established. Nothing here is a defect awaiting correction: every known defect (56) is closed (`FINAL_DEFECT_STATUS.md`).
+The authoritative list is `LIMITATIONS.md`. This file summarises it for the release decision and adds what the final qualification established. Nothing here is a defect awaiting correction: every known defect (60) is closed (`FINAL_DEFECT_STATUS.md`).
 
 ## Scope (not implemented and not claimed)
 
@@ -26,7 +26,8 @@ The authoritative list is `LIMITATIONS.md`. This file summarises it for the rele
 - **Evidence.** SHA256SUMS proves integrity, not authorship. Bundles are not signed.
 - **Dependencies.** Pinned by exact version, not by hash. No vulnerability database was queried.
 - **Lab services.** Not hardened for network exposure. They bind to 127.0.0.1 only.
-- **Review status.** All security testing was internal self-review. No independent review has taken place (A11, A18).
+- **Review status.** All engineering security testing was internal self-review. A separate AI-assisted source review found four issues (LF-REV-001..004); all are corrected, but that review is not a human attestation. No independent human review has taken place (A11, A18).
+- **Renames.** Workspace renames need `renameat2(RENAME_NOREPLACE)`. Where the C library or filesystem lacks it, renames are refused (LF-REV-003).
 
 ## Frontend
 
