@@ -108,3 +108,33 @@ The frontend redesign changed `src/` and `tests/`: the reports, the new `coverag
 `docs/release/SHA256SUMS` now lists the `0ea8631` artifacts: wheel `b9c69ca5…`, sdist `98250682…`.
 
 The recommendation is still **CONDITIONAL GO**, under the same owner decisions as section 5. Details are in `docs/frontend/FRONTEND_REPORT.md` §9. Nothing was pushed, tagged or published.
+
+## 7. Final 1.0.0 qualification (2026-12-09, final source `502a959`)
+
+The owner's final-completion mandate authorized promoting the version locally to `1.0.0`. It did not authorize a tag, a push or publication, and none was done.
+
+**Changes since §6:**
+- three defects found and fixed: FIN-DEF-001 (Medium), FIN-DEF-002 (Medium) and FIN-DEF-003 (Low), each with regression tests (`FINAL_DEFECT_STATUS.md`);
+- the A16 gate script fixed;
+- the SBOM regenerated;
+- the review packages for A11 and A18 added (`docs/release/human_review/`).
+
+**Results.** G7 was run on the clean tree at `502a959`: **16 PASS, 4 CONDITION, 0 FAIL** (`docs/release/final/g7_verification_1.0.0_2026-12-09_r2.txt`). Per-item detail is in `FINAL_ACCEPTANCE_MATRIX.csv`.
+
+| Item | Result |
+|---|---|
+| Quality gate | `make check` 1154/1154; coverage line 95.82%, branch 90.32% |
+| A01 | PASS. Wheel `b77e92c1…` and sdist `9b396d1e…`, byte-identical across two builds. Installs on 3.12 and 3.14 and from the sdist. The 3.12/3.13/3.14 wheel qualification on `d2e0acc` (same code) also PASS |
+| A02-A10, A12-A15, A17 | PASS. Catalogue 36/36 and faults 5/5 re-run on 1.0.0; lab cycled twice; 0 residue; 56 defects, all closed |
+| A16 | PASS. Fresh clone of `d2e0acc` (README `8b1a6483…`, version 1.0.0): 12/12 exit 0 |
+| A11, A18 | CONDITION. No independent review exists. The package for a human reviewer is ready (`FINAL_SECURITY_REVIEW_HANDOVER.md`, `FINAL_CODE_REVIEW_HANDOVER.md`). **The review must be made against the exact source in `FINAL_RELEASE_ARTIFACTS.md`** |
+| A19, A20 | CONDITION (student and presenter) |
+
+**Earlier 1.0.0 run.** The first 1.0.0 G7 run (on `d5980e6`, same counts) is kept as `docs/release/final/g7_verification_1.0.0_2026-12-09.txt`. FIN-DEF-003 superseded it.
+
+**Recommendation: CONDITIONAL GO.** The engineering criteria are met. The release still needs:
+1. an independent human security review (A11) and code review (A18), with no open Critical or High finding;
+2. the student's academic report (A19) and the narrated demo rehearsal (A20);
+3. the owner's separate authorizations for any tag, push or publication.
+
+Any source change made after a review finding requires G7 requalification on the new commit.

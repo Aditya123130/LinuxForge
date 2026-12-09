@@ -44,8 +44,10 @@ done < <(git ls-tree -r "$commit")
 extra=$(( $(find "$work/x/$prefix" -type f -o -type l | wc -l) - n ))
 
 # confidentiality scan of the extracted contents
-keys=$({ grep -rIlE 'BEGIN (RSA |OPENSSH |EC |DSA |)PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30}|xox[bp]-' "$work/x" || true; } | wc -l)
-ident=$({ grep -rIliE "\\b$(id -un)\\b|$(hostname)|$HOME" "$work/x" || true; } | wc -l)
+# grep exits 1 when nothing matches; any other non-zero status is a scanner error and aborts the script
+scan() { local rc=0; grep "$@" > "$work/scan" || rc=$?; ((rc <= 1)) || { echo "scan failed: grep $*" >&2; exit 4; }; wc -l < "$work/scan"; }
+keys=$(scan -rIlE 'BEGIN (RSA |OPENSSH |EC |DSA )?PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30}|xox[bp]-' "$work/x")
+ident=$(scan -rIliE "\\b$(id -un)\\b|$(hostname)|$HOME" "$work/x")
 banned=$(find "$work/x" \( -name .venv -o -name dist -o -name __pycache__ -o -name '*.qcow2' -o -name '*.img' \
     -o -name '*.iso' -o -name '*.pdf' -o -name '*.key' -o -name '*.pem' -o -name 'id_*' -o -name '*.sqlite' \) | wc -l)
 
@@ -61,7 +63,8 @@ echo "zip comment (commit id): $(unzip -z "$out/$name" | tail -1)"
 echo "files: $n tracked files; extracted files matching the commit's blobs: $((n - mismatch)); mismatches: $mismatch; extra: $extra"
 echo "two archives of the same commit byte-identical: $same"
 echo "scan: private keys or tokens: $keys files; this host's user name, host name or home path: $ident files; excluded kinds found (.venv, dist, caches, disk images, PDFs, key files, databases): $banned"
-origin=$({ grep -rIlE 'github\.com/[A-Za-z0-9-]+/LinuxForge' "$work/x" || true; } | sed "s#$work/x/$prefix##" | sort | tr '\n' ' ')
+scan -rIlE 'github\.com/[A-Za-z0-9-]+/LinuxForge' "$work/x" > /dev/null
+origin=$(sed "s#$work/x/$prefix##" "$work/scan" | sort | tr '\n' ' ')
 echo "kept (owner decision): files naming the repository origin (the owner's GitHub account): ${origin:-none}"
 echo "excluded by construction (not tracked): .venv/, dist/, build caches, lab state and generated secrets (~/.local/state/linuxforge), VM images (~/.local/share/linuxforge/vm), evidence of local runs (evidence/), the governing PDFs, untracked files"
 echo

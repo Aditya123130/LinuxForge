@@ -75,7 +75,7 @@ There are also 5 fault scenarios (`linuxforge fault --list`): FLT-01, FLT-02, FL
 | Topic | Details |
 |---|---|
 | Strategy | `TEST_STRATEGY.md` |
-| Tests | 1,151 collected on `086ce87`: unit 400, integration 227, security 377, CLI 72, regression 12, Docker 37, browser 26, plus a few elsewhere |
+| Tests | 1,154 at 1.0.0 (`502a959`, all passed in G7 r2): unit 400, integration 227, security 377, CLI 72, regression 15, Docker 37, browser 26 |
 | Markers | Markers overlap with directories |
 | `make check` | ruff (lint and format), mypy (strict, 52 source files), ShellCheck, the matrix check, then pytest with line and branch coverage |
 | Coverage | Line and branch coverage for the reviewed revision are in `FINAL_COVERAGE_SUMMARY.md`. The critical-module view comes from `scripts/coverage_summary.py JSON --critical` |

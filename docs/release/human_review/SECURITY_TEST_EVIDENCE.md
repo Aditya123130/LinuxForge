@@ -7,13 +7,13 @@ Everything below was run **internally by the engineering agent** (Claude Code). 
 ```bash
 .venv/bin/python -m pytest -q -p no:cacheprovider -m security
 ```
-- What it is: 445 tests carry the `security` marker; `tests/security/` alone holds 377.
+- What it is: 448 tests carry the `security` marker (at 1.0.0); `tests/security/` alone holds 377.
 - Python only: yes, except the few tests that carry the docker marker.
 
 ```bash
 .venv/bin/python -m pytest -q -p no:cacheprovider -m "not docker and not vm"
 ```
-- What it is: the full suite without Docker (1,114 tests on `086ce87`, all passed).
+- What it is: the full suite without Docker (1,114 tests on `086ce87`, all passed; the full suite on the final source is 1,154, see `FINAL_TEST_SUMMARY.md`).
 
 ```bash
 .venv/bin/python -m pytest -q -p no:cacheprovider tests/regression

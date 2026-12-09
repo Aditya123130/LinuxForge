@@ -6,11 +6,11 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | | |
 |---|---|
 | Last updated | 2026-12-09 |
-| Phase | **G1-G6 PASS; G7 evaluated on `97f8e59`, then requalified after the frontend redesign on `0ea8631` (1.0.0rc1): 15 PASS, 5 CONDITION (A11, A16 resolved by the quick-start re-run, A18, A19, A20), 0 FAIL; recommendation CONDITIONAL GO (`RELEASE_ACCEPTANCE.md` §6); STOPPED at the owner release-approval boundary** |
+| Phase | **Final 1.0.0 qualification COMPLETE (2026-12-09). G7 r2 on the clean final source `502a959` (version 1.0.0): 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL; recommendation CONDITIONAL GO (`RELEASE_ACCEPTANCE.md` §7, `FINAL_1_0_0_ENGINEERING_REPORT.md`); STOPPED at the owner release boundary** |
 | Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
-| Production code | `src/linuxforge/` 1.0.0rc1 (release candidate); 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 SCR Bash lab scripts (+2 helpers); 100 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`); 7 qualifying benchmark campaigns (`linuxforge benchmark`); HTML report in every bundle (`linuxforge report`, redesigned); `linuxforge coverage` (+ `--html` static overview; `docs/frontend/`) |
+| Production code | `src/linuxforge/` **1.0.0** (local, untagged); 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 SCR Bash lab scripts (+2 helpers); 100 registered operations; default Compose lab; 5 fault scenarios (FLT-01, 02, 06, 07, 10); 7 qualifying benchmark campaigns; HTML reports and `coverage --html` overview; 56 defects, all CLOSED |
 | Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
-| Work in progress | None. Awaiting owner decisions: release (CONDITIONAL GO), A18/A11 disposition, and separate approval for 1.0.0 / tag / push / publication |
+| Work in progress | None. Awaiting: independent human reviews A11/A18 (package `docs/release/human_review/`, exact source in `FINAL_RELEASE_ARTIFACTS.md`); A19/A20 (student); owner decisions on release, tag, push, publication |
 
 ## Phase 0 deliverables
 | # | Deliverable | Status |
@@ -273,3 +273,39 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
   3. A19/A20 (student);
   4. if approved: version 1.0.0, rebuild, re-run G7;
   5. tag, push or publish only with separate approval.
+
+### Final 1.0.0 qualification checkpoint 2026-12-09 (recovery point)
+- **Branch:** `day7/release`. **Final qualified source:** `502a959` (1.0.0).
+- **Defects found and closed:**
+  - FIN-DEF-001 (`36bee53`): release evidence logs tracked;
+  - FIN-DEF-002 (`086ce87`): at least one mandatory assertion required;
+  - FIN-DEF-003 (`2339fed`): overview evidence root redacted.
+  Each has a regression test in `tests/regression/`.
+- **A16:** the gate fix (`37d75da`) and its reconciliation.
+- **Version:** promoted to 1.0.0 (`73f0014`). The SBOM was regenerated.
+- **Review packages:** A11 and A18 in `docs/release/human_review/` (blank checklists, findings register and attestation).
+- **Records** (all in `docs/release/final/`):
+
+  | Record | File |
+  |---|---|
+  | Python 3.12/3.13/3.14 | `python_compat_1.0.0_2026-12-09_r2.txt` |
+  | Quick start, 12/12 | `quickstart_1.0.0_2026-12-09_r2.txt` |
+  | G7 r2: 16 PASS, 4 CONDITION, 0 FAIL; `make check` 1154/1154 | `g7_verification_1.0.0_2026-12-09_r2.txt` |
+  | Coverage: line 95.82%, branch 90.32% | `coverage_1.0.0_2026-12-09.txt` |
+  | Screenshots | `screenshots/` |
+  | First 1.0.0 G7 on `d5980e6`, superseded by FIN-DEF-003 | `g7_verification_1.0.0_2026-12-09.txt` (kept) |
+
+- **Final documents:**
+  - `FINAL_1_0_0_ENGINEERING_REPORT.md`;
+  - `FINAL_ACCEPTANCE_MATRIX.csv`;
+  - `FINAL_*` (defects, tests, coverage, limitations, handovers, artifacts).
+- **Review archive:**
+  - built by `scripts/review_archive.sh` outside the tree (`dist/review/`);
+  - manifest in `docs/release/final/review_archive_manifest.txt`;
+  - commit and SHA-256 in `FINAL_RELEASE_ARTIFACTS.md`.
+- **Integration:** `main` is fast-forwarded locally to the `day7/release` head. Nothing pushed, tagged or published.
+- **Next exact task, only on owner instruction:**
+  1. Hand the archive and its SHA-256 to independent reviewers for A11 and A18.
+  2. Reproduce and fix any finding, with a regression test, then requalify G7.
+  3. Student work on A19 and A20.
+  4. Owner release decision. Any tag, push or publication needs separate approval.

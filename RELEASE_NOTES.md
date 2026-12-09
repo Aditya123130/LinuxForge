@@ -22,9 +22,9 @@ Ubuntu 26.04 LTS under WSL2, x86_64, CPython 3.12 / 3.13 / 3.14, rootless Docker
 | Bash lab scripts (numbered) | 25 (+2 helpers) | 25 |
 | Fault scenarios | 5 (FLT-01, 02, 06, 07, 10) | 10 |
 | Benchmark campaigns (3 warm-ups + 30 trials, raw CSV) | 7 | 8 |
-| Automated tests | 1148 passed on the frontend-enhanced candidate (line 95.81%, branch 90.31%); 1103 on the pre-frontend candidate | — |
+| Automated tests | 1154 passed on 1.0.0 (line 95.82%, branch 90.32%); earlier: 1148 on the frontend-enhanced candidate, 1103 on the pre-frontend candidate | — |
 
-Gates G1-G6 passed. G1-G5 were re-run after a retrospective adversarial audit (`POST_AUDIT_GATES.md`). G7 evaluated A01-A20 on this candidate: 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL (`docs/day7/g7_verification_2026-12-09_r2.txt`). The recommendation and the owner decisions needed are in `RELEASE_ACCEPTANCE.md`.
+Gates G1-G6 passed. G1-G5 were re-run after a retrospective adversarial audit (`POST_AUDIT_GATES.md`). G7 evaluated A01-A20 on this candidate: 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL (`docs/day7/g7_verification_2026-12-09_r2.txt`). On the final 1.0.0 source (`502a959`), G7 again gave 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL (`docs/release/final/g7_verification_1.0.0_2026-12-09_r2.txt`). Three defects found in the final qualification are closed (`FINAL_DEFECT_STATUS.md`). The independent reviews A11 and A18 have not yet taken place; their package is `docs/release/human_review/`. The recommendation and the owner decisions needed are in `RELEASE_ACCEPTANCE.md`.
 
 ## Contents of the release
 
