@@ -1,0 +1,279 @@
+LinuxForge 1.0 demo rehearsal - 2026-12-09T01:56:48Z
+commit: 3d85334  linuxforge 1.0.0.dev1  docker context: rootless
+
+## 1. Read-only capability discovery
+
+[t+0:00] $ .venv/bin/linuxforge doctor
+checks by state: {'available': 66, 'unavailable': 3}
+  os_release       available   Ubuntu 26.04.1 LTS (ID=ubuntu)
+  kernel           available   Linux 6.18.33.2-microsoft-standard-WSL2
+  python           available   CPython 3.14.4; linuxforge 1.0.0.dev1
+  non_root         available   uid 1000
+  package_manager  available   dpkg/apt
+  native_programs  available   all 17 programs used by native experiments found
+  cgroup_v2        available   controllers: cpuset cpu io memory hugetlb pids rdma
+  docker_rootless  available   security options: name=seccomp, name=rootless, name=cgroupns
+[exit 0]
+
+## 2. Filesystem and Bash lab experiments (native, owned workspace)
+
+[t+0:02] $ .venv/bin/linuxforge run --suite filesystem --evidence-dir evidence/demo-20261209T015648Z
+suite filesystem (20261209T015651Z-5cf7da14): PASS
+┏━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ experiment ┃ status ┃ run id                    ┃ reason                     ┃
+┡━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ EXP-005    │ PASS   │ 20261209T015651Z-098c1a65 │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-006    │ PASS   │ 20261209T015651Z-5d2f910e │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-007    │ PASS   │ 20261209T015651Z-bd8cb560 │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-008    │ PASS   │ 20261209T015651Z-98395fcf │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-009    │ PASS   │ 20261209T015652Z-56a1c51f │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-010    │ PASS   │ 20261209T015652Z-fbb59ab7 │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-058    │ PASS   │ 20261209T015652Z-8bad37c1 │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+└────────────┴────────┴───────────────────────────┴────────────────────────────┘
+counts: PASS=7
+[exit 0]
+
+[t+0:04] $ .venv/bin/linuxforge run --suite bash --evidence-dir evidence/demo-20261209T015648Z
+suite bash (20261209T015653Z-c46c2b55): PASS
+┏━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ experiment ┃ status ┃ run id                    ┃ reason                     ┃
+┡━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ EXP-043    │ PASS   │ 20261209T015653Z-38131d8b │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-044    │ PASS   │ 20261209T015653Z-ad8255a1 │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-045    │ PASS   │ 20261209T015653Z-f4698980 │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-046    │ PASS   │ 20261209T015653Z-f1b656b3 │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-048    │ PASS   │ 20261209T015654Z-45683fd4 │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+└────────────┴────────┴───────────────────────────┴────────────────────────────┘
+counts: PASS=5
+[exit 0]
+
+## 3. Default lab: HTTPS with a verified certificate, and the database
+
+[t+0:06] $ .venv/bin/linuxforge lab up
+lab 20261209T015655Z-9435dc97 is up (ready in 0.6s)
+  https://127.0.0.1:18001/  (lab CA only; name web.lab.linuxforge.test)
+  http://127.0.0.1:18000/   ssh: 127.0.0.1:18002 (key only)
+  networks: frontend 10.213.7.0/24, backend 10.213.8.0/24 (internal)
+[exit 0]
+
+[t+0:18] $ .venv/bin/linuxforge run EXP-034 --evidence-dir evidence/demo-20261209T015648Z
+EXP-034 Apache HTTP: PASS
+run id: 20261209T015707Z-86dbf7cc
+reason: all mandatory assertions passed and cleanup was verified
+  pass ports_loopback_only: equal
+  pass http_200: equal
+  pass http_body: contained
+  pass http_scheme: contained
+  pass https_verified: equal
+  pass https_200: equal
+  pass https_body: contained
+  pass tls_modern: value is an allowed option
+  pass cert_cn: equal
+  pass cert_san: contained
+  pass cert_from_lab_ca: contained
+  pass system_store_rejects: equal
+  pass system_store_no_body: equal
+  pass inc_forbidden: equal
+  pass missing_404: equal
+cleanup verified: True
+evidence: <home>/projects/LinuxForge/evidence/demo-20261209T015648Z/20261209T015707Z-86dbf7cc
+[exit 0]
+
+[t+0:20] $ .venv/bin/linuxforge run EXP-035 --evidence-dir evidence/demo-20261209T015648Z
+EXP-035 LAMP over HTTPS: PASS
+run id: 20261209T015709Z-598ef43b
+reason: all mandatory assertions passed and cleanup was verified
+  pass https_verified: equal
+  pass cert_cn: equal
+  pass list_200: equal
+  pass seeded_rows: equal
+  pass has_exp035: contained
+  pass database_mariadb: contained
+  pass filter_count: equal
+  pass filter_has_ssh: contained
+  pass filter_excludes_lamp: absent as required
+  pass injection_rejected: equal
+  pass injection_no_rows: equal
+  pass registered_201: equal
+  pass registered: equal
+  pass run_found: equal
+  pass run_status: equal
+  pass db_not_published: absent as required
+cleanup verified: True
+evidence: <home>/projects/LinuxForge/evidence/demo-20261209T015648Z/20261209T015709Z-598ef43b
+[exit 0]
+
+## 4. Owned faults: inject, detect, restore, verify
+
+[t+0:22] $ .venv/bin/linuxforge fault FLT-01 --evidence-dir evidence/demo-20261209T015648Z
+FLT-01 Stop test web service, HTTPS health restored: PASS
+run id: 20261209T015711Z-88f7e9a2
+reason: all mandatory assertions passed and cleanup was verified
+  pass lab_up: equal
+  pass web_was_stopped: equal
+  pass detected: equal
+  pass recovered: equal
+  pass same_certificate: equal
+  pass same_issuer: equal
+  pass registry_answers: equal
+  pass registry_rows: equal
+  step recovery.detect: error: ConnectionRefusedError: [Errno 111] Connection refused
+recovery: detected=True recovered=True attempts=1 cleanup=0.111s confirmation=0.786s detection=0.001s restoration=2.116s
+cleanup verified: True
+evidence: <home>/projects/LinuxForge/evidence/demo-20261209T015648Z/20261209T015711Z-88f7e9a2
+[exit 0]
+
+[t+0:27] $ .venv/bin/linuxforge fault FLT-02 --evidence-dir evidence/demo-20261209T015648Z
+FLT-02 Terminate owned process, replacement responds: PASS
+run id: 20261209T015716Z-f0c5eecc
+reason: all mandatory assertions passed and cleanup was verified
+  pass baseline_is_listener: equal
+  pass killed_by_sigkill: equal
+  pass detected_not_responding: equal
+  pass recovered: equal
+  pass replacement_is_new_process: values differ as required
+  pass replacement_same_port: equal
+recovery: detected=True recovered=True attempts=1 cleanup=0.001s confirmation=0.002s detection=0.000s restoration=0.052s
+cleanup verified: True
+evidence: <home>/projects/LinuxForge/evidence/demo-20261209T015648Z/20261209T015716Z-f0c5eecc
+[exit 0]
+
+## 5. HTML evidence report and integrity check (FLT-01 bundle)
+
+[t+0:28] $ .venv/bin/linuxforge report evidence/demo-20261209T015648Z/20261209T015711Z-88f7e9a2 -o <tmp>/flt01_report.html
+wrote <tmp>/flt01_report.html
+[exit 0]
+report.html: 14934 bytes, script tags: 0, CSP: 1
+
+[t+0:29] $ .venv/bin/linuxforge verify-evidence evidence/demo-20261209T015648Z/20261209T015711Z-88f7e9a2
+OK evidence/demo-20261209T015648Z/20261209T015711Z-88f7e9a2: 11 files match SHA256SUMS; run 20261209T015711Z-88f7e9a2 status PASS (integrity only, not authenticity)
+[exit 0]
+
+## 6. Benchmarks: a short live run, then the tracked qualifying campaigns
+
+[t+0:29] $ .venv/bin/linuxforge benchmark BENCH-02 --warmups 3 --repeat 5 --evidence-dir evidence/demo-20261209T015648Z
+  warmup     1 PASS       123.62 ms all mandatory assertions passed and cleanup was verified
+  warmup     2 PASS        92.42 ms all mandatory assertions passed and cleanup was verified
+  warmup     3 PASS        86.49 ms all mandatory assertions passed and cleanup was verified
+  measured   1 PASS        93.82 ms all mandatory assertions passed and cleanup was verified
+  measured   2 PASS        86.83 ms all mandatory assertions passed and cleanup was verified
+  measured   3 PASS        88.41 ms all mandatory assertions passed and cleanup was verified
+  measured   4 PASS        95.66 ms all mandatory assertions passed and cleanup was verified
+  measured   5 PASS        88.67 ms all mandatory assertions passed and cleanup was verified
+BENCH-02 Permission validation and restoration: PASS - all 5 measured trials PASS; NOT a qualifying campaign (needs PASS with >= 3 warm-ups and >= 30 measured trials)
+campaign: evidence/demo-20261209T015648Z/benchmarks/20261209T015718Z-0c527576
+measured PASS trials
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━┳━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━┓
+┃ metric              ┃ unit ┃ n ┃ median  ┃ min     ┃ max     ┃ P95     ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━╇━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━┩
+│ total_ms            │ ms   │ 5 │ 88.6703 │ 86.8279 │ 95.6611 │ 95.6611 │
+│ confirmation_ms     │ ms   │ 5 │ 0.1     │ 0.1     │ 0.1     │ 0.1     │
+│ detection_ms        │ ms   │ 5 │ 0.1     │ 0.1     │ 0.1     │ 0.1     │
+│ restoration_ms      │ ms   │ 5 │ 0.1     │ 0.1     │ 0.3     │ 0.3     │
+│ cleanup_ms          │ ms   │ 5 │ 0.3     │ 0.3     │ 0.4     │ 0.4     │
+│ downtime_ms         │ ms   │ 5 │ 0.2     │ 0.2     │ 0.4     │ 0.4     │
+│ cpu_self_ms         │ ms   │ 5 │ 37.451  │ 35.643  │ 42.155  │ 42.155  │
+│ cpu_children_ms     │ ms   │ 5 │ 18.331  │ 17.763  │ 20.685  │ 20.685  │
+│ maxrss_self_kib     │ KiB  │ 5 │ 51620.0 │ 51620.0 │ 51620.0 │ 51620.0 │
+│ maxrss_children_kib │ KiB  │ 5 │ 51620.0 │ 51620.0 │ 51620.0 │ 51620.0 │
+└─────────────────────┴──────┴───┴─────────┴─────────┴─────────┴─────────┘
+[exit 0]
+
+[t+0:31] $ cat docs/day5/benchmarks/INDEX.md (headline rows)
+ BENCH-01 Execution overhead | 3 + 30 |
+ BENCH-02 Permission validation and restoration | 3 + 30 |
+ BENCH-03 Process recovery | 3 + 30 |
+ BENCH-04 Apache recovery | 3 + 30 |
+ BENCH-05 Container recovery | 3 + 30 |
+ BENCH-06 File restoration | 3 + 30 |
+ BENCH-08 Report generation | 3 + 30 |
+
+## 7. Honest coverage on this host
+
+[t+0:31] $ .venv/bin/linuxforge coverage
+experiments: planned 60, implemented 36, verified here 36 (stale here 0, invalid 0)
+faults: planned 10, implemented 5, verified here 5 (stale here 0, invalid 0)
+syllabus IDs referenced by implemented definitions: 74; referenced by an item verified here: 74 (a reference is not full coverage of that syllabus item (some are partial or guided); see SYLLABUS_TRACEABILITY_MATRIX.md)
+experiments and fault scenarios
+┏━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ id      ┃ class ┃ state       ┃ verified here ┃
+┡━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ EXP-001 │ A     │ implemented │ yes           │
+│ EXP-002 │ A     │ implemented │ yes           │
+│ EXP-003 │ A     │ implemented │ yes           │
+│ EXP-004 │ A     │ implemented │ yes           │
+│ EXP-005 │ A     │ implemented │ yes           │
+│ EXP-006 │ A     │ implemented │ yes           │
+│ EXP-007 │ A     │ implemented │ yes           │
+│ EXP-008 │ A     │ implemented │ yes           │
+│ EXP-009 │ A     │ implemented │ yes           │
+│ EXP-010 │ A     │ implemented │ yes           │
+│ EXP-011 │ B     │ implemented │ yes           │
+│ EXP-012 │ B     │ implemented │ yes           │
+│ EXP-013 │ B     │ implemented │ yes           │
+│ EXP-014 │ B     │ implemented │ yes           │
+│ EXP-015 │ A     │ implemented │ yes           │
+│ EXP-016 │ A     │ implemented │ yes           │
+│ EXP-017 │ A     │ implemented │ yes           │
+│ EXP-018 │ A     │ implemented │ yes           │
+│ EXP-019 │ A     │ implemented │ yes           │
+│ EXP-020 │ A     │ implemented │ yes           │
+│ EXP-028 │ B     │ implemented │ yes           │
+│ EXP-029 │ B     │ implemented │ yes           │
+│ EXP-033 │ B     │ implemented │ yes           │
+│ EXP-034 │ B     │ implemented │ yes           │
+│ EXP-035 │ B     │ implemented │ yes           │
+│ EXP-043 │ A     │ implemented │ yes           │
+│ EXP-044 │ A     │ implemented │ yes           │
+│ EXP-045 │ A     │ implemented │ yes           │
+│ EXP-046 │ A     │ implemented │ yes           │
+│ EXP-047 │ B     │ implemented │ yes           │
+│ EXP-048 │ B     │ implemented │ yes           │
+│ EXP-053 │ B     │ implemented │ yes           │
+│ EXP-054 │ B     │ implemented │ yes           │
+│ EXP-058 │ A     │ implemented │ yes           │
+│ EXP-059 │ A     │ implemented │ yes           │
+│ EXP-060 │ A     │ implemented │ yes           │
+│ FLT-01  │ B     │ implemented │ yes           │
+│ FLT-02  │ A     │ implemented │ yes           │
+│ FLT-06  │ A     │ implemented │ yes           │
+│ FLT-07  │ A     │ implemented │ yes           │
+│ FLT-10  │ B     │ implemented │ yes           │
+└─────────┴───────┴─────────────┴───────────────┘
+verified_here = an integrity-verified PASS bundle in this evidence root, recorded with the current definition and tool version; implemented = a valid definition exists (not verified); project-wide status: SYLLABUS_TRACEABILITY_MATRIX.md
+[exit 0]
+
+## 8. Clean up
+
+[t+0:33] $ .venv/bin/linuxforge lab down
+compose down: ok
+verified clean: True
+[exit 0]
+LinuxForge containers left: 0
+
+command execution time: 0 min 36 s (the 5-8 min of MDP p.21 is the narrated live demo; see docs/day7/DEMO_RUNBOOK.md)
+DEMO RESULT: every step exit 0

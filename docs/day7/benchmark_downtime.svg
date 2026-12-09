@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title id="t">LinuxForge recovery downtime per fault campaign (ms, log scale)</title>
+<desc id="d">Median, P95 and min-max of downtime (detection + restoration) over 30 measured trials per campaign, after 3 warm-ups; one WSL2 host, 2026-12-08.</desc>
+<style>
+.s{fill:#ffffff}.t1{fill:#191919}.t2{fill:#666666}.g{stroke:#e5e5e5}.a{stroke:#bdbdbd}.m{fill:#257de0}.r{stroke:#257de0}.ring{stroke:#ffffff}
+@media (prefers-color-scheme: dark){.s{fill:#191919}.t1{fill:#efefef}.t2{fill:#9c9c9c}.g{stroke:#333333}.a{stroke:#555555}.m{fill:#338ced}.r{stroke:#338ced}.ring{stroke:#191919}}
+</style>
+<rect class="s" width="900" height="370" rx="8"/>
+<text class="t1" x="24" y="32" font-size="17" font-weight="600">Recovery downtime per fault campaign</text>
+<text class="t2" x="24" y="52" font-size="12.5">ms, log scale · dot = median, tick = P95, line = min-max · 30 measured trials each</text>
+<line class="g" x1="380.0" y1="60" x2="380.0" y2="308" stroke-width="1"/>
+<text class="t2" x="380.0" y="326" font-size="12" text-anchor="middle">0.1</text>
+<line class="g" x1="476.0" y1="60" x2="476.0" y2="308" stroke-width="1"/>
+<text class="t2" x="476.0" y="326" font-size="12" text-anchor="middle">1</text>
+<line class="g" x1="572.0" y1="60" x2="572.0" y2="308" stroke-width="1"/>
+<text class="t2" x="572.0" y="326" font-size="12" text-anchor="middle">10</text>
+<line class="g" x1="668.0" y1="60" x2="668.0" y2="308" stroke-width="1"/>
+<text class="t2" x="668.0" y="326" font-size="12" text-anchor="middle">100</text>
+<line class="g" x1="764.0" y1="60" x2="764.0" y2="308" stroke-width="1"/>
+<text class="t2" x="764.0" y="326" font-size="12" text-anchor="middle">1000</text>
+<line class="g" x1="860.0" y1="60" x2="860.0" y2="308" stroke-width="1"/>
+<text class="t2" x="860.0" y="326" font-size="12" text-anchor="middle">10000</text>
+<line class="a" x1="380" y1="308" x2="860" y2="308" stroke-width="1"/>
+<g><title>BENCH-02 Permission validation and restoration (FLT-06), campaign 20261208T122734Z-741653a6: median 0.2 ms, P95 0.4 ms, min 0.2 ms, max 0.4 ms, n=30; probe poll interval 0.2 s</title>
+<rect x="0" y="70.0" width="900" height="46" fill="transparent"/>
+<text class="t1" x="24" y="90.0" font-size="13.5">BENCH-02 Permission validation and restoration</text>
+<text class="t2" x="24" y="107.0" font-size="11.5">FLT-06 · median 0.2 ms</text>
+<line class="r" x1="408.9" y1="93.0" x2="437.8" y2="93.0" stroke-width="2" stroke-linecap="round"/>
+<line class="r" x1="437.8" y1="86.0" x2="437.8" y2="100.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="m ring" cx="408.9" cy="93.0" r="5" stroke-width="2"/>
+</g>
+<g><title>BENCH-06 File restoration (FLT-07), campaign 20261208T122730Z-17df5f37: median 12.6 ms, P95 15.3 ms, min 7.8 ms, max 15.4 ms, n=30; probe poll interval 0.2 s</title>
+<rect x="0" y="116.0" width="900" height="46" fill="transparent"/>
+<text class="t1" x="24" y="136.0" font-size="13.5">BENCH-06 File restoration</text>
+<text class="t2" x="24" y="153.0" font-size="11.5">FLT-07 · median 12.6 ms</text>
+<line class="r" x1="561.6" y1="139.0" x2="590.0" y2="139.0" stroke-width="2" stroke-linecap="round"/>
+<line class="r" x1="589.7" y1="132.0" x2="589.7" y2="146.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="m ring" cx="581.6" cy="139.0" r="5" stroke-width="2"/>
+</g>
+<g><title>BENCH-03 Process recovery (FLT-02), campaign 20261208T122724Z-af9545b3: median 51.6 ms, P95 52.4 ms, min 51.2 ms, max 52.4 ms, n=30; probe poll interval 0.2 s</title>
+<rect x="0" y="162.0" width="900" height="46" fill="transparent"/>
+<text class="t1" x="24" y="182.0" font-size="13.5">BENCH-03 Process recovery</text>
+<text class="t2" x="24" y="199.0" font-size="11.5">FLT-02 · median 51.6 ms</text>
+<line class="r" x1="640.1" y1="185.0" x2="641.1" y2="185.0" stroke-width="2" stroke-linecap="round"/>
+<line class="r" x1="641.1" y1="178.0" x2="641.1" y2="192.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="m ring" cx="640.4" cy="185.0" r="5" stroke-width="2"/>
+</g>
+<g><title>BENCH-05 Container recovery (FLT-10), campaign 20261208T122739Z-8dadae67: median 506.6 ms, P95 748.4 ms, min 392.5 ms, max 811.9 ms, n=30; probe poll interval 0.5 s</title>
+<rect x="0" y="208.0" width="900" height="46" fill="transparent"/>
+<text class="t1" x="24" y="228.0" font-size="13.5">BENCH-05 Container recovery</text>
+<text class="t2" x="24" y="245.0" font-size="11.5">FLT-10 · median 506.6 ms</text>
+<line class="r" x1="725.0" y1="231.0" x2="755.3" y2="231.0" stroke-width="2" stroke-linecap="round"/>
+<line class="r" x1="751.9" y1="224.0" x2="751.9" y2="238.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="m ring" cx="735.6" cy="231.0" r="5" stroke-width="2"/>
+</g>
+<g><title>BENCH-04 Apache recovery (FLT-01), campaign 20261208T122918Z-2cda4439: median 2170.65 ms, P95 2363.8 ms, min 1953 ms, max 2364 ms, n=30; probe poll interval 0.5 s</title>
+<rect x="0" y="254.0" width="900" height="46" fill="transparent"/>
+<text class="t1" x="24" y="274.0" font-size="13.5">BENCH-04 Apache recovery</text>
+<text class="t2" x="24" y="291.0" font-size="11.5">FLT-01 · median 2170.65 ms</text>
+<line class="r" x1="791.9" y1="277.0" x2="799.9" y2="277.0" stroke-width="2" stroke-linecap="round"/>
+<line class="r" x1="799.9" y1="270.0" x2="799.9" y2="284.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="m ring" cx="796.3" cy="277.0" r="5" stroke-width="2"/>
+</g>
+<text class="t2" x="24" y="356" font-size="11">Downtime = detection + restoration (BM-08), bounded by the probe poll interval. This host only (BM-10). Data: docs/day5/benchmarks/.</text>
+</svg>
