@@ -1,0 +1,274 @@
+{
+  "assertions": {
+    "failed": 0,
+    "passed": 8,
+    "total": 8
+  },
+  "backend": "docker",
+  "capabilities": [
+    {
+      "detail": "security options: name=seccomp, name=rootless, name=cgroupns",
+      "kind": "supported",
+      "name": "docker_rootless",
+      "state": "available"
+    },
+    {
+      "detail": "default lab up (5 services)",
+      "kind": "configured",
+      "name": "lab_running",
+      "state": "available"
+    }
+  ],
+  "cleanup_verified": true,
+  "dry_run": false,
+  "evidence": null,
+  "evidence_error": null,
+  "evidence_schema_version": 1,
+  "experiment": "FLT-01",
+  "finished_at": "2026-12-09T01:57:15.332Z",
+  "interrupted": false,
+  "name": "Stop test web service, HTTPS health restored",
+  "phases": [
+    {
+      "at": "2026-12-09T01:57:11.248Z",
+      "phase": "CREATED"
+    },
+    {
+      "at": "2026-12-09T01:57:11.265Z",
+      "phase": "VALIDATED"
+    },
+    {
+      "at": "2026-12-09T01:57:11.266Z",
+      "phase": "PREFLIGHT"
+    },
+    {
+      "at": "2026-12-09T01:57:11.754Z",
+      "phase": "EXECUTING"
+    },
+    {
+      "at": "2026-12-09T01:57:12.283Z",
+      "phase": "RECOVERY"
+    },
+    {
+      "at": "2026-12-09T01:57:15.221Z",
+      "phase": "ASSERTING"
+    },
+    {
+      "at": "2026-12-09T01:57:15.221Z",
+      "phase": "CLEANUP"
+    },
+    {
+      "at": "2026-12-09T01:57:15.332Z",
+      "phase": "FINALIZED"
+    }
+  ],
+  "provenance": {
+    "definition_path": "faults/FLT-01.yaml",
+    "definition_sha256": "d41f398d9c39547e8ed1a79062fcb2f6580d0113a4a74de93e58e0b60931d1f4",
+    "git_commit": "3d8533418c575c1c9d3b47c51a40460e2a5d5f7e",
+    "git_dirty": true,
+    "tool_version": "1.0.0.dev1"
+  },
+  "reason": "all mandatory assertions passed and cleanup was verified",
+  "recovery": {
+    "attempts_used": 1,
+    "detected": true,
+    "executed": true,
+    "reason": "fault confirmed, detected and recovered; functional health restored",
+    "recovered": true,
+    "status": "PASS",
+    "timings_seconds": {
+      "cleanup": 0.1111,
+      "confirmation": 0.7863,
+      "detection": 0.0014,
+      "restoration": 2.1163
+    }
+  },
+  "requirements": [
+    "FLT-01",
+    "SVC-01",
+    "REC-001",
+    "REC-002",
+    "REC-003",
+    "REC-004",
+    "REC-005",
+    "REC-006",
+    "REC-007",
+    "REC-008",
+    "REC-009",
+    "REC-010",
+    "REC-011",
+    "REC-012",
+    "EVD-009"
+  ],
+  "run_id": "20261209T015711Z-88f7e9a2",
+  "started_at": "2026-12-09T01:57:11.248Z",
+  "status": "PASS",
+  "status_semantics": "PASS = all mandatory assertions passed and cleanup verified",
+  "steps": [
+    {
+      "duration_ms": 528.836,
+      "error": null,
+      "id": "status",
+      "op": "lab_status",
+      "outcome": "ok",
+      "outputs": {
+        "all_loopback": true,
+        "backend_internal": true,
+        "backend_subnet": "10.213.8.0/24",
+        "frontend_subnet": "10.213.7.0/24",
+        "ips": {
+          "client": "10.213.8.20",
+          "db": "10.213.8.10",
+          "dns": "10.213.8.11",
+          "ssh": "10.213.8.13",
+          "web": "10.213.8.12"
+        },
+        "published": [
+          {
+            "host_ip": "127.0.0.1",
+            "port": "8080/tcp",
+            "service": "web"
+          },
+          {
+            "host_ip": "127.0.0.1",
+            "port": "8443/tcp",
+            "service": "web"
+          },
+          {
+            "host_ip": "127.0.0.1",
+            "port": "2222/tcp",
+            "service": "ssh"
+          }
+        ],
+        "published_services": [
+          "ssh",
+          "web"
+        ],
+        "services": [
+          "client",
+          "db",
+          "dns",
+          "ssh",
+          "web"
+        ],
+        "up": true
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 12.131,
+      "error": null,
+      "id": "recovery.baseline",
+      "op": "lab_https_get",
+      "outcome": "ok",
+      "outputs": {
+        "body": "LinuxForge lab web server OK\nscheme=https\nserver=web.lab.linuxforge.test\n",
+        "cert_issuer_cn": "LinuxForge Lab CA 20261209T015655Z-9435dc97",
+        "cert_san": [
+          "DNS:web.lab.linuxforge.test",
+          "DNS:www.lab.linuxforge.test",
+          "DNS:localhost",
+          "IP Address:127.0.0.1"
+        ],
+        "cert_subject_cn": "web.lab.linuxforge.test",
+        "content_type": "text/plain; charset=utf-8",
+        "error": "",
+        "status": 200,
+        "tls_version": "TLSv1.3",
+        "truncated": false,
+        "verified": true
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 786.297,
+      "error": null,
+      "id": "recovery.fault",
+      "op": "fault_lab_stop",
+      "outcome": "ok",
+      "outputs": {
+        "confirmed": true,
+        "service": "web",
+        "state_after": "exited",
+        "state_before": "running"
+      },
+      "subprocesses": 3
+    },
+    {
+      "duration_ms": 1.39,
+      "error": "ConnectionRefusedError: [Errno 111] Connection refused",
+      "id": "recovery.detect",
+      "op": "lab_https_get",
+      "outcome": "error",
+      "outputs": {},
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 2095.884,
+      "error": null,
+      "id": "recovery.recover.1",
+      "op": "lab_service_start",
+      "outcome": "ok",
+      "outputs": {
+        "service": "web",
+        "started": true,
+        "state": "running"
+      },
+      "subprocesses": 4
+    },
+    {
+      "duration_ms": 20.34,
+      "error": null,
+      "id": "recovery.restore.1",
+      "op": "lab_https_get",
+      "outcome": "ok",
+      "outputs": {
+        "body": "LinuxForge lab web server OK\nscheme=https\nserver=web.lab.linuxforge.test\n",
+        "cert_issuer_cn": "LinuxForge Lab CA 20261209T015655Z-9435dc97",
+        "cert_san": [
+          "DNS:web.lab.linuxforge.test",
+          "DNS:www.lab.linuxforge.test",
+          "DNS:localhost",
+          "IP Address:127.0.0.1"
+        ],
+        "cert_subject_cn": "web.lab.linuxforge.test",
+        "content_type": "text/plain; charset=utf-8",
+        "error": "",
+        "status": 200,
+        "tls_version": "TLSv1.3",
+        "truncated": false,
+        "verified": true
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 15.718,
+      "error": null,
+      "id": "registry",
+      "op": "lab_registry_list",
+      "outcome": "ok",
+      "outputs": {
+        "count": 8,
+        "database": "mariadb 11.8.10-MariaDB",
+        "error": "",
+        "ids": [
+          "EXP-001",
+          "EXP-009",
+          "EXP-013",
+          "EXP-028",
+          "EXP-029",
+          "EXP-033",
+          "EXP-034",
+          "EXP-035"
+        ],
+        "status": 200
+      },
+      "subprocesses": 0
+    }
+  ],
+  "syllabus": [
+    "U3-16",
+    "LO-03"
+  ]
+}

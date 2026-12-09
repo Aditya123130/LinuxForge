@@ -1,0 +1,250 @@
+{
+  "assertions": {
+    "failed": 0,
+    "passed": 16,
+    "total": 16
+  },
+  "backend": "docker",
+  "capabilities": [
+    {
+      "detail": "security options: name=seccomp, name=rootless, name=cgroupns",
+      "kind": "supported",
+      "name": "docker_rootless",
+      "state": "available"
+    },
+    {
+      "detail": "default lab up (5 services)",
+      "kind": "configured",
+      "name": "lab_running",
+      "state": "available"
+    }
+  ],
+  "cleanup_verified": true,
+  "dry_run": false,
+  "evidence": null,
+  "evidence_error": null,
+  "evidence_schema_version": 1,
+  "experiment": "EXP-035",
+  "finished_at": "2026-12-09T01:57:10.434Z",
+  "interrupted": false,
+  "name": "LAMP over HTTPS",
+  "phases": [
+    {
+      "at": "2026-12-09T01:57:09.382Z",
+      "phase": "CREATED"
+    },
+    {
+      "at": "2026-12-09T01:57:09.403Z",
+      "phase": "VALIDATED"
+    },
+    {
+      "at": "2026-12-09T01:57:09.403Z",
+      "phase": "PREFLIGHT"
+    },
+    {
+      "at": "2026-12-09T01:57:09.865Z",
+      "phase": "EXECUTING"
+    },
+    {
+      "at": "2026-12-09T01:57:10.421Z",
+      "phase": "ASSERTING"
+    },
+    {
+      "at": "2026-12-09T01:57:10.422Z",
+      "phase": "CLEANUP"
+    },
+    {
+      "at": "2026-12-09T01:57:10.434Z",
+      "phase": "FINALIZED"
+    }
+  ],
+  "provenance": {
+    "definition_path": "services/EXP-035.yaml",
+    "definition_sha256": "356bd9a2b34b9f6e8085a201acd341847a5942dcc8fc901e0c3e3d59ba849990",
+    "git_commit": "3d8533418c575c1c9d3b47c51a40460e2a5d5f7e",
+    "git_dirty": true,
+    "tool_version": "1.0.0.dev1"
+  },
+  "reason": "all mandatory assertions passed and cleanup was verified",
+  "requirements": [
+    "EXP-035",
+    "SVC-01",
+    "SVC-02",
+    "SVC-09",
+    "SVC-10",
+    "SAFE-14",
+    "SEC-018"
+  ],
+  "run_id": "20261209T015709Z-598ef43b",
+  "started_at": "2026-12-09T01:57:09.382Z",
+  "status": "PASS",
+  "status_semantics": "PASS = all mandatory assertions passed and cleanup verified",
+  "steps": [
+    {
+      "duration_ms": 485.134,
+      "error": null,
+      "id": "status",
+      "op": "lab_status",
+      "outcome": "ok",
+      "outputs": {
+        "all_loopback": true,
+        "backend_internal": true,
+        "backend_subnet": "10.213.8.0/24",
+        "frontend_subnet": "10.213.7.0/24",
+        "ips": {
+          "client": "10.213.8.20",
+          "db": "10.213.8.10",
+          "dns": "10.213.8.11",
+          "ssh": "10.213.8.13",
+          "web": "10.213.8.12"
+        },
+        "published": [
+          {
+            "host_ip": "127.0.0.1",
+            "port": "8080/tcp",
+            "service": "web"
+          },
+          {
+            "host_ip": "127.0.0.1",
+            "port": "8443/tcp",
+            "service": "web"
+          },
+          {
+            "host_ip": "127.0.0.1",
+            "port": "2222/tcp",
+            "service": "ssh"
+          }
+        ],
+        "published_services": [
+          "ssh",
+          "web"
+        ],
+        "services": [
+          "client",
+          "db",
+          "dns",
+          "ssh",
+          "web"
+        ],
+        "up": true
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 12.115,
+      "error": null,
+      "id": "page",
+      "op": "lab_https_get",
+      "outcome": "ok",
+      "outputs": {
+        "body": "LinuxForge lab web server OK\nscheme=https\nserver=web.lab.linuxforge.test\n",
+        "cert_issuer_cn": "LinuxForge Lab CA 20261209T015655Z-9435dc97",
+        "cert_san": [
+          "DNS:web.lab.linuxforge.test",
+          "DNS:www.lab.linuxforge.test",
+          "DNS:localhost",
+          "IP Address:127.0.0.1"
+        ],
+        "cert_subject_cn": "web.lab.linuxforge.test",
+        "content_type": "text/plain; charset=utf-8",
+        "error": "",
+        "status": 200,
+        "tls_version": "TLSv1.3",
+        "truncated": false,
+        "verified": true
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 11.877,
+      "error": null,
+      "id": "all",
+      "op": "lab_registry_list",
+      "outcome": "ok",
+      "outputs": {
+        "count": 8,
+        "database": "mariadb 11.8.10-MariaDB",
+        "error": "",
+        "ids": [
+          "EXP-001",
+          "EXP-009",
+          "EXP-013",
+          "EXP-028",
+          "EXP-029",
+          "EXP-033",
+          "EXP-034",
+          "EXP-035"
+        ],
+        "status": 200
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 11.77,
+      "error": null,
+      "id": "network",
+      "op": "lab_registry_list",
+      "outcome": "ok",
+      "outputs": {
+        "count": 3,
+        "database": "mariadb 11.8.10-MariaDB",
+        "error": "",
+        "ids": [
+          "EXP-028",
+          "EXP-029",
+          "EXP-033"
+        ],
+        "status": 200
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 10.342,
+      "error": null,
+      "id": "injection",
+      "op": "lab_registry_list",
+      "outcome": "ok",
+      "outputs": {
+        "count": 0,
+        "database": "",
+        "error": "invalid category",
+        "ids": [],
+        "status": 400
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 14.31,
+      "error": null,
+      "id": "register",
+      "op": "lab_registry_register",
+      "outcome": "ok",
+      "outputs": {
+        "registered": true,
+        "run_tag": "lf-20261209t015709z-598ef43b",
+        "status": 201
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 10.935,
+      "error": null,
+      "id": "runs",
+      "op": "lab_registry_runs",
+      "outcome": "ok",
+      "outputs": {
+        "count": 1,
+        "status": 200,
+        "this_run": true,
+        "this_run_status": "PASS"
+      },
+      "subprocesses": 0
+    }
+  ],
+  "syllabus": [
+    "U3-11",
+    "LAB09-01",
+    "LAB09-02",
+    "LAB09-03"
+  ]
+}

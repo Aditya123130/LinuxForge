@@ -1,0 +1,11 @@
+{
+  "applicable": true,
+  "docker_resources": "no run container created",
+  "problems": [],
+  "process_groups_remaining": [],
+  "steps": [],
+  "verified": true,
+  "workspace": {
+    "created": false
+  }
+}

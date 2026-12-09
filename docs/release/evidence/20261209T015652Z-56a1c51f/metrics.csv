@@ -1,0 +1,17 @@
+metric,value,unit
+phase.preflight.duration,3.531,ms
+phase.executing.duration,2.088,ms
+phase.asserting.duration,0.096,ms
+phase.cleanup.duration,0.237,ms
+step.create.duration,1.560,ms
+step.stat_rw.duration,0.032,ms
+step.access_rw.duration,0.042,ms
+step.to_readonly.duration,0.062,ms
+step.stat_ro.duration,0.022,ms
+step.access_ro.duration,0.037,ms
+step.to_none.duration,0.059,ms
+step.access_none.duration,0.027,ms
+step.restore.duration,0.155,ms
+step.access_restored.duration,0.037,ms
+run.total.duration,38.801,ms
+run.subprocesses,0,count

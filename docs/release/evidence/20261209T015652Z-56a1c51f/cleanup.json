@@ -1,0 +1,19 @@
+{
+  "applicable": true,
+  "docker_resources": "no run container created",
+  "problems": [],
+  "process_groups_remaining": [],
+  "steps": [
+    {
+      "id": "remove_probe",
+      "op": "ws_remove",
+      "outcome": "ok"
+    }
+  ],
+  "verified": true,
+  "workspace": {
+    "created": true,
+    "leftovers": [],
+    "removed": true
+  }
+}

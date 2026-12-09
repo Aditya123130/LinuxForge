@@ -1,0 +1,14 @@
+metric,value,unit
+phase.preflight.duration,461.335,ms
+phase.executing.duration,556.607,ms
+phase.asserting.duration,0.167,ms
+phase.cleanup.duration,12.601,ms
+step.status.duration,485.134,ms
+step.page.duration,12.115,ms
+step.all.duration,11.877,ms
+step.network.duration,11.770,ms
+step.injection.duration,10.342,ms
+step.register.duration,14.310,ms
+step.runs.duration,10.935,ms
+run.total.duration,1063.027,ms
+run.subprocesses,0,count

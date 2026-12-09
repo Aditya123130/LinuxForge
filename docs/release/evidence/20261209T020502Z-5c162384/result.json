@@ -1,0 +1,110 @@
+{
+  "assertions": {
+    "failed": 0,
+    "passed": 7,
+    "total": 7
+  },
+  "backend": "native",
+  "capabilities": [
+    {
+      "detail": "Linux",
+      "kind": "supported",
+      "name": "linux",
+      "state": "available"
+    },
+    {
+      "detail": "uid 1000",
+      "kind": "configured",
+      "name": "non_root",
+      "state": "available"
+    },
+    {
+      "detail": "Ubuntu 26.04.1 LTS (ID=ubuntu)",
+      "kind": "installed",
+      "name": "os_release",
+      "state": "available"
+    }
+  ],
+  "cleanup_verified": true,
+  "dry_run": false,
+  "evidence": null,
+  "evidence_error": null,
+  "evidence_schema_version": 1,
+  "experiment": "EXP-001",
+  "finished_at": "2026-12-09T02:05:02.414Z",
+  "interrupted": false,
+  "name": "Linux distribution detection",
+  "phases": [
+    {
+      "at": "2026-12-09T02:05:02.397Z",
+      "phase": "CREATED"
+    },
+    {
+      "at": "2026-12-09T02:05:02.406Z",
+      "phase": "VALIDATED"
+    },
+    {
+      "at": "2026-12-09T02:05:02.408Z",
+      "phase": "PREFLIGHT"
+    },
+    {
+      "at": "2026-12-09T02:05:02.414Z",
+      "phase": "EXECUTING"
+    },
+    {
+      "at": "2026-12-09T02:05:02.414Z",
+      "phase": "ASSERTING"
+    },
+    {
+      "at": "2026-12-09T02:05:02.414Z",
+      "phase": "CLEANUP"
+    },
+    {
+      "at": "2026-12-09T02:05:02.414Z",
+      "phase": "FINALIZED"
+    }
+  ],
+  "provenance": {
+    "definition_path": "system/EXP-001.yaml",
+    "definition_sha256": "e3cedc4e408c823703b470d5ba8b11722557ec10934b2c951dcbdc0bf6f9be9f",
+    "git_commit": "b001a32b59470eb7bd914eaffd2bcace24b77a04",
+    "git_dirty": false,
+    "tool_version": "1.0.0.dev1"
+  },
+  "reason": "all mandatory assertions passed and cleanup was verified",
+  "requirements": [
+    "EXP-001",
+    "SYS-001"
+  ],
+  "run_id": "20261209T020502Z-5c162384",
+  "started_at": "2026-12-09T02:05:02.397Z",
+  "status": "PASS",
+  "status_semantics": "PASS = all mandatory assertions passed and cleanup verified",
+  "steps": [
+    {
+      "duration_ms": 0.194,
+      "error": null,
+      "id": "osr",
+      "op": "read_os_release",
+      "outcome": "ok",
+      "outputs": {
+        "field_count": 13,
+        "id": "ubuntu",
+        "id_defaulted": false,
+        "id_like": [
+          "debian"
+        ],
+        "malformed_lines": 0,
+        "name": "Ubuntu",
+        "pretty_name": "Ubuntu 26.04.1 LTS",
+        "source": "/etc/os-release",
+        "version_id": "26.04"
+      },
+      "subprocesses": 0
+    }
+  ],
+  "syllabus": [
+    "U2-09",
+    "U4-11"
+  ]
+}

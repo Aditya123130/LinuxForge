@@ -1,0 +1,33 @@
+{
+  "backend": "native",
+  "capabilities": [
+    {
+      "detail": "Linux",
+      "kind": "supported",
+      "name": "linux",
+      "state": "available"
+    },
+    {
+      "detail": "uid 1000",
+      "kind": "configured",
+      "name": "non_root",
+      "state": "available"
+    },
+    {
+      "detail": "Ubuntu 26.04.1 LTS (ID=ubuntu)",
+      "kind": "installed",
+      "name": "os_release",
+      "state": "available"
+    }
+  ],
+  "hostname": "<redacted>",
+  "kernel_release": "6.18.33.2-microsoft-standard-WSL2",
+  "linuxforge_version": "1.0.0.dev1",
+  "machine": "x86_64",
+  "os_pretty_name": "Ubuntu 26.04.1 LTS",
+  "platform": "linux",
+  "python": "CPython 3.14.4",
+  "redaction": "hostname, user name, home path, host IPv4 addresses, link-local IPv6 and MACs are replaced",
+  "uid": 1000,
+  "wsl": true
+}

@@ -1,0 +1,186 @@
+{
+  "assertions": [
+    {
+      "check": "int_range",
+      "expected": {
+        "max": null,
+        "min": 1
+      },
+      "id": "block_devices_found",
+      "mandatory": true,
+      "observed": 4,
+      "outcome": "pass",
+      "reason": "within range",
+      "ref": "devices.block_devices"
+    },
+    {
+      "check": "non_empty",
+      "expected": null,
+      "id": "disks_listed",
+      "mandatory": true,
+      "observed": [
+        "sda:disk",
+        "sdb:disk",
+        "sdc:disk",
+        "sdd:disk"
+      ],
+      "outcome": "pass",
+      "reason": "non-empty",
+      "ref": "devices.disks"
+    },
+    {
+      "check": "type_is",
+      "expected": "bool",
+      "id": "virtual_storage_noted",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "type matches",
+      "ref": "devices.virtualised_storage"
+    },
+    {
+      "check": "type_is",
+      "expected": "bool",
+      "id": "lspci_known",
+      "mandatory": true,
+      "observed": false,
+      "outcome": "pass",
+      "reason": "type matches",
+      "ref": "devices.lspci_installed"
+    },
+    {
+      "check": "type_is",
+      "expected": "bool",
+      "id": "lsusb_known",
+      "mandatory": true,
+      "observed": false,
+      "outcome": "pass",
+      "reason": "type matches",
+      "ref": "devices.lsusb_installed"
+    },
+    {
+      "check": "int_range",
+      "expected": {
+        "max": null,
+        "min": 1
+      },
+      "id": "interfaces_listed",
+      "mandatory": true,
+      "observed": 3,
+      "outcome": "pass",
+      "reason": "within range",
+      "ref": "net.interface_count"
+    },
+    {
+      "check": "contains",
+      "expected": "lo",
+      "id": "loopback_present",
+      "mandatory": true,
+      "observed": [
+        "docker0",
+        "eth0",
+        "lo"
+      ],
+      "outcome": "pass",
+      "reason": "contained",
+      "ref": "net.interfaces"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "loopback_up",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "net.loopback_up"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "ipv4_loopback",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "net.ipv4_loopback"
+    },
+    {
+      "check": "type_is",
+      "expected": "bool",
+      "id": "ipv6_state_known",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "type matches",
+      "ref": "net.ipv6_enabled"
+    },
+    {
+      "check": "int_range",
+      "expected": {
+        "max": null,
+        "min": 0
+      },
+      "id": "ipv6_counted",
+      "mandatory": true,
+      "observed": 2,
+      "outcome": "pass",
+      "reason": "within range",
+      "ref": "net.ipv6_address_count"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "hostname_set",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "host.hostname_set"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "hostname_valid",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "host.hostname_valid"
+    },
+    {
+      "check": "int_range",
+      "expected": {
+        "max": 253,
+        "min": 1
+      },
+      "id": "hostname_length_ok",
+      "mandatory": true,
+      "observed": 15,
+      "outcome": "pass",
+      "reason": "within range",
+      "ref": "host.hostname_length"
+    },
+    {
+      "check": "type_is",
+      "expected": "bool",
+      "id": "etc_hostname_consistency_known",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "type matches",
+      "ref": "host.matches_etc_hostname"
+    },
+    {
+      "check": "type_is",
+      "expected": "bool",
+      "id": "etc_hosts_listing_known",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "type matches",
+      "ref": "host.listed_in_etc_hosts"
+    }
+  ],
+  "evaluated": true
+}

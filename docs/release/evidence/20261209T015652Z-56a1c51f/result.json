@@ -1,0 +1,216 @@
+{
+  "assertions": {
+    "failed": 0,
+    "passed": 15,
+    "total": 15
+  },
+  "backend": "native",
+  "capabilities": [
+    {
+      "detail": "Linux",
+      "kind": "supported",
+      "name": "linux",
+      "state": "available"
+    },
+    {
+      "detail": "uid 1000",
+      "kind": "configured",
+      "name": "non_root",
+      "state": "available"
+    }
+  ],
+  "cleanup_verified": true,
+  "dry_run": false,
+  "evidence": null,
+  "evidence_error": null,
+  "evidence_schema_version": 1,
+  "experiment": "EXP-009",
+  "finished_at": "2026-12-09T01:56:52.048Z",
+  "interrupted": false,
+  "name": "File permissions",
+  "phases": [
+    {
+      "at": "2026-12-09T01:56:52.019Z",
+      "phase": "CREATED"
+    },
+    {
+      "at": "2026-12-09T01:56:52.042Z",
+      "phase": "VALIDATED"
+    },
+    {
+      "at": "2026-12-09T01:56:52.042Z",
+      "phase": "PREFLIGHT"
+    },
+    {
+      "at": "2026-12-09T01:56:52.046Z",
+      "phase": "EXECUTING"
+    },
+    {
+      "at": "2026-12-09T01:56:52.048Z",
+      "phase": "ASSERTING"
+    },
+    {
+      "at": "2026-12-09T01:56:52.048Z",
+      "phase": "CLEANUP"
+    },
+    {
+      "at": "2026-12-09T01:56:52.048Z",
+      "phase": "FINALIZED"
+    }
+  ],
+  "provenance": {
+    "definition_path": "filesystem/EXP-009.yaml",
+    "definition_sha256": "59ef5e4feb0a69f4072a332f15625734051ecff5267b5a27a4c3d7cb0404f5dc",
+    "git_commit": "3d8533418c575c1c9d3b47c51a40460e2a5d5f7e",
+    "git_dirty": true,
+    "tool_version": "1.0.0.dev1"
+  },
+  "reason": "all mandatory assertions passed and cleanup was verified",
+  "requirements": [
+    "EXP-009",
+    "FS-007"
+  ],
+  "run_id": "20261209T015652Z-56a1c51f",
+  "started_at": "2026-12-09T01:56:52.019Z",
+  "status": "PASS",
+  "status_semantics": "PASS = all mandatory assertions passed and cleanup verified",
+  "steps": [
+    {
+      "duration_ms": 1.56,
+      "error": null,
+      "id": "create",
+      "op": "ws_create_file",
+      "outcome": "ok",
+      "outputs": {
+        "mode": "0644",
+        "name": "probe.txt",
+        "size": 36
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 0.032,
+      "error": null,
+      "id": "stat_rw",
+      "op": "ws_stat",
+      "outcome": "ok",
+      "outputs": {
+        "is_regular": true,
+        "mode": "0644",
+        "name": "probe.txt",
+        "owned_by_me": true,
+        "symbolic": "-rw-r--r--"
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 0.042,
+      "error": null,
+      "id": "access_rw",
+      "op": "ws_probe_access",
+      "outcome": "ok",
+      "outputs": {
+        "name": "probe.txt",
+        "readable": true,
+        "writable": true
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 0.062,
+      "error": null,
+      "id": "to_readonly",
+      "op": "ws_chmod",
+      "outcome": "ok",
+      "outputs": {
+        "after": "0400",
+        "before": "0644",
+        "name": "probe.txt"
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 0.022,
+      "error": null,
+      "id": "stat_ro",
+      "op": "ws_stat",
+      "outcome": "ok",
+      "outputs": {
+        "is_regular": true,
+        "mode": "0400",
+        "name": "probe.txt",
+        "owned_by_me": true,
+        "symbolic": "-r--------"
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 0.037,
+      "error": null,
+      "id": "access_ro",
+      "op": "ws_probe_access",
+      "outcome": "ok",
+      "outputs": {
+        "name": "probe.txt",
+        "readable": true,
+        "writable": false
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 0.059,
+      "error": null,
+      "id": "to_none",
+      "op": "ws_chmod",
+      "outcome": "ok",
+      "outputs": {
+        "after": "0000",
+        "before": "0400",
+        "name": "probe.txt"
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 0.027,
+      "error": null,
+      "id": "access_none",
+      "op": "ws_probe_access",
+      "outcome": "ok",
+      "outputs": {
+        "name": "probe.txt",
+        "readable": false,
+        "writable": false
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 0.155,
+      "error": null,
+      "id": "restore",
+      "op": "ws_chmod",
+      "outcome": "ok",
+      "outputs": {
+        "after": "0600",
+        "before": "0000",
+        "name": "probe.txt"
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 0.037,
+      "error": null,
+      "id": "access_restored",
+      "op": "ws_probe_access",
+      "outcome": "ok",
+      "outputs": {
+        "name": "probe.txt",
+        "readable": true,
+        "writable": true
+      },
+      "subprocesses": 0
+    }
+  ],
+  "syllabus": [
+    "LAB02-07"
+  ]
+}

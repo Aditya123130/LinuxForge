@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinuxForge FLT-01 PASS 20261209T015711Z-88f7e9a2</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1d1d1f;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.1rem;margin:1.75rem 0 .5rem;border-bottom:1px solid #ddd}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #ddd;padding:.3rem .5rem;
+text-align:left;vertical-align:top}th{background:#f4f4f5}td.num{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#f6f6f7;border:1px solid #e3e3e6;padding:.6rem;overflow:auto;max-height:28rem;white-space:pre-wrap;
+word-break:break-word}code{font-family:ui-monospace,monospace}.muted{color:#666}
+.st{font-weight:700;padding:.1rem .45rem;border-radius:.25rem}
+.PASS{background:#dcfce7;color:#14532d}.FAIL{background:#fee2e2;color:#7f1d1d}
+.ERROR,.TIMEOUT{background:#ffedd5;color:#7c2d12}.BLOCKED,.SKIP{background:#e5e7eb;color:#374151}
+@media (prefers-color-scheme:dark){body{background:#111;color:#e5e5e5}th{background:#1f1f22}th,td{border-color:#333}
+pre{background:#18181b;border-color:#333}.muted{color:#a1a1aa}}
+</style>
+</head>
+<body>
+<h1>FLT-01 — Stop test web service, HTTPS health restored</h1>
+<p><span class="st PASS">PASS</span> all mandatory assertions passed and cleanup was verified</p>
+<table>
+<tr><th>Run ID</th><td><code>20261209T015711Z-88f7e9a2</code></td><th>Backend</th><td>docker</td></tr>
+<tr><th>Started (UTC)</th><td>2026-12-09T01:57:11.248Z</td><th>Finished (UTC)</th><td>2026-12-09T01:57:15.332Z</td></tr>
+<tr><th>Cleanup verified</th><td>True</td><th>Interrupted</th><td>False</td></tr>
+<tr><th>Requirements</th><td>FLT-01, SVC-01, REC-001, REC-002, REC-003, REC-004, REC-005, REC-006, REC-007, REC-008, REC-009, REC-010, REC-011, REC-012, EVD-009</td>
+<th>Syllabus</th><td>U3-16, LO-03</td></tr>
+<tr><th>Status meaning</th><td colspan="3">PASS = all mandatory assertions passed and cleanup verified</td></tr>
+</table>
+
+<h2>Assertions (8)</h2>
+<table><tr><th>ID</th><th>Reference</th><th>Check</th><th>Expected</th><th>Observed</th>
+<th>Outcome</th><th>Reason</th></tr>
+<tr><td>lab_up</td><td><code>status.up</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>web_was_stopped</td><td><code>fault.state_after</code></td><td>equals</td>
+<td><code>exited</code></td>
+<td><code>exited</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>detected</td><td><code>recovery.detected</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>recovered</td><td><code>recovery.recovered</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>same_certificate</td><td><code>restored.cert_subject_cn</code></td><td>equals</td>
+<td><code>web.lab.linuxforge.test</code></td>
+<td><code>web.lab.linuxforge.test</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>same_issuer</td><td><code>restored.cert_issuer_cn</code></td><td>equals</td>
+<td><code>LinuxForge Lab CA 20261209T015655Z-9435dc97</code></td>
+<td><code>LinuxForge Lab CA 20261209T015655Z-9435dc97</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>registry_answers</td><td><code>registry.status</code></td><td>equals</td>
+<td><code>200</code></td>
+<td><code>200</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>registry_rows</td><td><code>registry.count</code></td><td>equals</td>
+<td><code>8</code></td>
+<td><code>8</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+</table>
+
+<h2>Steps (7)</h2>
+<table><tr><th>ID</th><th>Operation</th><th>Outcome</th><th class="num">ms</th><th>Subprocesses</th><th>Error</th></tr>
+<tr><td>status</td><td><code>lab_status</code></td><td>ok</td><td class="num">528.836</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>recovery.baseline</td><td><code>lab_https_get</code></td><td>ok</td><td class="num">12.131</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>recovery.fault</td><td><code>fault_lab_stop</code></td><td>ok</td><td class="num">786.297</td>
+<td class="num">3</td><td></td></tr>
+<tr><td>recovery.detect</td><td><code>lab_https_get</code></td><td>error</td><td class="num">1.39</td>
+<td class="num">0</td><td>ConnectionRefusedError: [Errno 111] Connection refused</td></tr>
+<tr><td>recovery.recover.1</td><td><code>lab_service_start</code></td><td>ok</td><td class="num">2095.884</td>
+<td class="num">4</td><td></td></tr>
+<tr><td>recovery.restore.1</td><td><code>lab_https_get</code></td><td>ok</td><td class="num">20.34</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>registry</td><td><code>lab_registry_list</code></td><td>ok</td><td class="num">15.718</td>
+<td class="num">0</td><td></td></tr>
+</table>
+
+<h2>Recovery</h2>
+<table>
+<tr><th>Detected</th><td>True</td><th>Recovered</th><td>True</td>
+<th>Attempts</th><td>1</td></tr>
+</table>
+<table><tr><th>Timing</th><th class="num">ms</th></tr>
+<tr><td>cleanup</td><td class="num">111.100</td></tr><tr><td>confirmation</td><td class="num">786.300</td></tr><tr><td>detection</td><td class="num">1.400</td></tr><tr><td>restoration</td><td class="num">2116.300</td></tr></table>
+<p class="muted">fault confirmed, detected and recovered; functional health restored</p>
+
+<h2>Cleanup</h2>
+<p>Verified: True
+</p>
+
+<h2>Metrics</h2>
+<table><tr><th>Metric</th><th class="num">Value</th><th>Unit</th></tr>
+<tr><td>phase.preflight.duration</td><td class="num">488.191</td><td>ms</td></tr><tr><td>phase.executing.duration</td><td class="num">528.908</td><td>ms</td></tr><tr><td>phase.recovery.duration</td><td class="num">2938.237</td><td>ms</td></tr><tr><td>phase.asserting.duration</td><td class="num">0.085</td><td>ms</td></tr><tr><td>phase.cleanup.duration</td><td class="num">111.084</td><td>ms</td></tr><tr><td>step.status.duration</td><td class="num">528.836</td><td>ms</td></tr><tr><td>step.recovery.baseline.duration</td><td class="num">12.131</td><td>ms</td></tr><tr><td>step.recovery.fault.duration</td><td class="num">786.297</td><td>ms</td></tr><tr><td>step.recovery.detect.duration</td><td class="num">1.390</td><td>ms</td></tr><tr><td>step.recovery.recover.1.duration</td><td class="num">2095.884</td><td>ms</td></tr><tr><td>step.recovery.restore.1.duration</td><td class="num">20.340</td><td>ms</td></tr><tr><td>step.registry.duration</td><td class="num">15.718</td><td>ms</td></tr><tr><td>run.total.duration</td><td class="num">4094.349</td><td>ms</td></tr><tr><td>run.subprocesses</td><td class="num">7</td><td>count</td></tr><tr><td>recovery.cleanup</td><td class="num">111.100</td><td>ms</td></tr><tr><td>recovery.confirmation</td><td class="num">786.300</td><td>ms</td></tr><tr><td>recovery.detection</td><td class="num">1.400</td><td>ms</td></tr><tr><td>recovery.restoration</td><td class="num">2116.300</td><td>ms</td></tr><tr><td>recovery.attempts</td><td class="num">1</td><td>count</td></tr></table>
+
+<h2>Environment</h2>
+<table><tr><th>backend</th><td><code>docker</code></td></tr><tr><th>capabilities</th><td><code>[{&#34;detail&#34;: &#34;security options: name=seccomp, name=rootless, name=cgroupns&#34;, &#34;kind&#34;: &#34;supported&#34;, &#34;name&#34;: &#34;docker_rootless&#34;, &#34;state&#34;: &#34;available&#34;}, {&#34;detail&#34;: &#34;default lab up (5 services)&#34;, &#34;kind&#34;: &#34;configured&#34;, &#34;name&#34;: &#34;lab_running&#34;, &#34;state&#34;: &#34;available&#34;}]</code></td></tr><tr><th>hostname</th><td><code>&lt;redacted&gt;</code></td></tr><tr><th>kernel_release</th><td><code>6.18.33.2-microsoft-standard-WSL2</code></td></tr><tr><th>linuxforge_version</th><td><code>1.0.0.dev1</code></td></tr><tr><th>machine</th><td><code>x86_64</code></td></tr><tr><th>os_pretty_name</th><td><code>null</code></td></tr><tr><th>platform</th><td><code>linux</code></td></tr><tr><th>python</th><td><code>CPython 3.14.4</code></td></tr><tr><th>redaction</th><td><code>hostname, user name, home path, host IPv4 addresses, link-local IPv6 and MACs are replaced</code></td></tr><tr><th>uid</th><td><code>1000</code></td></tr><tr><th>wsl</th><td><code>true</code></td></tr></table>
+
+<h2>Definition (experiment.yaml)</h2>
+<pre><code># FLT-01 - Stop test web service -&gt; HTTP health restored (class B, default Compose lab)
+schema_version: 1
+id: FLT-01
+name: Stop test web service, HTTPS health restored
+description: &gt;
+  In the default lab (`linuxforge lab up`): the Apache/PHP web service answers over HTTPS with the
+  certificate verified against the lab CA. The fault stops the web container (label-verified); the
+  HTTPS probe detects the outage; recovery starts the service again and health counts only when
+  the verified HTTPS body is served again (a running container alone is not proof). The Experiment
+  Registry (PHP + MariaDB) answers after recovery. Cleanup always starts the service again.
+backend: docker
+requires: [docker_rootless, lab_running]
+timeout_seconds: 180
+syllabus: [U3-16, LO-03]
+requirements: [FLT-01, SVC-01, REC-001, REC-002, REC-003, REC-004, REC-005, REC-006, REC-007, REC-008, REC-009, REC-010, REC-011, REC-012, EVD-009]
+operations:
+  - id: status
+    op: lab_status
+recovery:
+  probe:
+    op: lab_https_get
+    args: {path: /}
+    healthy:
+      - {id: verified, ref: probe.verified, check: equals, expected: true}
+      - {id: http_200, ref: probe.status, check: equals, expected: 200}
+      - {id: same_body, ref: probe.body, check: equals, expected_ref: baseline.body}
+  fault:
+    op: fault_lab_stop
+    args: {service: web}
+  recover:
+    op: lab_service_start
+    args: {service: web}
+  verify:
+    - id: registry
+      op: lab_registry_list
+  max_attempts: 3
+  poll_interval_seconds: 0.5
+  detect_timeout_seconds: 15
+  restore_timeout_seconds: 30
+assertions:
+  - {id: lab_up, ref: status.up, check: equals, expected: true}
+  - {id: web_was_stopped, ref: fault.state_after, check: equals, expected: exited}
+  - {id: detected, ref: recovery.detected, check: equals, expected: true}
+  - {id: recovered, ref: recovery.recovered, check: equals, expected: true}
+  - {id: same_certificate, ref: restored.cert_subject_cn, check: equals, expected_ref: baseline.cert_subject_cn}
+  - {id: same_issuer, ref: restored.cert_issuer_cn, check: equals, expected_ref: baseline.cert_issuer_cn}
+  - {id: registry_answers, ref: registry.status, check: equals, expected: 200}
+  - {id: registry_rows, ref: registry.count, check: equals, expected: 8}
+cleanup:
+  - id: web_running
+    op: lab_service_start
+    args: {service: web}
+evidence:
+  capture_output: true
+</code></pre>
+<h2>stdout.log</h2>
+<pre><code>### step=recovery.fault op=fault_lab_stop argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;inspect&#39;, &#39;--format&#39;, &#39;{{.State.Status}}&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=29.072
+running
+### step=recovery.fault op=fault_lab_stop argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;stop&#39;, &#39;--time&#39;, &#39;5&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=642.040
+Flag --time has been deprecated, use --timeout instead
+linuxforge-web-1
+### step=recovery.fault op=fault_lab_stop argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;inspect&#39;, &#39;--format&#39;, &#39;{{.State.Status}}&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=29.442
+exited
+### step=recovery.recover.1 op=lab_service_start argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;inspect&#39;, &#39;--format&#39;, &#39;{{.State.Status}}&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=30.218
+exited
+### step=recovery.recover.1 op=lab_service_start argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;start&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=417.402
+linuxforge-web-1
+### step=recovery.recover.1 op=lab_service_start argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;inspect&#39;, &#39;--format&#39;, &#39;{{.State.Status}}&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=32.235
+running
+### step=recovery.recover.1 op=lab_service_start argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;inspect&#39;, &#39;--format&#39;, &#39;{{.State.Status}}&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=31.252
+running
+</code></pre>
+<h2>stderr.log</h2>
+<pre><code>### step=recovery.fault op=fault_lab_stop argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;inspect&#39;, &#39;--format&#39;, &#39;{{.State.Status}}&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=29.072
+### step=recovery.fault op=fault_lab_stop argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;stop&#39;, &#39;--time&#39;, &#39;5&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=642.040
+### step=recovery.fault op=fault_lab_stop argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;inspect&#39;, &#39;--format&#39;, &#39;{{.State.Status}}&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=29.442
+### step=recovery.recover.1 op=lab_service_start argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;inspect&#39;, &#39;--format&#39;, &#39;{{.State.Status}}&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=30.218
+### step=recovery.recover.1 op=lab_service_start argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;start&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=417.402
+### step=recovery.recover.1 op=lab_service_start argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;inspect&#39;, &#39;--format&#39;, &#39;{{.State.Status}}&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=32.235
+### step=recovery.recover.1 op=lab_service_start argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;inspect&#39;, &#39;--format&#39;, &#39;{{.State.Status}}&#39;, &#39;linuxforge-web-1&#39;] rc=0 timed_out=False truncated=False duration_ms=31.252
+</code></pre>
+<p class="muted">Static report generated by LinuxForge 1.0.0.dev1. It is a view of the evidence records;
+integrity is established only by <code>SHA256SUMS</code> and <code>linuxforge verify-evidence</code>
+(a checksum list, not a signature).</p>
+</body>
+</html>

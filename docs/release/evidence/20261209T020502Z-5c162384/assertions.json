@@ -1,0 +1,84 @@
+{
+  "assertions": [
+    {
+      "check": "one_of",
+      "expected": [
+        "/etc/os-release",
+        "/usr/lib/os-release"
+      ],
+      "id": "source_known",
+      "mandatory": true,
+      "observed": "/etc/os-release",
+      "outcome": "pass",
+      "reason": "value is an allowed option",
+      "ref": "osr.source"
+    },
+    {
+      "check": "non_empty",
+      "expected": null,
+      "id": "id_non_empty",
+      "mandatory": true,
+      "observed": "ubuntu",
+      "outcome": "pass",
+      "reason": "non-empty",
+      "ref": "osr.id"
+    },
+    {
+      "check": "non_empty",
+      "expected": null,
+      "id": "name_non_empty",
+      "mandatory": true,
+      "observed": "Ubuntu",
+      "outcome": "pass",
+      "reason": "non-empty",
+      "ref": "osr.name"
+    },
+    {
+      "check": "non_empty",
+      "expected": null,
+      "id": "pretty_name_non_empty",
+      "mandatory": true,
+      "observed": "Ubuntu 26.04.1 LTS",
+      "outcome": "pass",
+      "reason": "non-empty",
+      "ref": "osr.pretty_name"
+    },
+    {
+      "check": "int_range",
+      "expected": {
+        "max": null,
+        "min": 1
+      },
+      "id": "has_fields",
+      "mandatory": true,
+      "observed": 13,
+      "outcome": "pass",
+      "reason": "within range",
+      "ref": "osr.field_count"
+    },
+    {
+      "check": "equals",
+      "expected": false,
+      "id": "id_declared",
+      "mandatory": false,
+      "observed": false,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "osr.id_defaulted"
+    },
+    {
+      "check": "int_range",
+      "expected": {
+        "max": 0,
+        "min": null
+      },
+      "id": "well_formed",
+      "mandatory": false,
+      "observed": 0,
+      "outcome": "pass",
+      "reason": "within range",
+      "ref": "osr.malformed_lines"
+    }
+  ],
+  "evaluated": true
+}

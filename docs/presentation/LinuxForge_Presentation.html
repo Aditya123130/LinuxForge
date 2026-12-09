@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>LinuxForge 1.0 — ETL403 Skill Lab Linux</title>
+<style>
+  :root { --bg:#ffffff; --fg:#191919; --muted:#5f6368; --accent:#257de0; --rule:#e5e5e5; --code:#f4f6f8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#191919; --fg:#efefef; --muted:#a0a0a0; --accent:#338ced; --rule:#333; --code:#242424; } }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  section { display:none; position:absolute; inset:0; padding:5vh 6vw; overflow:auto; }
+  section.on { display:block; }
+  h1 { font-size:2.6rem; margin:0 0 .4em; } h2 { font-size:1.9rem; margin:0 0 .6em; border-bottom:3px solid var(--accent); padding-bottom:.25em; }
+  p, li, td, th { font-size:1.15rem; line-height:1.45; } li { margin:.25em 0; }
+  .muted { color:var(--muted); } .big { font-size:3rem; font-weight:700; color:var(--accent); }
+  table { border-collapse:collapse; margin:.5em 0; } td, th { padding:.3em .8em; border-bottom:1px solid var(--rule); text-align:left; }
+  pre { background:var(--code); padding:.8em 1em; border-radius:6px; font-size:.95rem; overflow:auto; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:1.2em; }
+  .card { border:1px solid var(--rule); border-radius:8px; padding:.8em 1em; } .card b { color:var(--accent); font-size:1.6rem; display:block; }
+  footer { position:fixed; bottom:1.5vh; right:2vw; font-size:.85rem; color:var(--muted); }
+  .chart svg { max-width:100%; height:auto; }
+</style>
+</head>
+<body>
+
+<section class="on">
+  <p class="muted">ETL403 Skill Lab – Linux · Project presentation</p>
+  <h1>LinuxForge 1.0</h1>
+  <p class="big">Build. Break. Recover. Verify.</p>
+  <p>A reproducible Linux experimentation, controlled fault-injection, recovery-benchmarking and validation tool.</p>
+  <p class="muted">[Student name, roll number, guide: to be completed] · Release candidate 1.0.0rc1 · 2026-12-09</p>
+</section>
+
+<section>
+  <h2>2 · Problem</h2>
+  <ul>
+    <li><b>Risk:</b> partitioning, users, firewalls and services change a real machine. One mistake on a laptop can destroy data.</li>
+    <li><b>No evidence:</b> a practical is "done" when the screen looks right. There is no record of what was checked, and no proof the system was left clean.</li>
+    <li><b>No measurement:</b> "the service came back" is not "it came back in 2.2 s, over 30 trials".</li>
+  </ul>
+</section>
+
+<section>
+  <h2>3 · Objectives (minimum → verified)</h2>
+  <div class="grid">
+    <div class="card"><b>36</b>verified experiments (min 30, of 60 planned)</div>
+    <div class="card"><b>25</b>tested Bash lab scripts (min 15)</div>
+    <div class="card"><b>5</b>verified fault scenarios (min 5, of 10)</div>
+    <div class="card"><b>7</b>qualifying benchmark campaigns (min 3)</div>
+    <div class="card"><b>1102</b>tests passing (min 70); line 95.90%, branch 90.07%</div>
+    <div class="card"><b>0</b>host changes: no root, no sudo, no host config</div>
+  </div>
+</section>
+
+<section>
+  <h2>4 · Motivation</h2>
+  <ul>
+    <li>Learn administration by <b>breaking and repairing</b>, safely, on your own laptop.</li>
+    <li>Every run leaves <b>checksummed evidence</b> that someone else can re-verify.</li>
+    <li>Honest by construction: a guided demo or case study is <b>never</b> counted as verified, and a failed recovery is <b>never</b> PASS.</li>
+    <li>Covers the whole syllabus map: 190 rows, each with an honest status.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>5 · Architecture</h2>
+  <pre>Experiment YAML (data only)
+   → strict schema (Pydantic, unknown fields rejected)
+   → closed registry of 100 typed Python operations   (no shell, no eval)
+   → run lifecycle
+        ├─ native backend: read-only host + owned 0700 workspace         (class A)
+        ├─ rootless Docker: labelled containers + Compose lab           (class B)
+        └─ disposable Rocky Linux VM: guided only in 1.0                 (class C)
+   → bounded executor: argv lists, timeouts, output caps, process groups
+   → evidence bundle: JSON + CSV + report.html + manifest + SHA256SUMS</pre>
+  <p class="muted">10,484 lines of Python; 5 runtime dependencies (Typer, Rich, Pydantic, PyYAML, Jinja2).</p>
+</section>
+
+<section>
+  <h2>6 · Lifecycle</h2>
+  <pre>LOAD → VALIDATE → CAPABILITY CHECK → PREPARE → EXECUTE / FAULT → ASSERT → RECOVER → CLEANUP → EVIDENCE → STATUS
+                  └─ missing capability → BLOCKED   (cleanup and evidence still written)</pre>
+  <ul>
+    <li>Worst outcome wins: <b>ERROR &gt; TIMEOUT &gt; FAIL &gt; BLOCKED &gt; SKIP &gt; PASS</b>.</li>
+    <li>Unverified cleanup or failed recovery ⇒ at least FAIL (tested).</li>
+    <li>Ctrl-C ⇒ ERROR, and cleanup still runs (tested).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7 · System lab (class A, native)</h2>
+  <ul>
+    <li>Distribution, kernel, CPU, memory, devices, disk usage, packages: read-only.</li>
+    <li>Files, links, search, permissions, ownership: only inside the owned workspace.</li>
+    <li>Processes, priority and jobs: only processes LinuxForge started.</li>
+    <li>Host network and host name: addresses are counted, never recorded.</li>
+  </ul>
+  <pre>suite filesystem: PASS   EXP-005 006 007 008 009 010 058   counts: PASS=7   cleanup verified</pre>
+  <p class="muted">Users, groups, ACLs, umask and cron run in disposable rootless containers (class B).</p>
+</section>
+
+<section>
+  <h2>8 · Network and server lab</h2>
+  <ul>
+    <li>A rootless Compose project: <b>DNS · SSH (key only) · Apache + TLS (local CA) · PHP app · MariaDB · client</b>.</li>
+    <li>A collision-checked subnet; ports on <b>127.0.0.1 only</b>; the database on an internal network.</li>
+  </ul>
+  <pre>EXP-035 LAMP over HTTPS: PASS   (16 assertions)
+  https_verified · cert_cn · seeded_rows · injection_rejected · db_not_published …
+EXP-033 SSH: key login PASS; an unauthorized ephemeral key is refused (negative control)</pre>
+</section>
+
+<section>
+  <h2>9 · Bash scripting</h2>
+  <ul>
+    <li>25 numbered lab scripts plus 2 helpers: backup and restore, log analysis, user reports, disk alerts, renaming, watchers, menus.</li>
+    <li>All pass <code>bash -n</code> and ShellCheck; 139 test cases.</li>
+    <li>Tested against awkward names: spaces, leading dashes, newlines, archive traversal.</li>
+    <li>Run through the bounded executor in experiments EXP-043..046 and 048.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>10 · Security and virtualization</h2>
+  <ul>
+    <li><b>EXP-053:</b> 7 namespaces isolated, loopback-only network, capabilities below the host's.</li>
+    <li><b>EXP-054:</b> limits <i>enforced</i>. Forks refused at <code>pids.max</code> 128; a 256 MiB allocation under a 128 MiB limit is OOM-killed (exit 137).</li>
+    <li>Adversarial self-audit, 8 campaigns: <b>28 defects</b>, none critical or high, all fixed with regression tests.</li>
+    <li>KVM/QEMU: <b>DEMONSTRATED</b> (Rocky 9 boot). Hypervisors, cloud and IoT: <b>DOCUMENTED</b> case studies.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>11 · Fault recovery</h2>
+  <pre>FLT-01 Stop test web service, HTTPS health restored: PASS
+  pass detected · recovered · same_certificate · same_issuer · registry_rows
+recovery: confirmation=0.786s detection=0.001s restoration=2.116s cleanup=0.111s</pre>
+  <ul>
+    <li>Five verified scenarios: web service, owned process, permissions, file content, owned container.</li>
+    <li><b>Restart ≠ recovered:</b> verification must pass (same certificate, data intact).</li>
+    <li>FLT-01 first <b>failed honestly</b>, which exposed two high-severity lab defects.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>12 · Benchmarks (this host only)</h2>
+  <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title id="t">LinuxForge recovery downtime per fault campaign (ms, log scale)</title>
+<desc id="d">Median, P95 and min-max of downtime (detection + restoration) over 30 measured trials per campaign, after 3 warm-ups; one WSL2 host, 2026-12-08.</desc>
+<style>
+.s{fill:#ffffff}.t1{fill:#191919}.t2{fill:#666666}.g{stroke:#e5e5e5}.a{stroke:#bdbdbd}.m{fill:#257de0}.r{stroke:#257de0}.ring{stroke:#ffffff}
+@media (prefers-color-scheme: dark){.s{fill:#191919}.t1{fill:#efefef}.t2{fill:#9c9c9c}.g{stroke:#333333}.a{stroke:#555555}.m{fill:#338ced}.r{stroke:#338ced}.ring{stroke:#191919}}
+</style>
+<rect class="s" width="900" height="370" rx="8"/>
+<text class="t1" x="24" y="32" font-size="17" font-weight="600">Recovery downtime per fault campaign</text>
+<text class="t2" x="24" y="52" font-size="12.5">ms, log scale · dot = median, tick = P95, line = min-max · 30 measured trials each</text>
+<line class="g" x1="380.0" y1="60" x2="380.0" y2="308" stroke-width="1"/>
+<text class="t2" x="380.0" y="326" font-size="12" text-anchor="middle">0.1</text>
+<line class="g" x1="476.0" y1="60" x2="476.0" y2="308" stroke-width="1"/>
+<text class="t2" x="476.0" y="326" font-size="12" text-anchor="middle">1</text>
+<line class="g" x1="572.0" y1="60" x2="572.0" y2="308" stroke-width="1"/>
+<text class="t2" x="572.0" y="326" font-size="12" text-anchor="middle">10</text>
+<line class="g" x1="668.0" y1="60" x2="668.0" y2="308" stroke-width="1"/>
+<text class="t2" x="668.0" y="326" font-size="12" text-anchor="middle">100</text>
+<line class="g" x1="764.0" y1="60" x2="764.0" y2="308" stroke-width="1"/>
+<text class="t2" x="764.0" y="326" font-size="12" text-anchor="middle">1000</text>
+<line class="g" x1="860.0" y1="60" x2="860.0" y2="308" stroke-width="1"/>
+<text class="t2" x="860.0" y="326" font-size="12" text-anchor="middle">10000</text>
+<line class="a" x1="380" y1="308" x2="860" y2="308" stroke-width="1"/>
+<g><title>BENCH-02 Permission validation and restoration (FLT-06), campaign 20261208T122734Z-741653a6: median 0.2 ms, P95 0.4 ms, min 0.2 ms, max 0.4 ms, n=30; probe poll interval 0.2 s</title>
+<rect x="0" y="70.0" width="900" height="46" fill="transparent"/>
+<text class="t1" x="24" y="90.0" font-size="13.5">BENCH-02 Permission validation and restoration</text>
+<text class="t2" x="24" y="107.0" font-size="11.5">FLT-06 · median 0.2 ms</text>
+<line class="r" x1="408.9" y1="93.0" x2="437.8" y2="93.0" stroke-width="2" stroke-linecap="round"/>
+<line class="r" x1="437.8" y1="86.0" x2="437.8" y2="100.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="m ring" cx="408.9" cy="93.0" r="5" stroke-width="2"/>
+</g>
+<g><title>BENCH-06 File restoration (FLT-07), campaign 20261208T122730Z-17df5f37: median 12.6 ms, P95 15.3 ms, min 7.8 ms, max 15.4 ms, n=30; probe poll interval 0.2 s</title>
+<rect x="0" y="116.0" width="900" height="46" fill="transparent"/>
+<text class="t1" x="24" y="136.0" font-size="13.5">BENCH-06 File restoration</text>
+<text class="t2" x="24" y="153.0" font-size="11.5">FLT-07 · median 12.6 ms</text>
+<line class="r" x1="561.6" y1="139.0" x2="590.0" y2="139.0" stroke-width="2" stroke-linecap="round"/>
+<line class="r" x1="589.7" y1="132.0" x2="589.7" y2="146.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="m ring" cx="581.6" cy="139.0" r="5" stroke-width="2"/>
+</g>
+<g><title>BENCH-03 Process recovery (FLT-02), campaign 20261208T122724Z-af9545b3: median 51.6 ms, P95 52.4 ms, min 51.2 ms, max 52.4 ms, n=30; probe poll interval 0.2 s</title>
+<rect x="0" y="162.0" width="900" height="46" fill="transparent"/>
+<text class="t1" x="24" y="182.0" font-size="13.5">BENCH-03 Process recovery</text>
+<text class="t2" x="24" y="199.0" font-size="11.5">FLT-02 · median 51.6 ms</text>
+<line class="r" x1="640.1" y1="185.0" x2="641.1" y2="185.0" stroke-width="2" stroke-linecap="round"/>
+<line class="r" x1="641.1" y1="178.0" x2="641.1" y2="192.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="m ring" cx="640.4" cy="185.0" r="5" stroke-width="2"/>
+</g>
+<g><title>BENCH-05 Container recovery (FLT-10), campaign 20261208T122739Z-8dadae67: median 506.6 ms, P95 748.4 ms, min 392.5 ms, max 811.9 ms, n=30; probe poll interval 0.5 s</title>
+<rect x="0" y="208.0" width="900" height="46" fill="transparent"/>
+<text class="t1" x="24" y="228.0" font-size="13.5">BENCH-05 Container recovery</text>
+<text class="t2" x="24" y="245.0" font-size="11.5">FLT-10 · median 506.6 ms</text>
+<line class="r" x1="725.0" y1="231.0" x2="755.3" y2="231.0" stroke-width="2" stroke-linecap="round"/>
+<line class="r" x1="751.9" y1="224.0" x2="751.9" y2="238.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="m ring" cx="735.6" cy="231.0" r="5" stroke-width="2"/>
+</g>
+<g><title>BENCH-04 Apache recovery (FLT-01), campaign 20261208T122918Z-2cda4439: median 2170.65 ms, P95 2363.8 ms, min 1953 ms, max 2364 ms, n=30; probe poll interval 0.5 s</title>
+<rect x="0" y="254.0" width="900" height="46" fill="transparent"/>
+<text class="t1" x="24" y="274.0" font-size="13.5">BENCH-04 Apache recovery</text>
+<text class="t2" x="24" y="291.0" font-size="11.5">FLT-01 · median 2170.65 ms</text>
+<line class="r" x1="791.9" y1="277.0" x2="799.9" y2="277.0" stroke-width="2" stroke-linecap="round"/>
+<line class="r" x1="799.9" y1="270.0" x2="799.9" y2="284.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="m ring" cx="796.3" cy="277.0" r="5" stroke-width="2"/>
+</g>
+<text class="t2" x="24" y="356" font-size="11">Downtime = detection + restoration (BM-08), bounded by the probe poll interval. This host only (BM-10). Data: docs/day5/benchmarks/.</text>
+</svg>
+</div>
+  <p class="muted">3 warm-ups + 30 measured trials per campaign; raw CSV kept; median / P95 / min-max; no extrapolation.</p>
+</section>
+
+<section>
+  <h2>13 · Syllabus mapping</h2>
+  <table>
+    <tr><th>Status</th><th>Syllabus rows (190)</th></tr>
+    <tr><td>VERIFIED</td><td>62</td></tr>
+    <tr><td>IN_PROGRESS (partly)</td><td>10</td></tr>
+    <tr><td>DEMONSTRATED</td><td>2</td></tr>
+    <tr><td>DOCUMENTED (case studies)</td><td>39</td></tr>
+    <tr><td>NOT_STARTED</td><td>77</td></tr>
+  </table>
+  <p>Strongest: Linux commands, processes, LAMP, Bash. Weakest: storage, SELinux and firewall (need the VM; storage is blocked pending authorization).</p>
+</section>
+
+<section>
+  <h2>14 · Conclusion and GitHub</h2>
+  <ul>
+    <li>Every minimum met or exceeded; safety rules held under adversarial testing.</li>
+    <li>Lesson: <b>honest failure</b> found the real defects.</li>
+    <li>Limitations: one host; <b>hosted CI not run</b>; <b>no independent review</b>; class C labs left to the VM.</li>
+    <li>Repository: Apache-2.0, with README, SECURITY, LIMITATIONS, CHANGELOG, SBOM and checksums. <b>Not yet published: release approval pending.</b></li>
+    <li>A completed, time-bounded educational project: no roadmap.</li>
+  </ul>
+</section>
+
+<footer>← → to navigate · <span id="n"></span></footer>
+<script>
+  const s = [...document.querySelectorAll('section')]; let i = 0;
+  const show = k => { s[i].classList.remove('on'); i = Math.max(0, Math.min(s.length - 1, k)); s[i].classList.add('on'); document.getElementById('n').textContent = (i + 1) + ' / ' + s.length; };
+  document.addEventListener('keydown', e => { if (['ArrowRight','PageDown',' '].includes(e.key)) show(i + 1); if (['ArrowLeft','PageUp'].includes(e.key)) show(i - 1); });
+  document.addEventListener('click', e => show(e.clientX > innerWidth / 2 ? i + 1 : i - 1));
+  show(0);
+</script>
+</body>
+</html>

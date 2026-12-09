@@ -13,7 +13,7 @@
 | Institution / department | [to be completed] |
 | Guide | [to be completed] |
 | Academic year | [to be completed] |
-| Software version | LinuxForge 1.0.0 (release candidate `1.0.0.dev1`), 2026-12-09 |
+| Software version | LinuxForge 1.0.0 release candidate (`1.0.0rc1`), 2026-12-09 |
 
 ---
 

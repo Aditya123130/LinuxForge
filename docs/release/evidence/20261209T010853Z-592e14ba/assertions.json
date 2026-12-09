@@ -1,0 +1,111 @@
+{
+  "assertions": [
+    {
+      "check": "equals",
+      "expected": 134217728,
+      "id": "memory_limit_128mib",
+      "mandatory": true,
+      "observed": 134217728,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "limits.memory_max_bytes"
+    },
+    {
+      "check": "equals",
+      "expected": 0,
+      "id": "no_extra_swap",
+      "mandatory": true,
+      "observed": 0,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "limits.memory_swap_max_bytes"
+    },
+    {
+      "check": "equals",
+      "expected": 128,
+      "id": "pids_limit_128",
+      "mandatory": true,
+      "observed": 128,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "limits.pids_max"
+    },
+    {
+      "check": "equals",
+      "expected": 100000,
+      "id": "cpu_quota_one_cpu",
+      "mandatory": true,
+      "observed": 100000,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "limits.cpu_quota_us"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "forks_refused",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "pids.fork_refused"
+    },
+    {
+      "check": "int_range",
+      "expected": {
+        "max": 127,
+        "min": 1
+      },
+      "id": "started_below_limit",
+      "mandatory": true,
+      "observed": 125,
+      "outcome": "pass",
+      "reason": "within range",
+      "ref": "pids.started"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "oom_killed",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "mem.oom_killed"
+    },
+    {
+      "check": "equals",
+      "expected": 137,
+      "id": "oom_exit_137",
+      "mandatory": true,
+      "observed": 137,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "mem.exit_code"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "container_survived",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "mem.container_alive"
+    },
+    {
+      "check": "int_range",
+      "expected": {
+        "max": 16,
+        "min": 1
+      },
+      "id": "pids_released",
+      "mandatory": true,
+      "observed": 3,
+      "outcome": "pass",
+      "reason": "within range",
+      "ref": "after.pids_current"
+    }
+  ],
+  "evaluated": true
+}

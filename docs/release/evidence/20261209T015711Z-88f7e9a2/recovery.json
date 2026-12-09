@@ -1,0 +1,119 @@
+{
+  "applicable": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "attempt_seconds": 2.1163,
+      "call_seconds": 2.0959,
+      "error": null,
+      "healthy": true,
+      "op": "lab_service_start",
+      "outcome": "ok",
+      "probes": 1
+    }
+  ],
+  "attempts_used": 1,
+  "baseline": {
+    "failed_checks": [],
+    "healthy": true,
+    "outputs": {
+      "body": "LinuxForge lab web server OK\nscheme=https\nserver=web.lab.linuxforge.test\n",
+      "cert_issuer_cn": "LinuxForge Lab CA 20261209T015655Z-9435dc97",
+      "cert_san": [
+        "DNS:web.lab.linuxforge.test",
+        "DNS:www.lab.linuxforge.test",
+        "DNS:localhost",
+        "IP Address:127.0.0.1"
+      ],
+      "cert_subject_cn": "web.lab.linuxforge.test",
+      "content_type": "text/plain; charset=utf-8",
+      "error": "",
+      "status": 200,
+      "tls_version": "TLSv1.3",
+      "truncated": false,
+      "verified": true
+    }
+  },
+  "cleanup": {
+    "problems": [],
+    "verified": true
+  },
+  "detected": true,
+  "detection": {
+    "detected_by": "probe_error",
+    "probes": 1
+  },
+  "executed": true,
+  "fault": {
+    "confirmed": true,
+    "error": null,
+    "op": "fault_lab_stop",
+    "outcome": "ok",
+    "outputs": {
+      "confirmed": true,
+      "service": "web",
+      "state_after": "exited",
+      "state_before": "running"
+    }
+  },
+  "limits": {
+    "detect_timeout_seconds": 15.0,
+    "max_attempts": 3,
+    "poll_interval_seconds": 0.5,
+    "restore_timeout_seconds": 30.0
+  },
+  "phases": [
+    {
+      "duration_s": 0.0122,
+      "outcome": "healthy",
+      "phase": "baseline",
+      "start_offset_s": 0.0
+    },
+    {
+      "duration_s": 0.7863,
+      "outcome": "confirmed",
+      "phase": "inject_confirm",
+      "start_offset_s": 0.0123
+    },
+    {
+      "duration_s": 0.0014,
+      "outcome": "detected",
+      "phase": "detect",
+      "probes": 1,
+      "start_offset_s": 0.7986
+    },
+    {
+      "duration_s": 2.1163,
+      "outcome": "restored",
+      "phase": "recover_attempt_1",
+      "probes": 1,
+      "start_offset_s": 0.8
+    },
+    {
+      "duration_s": 0.0157,
+      "outcome": "ok",
+      "phase": "verify",
+      "start_offset_s": 2.9164,
+      "steps": 1
+    }
+  ],
+  "probe": {
+    "healthy_checks": [
+      "verified",
+      "http_200",
+      "same_body"
+    ],
+    "op": "lab_https_get"
+  },
+  "reason": "fault confirmed, detected and recovered; functional health restored",
+  "recovered": true,
+  "requirements": "REC-001..REC-012",
+  "run_status": "PASS",
+  "status": "PASS",
+  "timings_seconds": {
+    "cleanup": 0.1111,
+    "confirmation": 0.7863,
+    "detection": 0.0014,
+    "restoration": 2.1163
+  }
+}

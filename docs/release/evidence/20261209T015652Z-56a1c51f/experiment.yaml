@@ -1,0 +1,68 @@
+# EXP-009 - File permissions (environment class A, native backend, owned workspace only)
+schema_version: 1
+id: EXP-009
+name: File permissions
+description: >
+  Create a probe file inside this run's owned workspace, change its permission bits with chmod
+  and ask the kernel after each change whether this unprivileged process may open it for reading
+  or writing. Shows that read/write access follows the owner permission bits (0644, 0400, 0000,
+  0600). Must run as a normal user: root bypasses these checks. The file and the workspace are
+  removed during cleanup and the removal is verified.
+backend: native
+requires: [non_root]
+timeout_seconds: 30
+syllabus: [LAB02-07]
+requirements: [EXP-009, FS-007]
+operations:
+  - id: create
+    op: ws_create_file
+    args: {name: probe.txt, mode: "0644"}
+  - id: stat_rw
+    op: ws_stat
+    args: {name: probe.txt}
+  - id: access_rw
+    op: ws_probe_access
+    args: {name: probe.txt}
+  - id: to_readonly
+    op: ws_chmod
+    args: {name: probe.txt, mode: "0400"}
+  - id: stat_ro
+    op: ws_stat
+    args: {name: probe.txt}
+  - id: access_ro
+    op: ws_probe_access
+    args: {name: probe.txt}
+  - id: to_none
+    op: ws_chmod
+    args: {name: probe.txt, mode: "0000"}
+  - id: access_none
+    op: ws_probe_access
+    args: {name: probe.txt}
+  - id: restore
+    op: ws_chmod
+    args: {name: probe.txt, mode: "0600"}
+  - id: access_restored
+    op: ws_probe_access
+    args: {name: probe.txt}
+assertions:
+  - {id: created_mode, ref: create.mode, check: equals, expected: "0644"}
+  - {id: regular_file, ref: stat_rw.is_regular, check: equals, expected: true}
+  - {id: owned, ref: stat_rw.owned_by_me, check: equals, expected: true}
+  - {id: symbolic_rw, ref: stat_rw.symbolic, check: equals, expected: "-rw-r--r--"}
+  - {id: rw_readable, ref: access_rw.readable, check: equals, expected: true}
+  - {id: rw_writable, ref: access_rw.writable, check: equals, expected: true}
+  - {id: chmod_applied, ref: to_readonly.after, check: equals, expected: "0400"}
+  - {id: symbolic_ro, ref: stat_ro.symbolic, check: equals, expected: "-r--------"}
+  - {id: ro_readable, ref: access_ro.readable, check: equals, expected: true}
+  - {id: ro_not_writable, ref: access_ro.writable, check: equals, expected: false}
+  - {id: none_not_readable, ref: access_none.readable, check: equals, expected: false}
+  - {id: none_not_writable, ref: access_none.writable, check: equals, expected: false}
+  - {id: restored_mode, ref: restore.after, check: equals, expected: "0600"}
+  - {id: restored_readable, ref: access_restored.readable, check: equals, expected: true}
+  - {id: restored_writable, ref: access_restored.writable, check: equals, expected: true}
+cleanup:
+  - id: remove_probe
+    op: ws_remove
+    args: {name: probe.txt}
+evidence:
+  capture_output: true

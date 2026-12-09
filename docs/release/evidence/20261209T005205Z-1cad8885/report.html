@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinuxForge EXP-019 PASS 20261209T005205Z-1cad8885</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1d1d1f;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.1rem;margin:1.75rem 0 .5rem;border-bottom:1px solid #ddd}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #ddd;padding:.3rem .5rem;
+text-align:left;vertical-align:top}th{background:#f4f4f5}td.num{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#f6f6f7;border:1px solid #e3e3e6;padding:.6rem;overflow:auto;max-height:28rem;white-space:pre-wrap;
+word-break:break-word}code{font-family:ui-monospace,monospace}.muted{color:#666}
+.st{font-weight:700;padding:.1rem .45rem;border-radius:.25rem}
+.PASS{background:#dcfce7;color:#14532d}.FAIL{background:#fee2e2;color:#7f1d1d}
+.ERROR,.TIMEOUT{background:#ffedd5;color:#7c2d12}.BLOCKED,.SKIP{background:#e5e7eb;color:#374151}
+@media (prefers-color-scheme:dark){body{background:#111;color:#e5e5e5}th{background:#1f1f22}th,td{border-color:#333}
+pre{background:#18181b;border-color:#333}.muted{color:#a1a1aa}}
+</style>
+</head>
+<body>
+<h1>EXP-019 — Device discovery</h1>
+<p><span class="st PASS">PASS</span> all mandatory assertions passed and cleanup was verified</p>
+<table>
+<tr><th>Run ID</th><td><code>20261209T005205Z-1cad8885</code></td><th>Backend</th><td>native</td></tr>
+<tr><th>Started (UTC)</th><td>2026-12-09T00:52:05.058Z</td><th>Finished (UTC)</th><td>2026-12-09T00:52:05.079Z</td></tr>
+<tr><th>Cleanup verified</th><td>True</td><th>Interrupted</th><td>False</td></tr>
+<tr><th>Requirements</th><td>EXP-019, SYS-011, NET-001, NET-002, NET-007</td>
+<th>Syllabus</th><td>U2-18</td></tr>
+<tr><th>Status meaning</th><td colspan="3">PASS = all mandatory assertions passed and cleanup verified</td></tr>
+</table>
+
+<h2>Assertions (16)</h2>
+<table><tr><th>ID</th><th>Reference</th><th>Check</th><th>Expected</th><th>Observed</th>
+<th>Outcome</th><th>Reason</th></tr>
+<tr><td>block_devices_found</td><td><code>devices.block_devices</code></td><td>int_range</td>
+<td><code>{&#34;max&#34;: null, &#34;min&#34;: 1}</code></td>
+<td><code>4</code></td>
+<td>pass</td>
+<td>within range</td></tr>
+<tr><td>disks_listed</td><td><code>devices.disks</code></td><td>non_empty</td>
+<td><code>null</code></td>
+<td><code>[&#34;sda:disk&#34;, &#34;sdb:disk&#34;, &#34;sdc:disk&#34;, &#34;sdd:disk&#34;]</code></td>
+<td>pass</td>
+<td>non-empty</td></tr>
+<tr><td>virtual_storage_noted</td><td><code>devices.virtualised_storage</code></td><td>type_is</td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>type matches</td></tr>
+<tr><td>lspci_known</td><td><code>devices.lspci_installed</code></td><td>type_is</td>
+<td><code>bool</code></td>
+<td><code>false</code></td>
+<td>pass</td>
+<td>type matches</td></tr>
+<tr><td>lsusb_known</td><td><code>devices.lsusb_installed</code></td><td>type_is</td>
+<td><code>bool</code></td>
+<td><code>false</code></td>
+<td>pass</td>
+<td>type matches</td></tr>
+<tr><td>interfaces_listed</td><td><code>net.interface_count</code></td><td>int_range</td>
+<td><code>{&#34;max&#34;: null, &#34;min&#34;: 1}</code></td>
+<td><code>3</code></td>
+<td>pass</td>
+<td>within range</td></tr>
+<tr><td>loopback_present</td><td><code>net.interfaces</code></td><td>contains</td>
+<td><code>lo</code></td>
+<td><code>[&#34;docker0&#34;, &#34;eth0&#34;, &#34;lo&#34;]</code></td>
+<td>pass</td>
+<td>contained</td></tr>
+<tr><td>loopback_up</td><td><code>net.loopback_up</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>ipv4_loopback</td><td><code>net.ipv4_loopback</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>ipv6_state_known</td><td><code>net.ipv6_enabled</code></td><td>type_is</td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>type matches</td></tr>
+<tr><td>ipv6_counted</td><td><code>net.ipv6_address_count</code></td><td>int_range</td>
+<td><code>{&#34;max&#34;: null, &#34;min&#34;: 0}</code></td>
+<td><code>2</code></td>
+<td>pass</td>
+<td>within range</td></tr>
+<tr><td>hostname_set</td><td><code>host.hostname_set</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>hostname_valid</td><td><code>host.hostname_valid</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>hostname_length_ok</td><td><code>host.hostname_length</code></td><td>int_range</td>
+<td><code>{&#34;max&#34;: 253, &#34;min&#34;: 1}</code></td>
+<td><code>15</code></td>
+<td>pass</td>
+<td>within range</td></tr>
+<tr><td>etc_hostname_consistency_known</td><td><code>host.matches_etc_hostname</code></td><td>type_is</td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>type matches</td></tr>
+<tr><td>etc_hosts_listing_known</td><td><code>host.listed_in_etc_hosts</code></td><td>type_is</td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>type matches</td></tr>
+</table>
+
+<h2>Steps (3)</h2>
+<table><tr><th>ID</th><th>Operation</th><th>Outcome</th><th class="num">ms</th><th>Subprocesses</th><th>Error</th></tr>
+<tr><td>devices</td><td><code>discover_devices</code></td><td>ok</td><td class="num">7.387</td>
+<td class="num">1</td><td></td></tr>
+<tr><td>net</td><td><code>inspect_network_interfaces</code></td><td>ok</td><td class="num">0.328</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>host</td><td><code>inspect_hostname</code></td><td>ok</td><td class="num">0.901</td>
+<td class="num">0</td><td></td></tr>
+</table>
+
+
+<h2>Cleanup</h2>
+<p>Verified: True
+</p>
+
+<h2>Metrics</h2>
+<table><tr><th>Metric</th><th class="num">Value</th><th>Unit</th></tr>
+<tr><td>phase.preflight.duration</td><td class="num">2.001</td><td>ms</td></tr><tr><td>phase.executing.duration</td><td class="num">8.673</td><td>ms</td></tr><tr><td>phase.asserting.duration</td><td class="num">0.167</td><td>ms</td></tr><tr><td>phase.cleanup.duration</td><td class="num">0.066</td><td>ms</td></tr><tr><td>step.devices.duration</td><td class="num">7.387</td><td>ms</td></tr><tr><td>step.net.duration</td><td class="num">0.328</td><td>ms</td></tr><tr><td>step.host.duration</td><td class="num">0.901</td><td>ms</td></tr><tr><td>run.total.duration</td><td class="num">26.927</td><td>ms</td></tr><tr><td>run.subprocesses</td><td class="num">1</td><td>count</td></tr></table>
+
+<h2>Environment</h2>
+<table><tr><th>backend</th><td><code>native</code></td></tr><tr><th>capabilities</th><td><code>[{&#34;detail&#34;: &#34;Linux&#34;, &#34;kind&#34;: &#34;supported&#34;, &#34;name&#34;: &#34;linux&#34;, &#34;state&#34;: &#34;available&#34;}, {&#34;detail&#34;: &#34;uid 1000&#34;, &#34;kind&#34;: &#34;configured&#34;, &#34;name&#34;: &#34;non_root&#34;, &#34;state&#34;: &#34;available&#34;}]</code></td></tr><tr><th>hostname</th><td><code>&lt;redacted&gt;</code></td></tr><tr><th>kernel_release</th><td><code>6.18.33.2-microsoft-standard-WSL2</code></td></tr><tr><th>linuxforge_version</th><td><code>1.0.0.dev1</code></td></tr><tr><th>machine</th><td><code>x86_64</code></td></tr><tr><th>os_pretty_name</th><td><code>null</code></td></tr><tr><th>platform</th><td><code>linux</code></td></tr><tr><th>python</th><td><code>CPython 3.14.4</code></td></tr><tr><th>redaction</th><td><code>hostname, user name, home path, host IPv4 addresses, link-local IPv6 and MACs are replaced</code></td></tr><tr><th>uid</th><td><code>1000</code></td></tr><tr><th>wsl</th><td><code>true</code></td></tr></table>
+
+<h2>Definition (experiment.yaml)</h2>
+<pre><code># EXP-019 - Device discovery (class A, read-only)
+schema_version: 1
+id: EXP-019
+name: Device discovery
+description: &gt;
+  List block devices with lsblk and PCI/USB devices with lspci/lsusb where those tools exist. Under
+  WSL2 the devices are virtual (Hyper-V storage), which is recorded rather than hidden; nothing is
+  opened, mounted or written. Network interfaces are inspected from /sys/class/net and /proc/net:
+  the loopback device, the number of local IPv4 addresses and the IPv6 addresses by scope. Addresses
+  and MAC addresses are only counted, never recorded (host identifiers stay out of evidence). The
+  host name is checked for being set, valid (RFC 1123) and consistent with /etc/hostname and
+  /etc/hosts; only those properties are recorded, never the name. Changing the host name is not
+  done on the host (it is a host setting).
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [U2-18]
+requirements: [EXP-019, SYS-011, NET-001, NET-002, NET-007]
+operations:
+  - id: devices
+    op: discover_devices
+  - id: net
+    op: inspect_network_interfaces
+  - id: host
+    op: inspect_hostname
+assertions:
+  - {id: block_devices_found, ref: devices.block_devices, check: int_range, min: 1}
+  - {id: disks_listed, ref: devices.disks, check: non_empty}
+  - {id: virtual_storage_noted, ref: devices.virtualised_storage, check: type_is, type: bool}
+  - {id: lspci_known, ref: devices.lspci_installed, check: type_is, type: bool}
+  - {id: lsusb_known, ref: devices.lsusb_installed, check: type_is, type: bool}
+  - {id: interfaces_listed, ref: net.interface_count, check: int_range, min: 1}
+  - {id: loopback_present, ref: net.interfaces, check: contains, expected: lo}
+  - {id: loopback_up, ref: net.loopback_up, check: equals, expected: true}
+  - {id: ipv4_loopback, ref: net.ipv4_loopback, check: equals, expected: true}
+  - {id: ipv6_state_known, ref: net.ipv6_enabled, check: type_is, type: bool}
+  - {id: ipv6_counted, ref: net.ipv6_address_count, check: int_range, min: 0}
+  - {id: hostname_set, ref: host.hostname_set, check: equals, expected: true}
+  - {id: hostname_valid, ref: host.hostname_valid, check: equals, expected: true}
+  - {id: hostname_length_ok, ref: host.hostname_length, check: int_range, min: 1, max: 253}
+  - {id: etc_hostname_consistency_known, ref: host.matches_etc_hostname, check: type_is, type: bool}
+  - {id: etc_hosts_listing_known, ref: host.listed_in_etc_hosts, check: type_is, type: bool}
+evidence:
+  capture_output: true
+</code></pre>
+<h2>stdout.log</h2>
+<pre><code>### step=devices op=discover_devices argv=[&#39;lsblk&#39;, &#39;-J&#39;, &#39;-b&#39;, &#39;-d&#39;, &#39;-o&#39;, &#39;NAME,TYPE,SIZE,RO,MODEL&#39;] rc=0 timed_out=False truncated=False duration_ms=7.059
+{
+   &#34;blockdevices&#34;: [
+      {
+         &#34;name&#34;: &#34;sda&#34;,
+         &#34;type&#34;: &#34;disk&#34;,
+         &#34;size&#34;: 374251520,
+         &#34;ro&#34;: true,
+         &#34;model&#34;: &#34;Virtual Disk&#34;
+      },{
+         &#34;name&#34;: &#34;sdb&#34;,
+         &#34;type&#34;: &#34;disk&#34;,
+         &#34;size&#34;: 167149568,
+         &#34;ro&#34;: true,
+         &#34;model&#34;: &#34;Virtual Disk&#34;
+      },{
+         &#34;name&#34;: &#34;sdc&#34;,
+         &#34;type&#34;: &#34;disk&#34;,
+         &#34;size&#34;: 3221229568,
+         &#34;ro&#34;: false,
+         &#34;model&#34;: &#34;Virtual Disk&#34;
+      },{
+         &#34;name&#34;: &#34;sdd&#34;,
+         &#34;type&#34;: &#34;disk&#34;,
+         &#34;size&#34;: 1099511627776,
+         &#34;ro&#34;: false,
+         &#34;model&#34;: &#34;Virtual Disk&#34;
+      }
+   ]
+}
+</code></pre>
+<h2>stderr.log</h2>
+<pre><code>### step=devices op=discover_devices argv=[&#39;lsblk&#39;, &#39;-J&#39;, &#39;-b&#39;, &#39;-d&#39;, &#39;-o&#39;, &#39;NAME,TYPE,SIZE,RO,MODEL&#39;] rc=0 timed_out=False truncated=False duration_ms=7.059
+</code></pre>
+<p class="muted">Static report generated by LinuxForge 1.0.0.dev1. It is a view of the evidence records;
+integrity is established only by <code>SHA256SUMS</code> and <code>linuxforge verify-evidence</code>
+(a checksum list, not a signature).</p>
+</body>
+</html>

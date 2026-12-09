@@ -1,0 +1,4 @@
+{
+  "applicable": false,
+  "reason": "EXP-001 injects no fault, so there is no recovery to measure (recovery benchmarking applies to fault-injection experiments)"
+}

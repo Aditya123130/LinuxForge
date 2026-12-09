@@ -1,0 +1,148 @@
+{
+  "assertions": {
+    "failed": 0,
+    "passed": 16,
+    "total": 16
+  },
+  "backend": "native",
+  "capabilities": [
+    {
+      "detail": "Linux",
+      "kind": "supported",
+      "name": "linux",
+      "state": "available"
+    },
+    {
+      "detail": "uid 1000",
+      "kind": "configured",
+      "name": "non_root",
+      "state": "available"
+    }
+  ],
+  "cleanup_verified": true,
+  "dry_run": false,
+  "evidence": null,
+  "evidence_error": null,
+  "evidence_schema_version": 1,
+  "experiment": "EXP-019",
+  "finished_at": "2026-12-09T00:52:05.079Z",
+  "interrupted": false,
+  "name": "Device discovery",
+  "phases": [
+    {
+      "at": "2026-12-09T00:52:05.058Z",
+      "phase": "CREATED"
+    },
+    {
+      "at": "2026-12-09T00:52:05.068Z",
+      "phase": "VALIDATED"
+    },
+    {
+      "at": "2026-12-09T00:52:05.068Z",
+      "phase": "PREFLIGHT"
+    },
+    {
+      "at": "2026-12-09T00:52:05.070Z",
+      "phase": "EXECUTING"
+    },
+    {
+      "at": "2026-12-09T00:52:05.078Z",
+      "phase": "ASSERTING"
+    },
+    {
+      "at": "2026-12-09T00:52:05.079Z",
+      "phase": "CLEANUP"
+    },
+    {
+      "at": "2026-12-09T00:52:05.079Z",
+      "phase": "FINALIZED"
+    }
+  ],
+  "provenance": {
+    "definition_path": "system/EXP-019.yaml",
+    "definition_sha256": "f0161fb8994a254854fe670abfd0c9a2c93da342a4e371694d2cb475dc81b6a6",
+    "git_commit": "db79a8df2c0e9086441242f6897d1f96db82f3dc",
+    "git_dirty": false,
+    "tool_version": "1.0.0.dev1"
+  },
+  "reason": "all mandatory assertions passed and cleanup was verified",
+  "requirements": [
+    "EXP-019",
+    "SYS-011",
+    "NET-001",
+    "NET-002",
+    "NET-007"
+  ],
+  "run_id": "20261209T005205Z-1cad8885",
+  "started_at": "2026-12-09T00:52:05.058Z",
+  "status": "PASS",
+  "status_semantics": "PASS = all mandatory assertions passed and cleanup verified",
+  "steps": [
+    {
+      "duration_ms": 7.387,
+      "error": null,
+      "id": "devices",
+      "op": "discover_devices",
+      "outcome": "ok",
+      "outputs": {
+        "block_devices": 4,
+        "disks": [
+          "sda:disk",
+          "sdb:disk",
+          "sdc:disk",
+          "sdd:disk"
+        ],
+        "lspci_installed": false,
+        "lsusb_installed": false,
+        "pci_devices": 4,
+        "usb_devices": 0,
+        "virtualised_storage": true
+      },
+      "subprocesses": 1
+    },
+    {
+      "duration_ms": 0.328,
+      "error": null,
+      "id": "net",
+      "op": "inspect_network_interfaces",
+      "outcome": "ok",
+      "outputs": {
+        "interface_count": 3,
+        "interfaces": [
+          "docker0",
+          "eth0",
+          "lo"
+        ],
+        "ipv4_local_count": 4,
+        "ipv4_loopback": true,
+        "ipv6_address_count": 2,
+        "ipv6_enabled": true,
+        "ipv6_global_count": 0,
+        "ipv6_link_local_count": 1,
+        "ipv6_loopback": true,
+        "loopback_up": true
+      },
+      "subprocesses": 0
+    },
+    {
+      "duration_ms": 0.901,
+      "error": null,
+      "id": "host",
+      "op": "inspect_hostname",
+      "outcome": "ok",
+      "outputs": {
+        "etc_hostname_present": true,
+        "fully_qualified": false,
+        "hostname_length": 15,
+        "hostname_set": true,
+        "hostname_valid": true,
+        "listed_in_etc_hosts": true,
+        "matches_etc_hostname": true
+      },
+      "subprocesses": 0
+    }
+  ],
+  "syllabus": [
+    "U2-18"
+  ]
+}

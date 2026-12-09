@@ -1,0 +1,44 @@
+# EXP-019 - Device discovery (class A, read-only)
+schema_version: 1
+id: EXP-019
+name: Device discovery
+description: >
+  List block devices with lsblk and PCI/USB devices with lspci/lsusb where those tools exist. Under
+  WSL2 the devices are virtual (Hyper-V storage), which is recorded rather than hidden; nothing is
+  opened, mounted or written. Network interfaces are inspected from /sys/class/net and /proc/net:
+  the loopback device, the number of local IPv4 addresses and the IPv6 addresses by scope. Addresses
+  and MAC addresses are only counted, never recorded (host identifiers stay out of evidence). The
+  host name is checked for being set, valid (RFC 1123) and consistent with /etc/hostname and
+  /etc/hosts; only those properties are recorded, never the name. Changing the host name is not
+  done on the host (it is a host setting).
+backend: native
+requires: [non_root]
+timeout_seconds: 60
+syllabus: [U2-18]
+requirements: [EXP-019, SYS-011, NET-001, NET-002, NET-007]
+operations:
+  - id: devices
+    op: discover_devices
+  - id: net
+    op: inspect_network_interfaces
+  - id: host
+    op: inspect_hostname
+assertions:
+  - {id: block_devices_found, ref: devices.block_devices, check: int_range, min: 1}
+  - {id: disks_listed, ref: devices.disks, check: non_empty}
+  - {id: virtual_storage_noted, ref: devices.virtualised_storage, check: type_is, type: bool}
+  - {id: lspci_known, ref: devices.lspci_installed, check: type_is, type: bool}
+  - {id: lsusb_known, ref: devices.lsusb_installed, check: type_is, type: bool}
+  - {id: interfaces_listed, ref: net.interface_count, check: int_range, min: 1}
+  - {id: loopback_present, ref: net.interfaces, check: contains, expected: lo}
+  - {id: loopback_up, ref: net.loopback_up, check: equals, expected: true}
+  - {id: ipv4_loopback, ref: net.ipv4_loopback, check: equals, expected: true}
+  - {id: ipv6_state_known, ref: net.ipv6_enabled, check: type_is, type: bool}
+  - {id: ipv6_counted, ref: net.ipv6_address_count, check: int_range, min: 0}
+  - {id: hostname_set, ref: host.hostname_set, check: equals, expected: true}
+  - {id: hostname_valid, ref: host.hostname_valid, check: equals, expected: true}
+  - {id: hostname_length_ok, ref: host.hostname_length, check: int_range, min: 1, max: 253}
+  - {id: etc_hostname_consistency_known, ref: host.matches_etc_hostname, check: type_is, type: bool}
+  - {id: etc_hosts_listing_known, ref: host.listed_in_etc_hosts, check: type_is, type: bool}
+evidence:
+  capture_output: true

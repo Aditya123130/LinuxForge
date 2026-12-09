@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinuxForge EXP-001 PASS 20261209T020502Z-5c162384</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1d1d1f;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.1rem;margin:1.75rem 0 .5rem;border-bottom:1px solid #ddd}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #ddd;padding:.3rem .5rem;
+text-align:left;vertical-align:top}th{background:#f4f4f5}td.num{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#f6f6f7;border:1px solid #e3e3e6;padding:.6rem;overflow:auto;max-height:28rem;white-space:pre-wrap;
+word-break:break-word}code{font-family:ui-monospace,monospace}.muted{color:#666}
+.st{font-weight:700;padding:.1rem .45rem;border-radius:.25rem}
+.PASS{background:#dcfce7;color:#14532d}.FAIL{background:#fee2e2;color:#7f1d1d}
+.ERROR,.TIMEOUT{background:#ffedd5;color:#7c2d12}.BLOCKED,.SKIP{background:#e5e7eb;color:#374151}
+@media (prefers-color-scheme:dark){body{background:#111;color:#e5e5e5}th{background:#1f1f22}th,td{border-color:#333}
+pre{background:#18181b;border-color:#333}.muted{color:#a1a1aa}}
+</style>
+</head>
+<body>
+<h1>EXP-001 — Linux distribution detection</h1>
+<p><span class="st PASS">PASS</span> all mandatory assertions passed and cleanup was verified</p>
+<table>
+<tr><th>Run ID</th><td><code>20261209T020502Z-5c162384</code></td><th>Backend</th><td>native</td></tr>
+<tr><th>Started (UTC)</th><td>2026-12-09T02:05:02.397Z</td><th>Finished (UTC)</th><td>2026-12-09T02:05:02.414Z</td></tr>
+<tr><th>Cleanup verified</th><td>True</td><th>Interrupted</th><td>False</td></tr>
+<tr><th>Requirements</th><td>EXP-001, SYS-001</td>
+<th>Syllabus</th><td>U2-09, U4-11</td></tr>
+<tr><th>Status meaning</th><td colspan="3">PASS = all mandatory assertions passed and cleanup verified</td></tr>
+</table>
+
+<h2>Assertions (7)</h2>
+<table><tr><th>ID</th><th>Reference</th><th>Check</th><th>Expected</th><th>Observed</th>
+<th>Outcome</th><th>Reason</th></tr>
+<tr><td>source_known</td><td><code>osr.source</code></td><td>one_of</td>
+<td><code>[&#34;/etc/os-release&#34;, &#34;/usr/lib/os-release&#34;]</code></td>
+<td><code>/etc/os-release</code></td>
+<td>pass</td>
+<td>value is an allowed option</td></tr>
+<tr><td>id_non_empty</td><td><code>osr.id</code></td><td>non_empty</td>
+<td><code>null</code></td>
+<td><code>ubuntu</code></td>
+<td>pass</td>
+<td>non-empty</td></tr>
+<tr><td>name_non_empty</td><td><code>osr.name</code></td><td>non_empty</td>
+<td><code>null</code></td>
+<td><code>Ubuntu</code></td>
+<td>pass</td>
+<td>non-empty</td></tr>
+<tr><td>pretty_name_non_empty</td><td><code>osr.pretty_name</code></td><td>non_empty</td>
+<td><code>null</code></td>
+<td><code>Ubuntu 26.04.1 LTS</code></td>
+<td>pass</td>
+<td>non-empty</td></tr>
+<tr><td>has_fields</td><td><code>osr.field_count</code></td><td>int_range</td>
+<td><code>{&#34;max&#34;: null, &#34;min&#34;: 1}</code></td>
+<td><code>13</code></td>
+<td>pass</td>
+<td>within range</td></tr>
+<tr><td>id_declared</td><td><code>osr.id_defaulted</code></td><td>equals</td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td>pass (optional)</td>
+<td>equal</td></tr>
+<tr><td>well_formed</td><td><code>osr.malformed_lines</code></td><td>int_range</td>
+<td><code>{&#34;max&#34;: 0, &#34;min&#34;: null}</code></td>
+<td><code>0</code></td>
+<td>pass (optional)</td>
+<td>within range</td></tr>
+</table>
+
+<h2>Steps (1)</h2>
+<table><tr><th>ID</th><th>Operation</th><th>Outcome</th><th class="num">ms</th><th>Subprocesses</th><th>Error</th></tr>
+<tr><td>osr</td><td><code>read_os_release</code></td><td>ok</td><td class="num">0.194</td>
+<td class="num">0</td><td></td></tr>
+</table>
+
+
+<h2>Cleanup</h2>
+<p>Verified: True
+</p>
+
+<h2>Metrics</h2>
+<table><tr><th>Metric</th><th class="num">Value</th><th>Unit</th></tr>
+<tr><td>phase.preflight.duration</td><td class="num">5.784</td><td>ms</td></tr><tr><td>phase.executing.duration</td><td class="num">0.240</td><td>ms</td></tr><tr><td>phase.asserting.duration</td><td class="num">0.100</td><td>ms</td></tr><tr><td>phase.cleanup.duration</td><td class="num">0.057</td><td>ms</td></tr><tr><td>step.osr.duration</td><td class="num">0.194</td><td>ms</td></tr><tr><td>run.total.duration</td><td class="num">29.182</td><td>ms</td></tr><tr><td>run.subprocesses</td><td class="num">0</td><td>count</td></tr></table>
+
+<h2>Environment</h2>
+<table><tr><th>backend</th><td><code>native</code></td></tr><tr><th>capabilities</th><td><code>[{&#34;detail&#34;: &#34;Linux&#34;, &#34;kind&#34;: &#34;supported&#34;, &#34;name&#34;: &#34;linux&#34;, &#34;state&#34;: &#34;available&#34;}, {&#34;detail&#34;: &#34;uid 1000&#34;, &#34;kind&#34;: &#34;configured&#34;, &#34;name&#34;: &#34;non_root&#34;, &#34;state&#34;: &#34;available&#34;}, {&#34;detail&#34;: &#34;Ubuntu 26.04.1 LTS (ID=ubuntu)&#34;, &#34;kind&#34;: &#34;installed&#34;, &#34;name&#34;: &#34;os_release&#34;, &#34;state&#34;: &#34;available&#34;}]</code></td></tr><tr><th>hostname</th><td><code>&lt;redacted&gt;</code></td></tr><tr><th>kernel_release</th><td><code>6.18.33.2-microsoft-standard-WSL2</code></td></tr><tr><th>linuxforge_version</th><td><code>1.0.0.dev1</code></td></tr><tr><th>machine</th><td><code>x86_64</code></td></tr><tr><th>os_pretty_name</th><td><code>Ubuntu 26.04.1 LTS</code></td></tr><tr><th>platform</th><td><code>linux</code></td></tr><tr><th>python</th><td><code>CPython 3.14.4</code></td></tr><tr><th>redaction</th><td><code>hostname, user name, home path, host IPv4 addresses, link-local IPv6 and MACs are replaced</code></td></tr><tr><th>uid</th><td><code>1000</code></td></tr><tr><th>wsl</th><td><code>true</code></td></tr></table>
+
+<h2>Definition (experiment.yaml)</h2>
+<pre><code># EXP-001 - Linux distribution detection (environment class A, native backend, read-only)
+schema_version: 1
+id: EXP-001
+name: Linux distribution detection
+description: &gt;
+  Identify the running Linux distribution from os-release(5). The file is parsed as data,
+  never sourced or executed: quoting and escapes follow the os-release specification,
+  /usr/lib/os-release is used when /etc/os-release is absent, malformed lines are counted
+  and ignored, and a missing ID falls back to the documented default &#34;linux&#34;.
+backend: native
+requires: [os_release]
+timeout_seconds: 30
+syllabus: [U2-09, U4-11]
+requirements: [EXP-001, SYS-001]
+operations:
+  - id: osr
+    op: read_os_release
+assertions:
+  - id: source_known
+    ref: osr.source
+    check: one_of
+    expected: [/etc/os-release, /usr/lib/os-release]
+  - id: id_non_empty
+    ref: osr.id
+    check: non_empty
+  - id: name_non_empty
+    ref: osr.name
+    check: non_empty
+  - id: pretty_name_non_empty
+    ref: osr.pretty_name
+    check: non_empty
+  - id: has_fields
+    ref: osr.field_count
+    check: int_range
+    min: 1
+  - id: id_declared
+    ref: osr.id_defaulted
+    check: equals
+    expected: false
+    mandatory: false   # a file without ID= is valid per os-release(5); reported, not failed
+  - id: well_formed
+    ref: osr.malformed_lines
+    check: int_range
+    max: 0
+    mandatory: false   # malformed lines are skipped by the parser; reported, not failed
+evidence:
+  capture_output: true
+</code></pre>
+<h2>stdout.log</h2>
+<pre><code># no subprocess was executed in this run
+</code></pre>
+<h2>stderr.log</h2>
+<pre><code># no subprocess was executed in this run
+</code></pre>
+<p class="muted">Static report generated by LinuxForge 1.0.0.dev1. It is a view of the evidence records;
+integrity is established only by <code>SHA256SUMS</code> and <code>linuxforge verify-evidence</code>
+(a checksum list, not a signature).</p>
+</body>
+</html>

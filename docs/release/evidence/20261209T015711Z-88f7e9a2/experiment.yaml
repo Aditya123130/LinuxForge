@@ -1,0 +1,54 @@
+# FLT-01 - Stop test web service -> HTTP health restored (class B, default Compose lab)
+schema_version: 1
+id: FLT-01
+name: Stop test web service, HTTPS health restored
+description: >
+  In the default lab (`linuxforge lab up`): the Apache/PHP web service answers over HTTPS with the
+  certificate verified against the lab CA. The fault stops the web container (label-verified); the
+  HTTPS probe detects the outage; recovery starts the service again and health counts only when
+  the verified HTTPS body is served again (a running container alone is not proof). The Experiment
+  Registry (PHP + MariaDB) answers after recovery. Cleanup always starts the service again.
+backend: docker
+requires: [docker_rootless, lab_running]
+timeout_seconds: 180
+syllabus: [U3-16, LO-03]
+requirements: [FLT-01, SVC-01, REC-001, REC-002, REC-003, REC-004, REC-005, REC-006, REC-007, REC-008, REC-009, REC-010, REC-011, REC-012, EVD-009]
+operations:
+  - id: status
+    op: lab_status
+recovery:
+  probe:
+    op: lab_https_get
+    args: {path: /}
+    healthy:
+      - {id: verified, ref: probe.verified, check: equals, expected: true}
+      - {id: http_200, ref: probe.status, check: equals, expected: 200}
+      - {id: same_body, ref: probe.body, check: equals, expected_ref: baseline.body}
+  fault:
+    op: fault_lab_stop
+    args: {service: web}
+  recover:
+    op: lab_service_start
+    args: {service: web}
+  verify:
+    - id: registry
+      op: lab_registry_list
+  max_attempts: 3
+  poll_interval_seconds: 0.5
+  detect_timeout_seconds: 15
+  restore_timeout_seconds: 30
+assertions:
+  - {id: lab_up, ref: status.up, check: equals, expected: true}
+  - {id: web_was_stopped, ref: fault.state_after, check: equals, expected: exited}
+  - {id: detected, ref: recovery.detected, check: equals, expected: true}
+  - {id: recovered, ref: recovery.recovered, check: equals, expected: true}
+  - {id: same_certificate, ref: restored.cert_subject_cn, check: equals, expected_ref: baseline.cert_subject_cn}
+  - {id: same_issuer, ref: restored.cert_issuer_cn, check: equals, expected_ref: baseline.cert_issuer_cn}
+  - {id: registry_answers, ref: registry.status, check: equals, expected: 200}
+  - {id: registry_rows, ref: registry.count, check: equals, expected: 8}
+cleanup:
+  - id: web_running
+    op: lab_service_start
+    args: {service: web}
+evidence:
+  capture_output: true

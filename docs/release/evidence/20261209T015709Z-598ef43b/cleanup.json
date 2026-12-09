@@ -1,0 +1,17 @@
+{
+  "applicable": true,
+  "docker_resources": "no run container created",
+  "problems": [],
+  "process_groups_remaining": [],
+  "steps": [
+    {
+      "id": "unregister",
+      "op": "lab_registry_delete",
+      "outcome": "ok"
+    }
+  ],
+  "verified": true,
+  "workspace": {
+    "created": false
+  }
+}

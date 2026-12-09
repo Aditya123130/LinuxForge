@@ -1,0 +1,155 @@
+{
+  "assertions": [
+    {
+      "check": "equals",
+      "expected": "0644",
+      "id": "created_mode",
+      "mandatory": true,
+      "observed": "0644",
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "create.mode"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "regular_file",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "stat_rw.is_regular"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "owned",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "stat_rw.owned_by_me"
+    },
+    {
+      "check": "equals",
+      "expected": "-rw-r--r--",
+      "id": "symbolic_rw",
+      "mandatory": true,
+      "observed": "-rw-r--r--",
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "stat_rw.symbolic"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "rw_readable",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "access_rw.readable"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "rw_writable",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "access_rw.writable"
+    },
+    {
+      "check": "equals",
+      "expected": "0400",
+      "id": "chmod_applied",
+      "mandatory": true,
+      "observed": "0400",
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "to_readonly.after"
+    },
+    {
+      "check": "equals",
+      "expected": "-r--------",
+      "id": "symbolic_ro",
+      "mandatory": true,
+      "observed": "-r--------",
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "stat_ro.symbolic"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "ro_readable",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "access_ro.readable"
+    },
+    {
+      "check": "equals",
+      "expected": false,
+      "id": "ro_not_writable",
+      "mandatory": true,
+      "observed": false,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "access_ro.writable"
+    },
+    {
+      "check": "equals",
+      "expected": false,
+      "id": "none_not_readable",
+      "mandatory": true,
+      "observed": false,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "access_none.readable"
+    },
+    {
+      "check": "equals",
+      "expected": false,
+      "id": "none_not_writable",
+      "mandatory": true,
+      "observed": false,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "access_none.writable"
+    },
+    {
+      "check": "equals",
+      "expected": "0600",
+      "id": "restored_mode",
+      "mandatory": true,
+      "observed": "0600",
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "restore.after"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "restored_readable",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "access_restored.readable"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "restored_writable",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "access_restored.writable"
+    }
+  ],
+  "evaluated": true
+}

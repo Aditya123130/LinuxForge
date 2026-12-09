@@ -1,0 +1,67 @@
+# LinuxForge 1.0.0: release notes (candidate `1.0.0rc1`)
+
+- **Status:** **release candidate, not released.** The release needs the owner's approval, which is pending.
+- **Not done** without separate authorization: no tag, no push, no published package.
+- **Date:** 2026-12-09.
+- **Licence:** Apache-2.0.
+
+## What LinuxForge is
+
+An educational Linux experimentation, controlled fault-injection, recovery-benchmarking and validation tool for the ETL403 Skill Lab – Linux course:
+- Experiments are YAML data bound to a closed registry of 100 typed Python operations, with no shell.
+- They run read-only on the host, inside an owned workspace, or in disposable rootless-Docker containers and a local Compose lab.
+- Every run writes a checksummed evidence bundle with an offline HTML report.
+
+## Verified on the release host
+
+Ubuntu 26.04 LTS under WSL2, x86_64, CPython 3.12 / 3.13 / 3.14, rootless Docker 29.1.3:
+
+| | Verified | Planned |
+|---|---|---|
+| Experiments | 36 | 60 |
+| Bash lab scripts (numbered) | 25 (+2 helpers) | 25 |
+| Fault scenarios | 5 (FLT-01, 02, 06, 07, 10) | 10 |
+| Benchmark campaigns (3 warm-ups + 30 trials, raw CSV) | 7 | 8 |
+| Automated tests | 1102 passed (line 95.90%, branch 90.07%) | — |
+
+Gates G1-G6 passed. G1-G5 were re-run after a retrospective adversarial audit (`POST_AUDIT_GATES.md`). The release decision is recorded in `RELEASE_ACCEPTANCE.md`.
+
+## Contents of the release
+
+| Item | Where |
+|---|---|
+| Wheel and sdist | `dist/linuxforge-1.0.0rc1-py3-none-any.whl`, `dist/linuxforge-1.0.0rc1.tar.gz`. Built locally by `scripts/g7_verify.sh`; not published |
+| Checksums | `docs/release/SHA256SUMS` |
+| SBOM (runtime, CycloneDX 1.5) | `docs/release/sbom.cdx.json` |
+| Dependency lock | `requirements.lock` (exact versions, not hashes) |
+| Representative evidence | `docs/release/evidence/`: six bundles (EXP-001, EXP-009, EXP-019, EXP-035, FLT-01, EXP-054), copied unchanged, checked for identity leaks, verified |
+| Benchmark raw data | `docs/day5/benchmarks/` |
+| Documents | `README.md`, `ARCHITECTURE.md`, `SECURITY.md`, `LIMITATIONS.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE` |
+| Academic deliverables | `docs/report/LinuxForge_Academic_Report.md`, `docs/presentation/LinuxForge_Presentation.html`, `docs/day7/DEMO_RUNBOOK.md` |
+
+## Install (from the built wheel)
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.lock && .venv/bin/pip install --no-deps dist/linuxforge-1.0.0rc1-py3-none-any.whl
+```
+
+For the quick start, see `README.md`.
+
+## Known limitations (summary; full list in `LIMITATIONS.md`)
+
+- Verified on one host only. No claim is made for other distributions.
+- Not implemented in 1.0:
+  - class C laboratories: storage, SELinux, firewalld, VM networking;
+  - optional legacy services;
+  - 5 fault scenarios and BENCH-07.
+- The CI workflow has **never run on GitHub**; its steps run locally (`make ci`).
+- **No independent review.** All reviews, including the security audit, were internal self-reviews by the engineering agent. Acceptance item A18 needs the owner's disposition.
+- Evidence proves integrity, not authorship (it is not signed).
+- Supply chain:
+  - lock without hashes;
+  - CI actions pinned by tag;
+  - no vulnerability scan.
+
+## Maintenance
+
+LinuxForge is a completed, time-bounded educational engineering project. No active feature development, LTS or production support is planned. Supported claims refer to the verified release environment and date.

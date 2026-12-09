@@ -4,6 +4,14 @@ LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grou
 
 ## 1.0.0 (unreleased; release approval pending)
 
+### Day 7 (2026-12-09)
+- Version `1.0.0rc1`, the release candidate. Final `1.0.0` only on owner approval; no tag.
+- `RELEASE_NOTES.md`; SBOM (`docs/release/sbom.cdx.json`, `scripts/sbom.py`); release checksums (`docs/release/SHA256SUMS`); six representative evidence bundles (`docs/release/evidence/`).
+- README completed: architecture, catalogue, the verified benchmark chart (`scripts/benchmark_chart.py`), CI status, demo, academic context.
+- `ARCHITECTURE.md` section 0, as built (D7-DEF-001).
+- `scripts/demo.sh` and the demo runbook; `scripts/quickstart_check.sh` (fresh-clone quick start); `scripts/g7_verify.sh` (A01-A20).
+- Academic report, 14-slide presentation, and the U1 open-source case study (documented).
+
 ### Day 6 (2026-12-09)
 - `make ci`: runs the steps of the CI workflow locally (no Docker, no VM). The workflow itself has never run on GitHub.
 - `scripts/g6_verify.sh`: test totals from JUnit, the defect register, wheel and sdist contents, and clean installs on CPython 3.12, 3.13 and 3.14.

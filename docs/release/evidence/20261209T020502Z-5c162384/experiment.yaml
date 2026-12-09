@@ -1,0 +1,47 @@
+# EXP-001 - Linux distribution detection (environment class A, native backend, read-only)
+schema_version: 1
+id: EXP-001
+name: Linux distribution detection
+description: >
+  Identify the running Linux distribution from os-release(5). The file is parsed as data,
+  never sourced or executed: quoting and escapes follow the os-release specification,
+  /usr/lib/os-release is used when /etc/os-release is absent, malformed lines are counted
+  and ignored, and a missing ID falls back to the documented default "linux".
+backend: native
+requires: [os_release]
+timeout_seconds: 30
+syllabus: [U2-09, U4-11]
+requirements: [EXP-001, SYS-001]
+operations:
+  - id: osr
+    op: read_os_release
+assertions:
+  - id: source_known
+    ref: osr.source
+    check: one_of
+    expected: [/etc/os-release, /usr/lib/os-release]
+  - id: id_non_empty
+    ref: osr.id
+    check: non_empty
+  - id: name_non_empty
+    ref: osr.name
+    check: non_empty
+  - id: pretty_name_non_empty
+    ref: osr.pretty_name
+    check: non_empty
+  - id: has_fields
+    ref: osr.field_count
+    check: int_range
+    min: 1
+  - id: id_declared
+    ref: osr.id_defaulted
+    check: equals
+    expected: false
+    mandatory: false   # a file without ID= is valid per os-release(5); reported, not failed
+  - id: well_formed
+    ref: osr.malformed_lines
+    check: int_range
+    max: 0
+    mandatory: false   # malformed lines are skipped by the parser; reported, not failed
+evidence:
+  capture_output: true

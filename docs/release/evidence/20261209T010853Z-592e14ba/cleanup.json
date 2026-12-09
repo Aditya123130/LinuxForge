@@ -1,0 +1,23 @@
+{
+  "applicable": true,
+  "docker_resources": {
+    "container": "lf-20261209t010853z-592e14ba-lab",
+    "created": true,
+    "image": "sha256:4231df25eeb73e960c19d1c639d1243fd0629e11586d7170e33423b58c1c30ad",
+    "remaining": [],
+    "verified": true
+  },
+  "problems": [],
+  "process_groups_remaining": [],
+  "steps": [
+    {
+      "id": "reap_probe_children",
+      "op": "ctr_pids_reap",
+      "outcome": "ok"
+    }
+  ],
+  "verified": true,
+  "workspace": {
+    "created": false
+  }
+}

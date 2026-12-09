@@ -1,0 +1,72 @@
+{
+  "created_at": "2026-12-09T00:52:05.120Z",
+  "evidence_schema_version": 1,
+  "experiment_id": "EXP-019",
+  "files": [
+    {
+      "bytes": 4117,
+      "name": "assertions.json",
+      "sha256": "08afa16f124d0a71a369ad84b31ad30171cda4fa9336f350ecf0f34319053f50"
+    },
+    {
+      "bytes": 205,
+      "name": "cleanup.json",
+      "sha256": "f17de32e78b123d7cce408fd18538fff4bb05e61c062029fda29f0b86e3bfc96"
+    },
+    {
+      "bytes": 651,
+      "name": "environment.json",
+      "sha256": "d58d8ba88669f20c9ce6f69d0b7c2f52801474b175f0aa97f3408843a592a242"
+    },
+    {
+      "bytes": 2478,
+      "name": "experiment.yaml",
+      "sha256": "f0161fb8994a254854fe670abfd0c9a2c93da342a4e371694d2cb475dc81b6a6"
+    },
+    {
+      "bytes": 292,
+      "name": "metrics.csv",
+      "sha256": "054b4ac25b90380aa71b4391ad0a819ba0a0372598330cde53255c1b1d8d25a7"
+    },
+    {
+      "bytes": 165,
+      "name": "recovery.json",
+      "sha256": "3f6ba44e051411c1ec1561188312f7bbeeb59e1e764bb892858a4d59240273a1"
+    },
+    {
+      "bytes": 12195,
+      "name": "report.html",
+      "sha256": "2783ce65955c359ba75cdaf8542e71cca9e341b09422c60092263920eb5129a5"
+    },
+    {
+      "bytes": 3369,
+      "name": "result.json",
+      "sha256": "c3a4852bb73bacc7e213c51b2e6cb8ebc79e8f3af052e589afe8467f19fd83f1"
+    },
+    {
+      "bytes": 158,
+      "name": "stderr.log",
+      "sha256": "721a789bc8841cfe8773ada55e6f55f033c058914987d8ac6e8da3f5c6874f6d"
+    },
+    {
+      "bytes": 765,
+      "name": "stdout.log",
+      "sha256": "44be8b1f5c89095fb130e746ee2ed260a3a0c2151578ae7f62b82c230aba4be1"
+    }
+  ],
+  "integrity": "SHA256SUMS covers every file in this directory except itself. It detects modification but is not a signature: it does not prove who created the bundle.",
+  "missing": [],
+  "provenance": {
+    "definition_path": "system/EXP-019.yaml",
+    "definition_sha256": "f0161fb8994a254854fe670abfd0c9a2c93da342a4e371694d2cb475dc81b6a6",
+    "git_commit": "db79a8df2c0e9086441242f6897d1f96db82f3dc",
+    "git_dirty": false,
+    "tool_version": "1.0.0.dev1"
+  },
+  "run_id": "20261209T005205Z-1cad8885",
+  "status": "PASS",
+  "tool": {
+    "name": "linuxforge",
+    "version": "1.0.0.dev1"
+  }
+}

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinuxForge EXP-009 PASS 20261209T015652Z-56a1c51f</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1d1d1f;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.1rem;margin:1.75rem 0 .5rem;border-bottom:1px solid #ddd}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #ddd;padding:.3rem .5rem;
+text-align:left;vertical-align:top}th{background:#f4f4f5}td.num{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#f6f6f7;border:1px solid #e3e3e6;padding:.6rem;overflow:auto;max-height:28rem;white-space:pre-wrap;
+word-break:break-word}code{font-family:ui-monospace,monospace}.muted{color:#666}
+.st{font-weight:700;padding:.1rem .45rem;border-radius:.25rem}
+.PASS{background:#dcfce7;color:#14532d}.FAIL{background:#fee2e2;color:#7f1d1d}
+.ERROR,.TIMEOUT{background:#ffedd5;color:#7c2d12}.BLOCKED,.SKIP{background:#e5e7eb;color:#374151}
+@media (prefers-color-scheme:dark){body{background:#111;color:#e5e5e5}th{background:#1f1f22}th,td{border-color:#333}
+pre{background:#18181b;border-color:#333}.muted{color:#a1a1aa}}
+</style>
+</head>
+<body>
+<h1>EXP-009 — File permissions</h1>
+<p><span class="st PASS">PASS</span> all mandatory assertions passed and cleanup was verified</p>
+<table>
+<tr><th>Run ID</th><td><code>20261209T015652Z-56a1c51f</code></td><th>Backend</th><td>native</td></tr>
+<tr><th>Started (UTC)</th><td>2026-12-09T01:56:52.019Z</td><th>Finished (UTC)</th><td>2026-12-09T01:56:52.048Z</td></tr>
+<tr><th>Cleanup verified</th><td>True</td><th>Interrupted</th><td>False</td></tr>
+<tr><th>Requirements</th><td>EXP-009, FS-007</td>
+<th>Syllabus</th><td>LAB02-07</td></tr>
+<tr><th>Status meaning</th><td colspan="3">PASS = all mandatory assertions passed and cleanup verified</td></tr>
+</table>
+
+<h2>Assertions (15)</h2>
+<table><tr><th>ID</th><th>Reference</th><th>Check</th><th>Expected</th><th>Observed</th>
+<th>Outcome</th><th>Reason</th></tr>
+<tr><td>created_mode</td><td><code>create.mode</code></td><td>equals</td>
+<td><code>0644</code></td>
+<td><code>0644</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>regular_file</td><td><code>stat_rw.is_regular</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>owned</td><td><code>stat_rw.owned_by_me</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>symbolic_rw</td><td><code>stat_rw.symbolic</code></td><td>equals</td>
+<td><code>-rw-r--r--</code></td>
+<td><code>-rw-r--r--</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>rw_readable</td><td><code>access_rw.readable</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>rw_writable</td><td><code>access_rw.writable</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>chmod_applied</td><td><code>to_readonly.after</code></td><td>equals</td>
+<td><code>0400</code></td>
+<td><code>0400</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>symbolic_ro</td><td><code>stat_ro.symbolic</code></td><td>equals</td>
+<td><code>-r--------</code></td>
+<td><code>-r--------</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>ro_readable</td><td><code>access_ro.readable</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>ro_not_writable</td><td><code>access_ro.writable</code></td><td>equals</td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>none_not_readable</td><td><code>access_none.readable</code></td><td>equals</td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>none_not_writable</td><td><code>access_none.writable</code></td><td>equals</td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>restored_mode</td><td><code>restore.after</code></td><td>equals</td>
+<td><code>0600</code></td>
+<td><code>0600</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>restored_readable</td><td><code>access_restored.readable</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>restored_writable</td><td><code>access_restored.writable</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+</table>
+
+<h2>Steps (10)</h2>
+<table><tr><th>ID</th><th>Operation</th><th>Outcome</th><th class="num">ms</th><th>Subprocesses</th><th>Error</th></tr>
+<tr><td>create</td><td><code>ws_create_file</code></td><td>ok</td><td class="num">1.56</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>stat_rw</td><td><code>ws_stat</code></td><td>ok</td><td class="num">0.032</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>access_rw</td><td><code>ws_probe_access</code></td><td>ok</td><td class="num">0.042</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>to_readonly</td><td><code>ws_chmod</code></td><td>ok</td><td class="num">0.062</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>stat_ro</td><td><code>ws_stat</code></td><td>ok</td><td class="num">0.022</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>access_ro</td><td><code>ws_probe_access</code></td><td>ok</td><td class="num">0.037</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>to_none</td><td><code>ws_chmod</code></td><td>ok</td><td class="num">0.059</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>access_none</td><td><code>ws_probe_access</code></td><td>ok</td><td class="num">0.027</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>restore</td><td><code>ws_chmod</code></td><td>ok</td><td class="num">0.155</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>access_restored</td><td><code>ws_probe_access</code></td><td>ok</td><td class="num">0.037</td>
+<td class="num">0</td><td></td></tr>
+</table>
+
+
+<h2>Cleanup</h2>
+<p>Verified: True
+</p>
+
+<h2>Metrics</h2>
+<table><tr><th>Metric</th><th class="num">Value</th><th>Unit</th></tr>
+<tr><td>phase.preflight.duration</td><td class="num">3.531</td><td>ms</td></tr><tr><td>phase.executing.duration</td><td class="num">2.088</td><td>ms</td></tr><tr><td>phase.asserting.duration</td><td class="num">0.096</td><td>ms</td></tr><tr><td>phase.cleanup.duration</td><td class="num">0.237</td><td>ms</td></tr><tr><td>step.create.duration</td><td class="num">1.560</td><td>ms</td></tr><tr><td>step.stat_rw.duration</td><td class="num">0.032</td><td>ms</td></tr><tr><td>step.access_rw.duration</td><td class="num">0.042</td><td>ms</td></tr><tr><td>step.to_readonly.duration</td><td class="num">0.062</td><td>ms</td></tr><tr><td>step.stat_ro.duration</td><td class="num">0.022</td><td>ms</td></tr><tr><td>step.access_ro.duration</td><td class="num">0.037</td><td>ms</td></tr><tr><td>step.to_none.duration</td><td class="num">0.059</td><td>ms</td></tr><tr><td>step.access_none.duration</td><td class="num">0.027</td><td>ms</td></tr><tr><td>step.restore.duration</td><td class="num">0.155</td><td>ms</td></tr><tr><td>step.access_restored.duration</td><td class="num">0.037</td><td>ms</td></tr><tr><td>run.total.duration</td><td class="num">38.801</td><td>ms</td></tr><tr><td>run.subprocesses</td><td class="num">0</td><td>count</td></tr></table>
+
+<h2>Environment</h2>
+<table><tr><th>backend</th><td><code>native</code></td></tr><tr><th>capabilities</th><td><code>[{&#34;detail&#34;: &#34;Linux&#34;, &#34;kind&#34;: &#34;supported&#34;, &#34;name&#34;: &#34;linux&#34;, &#34;state&#34;: &#34;available&#34;}, {&#34;detail&#34;: &#34;uid 1000&#34;, &#34;kind&#34;: &#34;configured&#34;, &#34;name&#34;: &#34;non_root&#34;, &#34;state&#34;: &#34;available&#34;}]</code></td></tr><tr><th>hostname</th><td><code>&lt;redacted&gt;</code></td></tr><tr><th>kernel_release</th><td><code>6.18.33.2-microsoft-standard-WSL2</code></td></tr><tr><th>linuxforge_version</th><td><code>1.0.0.dev1</code></td></tr><tr><th>machine</th><td><code>x86_64</code></td></tr><tr><th>os_pretty_name</th><td><code>null</code></td></tr><tr><th>platform</th><td><code>linux</code></td></tr><tr><th>python</th><td><code>CPython 3.14.4</code></td></tr><tr><th>redaction</th><td><code>hostname, user name, home path, host IPv4 addresses, link-local IPv6 and MACs are replaced</code></td></tr><tr><th>uid</th><td><code>1000</code></td></tr><tr><th>wsl</th><td><code>true</code></td></tr></table>
+
+<h2>Definition (experiment.yaml)</h2>
+<pre><code># EXP-009 - File permissions (environment class A, native backend, owned workspace only)
+schema_version: 1
+id: EXP-009
+name: File permissions
+description: &gt;
+  Create a probe file inside this run&#39;s owned workspace, change its permission bits with chmod
+  and ask the kernel after each change whether this unprivileged process may open it for reading
+  or writing. Shows that read/write access follows the owner permission bits (0644, 0400, 0000,
+  0600). Must run as a normal user: root bypasses these checks. The file and the workspace are
+  removed during cleanup and the removal is verified.
+backend: native
+requires: [non_root]
+timeout_seconds: 30
+syllabus: [LAB02-07]
+requirements: [EXP-009, FS-007]
+operations:
+  - id: create
+    op: ws_create_file
+    args: {name: probe.txt, mode: &#34;0644&#34;}
+  - id: stat_rw
+    op: ws_stat
+    args: {name: probe.txt}
+  - id: access_rw
+    op: ws_probe_access
+    args: {name: probe.txt}
+  - id: to_readonly
+    op: ws_chmod
+    args: {name: probe.txt, mode: &#34;0400&#34;}
+  - id: stat_ro
+    op: ws_stat
+    args: {name: probe.txt}
+  - id: access_ro
+    op: ws_probe_access
+    args: {name: probe.txt}
+  - id: to_none
+    op: ws_chmod
+    args: {name: probe.txt, mode: &#34;0000&#34;}
+  - id: access_none
+    op: ws_probe_access
+    args: {name: probe.txt}
+  - id: restore
+    op: ws_chmod
+    args: {name: probe.txt, mode: &#34;0600&#34;}
+  - id: access_restored
+    op: ws_probe_access
+    args: {name: probe.txt}
+assertions:
+  - {id: created_mode, ref: create.mode, check: equals, expected: &#34;0644&#34;}
+  - {id: regular_file, ref: stat_rw.is_regular, check: equals, expected: true}
+  - {id: owned, ref: stat_rw.owned_by_me, check: equals, expected: true}
+  - {id: symbolic_rw, ref: stat_rw.symbolic, check: equals, expected: &#34;-rw-r--r--&#34;}
+  - {id: rw_readable, ref: access_rw.readable, check: equals, expected: true}
+  - {id: rw_writable, ref: access_rw.writable, check: equals, expected: true}
+  - {id: chmod_applied, ref: to_readonly.after, check: equals, expected: &#34;0400&#34;}
+  - {id: symbolic_ro, ref: stat_ro.symbolic, check: equals, expected: &#34;-r--------&#34;}
+  - {id: ro_readable, ref: access_ro.readable, check: equals, expected: true}
+  - {id: ro_not_writable, ref: access_ro.writable, check: equals, expected: false}
+  - {id: none_not_readable, ref: access_none.readable, check: equals, expected: false}
+  - {id: none_not_writable, ref: access_none.writable, check: equals, expected: false}
+  - {id: restored_mode, ref: restore.after, check: equals, expected: &#34;0600&#34;}
+  - {id: restored_readable, ref: access_restored.readable, check: equals, expected: true}
+  - {id: restored_writable, ref: access_restored.writable, check: equals, expected: true}
+cleanup:
+  - id: remove_probe
+    op: ws_remove
+    args: {name: probe.txt}
+evidence:
+  capture_output: true
+</code></pre>
+<h2>stdout.log</h2>
+<pre><code># no subprocess was executed in this run
+</code></pre>
+<h2>stderr.log</h2>
+<pre><code># no subprocess was executed in this run
+</code></pre>
+<p class="muted">Static report generated by LinuxForge 1.0.0.dev1. It is a view of the evidence records;
+integrity is established only by <code>SHA256SUMS</code> and <code>linuxforge verify-evidence</code>
+(a checksum list, not a signature).</p>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "backend": "docker",
+  "capabilities": [
+    {
+      "detail": "linuxforge/lab-base:1.0 sha256:4231df25eeb7",
+      "kind": "installed",
+      "name": "docker_lab_image",
+      "state": "available"
+    },
+    {
+      "detail": "security options: name=seccomp, name=rootless, name=cgroupns",
+      "kind": "supported",
+      "name": "docker_rootless",
+      "state": "available"
+    }
+  ],
+  "hostname": "<redacted>",
+  "kernel_release": "6.18.33.2-microsoft-standard-WSL2",
+  "linuxforge_version": "1.0.0.dev1",
+  "machine": "x86_64",
+  "os_pretty_name": null,
+  "platform": "linux",
+  "python": "CPython 3.14.4",
+  "redaction": "hostname, user name, home path, host IPv4 addresses, link-local IPv6 and MACs are replaced",
+  "uid": 1000,
+  "wsl": true
+}

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinuxForge EXP-035 PASS 20261209T015709Z-598ef43b</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1d1d1f;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.1rem;margin:1.75rem 0 .5rem;border-bottom:1px solid #ddd}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #ddd;padding:.3rem .5rem;
+text-align:left;vertical-align:top}th{background:#f4f4f5}td.num{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#f6f6f7;border:1px solid #e3e3e6;padding:.6rem;overflow:auto;max-height:28rem;white-space:pre-wrap;
+word-break:break-word}code{font-family:ui-monospace,monospace}.muted{color:#666}
+.st{font-weight:700;padding:.1rem .45rem;border-radius:.25rem}
+.PASS{background:#dcfce7;color:#14532d}.FAIL{background:#fee2e2;color:#7f1d1d}
+.ERROR,.TIMEOUT{background:#ffedd5;color:#7c2d12}.BLOCKED,.SKIP{background:#e5e7eb;color:#374151}
+@media (prefers-color-scheme:dark){body{background:#111;color:#e5e5e5}th{background:#1f1f22}th,td{border-color:#333}
+pre{background:#18181b;border-color:#333}.muted{color:#a1a1aa}}
+</style>
+</head>
+<body>
+<h1>EXP-035 — LAMP over HTTPS</h1>
+<p><span class="st PASS">PASS</span> all mandatory assertions passed and cleanup was verified</p>
+<table>
+<tr><th>Run ID</th><td><code>20261209T015709Z-598ef43b</code></td><th>Backend</th><td>docker</td></tr>
+<tr><th>Started (UTC)</th><td>2026-12-09T01:57:09.382Z</td><th>Finished (UTC)</th><td>2026-12-09T01:57:10.434Z</td></tr>
+<tr><th>Cleanup verified</th><td>True</td><th>Interrupted</th><td>False</td></tr>
+<tr><th>Requirements</th><td>EXP-035, SVC-01, SVC-02, SVC-09, SVC-10, SAFE-14, SEC-018</td>
+<th>Syllabus</th><td>U3-11, LAB09-01, LAB09-02, LAB09-03</td></tr>
+<tr><th>Status meaning</th><td colspan="3">PASS = all mandatory assertions passed and cleanup verified</td></tr>
+</table>
+
+<h2>Assertions (16)</h2>
+<table><tr><th>ID</th><th>Reference</th><th>Check</th><th>Expected</th><th>Observed</th>
+<th>Outcome</th><th>Reason</th></tr>
+<tr><td>https_verified</td><td><code>page.verified</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>cert_cn</td><td><code>page.cert_subject_cn</code></td><td>equals</td>
+<td><code>web.lab.linuxforge.test</code></td>
+<td><code>web.lab.linuxforge.test</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>list_200</td><td><code>all.status</code></td><td>equals</td>
+<td><code>200</code></td>
+<td><code>200</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>seeded_rows</td><td><code>all.count</code></td><td>equals</td>
+<td><code>8</code></td>
+<td><code>8</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>has_exp035</td><td><code>all.ids</code></td><td>contains</td>
+<td><code>EXP-035</code></td>
+<td><code>[&#34;EXP-001&#34;, &#34;EXP-009&#34;, &#34;EXP-013&#34;, &#34;EXP-028&#34;, &#34;EXP-029&#34;, &#34;EXP-033&#34;, &#34;EXP-034&#34;, &#34;EXP-035&#34;]</code></td>
+<td>pass</td>
+<td>contained</td></tr>
+<tr><td>database_mariadb</td><td><code>all.database</code></td><td>contains</td>
+<td><code>MariaDB</code></td>
+<td><code>mariadb 11.8.10-MariaDB</code></td>
+<td>pass</td>
+<td>contained</td></tr>
+<tr><td>filter_count</td><td><code>network.count</code></td><td>equals</td>
+<td><code>3</code></td>
+<td><code>3</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>filter_has_ssh</td><td><code>network.ids</code></td><td>contains</td>
+<td><code>EXP-033</code></td>
+<td><code>[&#34;EXP-028&#34;, &#34;EXP-029&#34;, &#34;EXP-033&#34;]</code></td>
+<td>pass</td>
+<td>contained</td></tr>
+<tr><td>filter_excludes_lamp</td><td><code>network.ids</code></td><td>not_contains</td>
+<td><code>EXP-035</code></td>
+<td><code>[&#34;EXP-028&#34;, &#34;EXP-029&#34;, &#34;EXP-033&#34;]</code></td>
+<td>pass</td>
+<td>absent as required</td></tr>
+<tr><td>injection_rejected</td><td><code>injection.status</code></td><td>equals</td>
+<td><code>400</code></td>
+<td><code>400</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>injection_no_rows</td><td><code>injection.count</code></td><td>equals</td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>registered_201</td><td><code>register.status</code></td><td>equals</td>
+<td><code>201</code></td>
+<td><code>201</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>registered</td><td><code>register.registered</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>run_found</td><td><code>runs.this_run</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>run_status</td><td><code>runs.this_run_status</code></td><td>equals</td>
+<td><code>PASS</code></td>
+<td><code>PASS</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>db_not_published</td><td><code>status.published_services</code></td><td>not_contains</td>
+<td><code>db</code></td>
+<td><code>[&#34;ssh&#34;, &#34;web&#34;]</code></td>
+<td>pass</td>
+<td>absent as required</td></tr>
+</table>
+
+<h2>Steps (7)</h2>
+<table><tr><th>ID</th><th>Operation</th><th>Outcome</th><th class="num">ms</th><th>Subprocesses</th><th>Error</th></tr>
+<tr><td>status</td><td><code>lab_status</code></td><td>ok</td><td class="num">485.134</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>page</td><td><code>lab_https_get</code></td><td>ok</td><td class="num">12.115</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>all</td><td><code>lab_registry_list</code></td><td>ok</td><td class="num">11.877</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>network</td><td><code>lab_registry_list</code></td><td>ok</td><td class="num">11.77</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>injection</td><td><code>lab_registry_list</code></td><td>ok</td><td class="num">10.342</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>register</td><td><code>lab_registry_register</code></td><td>ok</td><td class="num">14.31</td>
+<td class="num">0</td><td></td></tr>
+<tr><td>runs</td><td><code>lab_registry_runs</code></td><td>ok</td><td class="num">10.935</td>
+<td class="num">0</td><td></td></tr>
+</table>
+
+
+<h2>Cleanup</h2>
+<p>Verified: True
+</p>
+
+<h2>Metrics</h2>
+<table><tr><th>Metric</th><th class="num">Value</th><th>Unit</th></tr>
+<tr><td>phase.preflight.duration</td><td class="num">461.335</td><td>ms</td></tr><tr><td>phase.executing.duration</td><td class="num">556.607</td><td>ms</td></tr><tr><td>phase.asserting.duration</td><td class="num">0.167</td><td>ms</td></tr><tr><td>phase.cleanup.duration</td><td class="num">12.601</td><td>ms</td></tr><tr><td>step.status.duration</td><td class="num">485.134</td><td>ms</td></tr><tr><td>step.page.duration</td><td class="num">12.115</td><td>ms</td></tr><tr><td>step.all.duration</td><td class="num">11.877</td><td>ms</td></tr><tr><td>step.network.duration</td><td class="num">11.770</td><td>ms</td></tr><tr><td>step.injection.duration</td><td class="num">10.342</td><td>ms</td></tr><tr><td>step.register.duration</td><td class="num">14.310</td><td>ms</td></tr><tr><td>step.runs.duration</td><td class="num">10.935</td><td>ms</td></tr><tr><td>run.total.duration</td><td class="num">1063.027</td><td>ms</td></tr><tr><td>run.subprocesses</td><td class="num">0</td><td>count</td></tr></table>
+
+<h2>Environment</h2>
+<table><tr><th>backend</th><td><code>docker</code></td></tr><tr><th>capabilities</th><td><code>[{&#34;detail&#34;: &#34;security options: name=seccomp, name=rootless, name=cgroupns&#34;, &#34;kind&#34;: &#34;supported&#34;, &#34;name&#34;: &#34;docker_rootless&#34;, &#34;state&#34;: &#34;available&#34;}, {&#34;detail&#34;: &#34;default lab up (5 services)&#34;, &#34;kind&#34;: &#34;configured&#34;, &#34;name&#34;: &#34;lab_running&#34;, &#34;state&#34;: &#34;available&#34;}]</code></td></tr><tr><th>hostname</th><td><code>&lt;redacted&gt;</code></td></tr><tr><th>kernel_release</th><td><code>6.18.33.2-microsoft-standard-WSL2</code></td></tr><tr><th>linuxforge_version</th><td><code>1.0.0.dev1</code></td></tr><tr><th>machine</th><td><code>x86_64</code></td></tr><tr><th>os_pretty_name</th><td><code>null</code></td></tr><tr><th>platform</th><td><code>linux</code></td></tr><tr><th>python</th><td><code>CPython 3.14.4</code></td></tr><tr><th>redaction</th><td><code>hostname, user name, home path, host IPv4 addresses, link-local IPv6 and MACs are replaced</code></td></tr><tr><th>uid</th><td><code>1000</code></td></tr><tr><th>wsl</th><td><code>true</code></td></tr></table>
+
+<h2>Definition (experiment.yaml)</h2>
+<pre><code># EXP-035 - LAMP over HTTPS: the Experiment Registry (class B: default Compose lab)
+schema_version: 1
+id: EXP-035
+name: LAMP over HTTPS
+description: &gt;
+  The Experiment Registry (Apache + PHP + MariaDB) over HTTPS with the certificate verified against
+  the lab CA: list the seeded experiments (a database query through PHP), filter by category, reject
+  an injection-shaped filter with 400 (input validation and prepared statements), register this run,
+  query it back, and delete the registration again in cleanup. The registry runs on the internal
+  backend network; MariaDB is never published.
+backend: docker
+requires: [docker_rootless, lab_running]
+timeout_seconds: 120
+syllabus: [U3-11, LAB09-01, LAB09-02, LAB09-03]
+requirements: [EXP-035, SVC-01, SVC-02, SVC-09, SVC-10, SAFE-14, SEC-018]
+operations:
+  - id: status
+    op: lab_status
+  - id: page
+    op: lab_https_get
+    args: {path: /}
+  - id: all
+    op: lab_registry_list
+  - id: network
+    op: lab_registry_list
+    args: {category: network}
+  - id: injection
+    op: lab_registry_list
+    args: {category: &#34;x&#39; OR &#39;1&#39;=&#39;1&#34;}
+  - id: register
+    op: lab_registry_register
+    args: {experiment_id: EXP-035, status: PASS}
+  - id: runs
+    op: lab_registry_runs
+    args: {experiment_id: EXP-035}
+cleanup:
+  - id: unregister
+    op: lab_registry_delete
+assertions:
+  - {id: https_verified, ref: page.verified, check: equals, expected: true}
+  - {id: cert_cn, ref: page.cert_subject_cn, check: equals, expected: web.lab.linuxforge.test}
+  - {id: list_200, ref: all.status, check: equals, expected: 200}
+  - {id: seeded_rows, ref: all.count, check: equals, expected: 8}
+  - {id: has_exp035, ref: all.ids, check: contains, expected: EXP-035}
+  - {id: database_mariadb, ref: all.database, check: contains, expected: MariaDB}
+  - {id: filter_count, ref: network.count, check: equals, expected: 3}
+  - {id: filter_has_ssh, ref: network.ids, check: contains, expected: EXP-033}
+  - {id: filter_excludes_lamp, ref: network.ids, check: not_contains, expected: EXP-035}
+  - {id: injection_rejected, ref: injection.status, check: equals, expected: 400}
+  - {id: injection_no_rows, ref: injection.count, check: equals, expected: 0}
+  - {id: registered_201, ref: register.status, check: equals, expected: 201}
+  - {id: registered, ref: register.registered, check: equals, expected: true}
+  - {id: run_found, ref: runs.this_run, check: equals, expected: true}
+  - {id: run_status, ref: runs.this_run_status, check: equals, expected: PASS}
+  - {id: db_not_published, ref: status.published_services, check: not_contains, expected: db}
+evidence:
+  capture_output: true
+</code></pre>
+<h2>stdout.log</h2>
+<pre><code># no subprocess was executed in this run
+</code></pre>
+<h2>stderr.log</h2>
+<pre><code># no subprocess was executed in this run
+</code></pre>
+<p class="muted">Static report generated by LinuxForge 1.0.0.dev1. It is a view of the evidence records;
+integrity is established only by <code>SHA256SUMS</code> and <code>linuxforge verify-evidence</code>
+(a checksum list, not a signature).</p>
+</body>
+</html>

@@ -1,0 +1,185 @@
+{
+  "assertions": [
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "https_verified",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "page.verified"
+    },
+    {
+      "check": "equals",
+      "expected": "web.lab.linuxforge.test",
+      "id": "cert_cn",
+      "mandatory": true,
+      "observed": "web.lab.linuxforge.test",
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "page.cert_subject_cn"
+    },
+    {
+      "check": "equals",
+      "expected": 200,
+      "id": "list_200",
+      "mandatory": true,
+      "observed": 200,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "all.status"
+    },
+    {
+      "check": "equals",
+      "expected": 8,
+      "id": "seeded_rows",
+      "mandatory": true,
+      "observed": 8,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "all.count"
+    },
+    {
+      "check": "contains",
+      "expected": "EXP-035",
+      "id": "has_exp035",
+      "mandatory": true,
+      "observed": [
+        "EXP-001",
+        "EXP-009",
+        "EXP-013",
+        "EXP-028",
+        "EXP-029",
+        "EXP-033",
+        "EXP-034",
+        "EXP-035"
+      ],
+      "outcome": "pass",
+      "reason": "contained",
+      "ref": "all.ids"
+    },
+    {
+      "check": "contains",
+      "expected": "MariaDB",
+      "id": "database_mariadb",
+      "mandatory": true,
+      "observed": "mariadb 11.8.10-MariaDB",
+      "outcome": "pass",
+      "reason": "contained",
+      "ref": "all.database"
+    },
+    {
+      "check": "equals",
+      "expected": 3,
+      "id": "filter_count",
+      "mandatory": true,
+      "observed": 3,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "network.count"
+    },
+    {
+      "check": "contains",
+      "expected": "EXP-033",
+      "id": "filter_has_ssh",
+      "mandatory": true,
+      "observed": [
+        "EXP-028",
+        "EXP-029",
+        "EXP-033"
+      ],
+      "outcome": "pass",
+      "reason": "contained",
+      "ref": "network.ids"
+    },
+    {
+      "check": "not_contains",
+      "expected": "EXP-035",
+      "id": "filter_excludes_lamp",
+      "mandatory": true,
+      "observed": [
+        "EXP-028",
+        "EXP-029",
+        "EXP-033"
+      ],
+      "outcome": "pass",
+      "reason": "absent as required",
+      "ref": "network.ids"
+    },
+    {
+      "check": "equals",
+      "expected": 400,
+      "id": "injection_rejected",
+      "mandatory": true,
+      "observed": 400,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "injection.status"
+    },
+    {
+      "check": "equals",
+      "expected": 0,
+      "id": "injection_no_rows",
+      "mandatory": true,
+      "observed": 0,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "injection.count"
+    },
+    {
+      "check": "equals",
+      "expected": 201,
+      "id": "registered_201",
+      "mandatory": true,
+      "observed": 201,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "register.status"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "registered",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "register.registered"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "run_found",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "runs.this_run"
+    },
+    {
+      "check": "equals",
+      "expected": "PASS",
+      "id": "run_status",
+      "mandatory": true,
+      "observed": "PASS",
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "runs.this_run_status"
+    },
+    {
+      "check": "not_contains",
+      "expected": "db",
+      "id": "db_not_published",
+      "mandatory": true,
+      "observed": [
+        "ssh",
+        "web"
+      ],
+      "outcome": "pass",
+      "reason": "absent as required",
+      "ref": "status.published_services"
+    }
+  ],
+  "evaluated": true
+}

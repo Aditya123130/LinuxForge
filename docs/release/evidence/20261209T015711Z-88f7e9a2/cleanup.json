@@ -1,0 +1,17 @@
+{
+  "applicable": true,
+  "docker_resources": "no run container created",
+  "problems": [],
+  "process_groups_remaining": [],
+  "steps": [
+    {
+      "id": "web_running",
+      "op": "lab_service_start",
+      "outcome": "ok"
+    }
+  ],
+  "verified": true,
+  "workspace": {
+    "created": false
+  }
+}

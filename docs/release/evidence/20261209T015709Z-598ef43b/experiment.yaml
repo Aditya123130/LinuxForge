@@ -1,0 +1,57 @@
+# EXP-035 - LAMP over HTTPS: the Experiment Registry (class B: default Compose lab)
+schema_version: 1
+id: EXP-035
+name: LAMP over HTTPS
+description: >
+  The Experiment Registry (Apache + PHP + MariaDB) over HTTPS with the certificate verified against
+  the lab CA: list the seeded experiments (a database query through PHP), filter by category, reject
+  an injection-shaped filter with 400 (input validation and prepared statements), register this run,
+  query it back, and delete the registration again in cleanup. The registry runs on the internal
+  backend network; MariaDB is never published.
+backend: docker
+requires: [docker_rootless, lab_running]
+timeout_seconds: 120
+syllabus: [U3-11, LAB09-01, LAB09-02, LAB09-03]
+requirements: [EXP-035, SVC-01, SVC-02, SVC-09, SVC-10, SAFE-14, SEC-018]
+operations:
+  - id: status
+    op: lab_status
+  - id: page
+    op: lab_https_get
+    args: {path: /}
+  - id: all
+    op: lab_registry_list
+  - id: network
+    op: lab_registry_list
+    args: {category: network}
+  - id: injection
+    op: lab_registry_list
+    args: {category: "x' OR '1'='1"}
+  - id: register
+    op: lab_registry_register
+    args: {experiment_id: EXP-035, status: PASS}
+  - id: runs
+    op: lab_registry_runs
+    args: {experiment_id: EXP-035}
+cleanup:
+  - id: unregister
+    op: lab_registry_delete
+assertions:
+  - {id: https_verified, ref: page.verified, check: equals, expected: true}
+  - {id: cert_cn, ref: page.cert_subject_cn, check: equals, expected: web.lab.linuxforge.test}
+  - {id: list_200, ref: all.status, check: equals, expected: 200}
+  - {id: seeded_rows, ref: all.count, check: equals, expected: 8}
+  - {id: has_exp035, ref: all.ids, check: contains, expected: EXP-035}
+  - {id: database_mariadb, ref: all.database, check: contains, expected: MariaDB}
+  - {id: filter_count, ref: network.count, check: equals, expected: 3}
+  - {id: filter_has_ssh, ref: network.ids, check: contains, expected: EXP-033}
+  - {id: filter_excludes_lamp, ref: network.ids, check: not_contains, expected: EXP-035}
+  - {id: injection_rejected, ref: injection.status, check: equals, expected: 400}
+  - {id: injection_no_rows, ref: injection.count, check: equals, expected: 0}
+  - {id: registered_201, ref: register.status, check: equals, expected: 201}
+  - {id: registered, ref: register.registered, check: equals, expected: true}
+  - {id: run_found, ref: runs.this_run, check: equals, expected: true}
+  - {id: run_status, ref: runs.this_run_status, check: equals, expected: PASS}
+  - {id: db_not_published, ref: status.published_services, check: not_contains, expected: db}
+evidence:
+  capture_output: true

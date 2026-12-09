@@ -1,0 +1,152 @@
+{
+  "assertions": {
+    "failed": 0,
+    "passed": 10,
+    "total": 10
+  },
+  "backend": "docker",
+  "capabilities": [
+    {
+      "detail": "linuxforge/lab-base:1.0 sha256:4231df25eeb7",
+      "kind": "installed",
+      "name": "docker_lab_image",
+      "state": "available"
+    },
+    {
+      "detail": "security options: name=seccomp, name=rootless, name=cgroupns",
+      "kind": "supported",
+      "name": "docker_rootless",
+      "state": "available"
+    }
+  ],
+  "cleanup_verified": true,
+  "dry_run": false,
+  "evidence": null,
+  "evidence_error": null,
+  "evidence_schema_version": 1,
+  "experiment": "EXP-054",
+  "finished_at": "2026-12-09T01:09:01.393Z",
+  "interrupted": false,
+  "name": "Docker resource limits",
+  "phases": [
+    {
+      "at": "2026-12-09T01:08:53.721Z",
+      "phase": "CREATED"
+    },
+    {
+      "at": "2026-12-09T01:08:53.737Z",
+      "phase": "VALIDATED"
+    },
+    {
+      "at": "2026-12-09T01:08:53.737Z",
+      "phase": "PREFLIGHT"
+    },
+    {
+      "at": "2026-12-09T01:08:54.078Z",
+      "phase": "EXECUTING"
+    },
+    {
+      "at": "2026-12-09T01:09:01.004Z",
+      "phase": "ASSERTING"
+    },
+    {
+      "at": "2026-12-09T01:09:01.004Z",
+      "phase": "CLEANUP"
+    },
+    {
+      "at": "2026-12-09T01:09:01.393Z",
+      "phase": "FINALIZED"
+    }
+  ],
+  "provenance": {
+    "definition_path": "virtualization/EXP-054.yaml",
+    "definition_sha256": "6f2cf2d6da6c4c33364ba3e7f77f5868a46ff807ae85f27948fc43774603db26",
+    "git_commit": "db79a8df2c0e9086441242f6897d1f96db82f3dc",
+    "git_dirty": false,
+    "tool_version": "1.0.0.dev1"
+  },
+  "reason": "all mandatory assertions passed and cleanup was verified",
+  "requirements": [
+    "EXP-054",
+    "ADV-01",
+    "ADV-04"
+  ],
+  "run_id": "20261209T010853Z-592e14ba",
+  "started_at": "2026-12-09T01:08:53.721Z",
+  "status": "PASS",
+  "status_semantics": "PASS = all mandatory assertions passed and cleanup verified",
+  "steps": [
+    {
+      "duration_ms": 585.624,
+      "error": null,
+      "id": "limits",
+      "op": "ctr_cgroup_limits",
+      "outcome": "ok",
+      "outputs": {
+        "cgroup_v2": true,
+        "cpu_period_us": 100000,
+        "cpu_quota_us": 100000,
+        "memory_current_bytes": 7327744,
+        "memory_max_bytes": 134217728,
+        "memory_swap_max_bytes": 0,
+        "pids_current": 3,
+        "pids_max": 128
+      },
+      "subprocesses": 1
+    },
+    {
+      "duration_ms": 5683.748,
+      "error": null,
+      "id": "pids",
+      "op": "ctr_pids_probe",
+      "outcome": "ok",
+      "outputs": {
+        "attempts": 200,
+        "fork_refused": true,
+        "pids_after": 3,
+        "pids_max": 128,
+        "started": 125
+      },
+      "subprocesses": 3
+    },
+    {
+      "duration_ms": 559.139,
+      "error": null,
+      "id": "mem",
+      "op": "ctr_memory_probe",
+      "outcome": "ok",
+      "outputs": {
+        "container_alive": true,
+        "exit_code": 137,
+        "mib": 256,
+        "oom_killed": true,
+        "oom_kills_after": 1,
+        "oom_kills_before": 0
+      },
+      "subprocesses": 4
+    },
+    {
+      "duration_ms": 98.106,
+      "error": null,
+      "id": "after",
+      "op": "ctr_cgroup_limits",
+      "outcome": "ok",
+      "outputs": {
+        "cgroup_v2": true,
+        "cpu_period_us": 100000,
+        "cpu_quota_us": 100000,
+        "memory_current_bytes": 7839744,
+        "memory_max_bytes": 134217728,
+        "memory_swap_max_bytes": 0,
+        "pids_current": 3,
+        "pids_max": 128
+      },
+      "subprocesses": 1
+    }
+  ],
+  "syllabus": [
+    "U5-16",
+    "U6-19",
+    "LAB12-01"
+  ]
+}

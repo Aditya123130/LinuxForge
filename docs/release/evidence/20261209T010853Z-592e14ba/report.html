@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinuxForge EXP-054 PASS 20261209T010853Z-592e14ba</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1d1d1f;background:#fff}
+h1{font-size:1.5rem;margin:0 0 .25rem}h2{font-size:1.1rem;margin:1.75rem 0 .5rem;border-bottom:1px solid #ddd}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #ddd;padding:.3rem .5rem;
+text-align:left;vertical-align:top}th{background:#f4f4f5}td.num{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#f6f6f7;border:1px solid #e3e3e6;padding:.6rem;overflow:auto;max-height:28rem;white-space:pre-wrap;
+word-break:break-word}code{font-family:ui-monospace,monospace}.muted{color:#666}
+.st{font-weight:700;padding:.1rem .45rem;border-radius:.25rem}
+.PASS{background:#dcfce7;color:#14532d}.FAIL{background:#fee2e2;color:#7f1d1d}
+.ERROR,.TIMEOUT{background:#ffedd5;color:#7c2d12}.BLOCKED,.SKIP{background:#e5e7eb;color:#374151}
+@media (prefers-color-scheme:dark){body{background:#111;color:#e5e5e5}th{background:#1f1f22}th,td{border-color:#333}
+pre{background:#18181b;border-color:#333}.muted{color:#a1a1aa}}
+</style>
+</head>
+<body>
+<h1>EXP-054 — Docker resource limits</h1>
+<p><span class="st PASS">PASS</span> all mandatory assertions passed and cleanup was verified</p>
+<table>
+<tr><th>Run ID</th><td><code>20261209T010853Z-592e14ba</code></td><th>Backend</th><td>docker</td></tr>
+<tr><th>Started (UTC)</th><td>2026-12-09T01:08:53.721Z</td><th>Finished (UTC)</th><td>2026-12-09T01:09:01.393Z</td></tr>
+<tr><th>Cleanup verified</th><td>True</td><th>Interrupted</th><td>False</td></tr>
+<tr><th>Requirements</th><td>EXP-054, ADV-01, ADV-04</td>
+<th>Syllabus</th><td>U5-16, U6-19, LAB12-01</td></tr>
+<tr><th>Status meaning</th><td colspan="3">PASS = all mandatory assertions passed and cleanup verified</td></tr>
+</table>
+
+<h2>Assertions (10)</h2>
+<table><tr><th>ID</th><th>Reference</th><th>Check</th><th>Expected</th><th>Observed</th>
+<th>Outcome</th><th>Reason</th></tr>
+<tr><td>memory_limit_128mib</td><td><code>limits.memory_max_bytes</code></td><td>equals</td>
+<td><code>134217728</code></td>
+<td><code>134217728</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>no_extra_swap</td><td><code>limits.memory_swap_max_bytes</code></td><td>equals</td>
+<td><code>0</code></td>
+<td><code>0</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>pids_limit_128</td><td><code>limits.pids_max</code></td><td>equals</td>
+<td><code>128</code></td>
+<td><code>128</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>cpu_quota_one_cpu</td><td><code>limits.cpu_quota_us</code></td><td>equals</td>
+<td><code>100000</code></td>
+<td><code>100000</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>forks_refused</td><td><code>pids.fork_refused</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>started_below_limit</td><td><code>pids.started</code></td><td>int_range</td>
+<td><code>{&#34;max&#34;: 127, &#34;min&#34;: 1}</code></td>
+<td><code>125</code></td>
+<td>pass</td>
+<td>within range</td></tr>
+<tr><td>oom_killed</td><td><code>mem.oom_killed</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>oom_exit_137</td><td><code>mem.exit_code</code></td><td>equals</td>
+<td><code>137</code></td>
+<td><code>137</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>container_survived</td><td><code>mem.container_alive</code></td><td>equals</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>pass</td>
+<td>equal</td></tr>
+<tr><td>pids_released</td><td><code>after.pids_current</code></td><td>int_range</td>
+<td><code>{&#34;max&#34;: 16, &#34;min&#34;: 1}</code></td>
+<td><code>3</code></td>
+<td>pass</td>
+<td>within range</td></tr>
+</table>
+
+<h2>Steps (4)</h2>
+<table><tr><th>ID</th><th>Operation</th><th>Outcome</th><th class="num">ms</th><th>Subprocesses</th><th>Error</th></tr>
+<tr><td>limits</td><td><code>ctr_cgroup_limits</code></td><td>ok</td><td class="num">585.624</td>
+<td class="num">1</td><td></td></tr>
+<tr><td>pids</td><td><code>ctr_pids_probe</code></td><td>ok</td><td class="num">5683.748</td>
+<td class="num">3</td><td></td></tr>
+<tr><td>mem</td><td><code>ctr_memory_probe</code></td><td>ok</td><td class="num">559.139</td>
+<td class="num">4</td><td></td></tr>
+<tr><td>after</td><td><code>ctr_cgroup_limits</code></td><td>ok</td><td class="num">98.106</td>
+<td class="num">1</td><td></td></tr>
+</table>
+
+
+<h2>Cleanup</h2>
+<p>Verified: True
+</p>
+
+<h2>Metrics</h2>
+<table><tr><th>Metric</th><th class="num">Value</th><th>Unit</th></tr>
+<tr><td>phase.preflight.duration</td><td class="num">340.485</td><td>ms</td></tr><tr><td>phase.executing.duration</td><td class="num">6926.711</td><td>ms</td></tr><tr><td>phase.asserting.duration</td><td class="num">0.117</td><td>ms</td></tr><tr><td>phase.cleanup.duration</td><td class="num">388.462</td><td>ms</td></tr><tr><td>step.limits.duration</td><td class="num">585.624</td><td>ms</td></tr><tr><td>step.pids.duration</td><td class="num">5683.748</td><td>ms</td></tr><tr><td>step.mem.duration</td><td class="num">559.139</td><td>ms</td></tr><tr><td>step.after.duration</td><td class="num">98.106</td><td>ms</td></tr><tr><td>run.total.duration</td><td class="num">7680.714</td><td>ms</td></tr><tr><td>run.subprocesses</td><td class="num">9</td><td>count</td></tr></table>
+
+<h2>Environment</h2>
+<table><tr><th>backend</th><td><code>docker</code></td></tr><tr><th>capabilities</th><td><code>[{&#34;detail&#34;: &#34;linuxforge/lab-base:1.0 sha256:4231df25eeb7&#34;, &#34;kind&#34;: &#34;installed&#34;, &#34;name&#34;: &#34;docker_lab_image&#34;, &#34;state&#34;: &#34;available&#34;}, {&#34;detail&#34;: &#34;security options: name=seccomp, name=rootless, name=cgroupns&#34;, &#34;kind&#34;: &#34;supported&#34;, &#34;name&#34;: &#34;docker_rootless&#34;, &#34;state&#34;: &#34;available&#34;}]</code></td></tr><tr><th>hostname</th><td><code>&lt;redacted&gt;</code></td></tr><tr><th>kernel_release</th><td><code>6.18.33.2-microsoft-standard-WSL2</code></td></tr><tr><th>linuxforge_version</th><td><code>1.0.0.dev1</code></td></tr><tr><th>machine</th><td><code>x86_64</code></td></tr><tr><th>os_pretty_name</th><td><code>null</code></td></tr><tr><th>platform</th><td><code>linux</code></td></tr><tr><th>python</th><td><code>CPython 3.14.4</code></td></tr><tr><th>redaction</th><td><code>hostname, user name, home path, host IPv4 addresses, link-local IPv6 and MACs are replaced</code></td></tr><tr><th>uid</th><td><code>1000</code></td></tr><tr><th>wsl</th><td><code>true</code></td></tr></table>
+
+<h2>Definition (experiment.yaml)</h2>
+<pre><code># EXP-054 - Docker resource limits (class B: cgroup v2 limits of the run&#39;s own container, enforced)
+schema_version: 1
+id: EXP-054
+name: Docker resource limits
+description: &gt;
+  Reads the cgroup v2 limits that rootless Docker applied to this run&#39;s container (memory 128 MiB with
+  no extra swap, 128 pids, 1 CPU = quota 100000 us per 100000 us period) and shows that the kernel
+  enforces two of them: forking 200 sleeps stops below the pids limit with &#34;can&#39;t fork&#34;, and a single
+  256 MiB allocation is killed by the cgroup OOM killer (exit 137, memory.events oom_kill increases)
+  while the container itself survives. Probes are fixed commands inside the container; every started
+  process is killed again. Block-I/O limits are not available in this rootless setup (R-24) and are
+  not claimed.
+backend: docker
+requires: [docker_rootless, docker_lab_image]
+timeout_seconds: 240
+syllabus: [U5-16, U6-19, LAB12-01]
+requirements: [EXP-054, ADV-01, ADV-04]
+operations:
+  - id: limits
+    op: ctr_cgroup_limits
+  - id: pids
+    op: ctr_pids_probe
+    args: {attempts: 200}
+    timeout_seconds: 90
+  - id: mem
+    op: ctr_memory_probe
+    args: {mib: 256}
+    timeout_seconds: 90
+  - id: after
+    op: ctr_cgroup_limits
+assertions:
+  - {id: memory_limit_128mib, ref: limits.memory_max_bytes, check: equals, expected: 134217728}
+  - {id: no_extra_swap, ref: limits.memory_swap_max_bytes, check: equals, expected: 0}
+  - {id: pids_limit_128, ref: limits.pids_max, check: equals, expected: 128}
+  - {id: cpu_quota_one_cpu, ref: limits.cpu_quota_us, check: equals, expected_ref: limits.cpu_period_us}
+  - {id: forks_refused, ref: pids.fork_refused, check: equals, expected: true}
+  - {id: started_below_limit, ref: pids.started, check: int_range, min: 1, max: 127}
+  - {id: oom_killed, ref: mem.oom_killed, check: equals, expected: true}
+  - {id: oom_exit_137, ref: mem.exit_code, check: equals, expected: 137}
+  - {id: container_survived, ref: mem.container_alive, check: equals, expected: true}
+  - {id: pids_released, ref: after.pids_current, check: int_range, min: 1, max: 16}
+cleanup:
+  - id: reap_probe_children
+    op: ctr_pids_reap
+evidence:
+  capture_output: true
+</code></pre>
+<h2>stdout.log</h2>
+<pre><code>### step=limits op=ctr_cgroup_limits argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/cgroup.controllers&#39;, &#39;/sys/fs/cgroup/memory.max&#39;, &#39;/sys/fs/cgroup/memory.swap.max&#39;, &#39;/sys/fs/cgroup/pids.max&#39;, &#39;/sys/fs/cgroup/cpu.max&#39;, &#39;/sys/fs/cgroup/memory.current&#39;, &#39;/sys/fs/cgroup/pids.current&#39;] rc=0 timed_out=False truncated=False duration_ms=99.015
+cpu memory pids
+134217728
+0
+128
+100000 100000
+7327744
+3
+### step=pids op=ctr_pids_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/pids.max&#39;] rc=0 timed_out=False truncated=False duration_ms=91.986
+128
+### step=pids op=ctr_pids_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;sh&#39;, &#39;-c&#39;, &#39;i=0; while [ &#34;$i&#34; -lt &#34;$1&#34; ]; do sleep 3 &amp; echo +; i=$((i+1)); done; echo done&#39;, &#39;pids_probe&#39;, &#39;200&#39;] rc=2 timed_out=False truncated=False duration_ms=2489.714
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+### step=pids op=ctr_pids_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/pids.current&#39;] rc=0 timed_out=False truncated=False duration_ms=100.870
+3
+### step=mem op=ctr_memory_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/memory.events&#39;] rc=0 timed_out=False truncated=False duration_ms=96.971
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+### step=mem op=ctr_memory_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;dd&#39;, &#39;if=/dev/zero&#39;, &#39;of=/dev/null&#39;, &#39;bs=256M&#39;, &#39;count=1&#39;] rc=137 timed_out=False truncated=False duration_ms=267.238
+### step=mem op=ctr_memory_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/memory.events&#39;] rc=0 timed_out=False truncated=False duration_ms=98.022
+low 0
+high 0
+max 38
+oom 1
+oom_kill 1
+oom_group_kill 0
+### step=mem op=ctr_memory_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;true&#39;] rc=0 timed_out=False truncated=False duration_ms=96.178
+### step=after op=ctr_cgroup_limits argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/cgroup.controllers&#39;, &#39;/sys/fs/cgroup/memory.max&#39;, &#39;/sys/fs/cgroup/memory.swap.max&#39;, &#39;/sys/fs/cgroup/pids.max&#39;, &#39;/sys/fs/cgroup/cpu.max&#39;, &#39;/sys/fs/cgroup/memory.current&#39;, &#39;/sys/fs/cgroup/pids.current&#39;] rc=0 timed_out=False truncated=False duration_ms=97.886
+cpu memory pids
+134217728
+0
+128
+100000 100000
+7839744
+3
+</code></pre>
+<h2>stderr.log</h2>
+<pre><code>### step=limits op=ctr_cgroup_limits argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/cgroup.controllers&#39;, &#39;/sys/fs/cgroup/memory.max&#39;, &#39;/sys/fs/cgroup/memory.swap.max&#39;, &#39;/sys/fs/cgroup/pids.max&#39;, &#39;/sys/fs/cgroup/cpu.max&#39;, &#39;/sys/fs/cgroup/memory.current&#39;, &#39;/sys/fs/cgroup/pids.current&#39;] rc=0 timed_out=False truncated=False duration_ms=99.015
+### step=pids op=ctr_pids_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/pids.max&#39;] rc=0 timed_out=False truncated=False duration_ms=91.986
+### step=pids op=ctr_pids_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;sh&#39;, &#39;-c&#39;, &#39;i=0; while [ &#34;$i&#34; -lt &#34;$1&#34; ]; do sleep 3 &amp; echo +; i=$((i+1)); done; echo done&#39;, &#39;pids_probe&#39;, &#39;200&#39;] rc=2 timed_out=False truncated=False duration_ms=2489.714
+pids_probe: line 0: can&#39;t fork: Resource temporarily unavailable
+### step=pids op=ctr_pids_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/pids.current&#39;] rc=0 timed_out=False truncated=False duration_ms=100.870
+### step=mem op=ctr_memory_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/memory.events&#39;] rc=0 timed_out=False truncated=False duration_ms=96.971
+### step=mem op=ctr_memory_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;dd&#39;, &#39;if=/dev/zero&#39;, &#39;of=/dev/null&#39;, &#39;bs=256M&#39;, &#39;count=1&#39;] rc=137 timed_out=False truncated=False duration_ms=267.238
+### step=mem op=ctr_memory_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/memory.events&#39;] rc=0 timed_out=False truncated=False duration_ms=98.022
+### step=mem op=ctr_memory_probe argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;true&#39;] rc=0 timed_out=False truncated=False duration_ms=96.178
+### step=after op=ctr_cgroup_limits argv=[&#39;docker&#39;, &#39;--context&#39;, &#39;rootless&#39;, &#39;exec&#39;, &#39;lf-20261209t010853z-592e14ba-lab&#39;, &#39;cat&#39;, &#39;/sys/fs/cgroup/cgroup.controllers&#39;, &#39;/sys/fs/cgroup/memory.max&#39;, &#39;/sys/fs/cgroup/memory.swap.max&#39;, &#39;/sys/fs/cgroup/pids.max&#39;, &#39;/sys/fs/cgroup/cpu.max&#39;, &#39;/sys/fs/cgroup/memory.current&#39;, &#39;/sys/fs/cgroup/pids.current&#39;] rc=0 timed_out=False truncated=False duration_ms=97.886
+</code></pre>
+<p class="muted">Static report generated by LinuxForge 1.0.0.dev1. It is a view of the evidence records;
+integrity is established only by <code>SHA256SUMS</code> and <code>linuxforge verify-evidence</code>
+(a checksum list, not a signature).</p>
+</body>
+</html>

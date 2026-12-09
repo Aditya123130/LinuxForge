@@ -1,0 +1,85 @@
+{
+  "assertions": [
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "lab_up",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "status.up"
+    },
+    {
+      "check": "equals",
+      "expected": "exited",
+      "id": "web_was_stopped",
+      "mandatory": true,
+      "observed": "exited",
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "fault.state_after"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "detected",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "recovery.detected"
+    },
+    {
+      "check": "equals",
+      "expected": true,
+      "id": "recovered",
+      "mandatory": true,
+      "observed": true,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "recovery.recovered"
+    },
+    {
+      "check": "equals",
+      "expected": "web.lab.linuxforge.test",
+      "id": "same_certificate",
+      "mandatory": true,
+      "observed": "web.lab.linuxforge.test",
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "restored.cert_subject_cn"
+    },
+    {
+      "check": "equals",
+      "expected": "LinuxForge Lab CA 20261209T015655Z-9435dc97",
+      "id": "same_issuer",
+      "mandatory": true,
+      "observed": "LinuxForge Lab CA 20261209T015655Z-9435dc97",
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "restored.cert_issuer_cn"
+    },
+    {
+      "check": "equals",
+      "expected": 200,
+      "id": "registry_answers",
+      "mandatory": true,
+      "observed": 200,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "registry.status"
+    },
+    {
+      "check": "equals",
+      "expected": 8,
+      "id": "registry_rows",
+      "mandatory": true,
+      "observed": 8,
+      "outcome": "pass",
+      "reason": "equal",
+      "ref": "registry.count"
+    }
+  ],
+  "evaluated": true
+}
