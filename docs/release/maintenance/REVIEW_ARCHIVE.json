@@ -1,0 +1,10 @@
+{
+  "file": "LinuxForge_1.0.0_Maintenance_370ca95d71c2.zip",
+  "source_commit": "370ca95d71c2f45b7efba8e945daa8d325a2ca36",
+  "source_tree": "8f0277a6a7d5dc620b1dbec2fce5dabfaf2e9696",
+  "sha256": "011ded4da6c4d936ee0786996cb44d7a9c63c648f354283397f6979daf8456b0",
+  "bytes": 14439704,
+  "files": 522,
+  "repeat_identical": true,
+  "all_archive_files_match_git": true
+}
