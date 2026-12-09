@@ -165,4 +165,3 @@ The defect register now holds 60 defects, all CLOSED.
 **Superseded.** G7 r2 (`502a959`) is kept unchanged as a record. It no longer certifies the current source.
 
 **Recommendation: CONDITIONAL GO**, with the same conditions as §7.
-

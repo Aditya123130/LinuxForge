@@ -2,3 +2,6 @@
 # trailing spaces; Rich tables pad lines). They are preserved evidence and must not be reformatted.
 docs/phase0/*.txt -whitespace
 docs/day1/*.txt -whitespace
+# Gate, quick-start and archive records are verbatim tool output (Rich tables pad lines); preserved as evidence.
+docs/day7/*.txt -whitespace
+docs/release/final/*.txt -whitespace

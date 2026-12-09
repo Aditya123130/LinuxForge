@@ -1,7 +1,7 @@
 # LinuxForge 1.0.0: release notes
 
-- **Status:** **version 1.0.0, built locally, not released.** The release needs the owner's approval and the independent reviews A11 and A18, which are pending. Earlier qualification was on the release candidate `1.0.0rc1`.
-- **Not done** without separate authorization: no tag, no push, no published package.
+- **Status:** **version 1.0.0, qualified; source published on GitHub; not yet released as a tagged final version.** The `v1.0.0` tag and GitHub release wait for the independent human reviews A11 and A18 and the owner's decision. Final qualification: G7 r4, 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL (`docs/release/final/g7_verification_1.0.0_2026-12-09_r4.txt`).
+- **Not done:** no tag, no GitHub release, no package-index upload.
 - **Date:** 2026-12-09.
 - **Licence:** Apache-2.0.
 
@@ -54,7 +54,7 @@ For the quick start, see `README.md`.
   - class C laboratories: storage, SELinux, firewalld, VM networking;
   - optional legacy services;
   - 5 fault scenarios and BENCH-07.
-- The CI workflow has **never run on GitHub**; its steps run locally (`make ci`).
+- Hosted CI first runs when the source is published; see the repository's Actions tab. Its steps also run locally (`make ci`), and the full local gate passed.
 - **No independent human review.** All engineering reviews, including the security audit, were internal self-reviews by the engineering agent. A separate AI-assisted source review found four issues (LF-REV-001..004). All four are corrected with regression tests and requalified (`FINAL_REVIEW_FINDINGS_CLOSURE.md`), but that review is not an attestation. A11 and A18 still need an independent human reviewer.
 - Workspace renames need `renameat2(RENAME_NOREPLACE)`. They are refused where it is unavailable.
 - Evidence proves integrity, not authorship (it is not signed).
