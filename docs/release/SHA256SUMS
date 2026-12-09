@@ -1,4 +1,5 @@
-# LinuxForge release artifacts, built 2026-12-09 from commit 0ea8631 by scripts/g7_verify.sh (not published)
-b9c69ca57644090bbd0a9373e82d5d10d2fcbbb60299733288c8b2c75f8d873a  dist/linuxforge-1.0.0rc1-py3-none-any.whl
-982506826fc31d5108e36e870ac8bb9f9cce86b3f3491ca085cbaaa2f847c538  dist/linuxforge-1.0.0rc1.tar.gz
-1c51579b78209995adf749db7f540225d24b1ba2949eb57ff5d7b4524ee4b577  docs/release/sbom.cdx.json
+# LinuxForge release artifacts, built 2026-12-09 from commit d5980e6 by scripts/g7_verify.sh (not published)
+# sbom.cdx.json regenerated after that run (scripts/sbom.py: the linuxforge version had been stale, 1.0.0.dev1 -> 1.0.0, and the informational dev-tool list gains the browser-test tools; the 15 runtime components are unchanged); its line was recomputed then
+e453a520f492b738c7b73f4eec3eee5221a380725155c9e395cb2b8e65715b33  dist/linuxforge-1.0.0-py3-none-any.whl
+3cb42f8f6773dcc00aa33e5b0ac3b2500d5d76f6107e7092aeea633e940dd4af  dist/linuxforge-1.0.0.tar.gz
+827a921f070f34f244c06aac14f0c58450b4f628c2340fc7046fc692d2ca426b  docs/release/sbom.cdx.json
