@@ -1,0 +1,84 @@
+LinuxForge independent review source archive
+built: 2026-12-09T11:57:06Z
+archive: LinuxForge_1.0.0_Independent_Review_Source.zip
+sha256: 0fecc24d4cfdcfb7ae966cf7256de5935609d0bf9d3e6e9cbb96e0f03192f7ee
+size_bytes: 14395452
+version: 1.0.0
+commit: ce6235a226956fd9bae15fbaf012be708868b792
+tree: 44ae2e5821140b297b327c02fc8724e6e6cd0fbf
+zip comment (commit id): ce6235a226956fd9bae15fbaf012be708868b792
+files: 498 tracked files; extracted files matching the commit's blobs: 498; mismatches: 0; extra: 0
+two archives of the same commit byte-identical: yes
+scan: private keys or tokens: 0 files; this host's user name, host name or home path: 0 files; excluded kinds found (.venv, dist, caches, disk images, PDFs, key files, databases): 0
+kept (owner decision): files naming the repository origin (the owner's GitHub account): CONTRIBUTING.md docs/phase0/closure_verification_2026-12-08.txt 
+excluded by construction (not tracked): .venv/, dist/, build caches, lab state and generated secrets (~/.local/state/linuxforge), VM images (~/.local/share/linuxforge/vm), evidence of local runs (evidence/), the governing PDFs, untracked files
+
+contents by top-level directory (files):
+    240 docs/
+     52 src/
+     49 tests/
+     44 scripts/
+     42 experiments/
+     16 laboratories/
+      1 requirements.lock
+      1 pyproject.toml
+      1 TEST_STRATEGY.md
+      1 SYLLABUS_TRACEABILITY_MATRIX.md
+      1 SYLLABUS_TRACEABILITY_MATRIX.csv
+      1 SECURITY_ADVERSARIAL_TEST_REPORT.md
+      1 SECURITY.md
+      1 SAFETY_BOUNDARIES.md
+      1 RISK_REGISTER.md
+      1 REQUIREMENTS_MATRIX.md
+      1 REQUIREMENTS_MATRIX.csv
+      1 REQUIREMENTS_GAP_CLOSURE.md
+      1 RELEASE_NOTES.md
+      1 RELEASE_ACCEPTANCE.md
+      1 README.md
+      1 PROJECT_CHARTER.md
+      1 PROGRESS_TRACKER.md
+      1 POST_AUDIT_GATES.md
+      1 PHASE_0_FINAL_REPORT.md
+      1 Makefile
+      1 MASTER_EXECUTION_PLAN.md
+      1 LIMITATIONS.md
+      1 LICENSE
+      1 FINAL_TEST_SUMMARY.md
+      1 FINAL_SECURITY_REVIEW_HANDOVER.md
+      1 FINAL_KNOWN_LIMITATIONS.md
+      1 FINAL_DEFECT_STATUS.md
+      1 FINAL_COVERAGE_SUMMARY.md
+      1 FINAL_CODE_REVIEW_HANDOVER.md
+      1 FINAL_ACCEPTANCE_MATRIX.csv
+      1 FINAL_1_0_0_ENGINEERING_REPORT.md
+      1 ENVIRONMENT_READINESS.md
+      1 DEFECT_CLOSURE_MATRIX.csv
+      1 DAY_07_FINAL_REPORT.md
+      1 DAY_06_FINAL_REPORT.md
+      1 DAY_05_FINAL_REPORT.md
+      1 DAY_05_EXECUTION_PLAN.md
+      1 DAY_04_FINAL_REPORT.md
+      1 DAY_04_EXECUTION_PLAN.md
+      1 DAY_03_FINAL_REPORT.md
+      1 DAY_03_EXECUTION_PLAN.md
+      1 DAY_02_FINAL_REPORT.md
+      1 DAY_02_EXECUTION_PLAN.md
+      1 DAY_01_FINAL_REPORT.md
+      1 DAY_01_EXECUTION_PLAN.md
+      1 DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md
+      1 COVERAGE_IMPROVEMENT_REPORT.md
+      1 CONTRIBUTING.md
+      1 CLAUDE.md
+      1 CHANGELOG.md
+      1 ARCHITECTURE.md
+      1 ACCEPTANCE_CRITERIA.md
+      1 .gitignore
+      1 .github/
+      1 .gitattributes
+
+== post-build verification (run separately after the script, 2026-12-09)
+second, separate scripts/review_archive.sh run for ce6235a: byte-identical archive (cmp)
+extracted archive: verify-evidence on docs/release/evidence/* and docs/day5/benchmarks/*: 13 verify, 0 fail
+extracted archive, its own src/ on PYTHONPATH (CPython 3.14.4), pytest -m "not docker and not vm": 1089 passed, 28 skipped, 0 failed
+  skips: 27 ShellCheck cases (no .venv/bin/shellcheck in the extracted tree; a reviewer's venv from requirements.lock provides it), 1 needs a git checkout
+not included and not needed for review: the wheel and sdist (dist/, listed in docs/release/SHA256SUMS), the governing PDFs (private academic documents)
