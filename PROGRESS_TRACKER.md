@@ -238,6 +238,8 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - Run 1 (dirty tree) found D7-DEF-002 (Low, misleading `lab up` message and G7 script line). Fixed in `413d222`; run 1 kept.
 - Defects: 53, all CLOSED. Requirements: 269 VERIFIED, 30 DONE, 19 IN_PROGRESS, 9 DOCUMENTED, 4 IMPLEMENTED, 6 BLOCKED, 1 DEMONSTRATED, 71 NOT_STARTED.
 - After G7 only documents changed. The artifacts and the README quick start were redone on the final commit (`DAY_07_FINAL_REPORT.md` §4).
+- Final artifacts: on `421e6b7`, wheel and sdist were built twice byte-identical, checked against `docs/release/SHA256SUMS`, installed and run (`docs/release/artifacts_check_2026-12-09.txt`). The README quick start was re-run from a fresh clone: 12/12 exit 0 (`docs/day7/quickstart_rerun_2026-12-09_r2.txt`). A rebuild at `0c88327` matches the checksums.
+- Integration: `main` fast-forwarded locally to the `day7/release` head, the commit that adds this line (`git rev-parse main`). No LinuxForge container left.
 - **STOP: owner release-approval boundary.** Nothing pushed, tagged or published.
 - Next exact task, only on owner instruction:
   1. record the release decision and the A18/A11 disposition;
