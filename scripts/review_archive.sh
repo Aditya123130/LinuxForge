@@ -11,10 +11,32 @@
 #   - scans the contents for private keys, cloud tokens and this host's identity;
 #   - prints a redacted manifest.
 # It writes only into OUT_DIR. No network, no push, no tag.
+#
+# After the manifest and FINAL_RELEASE_ARTIFACTS.md are committed, assemble the reviewer's handover kit
+# (LF-REV-004: those two records name the archive's hash, so they cannot be inside it):
+#
+#   bash scripts/review_archive.sh --kit OUT_DIR
+#
+# copies both records next to the ZIP, refuses if either does not name the ZIP's actual SHA-256, and
+# writes OUT_DIR/HANDOVER_SHA256SUMS over the four handover files.
 set -euo pipefail
-if [[ $# -ne 2 ]]; then echo "usage: $0 COMMIT OUT_DIR" >&2; exit 2; fi
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
+if [[ $# -eq 2 && $1 == --kit ]]; then
+    kit=$2
+    zips=("$kit"/LinuxForge_*_Independent_Review_Source.zip)
+    [[ ${#zips[@]} -eq 1 && -f ${zips[0]} ]] || { echo "expected exactly one review ZIP in $kit" >&2; exit 2; }
+    zip=$(basename "${zips[0]}")
+    sha=$(sha256sum "$kit/$zip" | cut -d' ' -f1)
+    for rec in FINAL_RELEASE_ARTIFACTS.md docs/release/final/review_archive_manifest.txt; do
+        grep -q "$sha" "$rec" || { echo "$rec does not name the archive SHA-256 $sha" >&2; exit 3; }
+        cp "$rec" "$kit/"
+    done
+    (cd "$kit" && sha256sum "$zip" "$zip.sha256" FINAL_RELEASE_ARTIFACTS.md review_archive_manifest.txt > HANDOVER_SHA256SUMS)
+    cat "$kit/HANDOVER_SHA256SUMS"
+    exit 0
+fi
+if [[ $# -ne 2 ]]; then echo "usage: $0 COMMIT OUT_DIR | $0 --kit OUT_DIR" >&2; exit 2; fi
 commit=$(git rev-parse --verify "$1^{commit}")
 tree=$(git rev-parse "$commit^{tree}")
 out=$(mkdir -p "$2" && cd "$2" && pwd)

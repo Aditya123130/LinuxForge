@@ -6,7 +6,7 @@ This directory is for a **qualified human reviewer who did not build LinuxForge*
 
 The acceptance criteria are in `ACCEPTANCE_CRITERIA.md` §4. Neither review has taken place. **Nothing here is a review result.** Every conclusion field is blank until the reviewer fills it in.
 
-**Exact source to review.** Use the commit, tree hash and archive SHA-256 recorded in `FINAL_RELEASE_ARTIFACTS.md` and `docs/release/final/review_archive_manifest.txt`. The reviewer should first check that the archive matches them (see `REVIEWER_INSTRUCTIONS.md` §1).
+**Exact source to review.** The ZIP is self-identifying: its comment is the full commit hash, and its contents reconstruct the git tree hash (`REVIEWER_INSTRUCTIONS.md` §1). The archive's own SHA-256 cannot be inside the archive. The owner therefore sends it separately, together with two records written after the archive was built, `FINAL_RELEASE_ARTIFACTS.md` and `review_archive_manifest.txt`. All three come in a handover kit next to the ZIP, listed in `HANDOVER_SHA256SUMS`. None of them is needed to verify the source; they are a cross-check (LF-REV-004).
 
 | File | Purpose | Review |
 |---|---|---|

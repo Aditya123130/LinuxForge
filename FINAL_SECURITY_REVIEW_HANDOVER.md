@@ -4,7 +4,12 @@
 
 ## What the owner hands to the reviewer
 
-1. **The source archive.** `LinuxForge_1.0.0_Independent_Review_Source.zip` and its SHA-256. The archive's commit, tree hash, SHA-256 and verification are in `FINAL_RELEASE_ARTIFACTS.md` and `docs/release/final/review_archive_manifest.txt`. Alternatively, read access to the repository at that commit.
+1. **The handover kit**, from `dist/review/`:
+   - `LinuxForge_1.0.0_Independent_Review_Source.zip` and its `.sha256`;
+   - `FINAL_RELEASE_ARTIFACTS.md` and `review_archive_manifest.txt`, copied next to the ZIP because they are written after it and cannot be inside it (LF-REV-004);
+   - `HANDOVER_SHA256SUMS` over all four.
+
+   Also tell the reviewer the archive SHA-256 through a second channel. The reviewer can verify the source from the ZIP alone (`REVIEWER_INSTRUCTIONS.md` §1). Alternatively, read access to the repository at that commit.
 2. **The starting point.** `docs/release/human_review/README.md`, then `REVIEWER_INSTRUCTIONS.md`.
 
 ## The package (`docs/release/human_review/`)

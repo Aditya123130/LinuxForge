@@ -229,7 +229,8 @@ sys.exit(0 if all(r["Final status"] == "CLOSED" for r in rows) else 1)
 EOF
 rc10=$rc
 verdict A10 "$rc10"
-verdict A11 "$rc10" "no known high-severity safety defect (all 4 High defects are closed), but the criterion's method is an independent security review; only internal self-review exists. Package for a human reviewer: docs/release/human_review/ (not yet reviewed)"
+nhigh=$($PY -c "import csv; print(sum(r['Severity'].startswith(('High', 'Critical')) for r in csv.DictReader(open('DEFECT_CLOSURE_MATRIX.csv'))))")
+verdict A11 "$rc10" "no known open high-severity safety defect (all $nhigh High/Critical defects are closed), but the criterion's method is an independent human security review; only internal self-review and a separate AI-assisted review (LF-REV-*, not an attestation) exist. Package for a human reviewer: docs/release/human_review/ (not yet reviewed)"
 
 echo; echo "== A09 cleanup verification (after every suite: no labelled containers/networks/volumes, no workspace residue)"
 $LF lab down > /dev/null 2>&1
@@ -240,7 +241,7 @@ echo "containers=$c networks=$nw volumes=$vol workspace dirs=$ws"
 verdict A09 "$(( c + nw + vol + ws != 0 ))"
 
 echo; echo "== A18 separate review pass"
-verdict A18 0 "separate internal review passes were done at every gate and in the retrospective audit, by the same agent that wrote the code; no independent review yet. Package for a human reviewer: docs/release/human_review/CODE_REVIEW_CHECKLIST.md (not yet reviewed)"
+verdict A18 0 "separate internal review passes were done at every gate and in the retrospective audit, by the same agent that wrote the code; a separate AI-assisted review (LF-REV-001..004) was addressed, but it is not an independent human review. Package for a human reviewer: docs/release/human_review/CODE_REVIEW_CHECKLIST.md (not yet reviewed)"
 
 echo; echo "== A19 academic report"
 r=docs/report/LinuxForge_Academic_Report.md

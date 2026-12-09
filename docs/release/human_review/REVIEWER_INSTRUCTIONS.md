@@ -2,23 +2,36 @@
 
 ## 1. Verify you have the exact source
 
-The archive is `LinuxForge_1.0.0_Independent_Review_Source.zip`. It is a `git archive` of one commit.
+**What you receive.** The owner sends a handover kit, separately from any repository access:
 
-1. Check the archive against the SHA-256 that the owner gives you separately. It is also recorded in `docs/release/final/review_archive_manifest.txt` in the owner's repository:
+| File | Inside the ZIP? | Purpose |
+|---|---|---|
+| `LinuxForge_1.0.0_Independent_Review_Source.zip` | (the archive) | The source: a `git archive` of one commit |
+| `LinuxForge_1.0.0_Independent_Review_Source.zip.sha256` | no | The archive's SHA-256. Compare it with the value the owner gives you through a second channel |
+| `FINAL_RELEASE_ARTIFACTS.md` | no | Commit, tree, archive SHA-256, and wheel and sdist hashes, written after the archive was built |
+| `review_archive_manifest.txt` | no | The archive builder's own verification output |
+| `HANDOVER_SHA256SUMS` | no | SHA-256 of the four files above |
+
+An archive cannot contain its own hash, so the last three files are outside it by design (LF-REV-004). You can verify the source **without them**, using only the ZIP and the SHA-256 the owner tells you.
+
+1. Check the archive hash:
    ```bash
    sha256sum LinuxForge_1.0.0_Independent_Review_Source.zip
    ```
-2. Extract it:
+   Compare the output with the owner's value and with the `.sha256` file. If you have the whole kit, you can also run `sha256sum -c HANDOVER_SHA256SUMS`.
+2. Read the commit the archive was made from. The ZIP comment holds the full commit hash:
+   ```bash
+   unzip -z LinuxForge_1.0.0_Independent_Review_Source.zip
+   ```
+3. Extract it and reconstruct the git tree hash from the contents. No history is needed:
    ```bash
    unzip -q LinuxForge_1.0.0_Independent_Review_Source.zip -d review && cd review/LinuxForge-1.0.0
+   git init -q && git add -A -f && git write-tree
    ```
-3. Confirm that the archive is a single commit. The ZIP comment holds the full commit hash:
-   ```bash
-   unzip -z ../../LinuxForge_1.0.0_Independent_Review_Source.zip
-   ```
-4. If you were given repository access instead, check out that commit. Confirm `git rev-parse HEAD` and `git rev-parse HEAD^{tree}` match the manifest, and that `git status --short` is empty.
+   The printed tree hash must equal the tree in `FINAL_RELEASE_ARTIFACTS.md`, or the one the owner states. Then remove the temporary repository with `rm -rf .git`.
+4. If you were given repository access instead, check out that commit. Confirm that `git rev-parse HEAD` and `git rev-parse HEAD^{tree}` match, and that `git status --short` is empty.
 
-Record the commit hash on every finding and in the attestation. A conclusion about any other revision does not count.
+Record the commit hash (and the tree hash) on every finding and in the attestation. A conclusion about any other revision does not count.
 
 ## 2. Environment
 
