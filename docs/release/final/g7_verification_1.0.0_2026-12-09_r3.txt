@@ -1,0 +1,122 @@
+LinuxForge G7 release-acceptance verification - 2026-12-09T13:29:50Z
+branch: day7/release  commit: a4366b7  dirty: no
+python: Python 3.14.4  linuxforge: linuxforge 1.0.0  docker context: rootless
+
+== full quality gate (make check)
+make check: executed=1196 passed=1196 failed=0 errors=0 skipped=0
+make check exit 0
+
+== A01 clean package installation (wheel + sdist; fresh venv on 3.12 and 3.14; reproducible build)
+9d9feb05db1ccb3b479db2e79f3014f714ff735ae9e30ac62f2bf7126747c24e  linuxforge-1.0.0.tar.gz
+fa25afd0d02774cff491254ff7dc41c169f33e04f654bb06db7728814d71b83b  linuxforge-1.0.0-py3-none-any.whl
+two builds byte-identical: yes
+CPython 3.12.16 wheel install: linuxforge 1.0.0
+CPython 3.14.4 wheel install: linuxforge 1.0.0
+sdist install: linuxforge 1.0.0
+docs/release/SHA256SUMS written (3 entries)
+A01: PASS
+
+== A02 CLI functionality (cli-marked tests: every command, exit codes)
+49 passed, 1147 deselected in 17.10s
+commands: 12 (doctor list inspect run fault history verify-evidence benchmark coverage report cleanup lab)
+A02: PASS
+
+== A03 schema enforcement (unknown fields/ops, bad types, malformed YAML, unsafe tags)
+78 passed in 1.63s
+A03: PASS
+
+== A04 reproducible default Docker lab (lab down && lab up from clean state, twice)
+cycle 1: up=True db_health=healthy containers=5 ports=[{'container': 'linuxforge-web-1', 'host_ip': '127.0.0.1', 'host_port': '18000', 'port': '8080/tcp'}, {'container': 'linuxforge-web-1', 'host_ip': '127.0.0.1', 'host_port': '18001', 'port': '8443/tcp'}, {'container': 'linuxforge-ssh-1', 'host_ip': '127.0.0.1', 'host_port': '18002', 'port': '2222/tcp'}]
+cycle 2: up=True db_health=healthy containers=5 ports=[{'container': 'linuxforge-web-1', 'host_ip': '127.0.0.1', 'host_port': '18000', 'port': '8080/tcp'}, {'container': 'linuxforge-web-1', 'host_ip': '127.0.0.1', 'host_port': '18001', 'port': '8443/tcp'}, {'container': 'linuxforge-ssh-1', 'host_ip': '127.0.0.1', 'host_port': '18002', 'port': '2222/tcp'}]
+A04: PASS
+
+== A05 >= 30 verified experiments and >= 15 scripts; A06 >= 5 fault scenarios with REC fields
+(full catalogue re-run on this version into a fresh evidence root: older evidence is stale for a new version)
+run --all: PASS counts {'PASS': 36} members 36 residue none
+FLT-01 exit 0: PASS 20261209T133717Z-830c56ac
+FLT-02 exit 0: PASS 20261209T133722Z-05847d95
+FLT-06 exit 0: PASS 20261209T133723Z-cac3ea76
+FLT-07 exit 0: PASS 20261209T133724Z-0f2e4467
+FLT-10 exit 0: PASS 20261209T133725Z-45611d92
+verified here on this version: experiments 36 of 60 | faults 5 of 10 | stale 0
+Bash lab scripts: 27 files (25 SCR-numbered + 2 helpers, per the G2 record); script tests: 139 passed in 5.23s
+A05: PASS
+FLT-01: detected=True recovered=True timings={'cleanup': 0.1135, 'confirmation': 0.7044, 'detection': 0.0012, 'restoration': 2.1145} empty REC fields: none
+FLT-02: detected=True recovered=True timings={'cleanup': 0.0014, 'confirmation': 0.0014, 'detection': 0.0003, 'restoration': 0.0522} empty REC fields: none
+FLT-06: detected=True recovered=True timings={'cleanup': 0.0003, 'confirmation': 0.0001, 'detection': 0.0001, 'restoration': 0.0002} empty REC fields: none
+FLT-07: detected=True recovered=True timings={'cleanup': 0.0009, 'confirmation': 0.0006, 'detection': 0.0073, 'restoration': 0.0078} empty REC fields: none
+FLT-10: detected=True recovered=True timings={'cleanup': 0.4004, 'confirmation': 0.215, 'detection': 0.0666, 'restoration': 0.4354} empty REC fields: none
+A06: PASS
+
+== A07 safe command execution (no shell=True, argv only, timeouts, output caps, no interpolation)
+247 passed in 4.18s
+A07: PASS
+
+== A08 resource limit enforcement (EXP-054, run now)
+EXP-054 PASS assertions {'failed': 0, 'passed': 10, 'total': 10}
+A08: PASS
+
+== A12 evidence integrity (release evidence + tracked campaigns verify; tamper detected)
+verified 13 bundles/campaigns
+tampered copy rejected: INVALID <tmp>/tamper
+A12: PASS
+
+== A13 >= 3 real benchmark campaigns (raw CSV, environment, summary)
+BENCH-01: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-03: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-06: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-02: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-08: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-05: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+BENCH-04: qualifying=True warmups=3 measured=30 environment=True summary.csv=True
+qualifying campaigns: 7
+A13: PASS
+
+== A14 syllabus mapping and honest statuses
+validation OK (check mode, files current)
+syllabus rows: {'DOCUMENTED': 39, 'VERIFIED': 62, 'IN_PROGRESS': 10, 'NOT_STARTED': 77, 'DEMONSTRATED': 2}
+requirements: {'VERIFIED': 269, 'IN_PROGRESS': 19, 'NOT_STARTED': 71, 'DEMONSTRATED': 1, 'DOCUMENTED': 9, 'BLOCKED': 6, 'DONE': 30, 'IMPLEMENTED': 4}
+A14: PASS
+
+== A15 CI results and limitations
+README.md LIMITATIONS.md .github/workflows/ci.yml 
+CHECK make_ci: PASS
+G6 RESULT: all checks PASS
+note: hosted GitHub Actions never ran (push not authorized); the local run of the same steps passed; the limitation is stated (the criterion's alternative path)
+A15: PASS
+
+== A16 README quick start verified from a fresh clone
+README sha256 now 8b1a6483312bbf01; current version 1.0.0
+matching record: docs/release/final/quickstart_1.0.0_2026-12-09_r3.txt (fresh clone of commit 9e6ebd5; README sha256 8b1a6483312bbf01)
+QUICK START RESULT: every README command exit 0
+A16: PASS
+
+== A17 licence and dependency compliance
+LICENSE is Apache-2.0: True | runtime components: 15 | copyleft: none | unknown: none
+A17: PASS
+
+== A10 / A11 defects
+defects: 60 {'Medium': 19, 'Low': 33, 'High': 6, 'Low-Medium': 2} | not closed: none
+A10: PASS
+A11: CONDITION - no known open high-severity safety defect (all 6 High/Critical defects are closed), but the criterion's method is an independent human security review; only internal self-review and a separate AI-assisted review (LF-REV-*, not an attestation) exist. Package for a human reviewer: docs/release/human_review/ (not yet reviewed)
+
+== A09 cleanup verification (after every suite: no labelled containers/networks/volumes, no workspace residue)
+containers=0 networks=0 volumes=0 workspace dirs=0
+A09: PASS
+
+== A18 separate review pass
+A18: CONDITION - separate internal review passes were done at every gate and in the retrospective audit, by the same agent that wrote the code; a separate AI-assisted review (LF-REV-001..004) was addressed, but it is not an independent human review. Package for a human reviewer: docs/release/human_review/CODE_REVIEW_CHECKLIST.md (not yet reviewed)
+
+== A19 academic report
+words=6073; page count not measured (no document renderer on this host; the MDP asks for ~25-30 pages); certificate, student details and acknowledgements are left for the student
+A19: CONDITION - the student must complete the cover, certificate and acknowledgements, adapt the AI-assistance declaration to institutional policy, and render the report to check it reaches ~25-30 pages
+
+== A20 live demo rehearsal
+command execution time: 0 min 36 s (the 5-8 min of MDP p.21 is the narrated live demo; see docs/day7/DEMO_RUNBOOK.md)
+DEMO RESULT: every step exit 0
+A20: CONDITION - the scripted rehearsal passed; a narrated 5-8 min rehearsal by the presenter (docs/day7/DEMO_RUNBOOK.md) is still to be done and recorded
+
+== make check (from the start of this run)
+quality_gate: PASS
+
+G7 RESULT: no item FAILED; items marked CONDITION need the owner's disposition (see RELEASE_ACCEPTANCE.md)

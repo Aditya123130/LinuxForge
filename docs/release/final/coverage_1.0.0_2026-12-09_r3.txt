@@ -1,0 +1,87 @@
+# LinuxForge coverage, version 1.0.0, run 3 (after LF-REV-001..004), full suite including Docker
+# source commit a4366b74f02d37440cf7b5a0e5e9abf8ee70050d (clean tree); run 1 is coverage_1.0.0_2026-12-09.txt
+# command: COVERAGE_FILE=<out>/.coverage .venv/bin/python -m pytest -q -p no:cacheprovider --cov=linuxforge --cov-report=json:<out>/cov.json --cov-report=term
+
+## scripts/coverage_summary.py <out>/cov.json --critical
+TOTAL line 5953/6214 = 95.80%  branch 1610/1780 = 90.45%
+module                                 line   branch  missed lines/branches
+core/executor.py                      95.8%    92.0%  10/7
+core/yamlsafe.py                      97.0%    93.8%  2/2
+core/workspace.py                     98.1%    97.1%  8/4
+safety/storage.py                     98.7%    97.6%  1/1
+core/registry.py                      98.8%    95.8%  1/1
+evidence/writer.py                    98.9%    95.8%  1/1
+core/schema.py                        99.6%    99.0%  1/1
+backends/docker.py                   100.0%    98.2%  0/1
+core/recovery.py                     100.0%   100.0%  0/0
+evidence/verify.py                   100.0%   100.0%  0/0
+safety/guards.py                     100.0%   100.0%  0/0
+
+## pytest output (term report)
+=============================== warnings summary ===============================
+tests/docker/test_default_lab.py::test_lab_up_twice_from_clean_state
+  <home>/projects/LinuxForge/tests/docker/test_default_lab.py:178: DeprecationWarning: ssl.TLSVersion.TLSv1_1 is deprecated
+    old.maximum_version = ssl.TLSVersion.TLSv1_1
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                                          Stmts   Miss Branch BrPart  Cover
+-------------------------------------------------------------------------------
+src/linuxforge/__init__.py                        3      0      0      0   100%
+src/linuxforge/__main__.py                        3      3      2      0     0%
+src/linuxforge/backends/__init__.py               0      0      0      0   100%
+src/linuxforge/backends/docker.py               172      0     56      1    99%
+src/linuxforge/backends/native.py                12      2      4      2    75%
+src/linuxforge/benchmarking/__init__.py           0      0      0      0   100%
+src/linuxforge/benchmarking/campaign.py         231     11     56      7    94%
+src/linuxforge/cli.py                           507      3    214      3    99%
+src/linuxforge/core/__init__.py                   0      0      0      0   100%
+src/linuxforge/core/assertions.py                96      3     54      3    96%
+src/linuxforge/core/capabilities.py             221     31     42     14    82%
+src/linuxforge/core/catalogue.py                123     12     42      6    89%
+src/linuxforge/core/context.py                   67      6     14      3    89%
+src/linuxforge/core/errors.py                    15      0      0      0   100%
+src/linuxforge/core/executor.py                 238     10     88      7    95%
+src/linuxforge/core/history.py                   99     12     26      2    86%
+src/linuxforge/core/lifecycle.py                349     15     92     11    94%
+src/linuxforge/core/recovery.py                 155      0     38      0   100%
+src/linuxforge/core/registry.py                  86      1     24      1    98%
+src/linuxforge/core/schema.py                   227      1     98      1    99%
+src/linuxforge/core/status.py                    24      0      2      0   100%
+src/linuxforge/core/suites.py                   103      8     34      5    89%
+src/linuxforge/core/workspace.py                426      8    138      4    98%
+src/linuxforge/core/yamlsafe.py                  67      2     32      2    96%
+src/linuxforge/evidence/__init__.py               0      0      0      0   100%
+src/linuxforge/evidence/coverage.py              40      2     14      1    94%
+src/linuxforge/evidence/index.py                 49      3     16      0    95%
+src/linuxforge/evidence/overview.py             120     16     28      5    86%
+src/linuxforge/evidence/provenance.py            30      5      4      1    82%
+src/linuxforge/evidence/report.py               328      8    110      7    97%
+src/linuxforge/evidence/theme.py                  7      0      0      0   100%
+src/linuxforge/evidence/verify.py               211      0     88      0   100%
+src/linuxforge/evidence/writer.py                91      1     24      1    98%
+src/linuxforge/lab/__init__.py                    0      0      0      0   100%
+src/linuxforge/lab/clients.py                    77      1     12      1    98%
+src/linuxforge/lab/environment.py               202     23     62     14    84%
+src/linuxforge/lab/pki.py                        42      2      6      1    94%
+src/linuxforge/lab/plan.py                       73      1     18      1    98%
+src/linuxforge/operations/__init__.py            10      0      2      0   100%
+src/linuxforge/operations/bash_lab.py            81      2     20      2    96%
+src/linuxforge/operations/container.py          199      8     24      5    94%
+src/linuxforge/operations/faults.py             226     10     46      9    93%
+src/linuxforge/operations/files.py              256     11     20      5    94%
+src/linuxforge/operations/inspect.py            182      7     42      8    93%
+src/linuxforge/operations/lab_services.py       211      7     34      6    95%
+src/linuxforge/operations/process.py            113      5     20      4    93%
+src/linuxforge/operations/system.py             112      8     36      2    93%
+src/linuxforge/operations/virtualization.py     111     11     22      9    85%
+src/linuxforge/operations/workspace.py           52      1      2      1    96%
+src/linuxforge/safety/__init__.py                 0      0      0      0   100%
+src/linuxforge/safety/guards.py                  88      0     32      0   100%
+src/linuxforge/safety/storage.py                 79      1     42      1    98%
+-------------------------------------------------------------------------------
+TOTAL                                          6214    261   1780    156    95%
+Coverage JSON written to file <out>/cov.json
+1196 passed, 1 warning in 208.09s (0:03:28)

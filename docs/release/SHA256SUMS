@@ -1,4 +1,4 @@
-# LinuxForge release artifacts, built 2026-12-09 from commit 502a959 by scripts/g7_verify.sh (not published)
-b77e92c1f3bf424e08bf207f238c8882e0645c2fbc6a9a8ecf873b4a1842bd19  dist/linuxforge-1.0.0-py3-none-any.whl
-9b396d1ee2b0dbca837b2248056d68e7996a3446c9302088e1ebe0b3c8a66e47  dist/linuxforge-1.0.0.tar.gz
+# LinuxForge release artifacts, built 2026-12-09 from commit a4366b7 by scripts/g7_verify.sh (not published)
+fa25afd0d02774cff491254ff7dc41c169f33e04f654bb06db7728814d71b83b  dist/linuxforge-1.0.0-py3-none-any.whl
+9d9feb05db1ccb3b479db2e79f3014f714ff735ae9e30ac62f2bf7126747c24e  dist/linuxforge-1.0.0.tar.gz
 827a921f070f34f244c06aac14f0c58450b4f628c2340fc7046fc692d2ca426b  docs/release/sbom.cdx.json
