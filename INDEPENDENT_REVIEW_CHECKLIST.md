@@ -15,7 +15,7 @@ Both are release blockers (`ACCEPTANCE_CRITERIA.md` §4: A01-A18). Each stays CO
 
 ## 0. Identity (both reviews)
 
-The values below identify the historical `46e7808` review ZIP. Use the separately recorded commit/tree/hash for a maintenance candidate; never mix the identities. See [maintenance validation](docs/release/maintenance/README.md).
+The values below identify the historical `46e7808` review ZIP. Use the separately recorded commit/tree/hash for a maintenance candidate; never mix the identities. See [maintenance validation](docs/release/pr1/README.md).
 
 
 | # | Item | Result |

@@ -1,12 +1,13 @@
 # Technical documentation
 
-The [README](../README.md) provides installation and a product overview. User and developer guides are prepared for the [Wiki](https://github.com/Aditya123130/LinuxForge/wiki), pending confirmation of publication. This Git index preserves the technical source of truth and original evidence.
+The [README](../README.md) provides installation and a product overview. This index is the entry point for LinuxForge 1.0 technical documentation, source identities and original verification evidence.
 
 | Area | Retained technical records |
 |---|---|
 | Architecture | [Architecture](../ARCHITECTURE.md), [limitations](../LIMITATIONS.md) |
 | Safety | [Security policy](../SECURITY.md), [safety boundaries](../SAFETY_BOUNDARIES.md), [human security review package](release/human_review/README.md) |
-| Current maintenance | [Validation and source identity](release/maintenance/README.md), [current release gate status](../FINAL_RELEASE_GATE_STATUS.md) |
+| Current cleanup PR | [PR #1 validation and source identity](release/pr1/README.md), [current release gate status](../FINAL_RELEASE_GATE_STATUS.md) |
+| Earlier maintenance candidate | [Validation of 370ca95](release/maintenance/README.md), including the preserved package/archive identities |
 | Historical qualification | [Test summary](../FINAL_TEST_SUMMARY.md), [coverage](../FINAL_COVERAGE_SUMMARY.md), [acceptance matrix](../FINAL_ACCEPTANCE_MATRIX.csv), [original release records](release/final/) |
 | Evidence | [Tracked run bundles](release/evidence/), [benchmark raw trials](day5/benchmarks/INDEX.md), [screenshots and provenance](release/final/screenshots/README.md) |
 | Review | [Human handover guide](../FINAL_HUMAN_ACCEPTANCE_GUIDE.md), [review checklist](../INDEPENDENT_REVIEW_CHECKLIST.md), [historical release artifacts](../FINAL_RELEASE_ARTIFACTS.md) |

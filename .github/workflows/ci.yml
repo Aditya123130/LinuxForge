@@ -1,4 +1,4 @@
-# LinuxForge CI. Status: written on Day 1, NOT RUN on hosted runners (push is not approved).
+# LinuxForge 1.0 CI. Hosted runs exist; inspect checks for the exact PR head before merging.
 # Hosted runners have no rootless Docker context and no KVM, so Docker tests skip with a reason
 # (LINUXFORGE_SKIP_DOCKER) and VM tests are never selected.
 name: ci

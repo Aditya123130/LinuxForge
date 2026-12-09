@@ -30,7 +30,7 @@ LinuxForge is an educational command-line tool for the ETL403 Skill Lab – Linu
 
 ## 2. Verify the exact source first
 
-These values identify the preserved historical review archive, not the documentation maintenance tree. For the maintenance candidate use [the current validation record](docs/release/maintenance/README.md). Do not substitute a new ZIP under the historical filename or hash.
+These values identify the preserved historical review archive, not the documentation maintenance tree. For the maintenance candidate use [the current validation record](docs/release/pr1/README.md). Do not substitute a new ZIP under the historical filename or hash.
 
 
 You receive a handover kit containing the ZIP, its `.sha256`, `FINAL_RELEASE_ARTIFACTS.md`, `review_archive_manifest.txt` and `HANDOVER_SHA256SUMS`. The owner also tells you the archive SHA-256 through a second channel.

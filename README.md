@@ -64,30 +64,20 @@ The lab publishes only on loopback. Cleanup checks owned resources; it never per
 
 ## Documentation
 
-The README introduces the software; the Wiki provides guides; [repository documentation](docs/README.md) retains technical records, traceability and original evidence.
+Start with the [technical documentation index](docs/README.md). The guides and original verification evidence are maintained in this repository.
 
-**Wiki navigation prepared for review:** the feature is enabled, but this environment has not yet confirmed the published Home or guide URLs. These proposed URLs must be rechecked after Wiki initialization/publication; the repository documentation remains the usable reference meanwhile.
-
-| Guide | Wiki page |
+| Topic | Documentation |
 |---|---|
-| Home | [Home](https://github.com/Aditya123130/LinuxForge/wiki/Home) |
-| Installation | [Installation](https://github.com/Aditya123130/LinuxForge/wiki/Installation-Guide) |
-| Quick Start | [Quick Start](https://github.com/Aditya123130/LinuxForge/wiki/Quick-Start) |
-| CLI Reference | [CLI Reference](https://github.com/Aditya123130/LinuxForge/wiki/CLI-Reference) |
-| Architecture | [Architecture](https://github.com/Aditya123130/LinuxForge/wiki/Architecture) |
-| Experiments | [Experiments](https://github.com/Aditya123130/LinuxForge/wiki/Experiments) |
-| Docker and LAMP | [Docker and LAMP](https://github.com/Aditya123130/LinuxForge/wiki/Rootless-Docker-and-LAMP) |
-| Security | [Security](https://github.com/Aditya123130/LinuxForge/wiki/Security-Model) |
-| Benchmarking | [Benchmarking](https://github.com/Aditya123130/LinuxForge/wiki/Benchmarks) |
-| Fault Recovery | [Fault Recovery](https://github.com/Aditya123130/LinuxForge/wiki/Fault-Recovery) |
-| Release Status | [Release Status](https://github.com/Aditya123130/LinuxForge/wiki/Release-Status) |
-| Evidence and Reports | [Evidence and Reports](https://github.com/Aditya123130/LinuxForge/wiki/Evidence-and-Reports) |
-| Testing and Validation | [Testing and Validation](https://github.com/Aditya123130/LinuxForge/wiki/Testing-and-CI) |
-| Troubleshooting | [Troubleshooting](https://github.com/Aditya123130/LinuxForge/wiki/Troubleshooting) |
+| Installation and first experiment | [Quick start above](#install-and-run), [supported environments](LIMITATIONS.md) |
+| Architecture | [Implementation and design decisions](ARCHITECTURE.md) |
+| Experiments and laboratory | [Experiment definitions](experiments/), [lab configuration](laboratories/compose.yaml) |
+| Security | [Security policy](SECURITY.md), [safety boundaries](SAFETY_BOUNDARIES.md) |
+| Tests and benchmarks | [Test strategy](TEST_STRATEGY.md), [measured benchmark datasets](docs/day5/benchmarks/INDEX.md) |
+| Review and release status | [Human review handover](FINAL_HUMAN_ACCEPTANCE_GUIDE.md), [current gate status](FINAL_RELEASE_GATE_STATUS.md), [release notes](RELEASE_NOTES.md) |
 
 ## Validation and results
 
-Fresh maintenance baseline: **1,196 passed, zero failed or skipped**, including rootless Docker and 26 Chromium tests on Ubuntu 26.04.1 / WSL2 and Python 3.14.4. The [maintenance validation record](docs/release/maintenance/README.md) distinguishes this from the final changed-tree checks, package installs and hosted CI.
+Fresh maintenance baseline: **1,196 passed, zero failed or skipped**, including rootless Docker and 26 Chromium tests on Ubuntu 26.04.1 / WSL2 and Python 3.14.4. The [PR #1 validation record](docs/release/pr1/README.md) distinguishes this from the final changed-tree checks, package installs and hosted CI.
 
 ```bash
 make check

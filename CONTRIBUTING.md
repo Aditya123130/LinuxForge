@@ -1,7 +1,6 @@
 # Contributing to LinuxForge 1.0
 
-LinuxForge 1.0.0 is a completed, fixed-scope educational project (ETL403 Skill Lab – Linux) with no planned feature
-development. Issues reporting a reproducible defect are welcome; feature requests are out of scope.
+LinuxForge 1.0.0 is a completed, fixed-scope educational project (ETL403 Skill Lab – Linux) with a frozen 1.0 scope. Issues reporting a reproducible defect are welcome; new major-version development belongs on a separate branch after this cleanup has merged.
 
 ## How LinuxForge was developed
 - **Human direction.** The project owner (the student) set the scope, made every approval decision and controlled
@@ -44,4 +43,4 @@ a negative test; traceability regenerated if requirements/status changed; no fab
 
 ## Documentation changes
 
-Keep the README concise, use the [Wiki](https://github.com/Aditya123130/LinuxForge/wiki) for guides once publication is confirmed, and retain source evidence under [docs](docs/README.md). Verify commands before describing them as successful. Wiki edits use a separate Git repository and need owner approval before publication. Never duplicate immutable evidence into a guide or change historical source identities.
+Keep the README concise and maintain guides and source evidence under [docs](docs/README.md). Verify commands before describing them as successful. Preserve immutable evidence and exact historical source identities. Wiki publication is deferred to the later documentation phase and is outside this 1.0 cleanup.
