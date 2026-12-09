@@ -49,7 +49,7 @@ Isolation boundaries used by the test records below:
 | E | Bash lab scripts: awkward names, archive traversal | 5 new cases (139 in `test_bash_lab_scripts.py`) | HRD-017..020 | fixed; regression tests pass |
 | F | Lab services (LAMP, TLS, SSH) and container runtime configuration | live helper `_lamp_adversarial` (runs once per lab cycle in `tests/docker/test_default_lab.py`), EXP-033 unauthorized-key steps, `docker inspect` review | HRD-021..023; SEC-017 gap closed | fixed; verified live 2026-12-08 |
 | G | Recovery engine, CSV exports, terminal output | 9 recovery + 1 CSV + 2 terminal cases | HRD-024, HRD-025 (the recovery engine had no defect) | fixed; regression tests pass |
-| H | Supply chain: pins, licences, CI permissions, secrets, image pins | static review (S) | H-01..H-05 (see §5) | 2 open for owner disposition; no secrets found |
+| H | Supply chain: pins, licences, CI permissions, secrets, image pins | static review (S) plus one image rebuild | H-01..H-05 (see §5) | H-05 closed; H-01/H-02 open for owner disposition; H-03 not performed; no secrets found |
 
 Severity counts of security findings:
 
@@ -195,7 +195,7 @@ All "Test" entries passed in the full-suite run recorded in `COVERAGE_IMPROVEMEN
 - Fix: absolute, `..` and `~` arguments are refused, except a declared read-only allowlist (`disk_monitor.sh /`).
 - Test: `test_hrd_016_*` (2 cases).
 
-The corpus test feeds every string-typed parameter of all 99 registered operations 23 hostile values (shell metacharacters, traversal, absolute and device paths, NUL, newline suffixes, Unicode digits, a bidi override, `%n`, a 5000-character value) and 3 option-like values. Free-text parameters are listed explicitly with a justification. `lab_registry_list.category` stays deliberately hostile: it is the EXP-035 SQL-injection probe.
+The corpus test feeds every string-typed parameter of every registered operation (99 at the time; 100 after NET-007's `inspect_hostname`) 23 hostile values (shell metacharacters, traversal, absolute and device paths, NUL, newline suffixes, Unicode digits, a bidi override, `%n`, a 5000-character value) and 3 option-like values. Free-text parameters are listed explicitly with a justification. `lab_registry_list.category` stays deliberately hostile: it is the EXP-035 SQL-injection probe.
 
 ### Campaign E: Bash lab scripts (fix commit `9a8da39`)
 
@@ -261,7 +261,9 @@ Recovery engine (commit `d580fc5`): **no defect found.**
 
 **HRD-027 (Low).** The case studies cited wrong experiment IDs and overstated container isolation and limit enforcement. Fixed in `778404e`.
 
-Both are in `DEFECT_CLOSURE_MATRIX.csv`.
+**HRD-028 (Low).** `ws_tar_extract` combined `--keep-old-files` with `--no-overwrite-dir`, which GNU tar 1.35 rejects, so every extraction failed. Found by the coverage review; no experiment used the operation. Fixed in `d58bc01`. The new archive tests (`tests/integration/test_workspace_tar.py`) also show that traversal, absolute, symlink, hard-link, FIFO and over-deep members are refused before anything is extracted.
+
+All three are in `DEFECT_CLOSURE_MATRIX.csv`.
 
 ## 5. Campaign H: supply chain (static review, 2026-12-09)
 
@@ -271,7 +273,7 @@ Both are in `DEFECT_CLOSURE_MATRIX.csv`.
 | H-02 | Informational | `requirements.lock` pins exact versions (32 packages; `pip freeze` matches the venv exactly) but has no `--hash` entries. | OPEN, accepted for 1.0. Hashes need the distribution files, and no network download was made. |
 | H-03 | Informational | No vulnerability database scan (pip-audit or OSV) was run. It would send the dependency list to an external service and install a new tool. | NOT PERFORMED; the owner may run `pip-audit -r requirements.lock`. |
 | H-04 | Informational | Licences: all runtime dependencies are permissive (MIT, BSD-2/3, ISC, PSF-2.0, Apache-2.0) and compatible with Apache-2.0. Two dev-only tools have other licences: shellcheck-py bundles the GPL-3.0 shellcheck binary, and pathspec is MPL-2.0. Neither is distributed in the wheel. | No action. |
-| H-05 | Informational | Images: every lab Dockerfile pins the Alpine base by digest. The service packages are pinned to exact versions, except `lab-base` (`acl shadow bash coreutils` unpinned). | Pinning `lab-base` is a Day 6 item; it needs one image inspection with the rootless daemon. |
+| H-05 | Informational | Images: every lab Dockerfile pins the Alpine base by digest, and the service packages were pinned to exact versions, except in `lab-base` (`acl shadow bash coreutils` unpinned). | CLOSED 2026-12-09: the installed versions were read from the existing image, then pinned (acl 2.3.2-r1, shadow 4.20.4-r1, bash 5.3.9-r2, coreutils 9.11-r3). The image was rebuilt to prove the pins resolve, and the superseded owned image was removed by ID. |
 
 Secret scan, over the 295 tracked files and the git history authors:
 - no private keys;
