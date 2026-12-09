@@ -190,6 +190,8 @@ class Experiment(_Strict):
         assertion_ids = [a.id for a in self.assertions]
         if len(set(assertion_ids)) != len(assertion_ids):
             raise ValueError("assertion IDs must be unique")
+        if not any(a.mandatory for a in self.assertions):  # FIN-DEF-002: PASS must mean something was checked
+            raise ValueError("an experiment needs at least one mandatory assertion")
         op_ids = {s.id for s in self.operations} | set(verify_ids)
         if self.recovery is not None:
             op_ids |= RESERVED_STEP_IDS
