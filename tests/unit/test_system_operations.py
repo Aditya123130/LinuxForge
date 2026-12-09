@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 from typing import Any
@@ -166,3 +167,34 @@ def test_run_uname_fixed_argv_and_parse(tmp_path: Path) -> None:
 def test_run_uname_errors(tmp_path: Path, stdout: bytes, rc: int, fragment: str) -> None:
     with pytest.raises(OperationError, match=fragment):
         call("run_uname", make_ctx(tmp_path, executor=FakeExecutor(stdout, rc)))
+
+
+def _host_tree(tmp_path: Path, name: str, etc: str | None, hosts: str | None) -> Path:
+    root = tmp_path / "root"
+    (root / "proc/sys/kernel").mkdir(parents=True)
+    (root / "etc").mkdir()
+    (root / "proc/sys/kernel/hostname").write_text(name + "\n")
+    if etc is not None:
+        (root / "etc/hostname").write_text(etc + "\n")
+    if hosts is not None:
+        (root / "etc/hosts").write_text(hosts)
+    return root
+
+
+@pytest.mark.parametrize(
+    ("name", "etc", "hosts", "expected"),
+    [
+        ("lab-box", "lab-box", "127.0.1.1 lab-box # local\n", (True, True, False, True, True)),
+        ("lab-box.example.test", "other", "# lab-box.example.test\n", (True, True, True, False, False)),
+        ("bad_name!", None, None, (True, False, False, False, False)),
+        ("(none)", None, "127.0.0.1 localhost\n", (False, False, False, False, False)),
+    ],
+)
+def test_inspect_hostname_records_only_properties(
+    tmp_path: Path, name: str, etc: str | None, hosts: str | None, expected: tuple[bool, ...]
+) -> None:
+    out = call("inspect_hostname", make_ctx(tmp_path, fs_root=_host_tree(tmp_path, name, etc, hosts)))
+    got = tuple(out[k] for k in ("hostname_set", "hostname_valid", "fully_qualified", "matches_etc_hostname",
+                                 "listed_in_etc_hosts"))  # fmt: skip
+    assert got == expected and out["hostname_length"] == len(name)
+    assert name not in json.dumps(out)  # the name itself never enters the record

@@ -284,6 +284,39 @@ def register(reg: OperationRegistry) -> None:
         }
 
     @reg.operation(
+        "inspect_hostname",
+        description="Host name consistency from /proc/sys/kernel/hostname, /etc/hostname and /etc/hosts "
+        "(read-only; the name itself is never recorded, only its properties)",
+        outputs={
+            "hostname_set": bool, "hostname_length": int, "hostname_valid": bool, "fully_qualified": bool,
+            "etc_hostname_present": bool, "matches_etc_hostname": bool, "listed_in_etc_hosts": bool,
+        },
+        **ro,
+    )  # fmt: skip
+    def inspect_hostname(ctx: OpContext, p: BaseModel) -> dict[str, Any]:
+        name = _read(ctx, "/proc/sys/kernel/hostname", 256).strip()
+        etc = ctx.host_path("/etc/hostname")
+        etc_name = _read(ctx, "/etc/hostname", 256).strip() if etc.is_file() else ""
+        hosts = ctx.host_path("/etc/hosts")
+        listed = False
+        if name and hosts.is_file():
+            for line in _read(ctx, "/etc/hosts").splitlines():
+                fields = line.split("#", 1)[0].split()
+                if len(fields) > 1 and any(f.lower() == name.lower() for f in fields[1:]):
+                    listed = True
+                    break
+        label = r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+        return {
+            "hostname_set": bool(name) and name != "(none)",
+            "hostname_length": len(name),
+            "hostname_valid": len(name) <= 253 and re.fullmatch(rf"{label}(\.{label})*", name) is not None,
+            "fully_qualified": "." in name,
+            "etc_hostname_present": bool(etc_name),
+            "matches_etc_hostname": bool(etc_name) and etc_name.lower() == name.lower(),
+            "listed_in_etc_hosts": listed,
+        }
+
+    @reg.operation(
         "inspect_environment",
         description="Environment variable inheritance: a child sees exactly the variables it is given",
         outputs={

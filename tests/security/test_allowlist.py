@@ -19,7 +19,7 @@ SRC = REPO / "src" / "linuxforge"
 
 READ_ONLY = {
     "read_os_release", "read_kernel_identity", "run_uname", "read_cpu_info", "read_memory_info",
-    "list_processes", "read_uptime", "discover_devices", "inspect_network_interfaces",
+    "list_processes", "read_uptime", "discover_devices", "inspect_network_interfaces", "inspect_hostname",
     "inspect_environment", "inspect_directory_layout",
     "package_inventory", "logged_in_users", "journal_recent", "disk_usage_root",
 }  # fmt: skip
