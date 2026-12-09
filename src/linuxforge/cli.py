@@ -9,7 +9,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, NoReturn
 
 import typer
 from rich.console import Console
@@ -305,7 +305,6 @@ def run(
         if dry_run:
             raise _fail("--dry-run applies to a single experiment", ExitCode.USAGE)
         _run_suite(runner, suite, all_, as_json)
-        return
     _load(exp_id)  # surface definition errors with exit code 2 before the lifecycle starts
     try:
         rec = runner.run(exp_id.upper(), dry_run=dry_run)
@@ -349,7 +348,7 @@ def run(
     raise typer.Exit(code)
 
 
-def _run_suite(runner: Any, suite: str | None, all_: bool, as_json: bool) -> None:
+def _run_suite(runner: Any, suite: str | None, all_: bool, as_json: bool) -> NoReturn:
     from linuxforge.core import suites as suites_mod
 
     try:
