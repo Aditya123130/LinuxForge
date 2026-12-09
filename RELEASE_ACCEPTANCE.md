@@ -3,7 +3,7 @@
 - **Date:** 2026-12-09.
 - **Candidate:** `1.0.0rc1`.
 - **Branch:** `day7/release`.
-- **Evaluated code:** commit `97f8e59`. Later Day 7 commits change only documents and records; no file under `src/` or `tests/` changed.
+- **Evaluated code:** commit `97f8e59` (sections 1-5 below, unchanged). **Requalified after the frontend redesign on commit `0ea8631`** (section 6): `docs/day7/g7_verification_2026-12-09_r3.txt`.
 - **Records:**
   - **Gate record:** `docs/day7/g7_verification_2026-12-09_r2.txt`, made by `scripts/g7_verify.sh` on a clean tree.
   - **Run 1:** `docs/day7/g7_verification_2026-12-09.txt`. It ran on a dirty tree. It found D7-DEF-002 and is kept as recorded.
@@ -92,3 +92,19 @@ The final artifacts and the quick-start re-run on the final README are recorded 
    - any public release or change of visibility.
 
    None of these has been done.
+
+## 6. Requalification after the frontend redesign (2026-12-09, commit `0ea8631`)
+
+The frontend redesign changed `src/` and `tests/`: the reports, the new `coverage --html` overview, and 45 new tests. The `97f8e59` evaluation above therefore no longer qualifies the code, and G7 was re-run on the clean tree at `0ea8631`. Results: **15 PASS, 5 CONDITION, 0 FAIL.**
+
+| Item | Result |
+|---|---|
+| Quality gate | `make check` 1148/1148 |
+| A01-A10, A12-A15, A17 | PASS. Artifacts rebuilt byte-identically; installs on 3.12 and 3.14 and from the sdist. The full catalogue and the 5 faults were re-run: 36/36 and 5/5 PASS, 0 stale. Lab cycled twice; no residue |
+| A16 | CONDITION in the run (README changed after the first quick-start record). Resolved by the re-run on `0ea8631`: 12/12 exit 0, `docs/day7/quickstart_rerun_2026-12-09_r3.txt` |
+| A11, A18 | CONDITION, as before. **The owner's review and disposition must be made against `0ea8631`** |
+| A19, A20 | CONDITION, as before (student) |
+
+`docs/release/SHA256SUMS` now lists the `0ea8631` artifacts: wheel `b9c69ca5…`, sdist `98250682…`.
+
+The recommendation is still **CONDITIONAL GO**, under the same owner decisions as section 5. Details are in `docs/frontend/FRONTEND_REPORT.md` §9. Nothing was pushed, tagged or published.

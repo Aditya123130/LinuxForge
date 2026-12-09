@@ -1,0 +1,102 @@
+README quick-start re-run - 2026-12-09T03:58:17Z
+fresh clone of commit 0ea8631; README sha256 44e6e8a0073f3b4f
+
+$ python3 -m venv .venv
+[exit 0]
+
+$ bash -c .venv/bin/pip install -q -r requirements.lock && .venv/bin/pip install -q -e . --no-deps
+[exit 0]
+
+$ .venv/bin/linuxforge doctor
+│                         │            │             │ fs_directory=present-em │
+│                         │            │             │ pty, fs_mounted=no,     │
+│                         │            │             │ status=disabled,        │
+│                         │            │             │ mode=not-applicable     │
+└─────────────────────────┴────────────┴─────────────┴─────────────────────────┘
+Kinds: installed / accessible / supported / configured are probed now. 'verified' rows come only from local PASS evidence bundles whose integrity was re-checked; doctor itself never runs an experiment.
+[exit 0]
+
+$ .venv/bin/linuxforge list
+│ EXP-059 │ System health reporting                 │ A     │ implemented │
+│ EXP-060 │ Evidence generation and verification    │ A     │ implemented │
+└─────────┴─────────────────────────────────────────┴───────┴─────────────┘
+36 implemented, 0 invalid, 24 planned. 'implemented' means a valid definition exists; it is not a claim that the experiment has been verified on this host.
+[exit 0]
+
+$ .venv/bin/linuxforge run EXP-001
+EXP-001 Linux distribution detection: PASS
+run id: 20261209T035845Z-b66f79ab
+reason: all mandatory assertions passed and cleanup was verified
+  pass source_known: value is an allowed option
+  pass id_non_empty: non-empty
+  pass name_non_empty: non-empty
+  pass pretty_name_non_empty: non-empty
+  pass has_fields: within range
+  pass id_declared: equal
+  pass well_formed: within range
+cleanup verified: True
+evidence: <tmp>/LinuxForge/evidence/20261209T035845Z-b66f79ab
+[exit 0]
+
+$ .venv/bin/linuxforge verify-evidence evidence/20261209T035845Z-b66f79ab
+OK evidence/20261209T035845Z-b66f79ab: 11 files match SHA256SUMS; run 20261209T035845Z-b66f79ab status PASS (integrity only, not authenticity)
+[exit 0]
+
+$ .venv/bin/linuxforge report evidence/20261209T035845Z-b66f79ab -o report.html
+wrote report.html
+[exit 0]
+report.html: 19299 bytes
+
+$ make lab-images
+sha256:67516ae5b22feb434caaa120ef54b81a6730bfd2539b1c62b0c9b581baea52bc true lab-web
+sha256:b4b3beb56601e8f8aed65f50948a8b8d5d5dbc31483e63aa4b3e7e29ede39fa0 true lab-ssh
+sha256:91be0e577ca21f46bbbb9dac48cc02bed075e36df9c619ec2bd0d449c4bc1b9e true lab-client
+[exit 0]
+
+$ .venv/bin/linuxforge lab up
+lab 20261209T035851Z-e502c695 is up (ready in 0.4s)
+  https://127.0.0.1:18001/  (lab CA only; name web.lab.linuxforge.test)
+  http://127.0.0.1:18000/   ssh: 127.0.0.1:18002 (key only)
+  networks: frontend 10.213.7.0/24, backend 10.213.8.0/24 (internal)
+[exit 0]
+
+$ .venv/bin/linuxforge run --suite day3
+│            │        │                           │ verified                   │
+│ EXP-033    │ PASS   │ 20261209T035905Z-9e9466bc │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-034    │ PASS   │ 20261209T035907Z-048a1fc9 │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+│ EXP-035    │ PASS   │ 20261209T035908Z-19b788d1 │ all mandatory assertions   │
+│            │        │                           │ passed and cleanup was     │
+│            │        │                           │ verified                   │
+└────────────┴────────┴───────────────────────────┴────────────────────────────┘
+counts: PASS=5
+[exit 0]
+
+$ .venv/bin/linuxforge fault FLT-01
+FLT-01 Stop test web service, HTTPS health restored: PASS
+run id: 20261209T035910Z-c9773aa7
+reason: all mandatory assertions passed and cleanup was verified
+  pass lab_up: equal
+  pass web_was_stopped: equal
+  pass detected: equal
+  pass recovered: equal
+  pass same_certificate: equal
+  pass same_issuer: equal
+  pass registry_answers: equal
+  pass registry_rows: equal
+  step recovery.detect: error: ConnectionRefusedError: [Errno 111] Connection refused
+recovery: detected=True recovered=True attempts=1 cleanup=0.105s confirmation=0.797s detection=0.001s restoration=2.102s
+cleanup verified: True
+evidence: <tmp>/LinuxForge/evidence/20261209T035910Z-c9773aa7
+[exit 0]
+
+$ .venv/bin/linuxforge lab down
+compose down: ok
+verified clean: True
+[exit 0]
+LinuxForge containers left: 0
+
+QUICK START RESULT: every README command exit 0

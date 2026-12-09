@@ -6,9 +6,9 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | | |
 |---|---|
 | Last updated | 2026-12-09 |
-| Phase | **G1-G6 PASS; G7 evaluated on `97f8e59` (1.0.0rc1): 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL; recommendation CONDITIONAL GO (`RELEASE_ACCEPTANCE.md`); STOPPED at the owner release-approval boundary** |
+| Phase | **G1-G6 PASS; G7 evaluated on `97f8e59`, then requalified after the frontend redesign on `0ea8631` (1.0.0rc1): 15 PASS, 5 CONDITION (A11, A16 resolved by the quick-start re-run, A18, A19, A20), 0 FAIL; recommendation CONDITIONAL GO (`RELEASE_ACCEPTANCE.md` §6); STOPPED at the owner release-approval boundary** |
 | Decision | Continuous execution through Days 2-7 authorized (A10); push/publication NOT approved (A9) |
-| Production code | `src/linuxforge/` 1.0.0rc1 (release candidate); 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 SCR Bash lab scripts (+2 helpers); 100 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`); 7 qualifying benchmark campaigns (`linuxforge benchmark`); HTML report in every bundle (`linuxforge report`); `linuxforge coverage` |
+| Production code | `src/linuxforge/` 1.0.0rc1 (release candidate); 36 experiments verified (EXP-001...020, 028, 029, 033, 034, 035, 043-048, 053, 054, 058-060); 25 SCR Bash lab scripts (+2 helpers); 100 registered operations; default Compose lab (`linuxforge lab up/down/status`); 5 fault scenarios verified (FLT-01, 02, 06, 07, 10; `linuxforge fault`); 7 qualifying benchmark campaigns (`linuxforge benchmark`); HTML report in every bundle (`linuxforge report`, redesigned); `linuxforge coverage` (+ `--html` static overview; `docs/frontend/`) |
 | Git | see the latest gate report below for `main`; original Day 1 candidate kept as `day1/candidate-g1`; origin set (private), **nothing pushed** |
 | Work in progress | None. Awaiting owner decisions: release (CONDITIONAL GO), A18/A11 disposition, and separate approval for 1.0.0 / tag / push / publication |
 
@@ -245,3 +245,31 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
   1. record the release decision and the A18/A11 disposition;
   2. if approved: version 1.0.0, rebuild and re-run G7;
   3. tag, push or publish only with separate approval.
+
+### Frontend redesign and requalification - 2026-12-09 - CONDITIONAL GO stands (owner decision pending)
+- **Skill.** Anthropic's `frontend-design` v1.1.1 was installed with local scope and its `SKILL.md` read from the plugin. It was not invoked through the Skill tool, because the session list was fixed. Design system: `docs/frontend/DESIGN_SYSTEM.md`.
+- **Code** (commit `0ea8631`):
+  - redesigned run and campaign reports;
+  - `linuxforge coverage --html FILE`;
+  - 45 new tests, among them 26 Playwright/axe browser tests (`make test-browser`);
+  - `playwright` and `axe-playwright-python` added to `[dev]`.
+- **Checks.**
+  - 20 screenshots in `docs/frontend/screenshots/after/` (no overflow at 360/768/1280/1920 px).
+  - axe-core: 0 violations on all 4 pages.
+  - Contrast: 22 pairs, 0 below AA.
+  - Two review passes.
+  - Report: `docs/frontend/FRONTEND_REPORT.md`.
+- **G7 on clean `0ea8631`** (`docs/day7/g7_verification_2026-12-09_r3.txt`):
+  - 15 PASS, 5 CONDITION, 0 FAIL;
+  - `make check` 1148/1148;
+  - catalogue 36/36 and faults 5/5 re-run;
+  - lab cycled twice;
+  - artifacts rebuilt byte-identically and `docs/release/SHA256SUMS` updated (wheel `b9c69ca5`, sdist `98250682`).
+- **Quick start** re-run on `0ea8631`: 12/12 (`docs/day7/quickstart_rerun_2026-12-09_r3.txt`). Earlier G7 and quick-start records kept unchanged.
+- **Integration:** `main` fast-forwarded locally to the `day7/release` head, the commit that adds this entry. Nothing pushed, tagged or published.
+- **Next exact task, only on owner instruction:**
+  1. A11/A18 review and disposition against `0ea8631`;
+  2. the release decision;
+  3. A19/A20 (student);
+  4. if approved: version 1.0.0, rebuild, re-run G7;
+  5. tag, push or publish only with separate approval.

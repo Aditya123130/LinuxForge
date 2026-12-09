@@ -202,4 +202,28 @@ The earlier G7 run (1103 tests, `docs/day7/g7_verification_2026-12-09_r2.txt`) q
 
 ## 9. Requalification
 
-PENDING_G7
+The source commit for this campaign is **`0ea8631`** on `day7/release`. Version stays `1.0.0rc1`; the final `1.0.0` comes only on owner approval.
+
+**G7 run** (`scripts/g7_verify.sh` on the clean tree at `0ea8631`; record `docs/day7/g7_verification_2026-12-09_r3.txt`, new). Results: **15 PASS, 5 CONDITION, 0 FAIL.**
+
+| Item | Result on `0ea8631` |
+|---|---|
+| Quality gate | `make check` executed 1148, passed 1148, failed 0, skipped 0 |
+| A01 clean install | Two builds byte-identical. Wheel installs on CPython 3.12.16 and 3.14.4; the sdist installs. `docs/release/SHA256SUMS` rewritten: wheel `b9c69ca5…`, sdist `98250682…`, SBOM unchanged `1c51579b…` |
+| A04 Docker lab | `lab down` / `lab up` from a clean state twice. 5 containers, database healthy, ports on 127.0.0.1 only |
+| A05 / A06 experiment and fault regression | Whole catalogue re-run on this commit into a fresh root. 36/36 experiments PASS, including the LAMP stack EXP-034/035 over HTTPS. FLT-01, 02, 06, 07 and 10 PASS, each detected and recovered with no empty REC field. 0 stale |
+| A08 resource limits | EXP-054: 10/10 assertions |
+| A12 offline reports and evidence integrity | 13 tracked bundles and campaigns verify; a tampered copy is rejected. The browser suite (§4) confirms reports and overview make no request beyond the file itself |
+| A02, A03, A07, A09, A10, A13, A14, A15, A17 | PASS |
+| A16 quick start | CONDITION in the G7 run only because README changed after the first recorded re-run. Re-run from a fresh clone of `0ea8631`: **12/12 README commands exit 0**, README sha256 `44e6e8a0…`, identical to the committed README (`docs/day7/quickstart_rerun_2026-12-09_r3.txt`) |
+| A11, A18 | CONDITION, unchanged: no independent review. **Both must be reviewed against this source revision (`0ea8631`)**, not the earlier `97f8e59` |
+| A19, A20 | CONDITION, unchanged. Completed separately by the student |
+
+**Further checks**
+- The installed wheel was smoke-tested in a fresh venv (not the checkout): `fault FLT-07`, `coverage --html` and `report -o` all exit 0. The overview carries its hashed script and the report carries no script.
+
+**Kept unchanged**
+- `docs/day7/g7_verification_2026-12-09.txt` and `_r2.txt`, and `quickstart_rerun_2026-12-09.txt` and `_r2.txt`.
+- The earlier 1103-test G7 run qualified `97f8e59` only. It does not qualify the frontend code.
+
+**Not done:** no push, no tag, no publication.
