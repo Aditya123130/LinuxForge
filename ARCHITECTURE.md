@@ -1,7 +1,29 @@
 # LinuxForge 1.0 — Architecture
 
-Status: **proposed** (Phase 0 review of MDP sections 03, 11, 13). Nothing is implemented. Decisions marked
-**ADR** are proposed defaults for Day 1. Items marked **PCR** change the master plan and need explicit approval.
+- **Status (2026-12-09): 1.0 as built.** Section 0 describes the implemented architecture and is authoritative.
+- **Sections 1-7** are the Phase 0 review (2026-12-06), kept unchanged as the design record. Where they name packages that were never created (`reporting/`, `faults/`, `recovery/`, `backends/vm.py`, per-domain adapter folders), section 0 says what exists instead.
+- **Decisions.** The ADRs were adopted except where section 0 notes otherwise. PCR-04 (rootless Docker) was approved. PCR-01/02/03 were never adopted.
+
+## 0. As built (1.0)
+
+| MDP layer | Package (`src/linuxforge/`) | What it does |
+|---|---|---|
+| 7 Interface | `cli.py` | Typer CLI with 12 commands (doctor, list, inspect, run, fault, history, verify-evidence, benchmark, coverage, report, cleanup, and lab with up/down/status) plus `--version`. Rich output through a markup-free, control-character-escaping console (HRD-025). `--json` everywhere. |
+| 6 Orchestration | `core/schema.py`, `core/yamlsafe.py`, `core/catalogue.py`, `core/registry.py`, `core/capabilities.py`, `core/suites.py` | Bounded safe YAML loads into strict Pydantic models. The closed operation registry has 100 handlers, each declaring its side effect (`read_only`, `workspace`, `lab`; `vm` is defined but unused in 1.0) and its backends. Also: capability discovery (`doctor`) and the suites from `experiments/suites.yaml`. |
+| 5 Engines | `core/executor.py`, `core/lifecycle.py`, `core/assertions.py`, `core/recovery.py`, `core/history.py`, `benchmarking/campaign.py`, `evidence/` (`writer.py`, `verify.py`, `report.py`, `coverage.py`, `index.py`, `provenance.py`) | The bounded argv executor (process groups, timeouts, output caps); the lifecycle state machine and status precedence; the recovery engine (REC-001..012); SQLite history; benchmark campaigns; atomic evidence bundles, verification, the HTML report and coverage. |
+| 4 Adapters | `operations/` (`inspect.py`, `system.py`, `files.py`, `workspace.py`, `process.py`, `bash_lab.py`, `container.py`, `lab_services.py`, `faults.py`, `virtualization.py`) | Registered operation handlers grouped by domain, rather than one folder per domain. |
+| 3 Backends | `backends/native.py`, `backends/docker.py`, `lab/` (`plan.py`, `pki.py`, `environment.py`, `clients.py`) | The native host backend with its owned workspace (`core/workspace.py`); rootless Docker run containers; the Compose lab with its collision-checked plan and local CA. **No VM backend in 1.0**: the Rocky VM is boot-qualified by `scripts/vm_rocky_qualify.sh` and used only in guides. |
+| Safety | `safety/guards.py`, `safety/storage.py` | Root refusal, redaction, path and storage guards (physical devices refused). |
+| Data | `experiments/` (packaged as `linuxforge/_catalog`), `scripts/bash_lab/`, `laboratories/` | 36 experiment and 5 fault definitions, 27 Bash lab scripts, and the Compose lab with its images. |
+
+**Changes from the Phase 0 proposal:**
+- About 100 operations were built, not the ~25 parametrised handlers that AR-2 estimated. Each is small and typed, and the registry stays closed.
+- The evidence code lives in `evidence/`, not `core/evidence.py`.
+- The fault and recovery engines are `operations/faults.py` and `core/recovery.py`.
+- HTML reports are rendered by `evidence/report.py`; there is no `reporting/` package.
+- Docker is accessed through the CLI as argv subprocesses (ADR-02), on the rootless context only.
+
+## Phase 0 design record (2026-12-06, unchanged)
 
 ## 1. Review of the proposed architecture
 The MDP's seven layers (hardware → OS → backends → adapters → engines → orchestration → interface, p.4) and lifecycle

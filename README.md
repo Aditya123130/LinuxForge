@@ -36,6 +36,109 @@ The sources for this table:
 - `POST_AUDIT_GATES.md`;
 - `COVERAGE_IMPROVEMENT_REPORT.md`.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Y["Experiment YAML<br/>(data only)"] --> V["Strict schema<br/>(Pydantic)"]
+    V --> R["Closed operation registry<br/>(100 Python handlers)"]
+    R --> L["Run lifecycle<br/>capability check → execute → assert<br/>→ fault/recover → cleanup"]
+    L --> N["Native backend<br/>read-only host + owned workspace"]
+    L --> D["Rootless Docker backend<br/>labelled containers, Compose lab"]
+    L -. guided only .-> M["Disposable Rocky VM<br/>(class C)"]
+    N & D --> X["Bounded executor<br/>argv only, timeouts, output caps"]
+    L --> E["Evidence bundle<br/>JSON + CSV + report.html<br/>SHA256SUMS + manifest"]
+```
+
+Status precedence, worst wins: ERROR > TIMEOUT > FAIL > BLOCKED > SKIP > PASS. A failed recovery or an unverified cleanup can never be PASS. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Experiment catalogue (36 implemented, all verified on the development host)
+
+Classes: A is native on the host (read-only, or the owned workspace); B is a rootless container. Class C (VM-only) experiments are not implemented in 1.0. `linuxforge list` shows all 60 planned experiments with their honest state.
+
+<details><summary>Show the 36 experiments and 5 fault scenarios</summary>
+
+| ID | Class | Title |
+|---|---|---|
+| `EXP-001` | A | Linux distribution detection |
+| `EXP-002` | A | Kernel and architecture inspection |
+| `EXP-003` | A | Open-source package inventory |
+| `EXP-004` | A | Environment variables |
+| `EXP-005` | A | Directory structure |
+| `EXP-006` | A | File lifecycle operations |
+| `EXP-007` | A | Hard and symbolic links |
+| `EXP-008` | A | File search and filtering |
+| `EXP-009` | A | File permissions |
+| `EXP-010` | A | File ownership |
+| `EXP-011` | B | User and group lifecycle |
+| `EXP-012` | B | Account locking |
+| `EXP-013` | B | File ACLs |
+| `EXP-014` | B | Default permissions / umask |
+| `EXP-015` | A | Process creation and termination |
+| `EXP-016` | A | Process priority |
+| `EXP-017` | A | Foreground and background jobs |
+| `EXP-018` | A | CPU and memory inspection |
+| `EXP-019` | A | Device discovery |
+| `EXP-020` | A | Disk usage |
+| `EXP-028` | B | TCP/IP connectivity |
+| `EXP-029` | B | DNS resolution |
+| `EXP-033` | B | SSH connectivity |
+| `EXP-034` | B | Apache HTTP |
+| `EXP-035` | B | LAMP over HTTPS |
+| `EXP-043` | A | Bash control structures |
+| `EXP-044` | A | Bash arguments and variables |
+| `EXP-045` | A | AWK processing |
+| `EXP-046` | A | Scientific calculator |
+| `EXP-047` | B | Cron scheduling |
+| `EXP-048` | B | Backup and restore |
+| `EXP-053` | B | Docker deployment and isolation |
+| `EXP-054` | B | Docker resource limits |
+| `EXP-058` | A | File integrity verification |
+| `EXP-059` | A | System health reporting |
+| `EXP-060` | A | Evidence generation and verification |
+
+| Fault | Scenario |
+|---|---|
+| `FLT-01` | Stop the test web service; HTTPS health restored |
+| `FLT-02` | Terminate an owned process; the replacement responds |
+| `FLT-06` | Alter test permissions; expected access restored |
+| `FLT-07` | Modify a test file; original checksum restored |
+| `FLT-10` | Stop an owned container; service functional again |
+
+</details>
+
+## Verified benchmarks (this host only)
+
+![Recovery downtime per fault campaign: median, P95 and min-max over 30 measured trials, log scale](docs/day7/benchmark_downtime.svg)
+
+Each campaign ran 3 warm-ups and then 30 measured trials, and every campaign qualified. Raw CSV for every trial is in [`docs/day5/benchmarks/`](docs/day5/benchmarks/INDEX.md), and the chart is drawn from that data by `scripts/benchmark_chart.py`. Downtime is detection plus restoration, bounded by the probe poll interval. The figures describe one WSL2 host and are not extrapolated.
+
+| Benchmark | Measure | Median | P95 | Min-max |
+|---|---|---|---|---|
+| BENCH-01 Execution overhead (EXP-001) | overhead | 67.7 ms | 92.5 ms | 62.1-101.3 ms |
+| BENCH-02 Permission restoration (FLT-06) | downtime | 0.2 ms | 0.4 ms | 0.2-0.4 ms |
+| BENCH-06 File restoration (FLT-07) | downtime | 12.6 ms | 15.3 ms | 7.8-15.4 ms |
+| BENCH-03 Process recovery (FLT-02) | downtime | 51.6 ms | 52.4 ms | 51.2-52.4 ms |
+| BENCH-05 Container recovery (FLT-10) | downtime | 506.6 ms | 748.4 ms | 392.5-811.9 ms |
+| BENCH-04 Apache recovery (FLT-01) | downtime | 2170.7 ms | 2363.8 ms | 1953.0-2364.0 ms |
+| BENCH-08 Report generation (EXP-001) | total | 1.14 ms | 1.34 ms | 1.00-1.35 ms |
+
+## CI status
+
+The GitHub Actions workflow (`.github/workflows/ci.yml`) has **never run on GitHub**, because push is not approved. Its steps run locally with `make ci`:
+- last run: PASS, 1065 passed and 37 Docker tests deselected;
+- log: `docs/day6/ci_local_2026-12-09_r2.txt`.
+
+The full local gate (`make check`, including the rootless Docker tests) passed all 1102 tests.
+
+## Demo
+
+`scripts/demo.sh` runs the live-demo sequence: doctor, filesystem and Bash suites, lab HTTPS and database, an owned web fault and a process fault, the HTML report, benchmarks, coverage, and lab down.
+- Recorded transcript: `docs/day7/demo_rehearsal_2026-12-09.txt` (every step exited 0).
+- Narrated 5-8 minute runbook: `docs/day7/DEMO_RUNBOOK.md`.
+
+The transcript is a terminal recording, not a video.
+
 ## Supported platforms and prerequisites
 
 LinuxForge was developed and verified on **one host**: Ubuntu 26.04 LTS under WSL2 (kernel 6.18), x86_64, with rootless Docker 29.1.3 and Docker Compose 2.40.3. **No claim is made that other Linux distributions work.** `linuxforge doctor` reports read-only what your host offers, and experiments whose requirements are missing are BLOCKED before anything runs.
@@ -141,9 +244,13 @@ make ci
 
 **Governing specifications.** The master development plan and the ETL403 syllabus PDF are kept locally and are intentionally **not** tracked in Git. Their SHA-256 checksums are in `docs/phase0/pdf_checksums.sha256`.
 
+## Academic context
+
+LinuxForge is the ETL403 Skill Lab - Linux project. Its scope follows the course syllabus (units 1-6 and the practical list), mapped in [SYLLABUS_TRACEABILITY_MATRIX.md](SYLLABUS_TRACEABILITY_MATRIX.md). Every row there carries an honest status: verified, demonstrated, documented, or not covered.
+
 ## Scope and maintenance
 
-LinuxForge is a completed, time-bounded educational project. No feature roadmap, LTS or support is planned. See [LIMITATIONS.md](LIMITATIONS.md).
+LinuxForge is a completed, time-bounded educational engineering project. No active feature development, LTS or production support is planned. Source, documentation and available evidence remain under the Apache-2.0 licence. Supported claims refer to the verified release environment and date (2026-12-09). See [LIMITATIONS.md](LIMITATIONS.md).
 
 ## License
 
