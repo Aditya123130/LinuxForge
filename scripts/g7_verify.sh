@@ -3,7 +3,7 @@
 # verification method given there, builds the release artifacts and writes their checksums. Prints a
 # redacted record; every item ends PASS, FAIL or CONDITION (needs an owner decision; never counted as PASS):
 #
-#   bash scripts/g7_verify.sh > docs/day7/g7_verification_<date>.txt
+#   bash scripts/g7_verify.sh > docs/release/final/g7_verification_<version>_<date>.txt
 #
 # Writes: dist/ (git-ignored), docs/release/SHA256SUMS. Uses the rootless Docker lab (up/down twice) and
 # a temporary directory. No sudo, no host changes, no push, no tag, no publication.
@@ -27,7 +27,7 @@ verdict() { # verdict ID RC [condition-text]
 owned() { "${DOCKER[@]}" "$1" ls -q --filter label=io.linuxforge.owned=true 2>/dev/null | wc -l; }
 
 echo "LinuxForge G7 release-acceptance verification - $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/day7/g7_verification_*' ':!docs/release/SHA256SUMS') ]] && echo yes || echo no)"
+echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/day7/g7_verification_*' ':!docs/release/final/g7_verification_*' ':!docs/release/SHA256SUMS') ]] && echo yes || echo no)"
 echo "python: $($PY --version)  linuxforge: $($LF --version)  docker context: $(docker context show 2>/dev/null)"
 
 echo; echo "== full quality gate (make check)"
