@@ -1,5 +1,7 @@
 # A11: security review handover
 
+> Historical qualification/archive identities below are preserved. Current documentation maintenance has a separate [validation and artifact record](docs/release/maintenance/README.md); do not apply an old package or archive hash to the changed tree.
+
 **Status of A11: CONDITION.** No independent security review has taken place. All security work so far is internal self-review by the engineering agent (Claude Code). It does not satisfy A11.
 
 ## What the owner hands to the reviewer

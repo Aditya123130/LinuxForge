@@ -20,7 +20,7 @@
 - G7 r3 and coverage r3 records;
 - `docs/release/SHA256SUMS`, rewritten by G7 with the r3 wheel and sdist hashes;
 - `FINAL_REVIEW_FINDINGS_CLOSURE.md` (new);
-- the FINAL_* summaries, `FINAL_ACCEPTANCE_MATRIX.csv`, `RELEASE_ACCEPTANCE.md`, `RELEASE_NOTES.md`, `PROGRESS_TRACKER.md` and `CLAUDE.md`;
+- the FINAL_* summaries, `FINAL_ACCEPTANCE_MATRIX.csv`, `RELEASE_ACCEPTANCE.md`, `RELEASE_NOTES.md`, `docs/history/development/PROGRESS_TRACKER.md` and `CLAUDE.md`;
 - two files in `docs/release/human_review/`.
 
 **`4b0f4a0` → `3a7a0f5`: 2 files.** `FINAL_RELEASE_ARTIFACTS.md` and `docs/release/final/review_archive_manifest.txt`. Both name the archive's hash, so they had to come after it.

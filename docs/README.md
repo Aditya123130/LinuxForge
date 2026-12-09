@@ -1,26 +1,29 @@
-# Documentation
+# Technical documentation
 
-LinuxForge 1.0.0 is organized around the software, its safety boundaries, verification, and review evidence. Historical development records are kept separately; they are not part of the quick-start workflow.
+The [README](../README.md) provides installation and a product overview. User and developer guides are prepared for the [Wiki](https://github.com/Aditya123130/LinuxForge/wiki), pending confirmation of publication. This Git index preserves the technical source of truth and original evidence.
 
-| Area | Start here |
+| Area | Retained technical records |
 |---|---|
-| Overview and architecture | [Project README](../README.md), [architecture](../ARCHITECTURE.md), [limitations](../LIMITATIONS.md) |
-| Security | [Security policy](../SECURITY.md), [safety boundaries](../SAFETY_BOUNDARIES.md), [security evidence](release/human_review/README.md) |
-| Reproducible verification | [Final test summary](../FINAL_TEST_SUMMARY.md), [acceptance matrix](../FINAL_ACCEPTANCE_MATRIX.csv), [verified evidence](release/evidence/), [benchmark datasets](day5/benchmarks/INDEX.md) |
-| Technical review and release | [Review handover](../FINAL_HUMAN_ACCEPTANCE_GUIDE.md), [review checklist](../INDEPENDENT_REVIEW_CHECKLIST.md), [release notes](../RELEASE_NOTES.md) |
-| Study resources | [Syllabus traceability](../SYLLABUS_TRACEABILITY_MATRIX.md), [case studies](case_studies/) |
-| Historical development record | [Development reports](history/development/), [original gate transcripts](day1/), [later gate transcripts](day7/) |
+| Architecture | [Architecture](../ARCHITECTURE.md), [limitations](../LIMITATIONS.md) |
+| Safety | [Security policy](../SECURITY.md), [safety boundaries](../SAFETY_BOUNDARIES.md), [human security review package](release/human_review/README.md) |
+| Current maintenance | [Validation and source identity](release/maintenance/README.md), [current release gate status](../FINAL_RELEASE_GATE_STATUS.md) |
+| Historical qualification | [Test summary](../FINAL_TEST_SUMMARY.md), [coverage](../FINAL_COVERAGE_SUMMARY.md), [acceptance matrix](../FINAL_ACCEPTANCE_MATRIX.csv), [original release records](release/final/) |
+| Evidence | [Tracked run bundles](release/evidence/), [benchmark raw trials](day5/benchmarks/INDEX.md), [screenshots and provenance](release/final/screenshots/README.md) |
+| Review | [Human handover guide](../FINAL_HUMAN_ACCEPTANCE_GUIDE.md), [review checklist](../INDEPENDENT_REVIEW_CHECKLIST.md), [historical release artifacts](../FINAL_RELEASE_ARTIFACTS.md) |
+| Development | [Contribution guide](../CONTRIBUTING.md), [test strategy](../TEST_STRATEGY.md), [frontend design](frontend/DESIGN_SYSTEM.md) |
+| Experiments | [VM-only guided storage](experiments/vm_storage.md), [case studies](case_studies/), [syllabus traceability](../SYLLABUS_TRACEABILITY_MATRIX.md), [requirements](../REQUIREMENTS_MATRIX.md) |
+| Release | [Release notes](../RELEASE_NOTES.md), [changelog](../CHANGELOG.md), [academic scope](release/ACADEMIC_SCOPE.md) |
+| History | [Development archive and path map](history/development/README.md), [original gate transcripts](day1/), [later qualification transcripts](day7/) |
 
-## Directory layout
+Historical measurements retain their original source revisions and manifests. They are not new execution claims. Bare historical paths describe the original tree; the archive index provides current navigation. A11/A18 remain pending human review; A19/A20 are private owner deliverables.
 
 ```text
-src/linuxforge/         Python application and CLI
-experiments/            Allowlisted YAML experiment definitions
-scripts/bash_lab/       Executable Linux laboratory scripts
-laboratories/           Container and supporting lab configuration
-tests/                  Unit, integration, security, regression and browser tests
-docs/                   Guides, evidence, validation and archived history
-.github/workflows/      Hosted CI
+src/linuxforge/       Existing CLI, engines, backends and reporting
+experiments/          Fixed YAML catalogue and suites
+laboratories/         Compose configuration and container build sources
+scripts/              Verification helpers and Bash laboratory scripts
+tests/                Unit, integration, CLI, security, regression, Docker and browser checks
+docs/release/         Review handover, immutable evidence and maintenance verification
+docs/history/         Archived planning, development and audit records
+docs/day*/            Original gate transcripts and measured datasets
 ```
-
-The original gate transcripts and historical records retain their dates and source revisions for auditability. They are not current release claims. **A11 and A18 remain pending independent human review.** Academic deliverables A19/A20 are separately owned by the student.

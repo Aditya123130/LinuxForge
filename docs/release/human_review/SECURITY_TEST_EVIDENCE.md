@@ -127,4 +127,4 @@ make test-browser
 
 ## 7. Earlier internal adversarial testing
 
-`SECURITY_ADVERSARIAL_TEST_REPORT.md` holds 292 lines of attack cases and outcomes from the Days 1-5 hardening audit (internal).
+`docs/history/development/SECURITY_ADVERSARIAL_TEST_REPORT.md` holds 292 lines of attack cases and outcomes from the Days 1-5 hardening audit (internal).

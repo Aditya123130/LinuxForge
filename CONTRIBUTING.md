@@ -7,7 +7,7 @@ development. Issues reporting a reproducible defect are welcome; feature request
 - **Human direction.** The project owner (the student) set the scope, made every approval decision and controlled
   every privileged or outward-facing action (push, tag, publication).
 - **AI-assisted engineering.** Claude Code, an AI coding agent, was used extensively for implementation, testing
-  and documentation under the owner's direction. It was the only engineering agent; no other agent was involved.
+  and documentation under the owner's direction. It was the original engineering agent. The owner subsequently authorized Codex for repository professionalization, independent execution of checks and narrowly necessary maintenance fixes on 2026-12-09. This does not replace independent human review.
 - **Review.** Every engineering review was an internal self-review. A separate AI-assisted source review found
   LF-REV-001..005, all corrected with regression tests (`FINAL_REVIEW_FINDINGS_CLOSURE.md`). Neither is an
   independent human review; that review (acceptance items A11 and A18) is still pending.
@@ -41,3 +41,7 @@ personal identifiers (hostname, username, host IP).
 ## Quality bar for every change
 `make lint test` passes; new behaviour has a test; new scripts pass `bash -n` and ShellCheck; safety-relevant code has
 a negative test; traceability regenerated if requirements/status changed; no fabricated numbers.
+
+## Documentation changes
+
+Keep the README concise, use the [Wiki](https://github.com/Aditya123130/LinuxForge/wiki) for guides once publication is confirmed, and retain source evidence under [docs](docs/README.md). Verify commands before describing them as successful. Wiki edits use a separate Git repository and need owner approval before publication. Never duplicate immutable evidence into a guide or change historical source identities.

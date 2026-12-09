@@ -391,9 +391,9 @@ for i, t in enumerate(SAFE, 1):
     R(f"SAFE-{i:02d}", "Safety", "-", t, "MDP p.5-7,18,22", "MIN", "-", "IMPL", "D1", "Safety/negative tests + review")
 
 # ---------------------------------------------------------------- PROC (15)
-PROC = [("Read both PDFs completely", "DONE", "docs/phase0/pdf_checksums.sha256; PHASE_0_FINAL_REPORT.md"),
+PROC = [("Read both PDFs completely", "DONE", "docs/phase0/pdf_checksums.sha256; docs/history/development/PHASE_0_FINAL_REPORT.md"),
         ("Inventory environment without changing host configuration", "DONE", "docs/phase0/environment_probe_corrected.txt; readiness_probe.txt"),
-        ("Identify conflicts and environment blockers", "DONE", "PHASE_0_FINAL_REPORT.md; RISK_REGISTER.md"),
+        ("Identify conflicts and environment blockers", "DONE", "docs/history/development/PHASE_0_FINAL_REPORT.md; docs/history/development/RISK_REGISTER.md"),
         ("Minimum targets are release requirements; higher targets optional", "DONE", "ACCEPTANCE_CRITERIA.md"),
         ("Never silently change the plan (change proposals PCR-nn need approval)", "NOT_STARTED", ""),
         ("Build minimal default path before expanding catalogue", "NOT_STARTED", ""),
@@ -759,7 +759,7 @@ STATUS_UPDATES: dict[str, tuple[str, str]] = {
     "SAFE-08": ("VERIFIED", _T + "integration/test_lifecycle.py (FAIL/ERROR/BLOCKED runs keep bundles; cleanup.json)"),
     "SAFE-09": ("IN_PROGRESS", "redaction + checksum verification verified; HTML escaping is Day 5"),
     "SAFE-11": ("VERIFIED", _T + "unit/test_workspace_guards.py::test_dangerous_targets; evidence writer test"),
-    "SAFE-13": ("IMPLEMENTED", "owner approvals A3-A5 recorded in PROGRESS_TRACKER.md before VM/Docker work"),
+    "SAFE-13": ("IMPLEMENTED", "owner approvals A3-A5 recorded in docs/history/development/PROGRESS_TRACKER.md before VM/Docker work"),
     "SAFE-15": ("IMPLEMENTED", "nothing pushed, tagged or published (A9)"),
     "SAFE-06": ("NOT_STARTED", "applies from Day 3 (legacy protocol services); no Day 1 code path exposes any service"),
     "SAFE-14": ("NOT_STARTED", "applies from Day 3 (HTTPS lab with local CA); no Day 1 TLS code path"),
@@ -1068,7 +1068,7 @@ STATUS_UPDATES.update({
                + "); counted again at G7"),
     "GATE-G5": ("DONE", "G5 PASS: checks PASS on 948811c pre-audit (" + D5_RECORD + "), Days 1-5 retrospective "
                 "audit closed 28 defects, G1-G5 requalified PASS on db79a8d (" + HQ[5] + "); internal self-review, not "
-                "external; POST_AUDIT_GATES.md"),
+                "external; docs/history/development/POST_AUDIT_GATES.md"),
 })
 
 # ---- Day 6 (2026-12-09) ------------------------------------------------------------------
@@ -1132,8 +1132,8 @@ STATUS_UPDATES.update({
     "ACC-A17": ("VERIFIED", D7 + "Apache-2.0 LICENSE; 15 runtime components MIT/BSD/ISC/PSF-2.0, none copyleft or "
                 "unknown (docs/release/sbom.cdx.json); " + _ACC),
     "ACC-A18": ("IN_PROGRESS", D7 + "separate internal review passes only (A10); no independent review: OUTSTANDING "
-                "for owner disposition (POST_AUDIT_GATES.md section 5); " + _ACC),
-    "ACC-A19": ("IN_PROGRESS", D7 + "docs/report/LinuxForge_Academic_Report.md written with the MDP sections and real "
+                "for owner disposition (docs/history/development/POST_AUDIT_GATES.md section 5); " + _ACC),
+    "ACC-A19": ("IN_PROGRESS", D7 + "private academic report, removed from the public software tree by owner decision; historical "
                 "outputs; student details/certificate and rendering to ~25-30 pages remain; " + _ACC),
     "ACC-A20": ("IN_PROGRESS", D7 + "scripted rehearsal PASS (docs/day7/demo_rehearsal_2026-12-09.txt); the narrated "
                 "5-8 min presenter rehearsal is not yet done; " + _ACC),
@@ -1154,7 +1154,7 @@ STATUS_UPDATES.update({
     "REL-10": ("DONE", D7 + "docs/release/SHA256SUMS (wheel, sdist, SBOM) written by scripts/g7_verify.sh"),
     "REL-11": ("DONE", D7 + "no roadmap: README/RELEASE_NOTES maintenance statement"),
     "REL-12": ("IN_PROGRESS", D7 + "report written; student completion and rendering remain (ACC-A19)"),
-    "REL-13": ("DONE", D7 + "docs/presentation/LinuxForge_Presentation.html: the 14 prescribed slides, offline"),
+    "REL-13": ("DONE", D7 + "private academic presentation (not distributed): the 14 prescribed slides, offline"),
     "REL-14": ("IN_PROGRESS", D7 + "scripts/demo.sh + docs/day7/DEMO_RUNBOOK.md cover doctor, FS+Bash, HTTPS+DB, "
                "owned fault, restoration; live narrated demo not yet given"),
     "REL-15": ("DONE", D7 + "maintenance statement in README, RELEASE_NOTES and the academic report"),

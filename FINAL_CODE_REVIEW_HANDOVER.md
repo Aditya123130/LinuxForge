@@ -1,6 +1,8 @@
 # A18: code review handover
 
-**Status of A18: CONDITION.** ACCEPTANCE_CRITERIA.md calls for a separate review pass. Every review pass so far was an internal self-review by the engineering agent. Owner decision A10 made Claude Code the sole engineering agent; Codex was not involved. These internal passes are recorded as self-review, never as independent review.
+> Historical qualification/archive identities below are preserved. Current documentation maintenance has a separate [validation and artifact record](docs/release/maintenance/README.md); do not apply an old package or archive hash to the changed tree.
+
+**Status of A18: CONDITION.** ACCEPTANCE_CRITERIA.md calls for a separate review pass. Original campaign reviews were internal self-reviews by Claude Code under A10. The owner later authorized Codex maintenance and verification; this does not satisfy independent human review. These internal passes are recorded as self-review, never as independent review.
 
 ## What the owner hands to the reviewer
 

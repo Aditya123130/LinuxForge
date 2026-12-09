@@ -52,7 +52,7 @@ Every experiment's cleanup does the following:
 
 ## What is needed before execution
 
-- Owner authorization for destructive storage in the VM (recorded in `PROGRESS_TRACKER.md`).
+- Owner authorization for destructive storage in the VM (recorded in `docs/history/development/PROGRESS_TRACKER.md`).
 - The VM backend:
   - guest SSH transport;
   - a guest-side `lsblk` probe feeding `resolve_lab_disk`;

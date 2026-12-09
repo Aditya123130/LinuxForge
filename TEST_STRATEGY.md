@@ -52,9 +52,9 @@ faked. A `make ci` target runs the same steps locally. **CI results exist only i
 - One bundle per run: `evidence/<run-id>/` with the MDP p.10 file set and `SHA256SUMS` (missing items recorded explicitly as not applicable).
 - `linuxforge verify-evidence` recomputes all hashes and validates `manifest.json` fields.
 - Run evidence is git-ignored; only the curated, redacted `evidence/sample_verified_run/` is tracked.
-- Gate reports in `PROGRESS_TRACKER.md` cite the run IDs that justify each claim.
+- Gate reports in `docs/history/development/PROGRESS_TRACKER.md` cite the run IDs that justify each claim.
 - Phase 0 evidence lives in `docs/phase0/` with `docs/phase0/SHA256SUMS`; historical files are never overwritten (new probes use dated filenames).
 
 ## 7. Defect handling
-Defects are recorded in `PROGRESS_TRACKER.md` as `DEF-<n>` with severity (critical / high / medium / low), safety
+Defects are recorded in `docs/history/development/PROGRESS_TRACKER.md` as `DEF-<n>` with severity (critical / high / medium / low), safety
 flag, reproduction, fix commit and regression test ID. Critical or high safety defects block the next gate (G6, A10, A11).

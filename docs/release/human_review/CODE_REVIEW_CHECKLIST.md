@@ -41,7 +41,7 @@ Sections 1-6 are reference material compiled by the engineering agent. Sections 
 | Design decisions | `ARCHITECTURE.md` (ADRs) |
 | Safety rules | `SAFETY_BOUNDARIES.md` |
 | Frontend design | `docs/frontend/DESIGN_SYSTEM.md` and `docs/frontend/FRONTEND_REPORT.md` |
-| Risks | `RISK_REGISTER.md` |
+| Risks | `docs/history/development/RISK_REGISTER.md` |
 
 ## 4. Requirement coverage and catalogue
 
@@ -53,7 +53,7 @@ Sections 1-6 are reference material compiled by the engineering agent. Sections 
 | TGT (57) | 20 | 0 | 0 | 1 | 1 | 2 | 31 | 2 |
 | STR (34) | 2 | 1 | 0 | 0 | 0 | 0 | 27 | 4 |
 
-**Open MIN items.** These are explained in `REQUIREMENTS_GAP_CLOSURE.md`:
+**Open MIN items.** These are explained in `docs/history/development/REQUIREMENTS_GAP_CLOSURE.md`:
 - the subsystem roll-ups (SUB-*);
 - SEC-004 (su is verified; sudo is never automated);
 - SVC-11 and SAFE-06 (no legacy-protocol services exist);
