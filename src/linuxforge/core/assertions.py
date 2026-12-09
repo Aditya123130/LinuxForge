@@ -1,6 +1,8 @@
 """Deterministic assertion engine. Checks are a closed set; nothing from YAML is evaluated as code.
 
-A missing output, a failed operation or a type mismatch is never treated as success.
+A missing output, a failed operation or a type mismatch is never treated as success: this holds for the
+negative checks too (``not_equals``, ``not_contains``), which fail rather than pass on incompatible types
+(LF-REV-002). int and float are comparable with each other; bool is never a number.
 """
 
 from __future__ import annotations
@@ -52,6 +54,18 @@ def _is_type(value: Any, name: str) -> bool:
     return isinstance(value, _TYPES[name])
 
 
+def _same_kind(a: Any, b: Any) -> bool:
+    """Values that may be compared at all: the same type, or int/float (bool excluded) with each other."""
+    if type(a) is type(b):
+        return True
+    return (
+        isinstance(a, (int, float))
+        and isinstance(b, (int, float))
+        and not isinstance(a, bool)
+        and not isinstance(b, bool)
+    )
+
+
 def evaluate(spec: AssertionSpec, outputs: dict[str, dict[str, Any]]) -> AssertionResult:
     observed = _lookup(outputs, spec.ref)
     expected: Any = spec.expected
@@ -97,15 +111,11 @@ def evaluate(spec: AssertionSpec, outputs: dict[str, dict[str, Any]]) -> Asserti
         ok = _is_type(observed, spec.type)
         return result(ok, "type matches" if ok else f"type is {type(observed).__name__}, expected {spec.type}")
     if c in ("equals", "not_equals"):
-        same_kind = type(observed) is type(expected) or (
-            isinstance(observed, (int, float))
-            and isinstance(expected, (int, float))
-            and not isinstance(observed, bool)
-            and not isinstance(expected, bool)
-        )
-        equal = same_kind and observed == expected
+        if not _same_kind(observed, expected):  # LF-REV-002: a mismatch fails both checks, never passes one
+            return result(False, f"type mismatch: {type(observed).__name__} vs {type(expected).__name__}")
+        equal = observed == expected
         if c == "equals":
-            return result(equal, "equal" if equal else "values differ" if same_kind else "type mismatch")
+            return result(equal, "equal" if equal else "values differ")
         return result(not equal, "values differ as required" if not equal else "values are equal")
     if c == "one_of":
         options = expected if isinstance(expected, list) else []
@@ -113,9 +123,13 @@ def evaluate(spec: AssertionSpec, outputs: dict[str, dict[str, Any]]) -> Asserti
         return result(ok, "value is an allowed option" if ok else "value not in allowed options")
     if c in ("contains", "not_contains"):
         if isinstance(observed, str):
-            found = isinstance(expected, str) and expected in observed
+            if not isinstance(expected, str):
+                return result(False, f"type mismatch: substring of a str must be a str, got {type(expected).__name__}")
+            found = expected in observed
         elif isinstance(observed, list):
-            found = any(type(item) is type(expected) and item == expected for item in observed)
+            if observed and not any(_same_kind(item, expected) for item in observed):
+                return result(False, f"type mismatch: no list item is comparable with {type(expected).__name__}")
+            found = any(_same_kind(item, expected) and item == expected for item in observed)
         else:
             return result(False, f"{c} applies to strings/lists, got {type(observed).__name__}")
         if c == "contains":
