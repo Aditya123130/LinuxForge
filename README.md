@@ -220,26 +220,20 @@ make ci
 
 `make ci` runs the steps of `.github/workflows/ci.yml` locally, without Docker or a VM, as on a hosted runner.
 
-## Documents
+## Documentation
 
-| Document | Purpose |
+Start with the [documentation index](docs/README.md). The repository's public entry points are:
+
+| Topic | Document |
 |---|---|
-| [SECURITY.md](SECURITY.md) | What LinuxForge protects and how; reporting a vulnerability |
-| [LIMITATIONS.md](LIMITATIONS.md) | What it does not do, and what is not verified |
-| [CHANGELOG.md](CHANGELOG.md) | Changes by campaign day |
-| [RELEASE_NOTES.md](RELEASE_NOTES.md), [FINAL_ACCEPTANCE_MATRIX.csv](FINAL_ACCEPTANCE_MATRIX.csv) | 1.0.0 release notes and the A01-A20 acceptance status |
-| [FINAL_REVIEW_FINDINGS_CLOSURE.md](FINAL_REVIEW_FINDINGS_CLOSURE.md) | Findings of a separate AI-assisted review and their corrections |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture and decisions |
-| [SAFETY_BOUNDARIES.md](SAFETY_BOUNDARIES.md) | Authorization tiers, forbidden actions, stop conditions |
-| [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) | Status definitions, gates G1–G7, release gates A01–A20 |
-| [PROGRESS_TRACKER.md](PROGRESS_TRACKER.md) | Gate ledger and current state |
-| [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md) / [SYLLABUS_TRACEABILITY_MATRIX.md](SYLLABUS_TRACEABILITY_MATRIX.md) | 409 requirements and 190 syllabus topics, with honest statuses (generated) |
-| [DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md](DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md), [SECURITY_ADVERSARIAL_TEST_REPORT.md](SECURITY_ADVERSARIAL_TEST_REPORT.md), [COVERAGE_IMPROVEMENT_REPORT.md](COVERAGE_IMPROVEMENT_REPORT.md), [POST_AUDIT_GATES.md](POST_AUDIT_GATES.md), [REQUIREMENTS_GAP_CLOSURE.md](REQUIREMENTS_GAP_CLOSURE.md), [DEFECT_CLOSURE_MATRIX.csv](DEFECT_CLOSURE_MATRIX.csv) | Retrospective hardening audit (internal self-review, not independent) |
-| `DAY_0N_FINAL_REPORT.md`, `docs/dayN/`, `docs/hardening/` | Per-day reports and gate records |
-| [docs/case_studies/](docs/case_studies/) | Case studies and guides (DOCUMENTED / DEMONSTRATED) |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How the project was developed; reporting defects |
+| Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Security and limits | [SECURITY.md](SECURITY.md), [SAFETY_BOUNDARIES.md](SAFETY_BOUNDARIES.md), [LIMITATIONS.md](LIMITATIONS.md) |
+| Verification and results | [FINAL_TEST_SUMMARY.md](FINAL_TEST_SUMMARY.md), [FINAL_ACCEPTANCE_MATRIX.csv](FINAL_ACCEPTANCE_MATRIX.csv), [benchmark evidence](docs/day5/benchmarks/INDEX.md) |
+| Independent review | [FINAL_HUMAN_ACCEPTANCE_GUIDE.md](FINAL_HUMAN_ACCEPTANCE_GUIDE.md) (A11/A18 pending) |
+| Release information | [RELEASE_NOTES.md](RELEASE_NOTES.md), [CHANGELOG.md](CHANGELOG.md) |
+| Course traceability | [SYLLABUS_TRACEABILITY_MATRIX.md](SYLLABUS_TRACEABILITY_MATRIX.md) |
 
-**Governing specifications.** The master development plan and the ETL403 syllabus PDF are kept locally and are intentionally **not** tracked in Git. Their SHA-256 checksums are in `docs/phase0/pdf_checksums.sha256`.
+Historical day-by-day engineering plans and reports have been moved to [the development-history archive](docs/history/development/). Original verification logs and measured datasets remain under `docs/` so the reported results can be checked. The governing development plan and syllabus PDFs remain local and are not tracked.
 
 ## AI assistance
 

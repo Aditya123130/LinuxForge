@@ -79,7 +79,7 @@ The remaining conditions are process and academic items, all within the declared
 | `RELEASE_NOTES.md`, `CHANGELOG.md`, `LIMITATIONS.md`, `SECURITY.md` | Present |
 | Academic report, 14-slide presentation, demo runbook | Present (C3, C4) |
 
-The final artifacts and the quick-start re-run on the final README are recorded in `DAY_07_FINAL_REPORT.md` §4.
+The final artifacts and the quick-start re-run on the final README are recorded in `docs/history/development/DAY_07_FINAL_REPORT.md` §4.
 
 ## 5. Owner decisions required, nothing done without them
 

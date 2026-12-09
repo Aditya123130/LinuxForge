@@ -17,7 +17,7 @@
 - **Supporting records.**
   - Test, coverage and gate results for the reviewed revision: `FINAL_TEST_SUMMARY.md`, `FINAL_COVERAGE_SUMMARY.md`, and the G7 record `docs/release/final/g7_verification_1.0.0_2026-12-09.txt`.
   - Defect history: `FINAL_DEFECT_STATUS.md`, `DEFECT_CLOSURE_MATRIX.csv`.
-  - Earlier internal audit: `DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`.
+  - Earlier internal audit: `docs/history/development/DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`.
 
 Findings go in `docs/release/human_review/REVIEW_FINDINGS.csv` (`review=A18`). The conclusion goes in `REVIEWER_ATTESTATION_TEMPLATE.md`.
 

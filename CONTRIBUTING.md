@@ -22,13 +22,7 @@ development. Issues reporting a reproducible defect are welcome; feature request
 **Repository.** `origin = https://github.com/Aditya123130/LinuxForge.git`. Tags and releases are created only with
 the owner's explicit approval.
 
-**Branches.**
-| Branch | Purpose |
-|---|---|
-| `main` | Always passing tests; one merge per completed gate. Starts with the Phase 0 baseline commit |
-| `day<N>/<topic>` | Work for a campaign day (e.g. `day1/core`, `day3/lab`). Merged into `main` locally with `--no-ff` once the day's gate passes |
-
-No long-lived feature branches; no rebasing of `main`.
+**Branches and review.** `main` holds the last verified code. Use short-lived, descriptive topic branches for documentation corrections or reproducible defect fixes. Submit a pull request describing the change, tests and effect on release evidence; do not merge or publish a new release until the relevant checks and approvals are complete.
 
 **Commits.**
 - Small, single-purpose; imperative subject ≤ 72 chars with a scope prefix: `core:`, `cli:`, `exp:`, `lab:`, `fault:`, `bench:`, `docs:`, `test:`, `ci:`, `trace:`.

@@ -11,7 +11,7 @@ signature. Personal identifiers are redacted in every tracked file.
 | `docs/day1/clean_install_demo_2026-12-08.txt` | First clean-wheel demo (2 experiments); superseded by r3, kept for history |
 | `docs/day1/clean_install_demo_2026-12-08_r2.txt` | Demo after provenance/doctor changes (2 experiments); superseded by r3 |
 | `docs/day1/clean_install_demo_2026-12-08_r3.txt` | **Final** demo: fresh venv, wheel only, run outside the repo; `doctor`, `list` (3 implemented), `inspect`, dry run, EXP-001/002/009 PASS, all bundles verified, two tampered copies rejected (exit 1), unsafe YAML / unknown ID / path-like ID rejected (exit 2) |
-| `docs/day1/g1_verification_2026-12-08.txt` | `DAY_01_EXECUTION_PLAN.md` G1 script run verbatim (editable install in a fresh venv; pytest 299 passed) |
+| `docs/day1/g1_verification_2026-12-08.txt` | `docs/history/development/DAY_01_EXECUTION_PLAN.md` G1 script run verbatim (editable install in a fresh venv; pytest 299 passed) |
 | `docs/day1/rocky_vm_qualification_2026-12-08.txt` | Rocky 9 VM: failed first boot + diagnosis, fixed boot, guest checks, guest provisioning, clean shutdown |
 | `docs/day1/python_compat_2026-12-08.txt` | Final qualification: lock + wheel on CPython 3.12.16, 3.13.18, 3.14.4 (fresh venvs, 291 non-Docker tests against the installed package, EXP-001/002/009 PASS, evidence verified) |
 | `docs/day1/g1_verification_2026-12-08_final.txt` | G1 script re-run on the corrected candidate (D1-DEF-005/006 fixed): editable install, list, dry run, EXP-001 PASS, verify OK, one-byte tamper rejected (exit 1), pytest 303 passed |

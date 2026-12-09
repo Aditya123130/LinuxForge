@@ -710,7 +710,7 @@ STATUS_UPDATES: dict[str, tuple[str, str]] = {
                 "git-ignored); docs/day1/clean_install_demo_2026-12-08_r3.txt; delivered on Day 1 per DAY_01 plan step 13"),
     "FS-007": ("VERIFIED", "EXP-009; " + _T + "unit/test_workspace_guards.py, unit/test_workspace_operations.py"),
     "GATE-G1": ("DONE", "G1 PASS after final qualification 2026-12-08 (internal self-review, not external): "
-                "docs/day1/g1_verification_2026-12-08.txt; DAY_01_FINAL_REPORT.md sections 11 and 14"),
+                "docs/day1/g1_verification_2026-12-08.txt; docs/history/development/DAY_01_FINAL_REPORT.md sections 11 and 14"),
     "SYS-001": ("VERIFIED", "EXP-001; " + _T + "unit/test_system_operations.py"),
     "SYS-002": ("VERIFIED", "EXP-002; " + _T + "unit/test_system_operations.py"),
     "CLI-01": ("VERIFIED", _T + "cli/test_cli.py; docs/day1/clean_install_demo_2026-12-08_r3.txt"),
@@ -841,7 +841,7 @@ STATUS_UPDATES.update({
     "TST-05": ("IN_PROGRESS", D2 + "9 regression-marked cases (stretch 15); review-finding regressions added"),
     "TST-06": ("VERIFIED", D2 + "34 cli-marked cases (stretch 10)"),
     "TST-07": ("IN_PROGRESS", D2 + "590 collected / 590 passed (make check); counted again at G7"),
-    "GATE-G2": ("DONE", "G2 PASS 2026-12-08 (internal self-review, not external): DAY_02_FINAL_REPORT.md; "
+    "GATE-G2": ("DONE", "G2 PASS 2026-12-08 (internal self-review, not external): docs/history/development/DAY_02_FINAL_REPORT.md; "
                 "docs/day2/g2_verification_2026-12-08.txt"),
 })
 
@@ -899,7 +899,7 @@ STATUS_UPDATES.update({
     "TST-03": ("VERIFIED", D3 + "178 security-marked cases (stretch 25)"),
     "TST-06": ("VERIFIED", D3 + "34 cli-marked cases (stretch 10)"),
     "TST-07": ("IN_PROGRESS", D3 + "655 collected / 655 passed (make check); counted again at G7"),
-    "GATE-G3": ("DONE", "G3 PASS 2026-12-08 (internal self-review, not external): DAY_03_FINAL_REPORT.md; " + D3_RECORD),
+    "GATE-G3": ("DONE", "G3 PASS 2026-12-08 (internal self-review, not external): docs/history/development/DAY_03_FINAL_REPORT.md; " + D3_RECORD),
 })
 
 # ---- Day 4 (2026-12-08) ------------------------------------------------------------------
@@ -952,7 +952,7 @@ STATUS_UPDATES.update({
     "TST-02": ("VERIFIED", D4 + "216 integration-marked cases (stretch 30)"),
     "TST-06": ("VERIFIED", D4 + "44 cli-marked cases (stretch 10)"),
     "TST-07": ("IN_PROGRESS", D4 + "705 collected / 705 passed (make check in " + D4_RECORD + "); counted again at G7"),
-    "GATE-G4": ("DONE", "G4 PASS 2026-12-08 (internal self-review, not external): DAY_04_FINAL_REPORT.md; " + D4_RECORD),
+    "GATE-G4": ("DONE", "G4 PASS 2026-12-08 (internal self-review, not external): docs/history/development/DAY_04_FINAL_REPORT.md; " + D4_RECORD),
 })
 
 # ---- Day 5 (2026-12-08) ------------------------------------------------------------------
@@ -1025,7 +1025,7 @@ STATUS_UPDATES.update({
     "TST-06": ("VERIFIED", D5 + "47 cli-marked cases (stretch 10)"),
     "TST-07": ("IN_PROGRESS", D5 + "733 collected / 733 passed (make check on 948811c in " + D5_RECORD + "); counted again at G7"),
     "GATE-G5": ("IN_PROGRESS", "G5 gate checks PASS on 948811c (internal self-review, not external): "
-                "DAY_05_FINAL_REPORT.md; " + D5_RECORD + "; final decision after the Days 1-5 retrospective audit"),
+                "docs/history/development/DAY_05_FINAL_REPORT.md; " + D5_RECORD + "; final decision after the Days 1-5 retrospective audit"),
 })
 
 # ---- Days 1-5 retrospective hardening (2026-12-08/09) ---------------------------------------
@@ -1098,7 +1098,7 @@ STATUS_UPDATES.update({
                "checkout; sdist install runs EXP-002 + verify (" + D6_RECORD + ")"),
     "SAFE-10": ("DONE", D6 + "stated in README, SECURITY.md and LIMITATIONS.md"),
     "GATE-G6": ("DONE", "G6 PASS 2026-12-09 (internal self-review, not external): 0 open Critical/High defects, "
-                "1102 tests passed, clean install on 3.12-3.14, make ci PASS; DAY_06_FINAL_REPORT.md; " + D6_RECORD),
+                "1102 tests passed, clean install on 3.12-3.14, make ci PASS; docs/history/development/DAY_06_FINAL_REPORT.md; " + D6_RECORD),
 })
 
 D7 = "Day 7 2026-12-09: "

@@ -90,8 +90,8 @@ There are also 5 fault scenarios (`linuxforge fault --list`): FLT-01, FLT-02, FL
 | Recovery engine | `core/recovery.py` (REC-001..012) |
 | PASS conditions | PASS requires all of: the target was healthy before; the fault was confirmed by its own operation; the fault was detected within its timeout; recovery restored health (with bounded retries); every functional verify step succeeded; cleanup was verified |
 | Separate timings | Detection, recovery and verification are timed separately |
-| Fault documentation | `DAY_04_FINAL_REPORT.md` |
-| Benchmark method | `benchmarking/campaign.py` and `DAY_05_FINAL_REPORT.md`: monotonic clocks, warm-up excluded, environment stated, no cross-machine claims |
+| Fault documentation | `docs/history/development/DAY_04_FINAL_REPORT.md` |
+| Benchmark method | `benchmarking/campaign.py` and `docs/history/development/DAY_05_FINAL_REPORT.md`: monotonic clocks, warm-up excluded, environment stated, no cross-machine claims |
 | Tracked campaigns | `docs/day5/benchmarks/` |
 | Limits | `LIMITATIONS.md` (environment noise on WSL2) |
 
