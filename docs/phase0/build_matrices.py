@@ -1137,6 +1137,9 @@ TRACE_STATUS_UPDATES: dict[str, tuple[str, str]] = {
     **{tid: ("DEMONSTRATED", "docs/case_studies/kvm_qemu_guide.md + recorded Rocky 9 KVM boot; EXP-056 not "
              "implemented") for tid in ("U5-17", "CP-03")},
     "CP-06": ("IN_PROGRESS", "Docker part verified (EXP-053/054); Kubernetes part documented only"),
+    # Day 7: Unit 1 concepts as a case study (documentation only; never counted as verified)
+    **{tid: ("DOCUMENTED", "case study docs/case_studies/open_source_software.md (Day 7)") for tid in (
+        "U1-01", "U1-02", "U1-04", "U1-05", "U1-06", "U1-07")},
 }
 
 

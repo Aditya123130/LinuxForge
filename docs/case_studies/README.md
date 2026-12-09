@@ -4,6 +4,7 @@ Status vocabulary (`CLAUDE.md`): these documents are **DOCUMENTED** (case studie
 
 | ID | Document | Kind | Syllabus scope (SYL p.3; MDP p.9) |
 |---|---|---|---|
+| U1 | [`open_source_software.md`](open_source_software.md) | Case study, using real licence data from the SBOM (Day 7) | Open-source need, advantages, FSF, development model, comparison, licences |
 | ADV-02 | [`kvm_qemu_guide.md`](kvm_qemu_guide.md) | Guided demonstration with recorded host evidence | KVM/QEMU, hardware-assisted virtualization, emulation |
 | ADV-03 | [`hypervisors_virtualbox_xen.md`](hypervisors_virtualbox_xen.md) | Case study | VirtualBox, Xen (XE), Type 1 vs Type 2 |
 | ADV-05 | [`kubernetes_guide.md`](kubernetes_guide.md) | Guide (no local cluster) | Deployment and Service manifests, orchestration |

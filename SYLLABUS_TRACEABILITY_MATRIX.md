@@ -87,13 +87,13 @@ move some to class A/B **only if approved**.
 
 | Trace | PDF p. | Topic | Req IDs | Experiments | Cov | Env | Planned artifact | Status | Limitation |
 |---|---|---|---|---|---|---|---|---|---|
-| U1-01 | 2 | Need of open sources |  | EXP-003 | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
-| U1-02 | 2 | Advantages and applications of open source |  |  | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
+| U1-01 | 2 | Need of open sources |  | EXP-003 | CASE | E | docs/syllabus/u1_open_source.md | DOCUMENTED | Documentation only; no executable verification possible; case study docs/case_studies/open_source_software.md (Day 7) |
+| U1-02 | 2 | Advantages and applications of open source |  |  | CASE | E | docs/syllabus/u1_open_source.md | DOCUMENTED | Documentation only; no executable verification possible; case study docs/case_studies/open_source_software.md (Day 7) |
 | U1-03 | 2 | Free open-source software usage | EXP-003 | EXP-003 | IMPL | A | docs/syllabus/u1_open_source.md; experiments/opensource/EXP-003.yaml | VERIFIED | Day 2 experiment(s) PASS with verified evidence |
-| U1-04 | 2 | Free Software Movement |  |  | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
-| U1-05 | 2 | Open-source software development model |  |  | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
-| U1-06 | 2 | Comparison with closed-source/proprietary software |  |  | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
-| U1-07 | 2 | Widely used open-source licenses |  |  | CASE | E | docs/syllabus/u1_open_source.md | NOT_STARTED | Documentation only; no executable verification possible |
+| U1-04 | 2 | Free Software Movement |  |  | CASE | E | docs/syllabus/u1_open_source.md | DOCUMENTED | Documentation only; no executable verification possible; case study docs/case_studies/open_source_software.md (Day 7) |
+| U1-05 | 2 | Open-source software development model |  |  | CASE | E | docs/syllabus/u1_open_source.md | DOCUMENTED | Documentation only; no executable verification possible; case study docs/case_studies/open_source_software.md (Day 7) |
+| U1-06 | 2 | Comparison with closed-source/proprietary software |  |  | CASE | E | docs/syllabus/u1_open_source.md | DOCUMENTED | Documentation only; no executable verification possible; case study docs/case_studies/open_source_software.md (Day 7) |
+| U1-07 | 2 | Widely used open-source licenses |  |  | CASE | E | docs/syllabus/u1_open_source.md | DOCUMENTED | Documentation only; no executable verification possible; case study docs/case_studies/open_source_software.md (Day 7) |
 
 ### U2 - U2 Installation/Architecture
 
