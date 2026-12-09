@@ -46,6 +46,12 @@ for py in "$@"; do
     cp "$repo/pyproject.toml" "$work/pyproject.toml"
     mkdir -p "$work/docs/phase0"
     cp "$repo/docs/phase0/env_probe.sh" "$work/docs/phase0/"
+    # Static lab files read by the Compose security tests (tests/security/test_lab_compose.py); D6-DEF-002.
+    cp -r "$repo/laboratories" "$work/laboratories"
+    # The ShellCheck cases look for .venv/bin/shellcheck next to tests/; without it they skip.
+    if [[ -x "$repo/.venv/bin/shellcheck" ]]; then
+        mkdir -p "$work/.venv/bin" && ln -s "$repo/.venv/bin/shellcheck" "$work/.venv/bin/shellcheck"
+    fi
     status=0
     (cd "$work" && LINUXFORGE_SKIP_DOCKER=1 "$venv/bin/python" -m pytest -q -p no:cacheprovider -m "not docker" \
         2>&1 | tail -3) || status=1
