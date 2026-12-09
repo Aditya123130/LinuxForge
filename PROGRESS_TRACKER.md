@@ -341,3 +341,21 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
   2. Student work on A19 and A20.
   3. Owner release decision. No tag, push or publication without separate approval.
 
+
+## Checkpoint: human acceptance and release preparation (2026-12-09)
+- **Scope:** documents only. No code, test, artifact or review-ZIP change. G7 was not repeated.
+- **Identity:** `a4366b7` (G7 r3) → `4b0f4a0` (archive) → `3a7a0f5` differ only in documents and records. A fresh clone of `3a7a0f5` rebuilds byte-identical wheel `fa25afd0…` and sdist `9d9feb05…`. `SHA256SUMS` and `HANDOVER_SHA256SUMS` verify (`RELEASE_IDENTITY_VERIFICATION.md`).
+- **Added:**
+  - `FINAL_HUMAN_ACCEPTANCE_GUIDE.md`;
+  - `INDEPENDENT_REVIEW_CHECKLIST.md`;
+  - `HUMAN_REVIEW_RESULT_FORM.md` (blank, unsigned);
+  - `PERSONAL_ACCEPTANCE_INSTRUCTIONS.md`;
+  - `RELEASE_IDENTITY_VERIFICATION.md`;
+  - `GUARDED_PUBLICATION_WALKTHROUGH.md` (not executed);
+  - `FINAL_RELEASE_GATE_STATUS.md`.
+- **Gates unchanged:** 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL.
+- **Next exact task, only on owner instruction:**
+  1. Hand the kit and the three reviewer documents to the independent human reviewer(s).
+  2. Owner completes A19 and A20.
+  3. Owner decides on the presentation items in `FINAL_RELEASE_GATE_STATUS.md` §3.
+  4. Any publication step only with explicit per-step authorization.
