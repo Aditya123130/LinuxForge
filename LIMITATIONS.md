@@ -1,0 +1,48 @@
+# Limitations: LinuxForge 1.0
+
+LinuxForge 1.0 is the fixed result of a seven-day educational campaign for ETL403 Skill Lab Linux. This file states what it does not do, so that no result is read as more than it is.
+
+## Nature of the tool
+
+- **Educational, not production.** It is not a hardened sandbox, an intrusion-detection system, a configuration-management tool or a benchmark suite for other hosts (SAFE-10, BM-10).
+- **Results describe one host.** The evidence was produced on Ubuntu 26.04 under WSL2 (Hyper-V), with rootless Docker. Timings include hypervisor and timer noise, and are not extrapolated to other systems.
+
+## Scope implemented
+
+| Plan item | Total | Implemented | Not implemented |
+|---|---|---|---|
+| Experiments | 60 | 36 | 24 |
+| Fault scenarios | 10 | 5 (FLT-01, 02, 06, 07, 10) | 5 (FLT-03, 04, 05, 08, 09) |
+| Benchmark campaigns | 8 | 7 | 1 (BENCH-07) |
+| Bash lab scripts | — | 27 | — |
+
+"Implemented" means a valid definition exists. Which ones are verified on this host is shown by `linuxforge coverage`, from intact PASS evidence.
+
+The 24 experiments that are not implemented:
+- **Class C, disposable VM only:**
+  - storage: EXP-021..026, which are BLOCKED until the owner authorizes destructive storage in the VM;
+  - IP configuration, DHCP, bridge, forwarding and NFS: EXP-027, 030, 031, 032, 036;
+  - SELinux and firewalld: EXP-049..052;
+  - network-namespace and VM isolation, and Kubernetes: EXP-055..057.
+- **Optional class B services:** Samba, FTP, TFTP, Squid, SMTP and TELNET (EXP-037..042).
+
+## Deliberate boundaries
+
+- No host administration. LinuxForge never changes the host's packages, accounts, services, firewall, routing, host name, bootloader or disks, and never runs sudo. Experiments that need such changes run in a container or the disposable VM, or are documented as guides.
+- **su to root and sudo** (SEC-004) are not automated. su between lab accounts is verified; becoming root needs an interactive password prompt.
+- **Guided demonstrations and case studies** are not experiments. KVM/QEMU (ADV-02) is DEMONSTRATED. VirtualBox/Xen, Kubernetes, IoT operating systems, the public clouds, OpenStack and serverless (ADV-03, ADV-05..12) are DOCUMENTED. None counts as verified.
+- **Container checks are not host SELinux enforcement** (SAFE-16).
+- **io.max and cpuset** are not available in rootless Docker on this host. Disk-I/O limits are not tested.
+
+## Evidence and security
+
+- SHA256SUMS and `manifest.json` prove that a bundle was not modified after writing. They do not prove who wrote it; the bundles are not signed.
+- Redaction covers the host name, user name, home path, host IP addresses and MACs. It cannot recognise secrets that an experiment author puts into free-text fields.
+- A same-user process can race LinuxForge's owned workspace. The design narrows that window but cannot close it.
+- All reviews, including the security campaign, were internal self-reviews by Claude Code, the sole engineering agent. No independent review took place. MDP acceptance item A18 (external review) is outstanding for owner disposition.
+
+## Process
+
+- The CI workflow (`.github/workflows/ci.yml`) has never run on hosted runners, because push is not approved. Its steps run locally through `make ci`.
+- Hosted runners would skip the Docker tests (no rootless context) and never select VM tests.
+- The supply chain is pinned by exact versions (`requirements.lock`), not hashes. The GitHub Actions are pinned by tag, not commit SHA. No vulnerability-database scan was run.

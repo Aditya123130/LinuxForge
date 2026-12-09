@@ -2,10 +2,10 @@
 # Nothing here uses sudo, touches system configuration, or contacts a remote repository.
 PY      ?= .venv/bin/python
 SHELLCHECK ?= .venv/bin/shellcheck
-SCRIPTS := docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh scripts/g2_verify.sh scripts/g3_verify.sh scripts/g4_verify.sh scripts/g5_verify.sh $(wildcard scripts/bash_lab/*.sh)
+SCRIPTS := docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh scripts/g1_verify.sh scripts/g2_verify.sh scripts/g3_verify.sh scripts/g4_verify.sh scripts/g5_verify.sh scripts/g6_verify.sh $(wildcard scripts/bash_lab/*.sh)
 LAB_IMAGE ?= linuxforge/lab-base:1.0
 
-.PHONY: help venv install lint format typecheck test test-fast test-docker shellcheck matrices check build clean-install demo clean lab-image lab-images
+.PHONY: help venv install lint format typecheck test test-fast test-docker shellcheck matrices check ci build clean-install demo clean lab-image lab-images
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -62,6 +62,12 @@ lab-images:  ## Build the five default-lab images in the ROOTLESS daemon (pinned
 
 build:  ## Build sdist + wheel into dist/
 	$(PY) -m build
+
+ci:  ## The steps of .github/workflows/ci.yml, run locally (no Docker, no VM: as on a hosted runner)
+	$(MAKE) lint typecheck shellcheck matrices
+	LINUXFORGE_SKIP_DOCKER=1 $(PY) -m pytest -m "not docker and not vm" --cov=linuxforge --cov-report=term
+	$(MAKE) clean-install
+	git diff --check 4b825dc642cb6eb9a060e54bf8d69288fbee4904 HEAD
 
 clean-install: build  ## Install the wheel into a fresh throwaway venv and smoke-test it
 	rm -rf build/clean-venv

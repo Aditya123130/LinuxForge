@@ -1,0 +1,47 @@
+# Changelog
+
+LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grouped by campaign day, and every entry is a local commit. Nothing has been pushed, tagged or published.
+
+## 1.0.0 (unreleased; release approval pending)
+
+### Days 1-5 retrospective hardening (2026-12-08 to 2026-12-09)
+- **Security fixes:** 28 defects found by an internal adversarial audit (HRD-001..028), all closed with regression tests. See `DEFECT_CLOSURE_MATRIX.csv` and `SECURITY_ADVERSARIAL_TEST_REPORT.md`:
+  - process-group cleanup and workspace file handling: `O_NOFOLLOW`/`O_NONBLOCK`, and stale workspaces whose ownership is unproven are left in place;
+  - strict evidence JSON (duplicate keys, NaN, depth), agreement between the manifest and the record, and IPv6 and MAC redaction;
+  - hostile-parameter rejection across every operation;
+  - Bash lab scripts with awkward file names, and a restore validation bypass;
+  - LAMP lab hardening;
+  - CSV formula neutralisation and inert terminal output;
+  - `ws_tar_extract` repaired (it could never succeed).
+- **Gap closures:** CORE-004 (package discovery in `doctor`), SEC-017 (the SSH unauthorized-key control in EXP-033), and host interface, address and host-name inspection in EXP-019 (NET-001/002/007). None of these record identifying values.
+- **Tests:** 369 new tests (733 collected at G5, 1102 after the audit), including recovery-engine adversarial cases, the evidence-verifier refusal paths, CLI paths, Docker-backend refusals and archive extraction. Coverage is reported in `COVERAGE_IMPROVEMENT_REPORT.md`.
+- **Supply chain:** `lab-base` Alpine packages pinned to exact versions (H-05).
+- **Scripts:** `scripts/g1_verify.sh`; `scripts/coverage_summary.py`.
+
+### Day 5 (2026-12-08)
+- `linuxforge report`: an HTML report in every bundle (autoescape, strict CSP, no scripts).
+- `linuxforge benchmark`: BENCH-01..06 and 08, with 3 warm-ups plus 30 measured trials, raw CSV and environment records.
+- `linuxforge coverage`.
+- EXP-053 (container isolation) and EXP-054 (enforced cgroup limits).
+- Case studies and guides (DOCUMENTED / DEMONSTRATED; not counted as verified).
+
+### Day 4 (2026-12-08)
+- Recovery engine (REC-001..012) and fault catalogue: FLT-01, 02, 06, 07, 10.
+- `linuxforge fault`; restart-safe lab images.
+
+### Day 3 (2026-12-08)
+- Rootless Compose lab (`linuxforge lab up|down|status`) bound to 127.0.0.1: DNS, SSH, Apache and LAMP over HTTPS with a local CA.
+- EXP-028, 029, 033, 034, 035.
+
+### Day 2 (2026-12-08)
+- System, file, process and lab-container operations.
+- SQLite run history and suites.
+- 27 Bash lab scripts.
+- Storage guard against physical devices.
+- 26 experiment definitions.
+
+### Day 1 (2026-12-08)
+- Package, CLI, strict schema, closed operation registry, bounded executor and run lifecycle.
+- Owned native workspace and rootless Docker backend.
+- Atomic evidence bundles with SHA256SUMS, plus `verify-evidence`.
+- EXP-001, EXP-002, EXP-009.
