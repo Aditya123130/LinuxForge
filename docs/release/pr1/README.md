@@ -1,5 +1,7 @@
 # PR #1 integration validation
 
+> **Packaging erratum:** the published `4a92966` sdist differs from the recorded `b783133` sdist because an unanchored README pattern included this report. The previous packaged-input equivalence claim is superseded. See [the confirmed cause and correction](SDIST_SCOPE_ERRATUM.md). Historical results and source-bound hashes below are retained.
+
 ## Scope and sequence
 
 Continue the existing draft cleanup PR #1 without rewriting commits. Verified ancestry: published main `42ee58f` → existing PR head `e348bba` → professionalization `370ca95` → execution records `bd332f7`. The active local branch is `docs/professionalize-validation`; its eventual approved update targets the existing remote `docs/clean-public-repository-structure` branch.
@@ -12,7 +14,7 @@ Application source, experiment/lab assets, dependency/build configuration, origi
 
 [Earlier maintenance validation](../maintenance/README.md) records the source/package candidate `370ca95` and its historical hashes. Its Wiki-before-merge recommendation is superseded by the owner's sequence above. Those earlier records and hashes remain unchanged and must not be applied to rebuilt packages.
 
-Fresh validation was executed on Ubuntu 26.04.1 / WSL2, x86_64. The build/A16 source is `b7831332acb0e848879567f4da9fdbfc68dbbb01`, tree `d667be4a470182d790c6b70d83c057bb0a2cfb22`. The subsequent record-only commit adds these results and does not change packaged inputs.
+Fresh validation was executed on Ubuntu 26.04.1 / WSL2, x86_64. The build/A16 source is `b7831332acb0e848879567f4da9fdbfc68dbbb01`, tree `d667be4a470182d790c6b70d83c057bb0a2cfb22`. The subsequent record commit changes this nested README, which the original sdist pattern included; its sdist therefore differs. The earlier claim of identical packaged inputs was incorrect (see the erratum).
 
 | Check | Actual result |
 |---|---|
@@ -36,7 +38,7 @@ Git comparison confirmed unchanged application source, catalogue, lab assets, de
 
 A16 validates a clean local clone of this unpushed source. It does not claim that this candidate is already available from GitHub. Docker image builds used the existing cache. Developer gates and image build contexts require the source checkout; standalone distributions are validated for runtime installation. VM/hardware execution and new independent human reviews were not performed.
 
-Hosted CI for the final candidate is **NOT EXECUTED**, awaiting explicitly approved push. Earlier PR run 48371251972 passed for `e348bba`; it is not a pass for the new head. The workflow is active. GitHub reports main unprotected with no required-check contexts or rulesets, so the owner workflow explicitly requires successful `test (3.12)`, `test (3.13)` and `test (3.14)` jobs for the exact final PR head before merge. Any changed head/base or failing required check must be reviewed before proceeding.
+At this original local-validation checkpoint, hosted CI was **NOT EXECUTED**. Fresh hosted CI has since passed for published `4a92966`, but the packaging erratum remains a merge blocker. Earlier PR run 48371251972 passed for `e348bba`; it is not a pass for the new head. The workflow is active. GitHub reports main unprotected with no required-check contexts or rulesets, so the owner workflow explicitly requires successful `test (3.12)`, `test (3.13)` and `test (3.14)` jobs for the exact final PR head before merge. Any changed head/base or failing required check must be reviewed before proceeding.
 
 ## Authorization boundary
 
@@ -44,4 +46,4 @@ Prepare and verify locally, then request approval for the exact candidate commit
 
 ## Readiness
 
-**CONDITIONAL READY:** local checks and package/A16 reconciliation passed. Ready for explicit approval to update the existing PR branch and its description. Merge remains pending fresh hosted CI against the exact reviewed final candidate and separate owner merge authorization. Wiki access is not a blocker for this 1.0 cleanup. A11/A18 remain human-review release obligations; no official tag or release is authorized.
+**SUPERSEDED BY PACKAGING ERRATUM:** the historical local tests passed, but the declared record-only sdist equivalence was wrong. Published `4a92966` has green CI and remains NO-GO for merging until a corrected package/record candidate is reviewed, explicitly approved for publication, and freshly checked. Wiki access is not a blocker for this 1.0 cleanup. A11/A18 remain human-review release obligations; no official tag or release is authorized.

@@ -70,7 +70,7 @@ include = [
     "scripts/bash_lab",
     "laboratories",
     "tests",
-    "README.md",
+    "/README.md",  # Root only: an unanchored pattern also includes nested qualification READMEs.
     "SECURITY.md",
     "LIMITATIONS.md",
     "CHANGELOG.md",
