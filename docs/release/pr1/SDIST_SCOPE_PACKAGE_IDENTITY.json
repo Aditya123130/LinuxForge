@@ -1,0 +1,19 @@
+{
+  "source_commit": "76562c0a993134471b3961acff25243f40b56f1b",
+  "source_tree": "3c16e1350b72bc1d76198dd10ad3c7b86e020ebc",
+  "source_date_epoch": 1700000000,
+  "artifacts": {
+    "linuxforge-1.0.0-py3-none-any.whl": "503a5dd096b48ad7adc93d1074f3eee8f5c79782a2981ec00928d3d79cc0fd4a",
+    "linuxforge-1.0.0.tar.gz": "8aa7790b24b464c6723d23be372f59498c4e1905e7be3003c9e56178256f1e02"
+  },
+  "repeat_identical": true,
+  "qualification_readmes_excluded": true,
+  "root_readme_included": true,
+  "wheel_matches_approved_candidate": true,
+  "fresh_sdist_runtime_checks_passed": true,
+  "sdist_member_count": 202,
+  "build_backend": "hatchling 1.33.0",
+  "qualification_records_excluded": true,
+  "published_head_not_modified": "4a92966401daf3b816f5a54e14c0f54af9f1e3f2",
+  "publication": "NOT AUTHORIZED FOR THIS CORRECTIVE SOURCE"
+}

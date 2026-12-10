@@ -1,0 +1,41 @@
+{
+  "source_commit": "76562c0a993134471b3961acff25243f40b56f1b",
+  "source_tree": "3c16e1350b72bc1d76198dd10ad3c7b86e020ebc",
+  "regression_before": {
+    "passed": 0,
+    "failed": 2
+  },
+  "regression_after": {
+    "passed": 2,
+    "failed": 0
+  },
+  "make_check": {
+    "exit": 0,
+    "passed": 1200,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": 249.55,
+    "docker_tests": 37,
+    "browser_tests": 26
+  },
+  "make_ci": {
+    "exit": 0,
+    "passed": 1163,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 37,
+    "seconds": 106.27
+  },
+  "coverage": {
+    "covered_lines": 5953,
+    "statements": 6214,
+    "covered_branches": 1610,
+    "branches": 1780
+  },
+  "package_repeat_identical": true,
+  "fresh_sdist_install_and_runtime": "PASSED",
+  "wheel_matches_published_candidate": true,
+  "hosted_corrective_ci": "NOT EXECUTED: no corrective push authorized",
+  "merge": "NOT AUTHORIZED"
+}

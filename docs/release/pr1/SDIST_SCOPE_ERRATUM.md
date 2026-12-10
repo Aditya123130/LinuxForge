@@ -27,3 +27,11 @@ This correction is prepared on the separate local `fix/pr1-sdist-scope` branch. 
 ## Evidence boundaries
 
 Historical package and review-archive records are preserved rather than relabelled. Corrected-source package identities and local verification are recorded separately after execution. A11/A18 independent human reviews remain pending. No merge, official tag/release, Wiki publication or 2.0 implementation is authorized by this correction.
+
+## Executed local correction checks
+
+Corrective build/test source: `76562c0a993134471b3961acff25243f40b56f1b`, tree `3c16e1350b72bc1d76198dd10ad3c7b86e020ebc`. The full local gate passed **1200 tests, zero failed/skipped**, including 37 rootless Docker and 26 browser tests; one intentional deprecated TLS negative-probe warning remains. Local `make ci` passed **1163 tests, 37 deselected**, in 106.27 seconds. The two added regression tests failed before the correction and passed after it.
+
+Two corrected builds were byte-identical under SOURCE_DATE_EPOCH=1700000000, using Hatchling 1.33.0. The root README and runtime assets remain included; qualification READMEs are excluded. The wheel is byte-identical to the approved published candidate. The corrected source distribution installed into a fresh virtual environment and passed version/list/inspection, EXP-001, packaged Bash EXP-043 and evidence verification outside the checkout.
+
+Current corrective hashes and full counts are in [SDIST_SCOPE_PACKAGE_IDENTITY.json](SDIST_SCOPE_PACKAGE_IDENTITY.json), [SDIST_SCOPE_SHA256SUMS](SDIST_SCOPE_SHA256SUMS) and [SDIST_SCOPE_VALIDATION.json](SDIST_SCOPE_VALIDATION.json). They are separate from the historical b783133 and published 4a92966 hashes. The subsequent documentation-record commit must be rebuilt once more to prove that updating these records no longer changes the sdist. Hosted CI for a corrective head remains unexecuted until a separately authorized push.
