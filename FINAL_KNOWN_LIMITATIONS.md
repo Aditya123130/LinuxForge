@@ -37,7 +37,7 @@ The authoritative list is `LIMITATIONS.md`. This file summarises it for the rele
 ## Review archive
 
 The archive is the exact tracked tree of the reviewed commit. It intentionally keeps:
-- the owner's GitHub repository origin, named in `CONTRIBUTING.md`, `PHASE_0_FINAL_REPORT.md` and `docs/phase0/closure_verification_2026-12-08.txt`;
+- the owner's GitHub repository origin, named in `CONTRIBUTING.md`, `docs/history/development/PHASE_0_FINAL_REPORT.md` and `docs/phase0/closure_verification_2026-12-08.txt`;
 - the WSL NAT subnet and gateway recorded in the Phase 0 environment probes. The host's own addresses there are redacted.
 
 Removing these would make the archive differ from the commit. The owner may decide otherwise before sending it.
@@ -45,7 +45,7 @@ Removing these would make the archive differ from the commit. The owner may deci
 ## Owner deliverables not finalised by engineering
 
 These carry release-candidate (`1.0.0rc1`) figures and placeholders for the owner:
-- the academic report (`docs/report/LinuxForge_Academic_Report.md`);
-- the presentation (`docs/presentation/LinuxForge_Presentation.html`).
+- the academic report (`private academic report (outside the software repository)`);
+- the presentation (`private academic presentation (outside the software repository)`).
 
 Both belong to A19 and A20, which the owner completes.

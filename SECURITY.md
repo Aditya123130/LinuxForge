@@ -4,7 +4,7 @@ LinuxForge is **educational software, not a hardened sandbox** (SAFE-10). It run
 
 ## Supported version
 
-Only 1.0, the fixed release of a seven-day campaign. No later versions are planned.
+This policy covers the existing 1.0 application. It does not claim that a future development version has been qualified.
 
 ## What LinuxForge protects, and how
 
@@ -26,7 +26,7 @@ Only 1.0, the fixed release of a seven-day campaign. No later versions are plann
 - A same-user process can race the workspace between checks. Directory descriptors, `O_NOFOLLOW` and `O_PATH` narrow that window; they do not eliminate it.
 - SHA256SUMS detects modification, but anyone who can rewrite the whole bundle can recompute it.
 - Lab services are deliberately simple. They are for local learning, not exposure to a network.
-- The security testing was an internal self-review (`SECURITY_ADVERSARIAL_TEST_REPORT.md`). A separate AI-assisted source review found four issues (LF-REV-001..004), all corrected (`FINAL_REVIEW_FINDINGS_CLOSURE.md`). No independent human audit has been done.
+- The security testing was an internal self-review (`docs/history/development/SECURITY_ADVERSARIAL_TEST_REPORT.md`). A separate AI-assisted source review found five issues (LF-REV-001..005), all corrected (`FINAL_REVIEW_FINDINGS_CLOSURE.md`). No independent human audit has been done.
 
 See `LIMITATIONS.md` for the full list.
 
@@ -38,3 +38,7 @@ Do not open a public issue for a security problem. Contact the project owner pri
 - what happened versus what you expected.
 
 Never test against systems you do not own.
+
+## Technical guidance
+
+Read [safety boundaries](SAFETY_BOUNDARIES.md), [limitations](LIMITATIONS.md) and the [human review package](docs/release/human_review/README.md). This policy remains authoritative for vulnerability reporting. A11/A18 independent human reviews remain pending.

@@ -1,5 +1,7 @@
 # LinuxForge 1.0.0: final release artifacts
 
+> Historical qualification/archive identities below are preserved. Current documentation maintenance has a separate [validation and artifact record](docs/release/pr1/README.md); do not apply an old package or archive hash to the changed tree.
+
 Built on the release host. The packages are not uploaded to any package index. No `v1.0.0` tag or GitHub release exists yet.
 
 ## Source identity

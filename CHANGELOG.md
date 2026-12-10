@@ -44,7 +44,7 @@ These findings came from a separate AI-assisted review of the 1.0.0 archive (`ce
 - `scripts/python_compat.sh` also copies `laboratories/` and links ShellCheck (D6-DEF-002).
 
 ### Days 1-5 retrospective hardening (2026-12-08 to 2026-12-09)
-- **Security fixes:** 28 defects found by an internal adversarial audit (HRD-001..028), all closed with regression tests. See `DEFECT_CLOSURE_MATRIX.csv` and `SECURITY_ADVERSARIAL_TEST_REPORT.md`:
+- **Security fixes:** 28 defects found by an internal adversarial audit (HRD-001..028), all closed with regression tests. See `DEFECT_CLOSURE_MATRIX.csv` and `docs/history/development/SECURITY_ADVERSARIAL_TEST_REPORT.md`:
   - process-group cleanup and workspace file handling: `O_NOFOLLOW`/`O_NONBLOCK`, and stale workspaces whose ownership is unproven are left in place;
   - strict evidence JSON (duplicate keys, NaN, depth), agreement between the manifest and the record, and IPv6 and MAC redaction;
   - hostile-parameter rejection across every operation;
@@ -53,7 +53,7 @@ These findings came from a separate AI-assisted review of the 1.0.0 archive (`ce
   - CSV formula neutralisation and inert terminal output;
   - `ws_tar_extract` repaired (it could never succeed).
 - **Gap closures:** CORE-004 (package discovery in `doctor`), SEC-017 (the SSH unauthorized-key control in EXP-033), and host interface, address and host-name inspection in EXP-019 (NET-001/002/007). None of these record identifying values.
-- **Tests:** 369 new tests (733 collected at G5, 1102 after the audit), including recovery-engine adversarial cases, the evidence-verifier refusal paths, CLI paths, Docker-backend refusals and archive extraction. Coverage is reported in `COVERAGE_IMPROVEMENT_REPORT.md`.
+- **Tests:** 369 new tests (733 collected at G5, 1102 after the audit), including recovery-engine adversarial cases, the evidence-verifier refusal paths, CLI paths, Docker-backend refusals and archive extraction. Coverage is reported in `docs/history/development/COVERAGE_IMPROVEMENT_REPORT.md`.
 - **Supply chain:** `lab-base` Alpine packages pinned to exact versions (H-05).
 - **Scripts:** `scripts/g1_verify.sh`; `scripts/coverage_summary.py`.
 

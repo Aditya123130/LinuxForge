@@ -25,7 +25,7 @@ There are two baseline measurements of `a864e59`, the commit that started the au
 
 | Measurement | When / how | Lines | Branches |
 |---|---|---|---|
-| Recorded at audit start (`DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`) | 2026-12-08 12:59 UTC, in the repository 12 s after `a864e59` was committed; full suite, 733 passed; overlapped edits to three source files | 5048 / 5638 = **89.54%** | 1236 / 1588 = **77.83%** |
+| Recorded at audit start (`docs/history/development/DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`) | 2026-12-08 12:59 UTC, in the repository 12 s after `a864e59` was committed; full suite, 733 passed; overlapped edits to three source files | 5048 / 5638 = **89.54%** | 1236 / 1588 = **77.83%** |
 | Re-measured for this report | 2026-12-09 01:13 UTC, in a temporary `git worktree` of `a864e59` with the project venv (`PYTHONPATH` pointed at the worktree source, confirmed by the per-file statement counts); 706 passed, 27 skipped | 5084 / 5613 = **90.58%** | 1260 / 1584 = **79.55%** |
 
 - **Why re-measure.** The per-module JSON of the first measurement was lost when WSL restarted at 2026-12-09 00:18. The re-measurement exists to give a like-for-like per-module comparison.

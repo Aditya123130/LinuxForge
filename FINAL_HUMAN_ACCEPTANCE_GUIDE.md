@@ -30,26 +30,29 @@ LinuxForge is an educational command-line tool for the ETL403 Skill Lab – Linu
 
 ## 2. Verify the exact source first
 
+These values identify the preserved historical review archive, not the documentation maintenance tree. For the maintenance candidate use [the current validation record](docs/release/pr1/README.md). Do not substitute a new ZIP under the historical filename or hash.
+
+
 You receive a handover kit containing the ZIP, its `.sha256`, `FINAL_RELEASE_ARTIFACTS.md`, `review_archive_manifest.txt` and `HANDOVER_SHA256SUMS`. The owner also tells you the archive SHA-256 through a second channel.
 
 ```bash
 sha256sum LinuxForge_1.0.0_Independent_Review_Source.zip
 ```
-Expected: `af6f54534503d87d9f295b599605c68aeddb690a6dcd54f6d927b2dccf772467`
+Expected: `eca590ac0464c4f5dc6adb3d7e2bd8b194f51cf6d30abb65e1d299aac1a5e1b8`
 
 ```bash
 unzip -z LinuxForge_1.0.0_Independent_Review_Source.zip
 ```
-Expected: `4b0f4a02d3e959ee43696042509e1316d0278e1d`
+Expected: `46e7808d55b32814e848d6b9e9c6de3607e0b412`
 
 ```bash
 unzip -q LinuxForge_1.0.0_Independent_Review_Source.zip -d review && cd review/LinuxForge-1.0.0 && git init -q && git add -A -f && git write-tree && rm -rf .git
 ```
-Expected: `48cf23eaec8916090424b20e4e710ff2710d99ad`
+Expected: `84bc84a65e7431ee79e7fe72f41a011ffc277ace`
 
 If any of the three values differs, stop and tell the owner. A conclusion about any other source does not count.
 
-**Which code was qualified.** The qualified implementation is `a4366b7`. It differs from the archive commit only in documents (`RELEASE_IDENTITY_VERIFICATION.md`). So a review of the archive is a review of the qualified code.
+**Which code was qualified.** The latest historical qualified implementation is `c0f1e99` (G7 r4). It differs from the archive commit only in documents (`RELEASE_IDENTITY_VERIFICATION.md`). So a review of the archive is a review of the qualified code.
 
 ## 3. Install and run
 
@@ -87,15 +90,16 @@ Expected: **1,158 passed, 1 skipped, 0 failed**. The skipped test needs a git ch
 
 All of these records were written by the engineering agent. Treat them as claims to test, not as conclusions.
 
-## 5. Re-inspect the four corrected findings
+## 5. Re-inspect the five corrected findings
 
-A separate **AI-assisted** review (not a human attestation) reported LF-REV-001..004. `FINAL_REVIEW_FINDINGS_CLOSURE.md` gives the reproduction, root cause, fix commit and tests for each.
+A separate **AI-assisted** review (not a human attestation) reported LF-REV-001..005. `FINAL_REVIEW_FINDINGS_CLOSURE.md` gives the reproduction, root cause, fix commit and tests for each.
 
 | ID | Inspect | Run |
 |---|---|---|
 | LF-REV-001 (High) | `src/linuxforge/core/executor.py`, `_feed_stdin` and the selector loop in `run()` | `pytest -q tests/regression/test_executor_stdin_deadline.py` |
 | LF-REV-002 (High) | `src/linuxforge/core/assertions.py`, `_same_kind` and the four comparison operators | `pytest -q tests/regression/test_negative_checks_type_mismatch.py` |
 | LF-REV-003 (Medium) | `src/linuxforge/core/workspace.py`, `rename_noreplace` and `Workspace.rename` | `pytest -q tests/regression/test_workspace_rename_noreplace.py` |
+| LF-REV-005 (High) | `src/linuxforge/core/assertions.py`, `not_contains` type handling | `pytest -q tests/regression/test_negative_checks_type_mismatch.py` |
 | LF-REV-004 (Low) | `docs/release/human_review/REVIEWER_INSTRUCTIONS.md` §1; `scripts/review_archive.sh --kit` | §2 of this guide |
 
 **Questions to decide yourself:**
@@ -140,12 +144,12 @@ Expected: PASS for the run and the fault, and `verified clean: True` from `lab d
 - Class C topics (SELinux, firewalld, LVM/RAID/LUKS, VM networking) are not automated.
 - Workspace renames need `renameat2(RENAME_NOREPLACE)`. Process-group cleanup assumes an init process that reaps orphans.
 - Evidence checksums prove integrity, not authorship. Dependencies are pinned by version, not by hash. No vulnerability scan has been run.
-- Hosted CI has never run, because push is not approved.
+- Published main and cleanup PR #1 have successful hosted CI; see the current maintenance validation record. Local changes have no hosted CI until an authorized push.
 
 ## 8. Reporting a new defect
 
 Record one row per finding in `docs/release/human_review/REVIEW_FINDINGS.csv`. It needs:
-- the commit (`4b0f4a0…`);
+- the commit (`46e7808…`);
 - severity, using the definitions in `REVIEWER_INSTRUCTIONS.md` §4;
 - file and line;
 - reproduction steps;

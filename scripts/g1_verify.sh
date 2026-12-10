@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LinuxForge G1 gate verification: the command list of DAY_01_EXECUTION_PLAN.md ("G1 verification
+# LinuxForge G1 gate verification: the command list of docs/history/development/DAY_01_EXECUTION_PLAN.md ("G1 verification
 # script"), scripted for requalification. Prints a redacted record with exit codes:
 #
 #   bash scripts/g1_verify.sh > docs/hardening/g1_requalification_<date>.txt

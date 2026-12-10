@@ -32,7 +32,7 @@ defined to be VM-free.
 | 10 | `ACCEPTANCE_CRITERIA.md` | Complete |
 | 11 | `SAFETY_BOUNDARIES.md` | Complete |
 | 12 | `TEST_STRATEGY.md` | Complete |
-| 13 | `DAY_01_EXECUTION_PLAN.md` | Complete |
+| 13 | `docs/history/development/DAY_01_EXECUTION_PLAN.md` | Complete |
 | 14 | `PROGRESS_TRACKER.md` | Complete (gate ledger) |
 | 15 | `PHASE_0_FINAL_REPORT.md` | This file |
 | + | `CONTRIBUTING.md` | Version-control strategy and agent ownership |

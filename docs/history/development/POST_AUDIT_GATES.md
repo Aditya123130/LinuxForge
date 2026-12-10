@@ -9,7 +9,7 @@ The original gate records in `docs/day1..day5/` are unchanged. All reviews named
 
 ## 1. Why requalify
 
-The Days 1-5 retrospective audit (`DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`) changed code that every earlier gate depends on:
+The Days 1-5 retrospective audit (`docs/history/development/DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`) changed code that every earlier gate depends on:
 - the executor, the workspace, evidence writing and verification;
 - the CLI output path;
 - the lab images;
@@ -21,7 +21,7 @@ It closed 28 defects (HRD-001..028), recorded in `DEFECT_CLOSURE_MATRIX.csv`. A 
 
 - **Scripts.** The five gate scripts ran one after another, from 00:43 to 01:09 UTC on 2026-12-09:
   - `scripts/g2..g5_verify.sh` existed already.
-  - `scripts/g1_verify.sh` is new (`db79a8d`). It scripts the command list in `DAY_01_EXECUTION_PLAN.md` ("G1 verification script"), which was executed by hand on Day 1.
+  - `scripts/g1_verify.sh` is new (`db79a8d`). It scripts the command list in `docs/history/development/DAY_01_EXECUTION_PLAN.md` ("G1 verification script"), which was executed by hand on Day 1.
 - **Tree state.** The tree was clean at `db79a8d` when the chain started (`git status --porcelain` empty). G2-G5 print `dirty: yes` and G1 prints "1 modified path(s)". The only changed paths were the requalification records themselves, which were being written into `docs/hardening/` (untracked until `ab2bd65`). Nothing else in the repository was edited during the chain.
 - **Environment:** WSL2 Ubuntu 26.04, CPython 3.14.4 (`.venv`), rootless Docker 29.1.3 (`rootless` context only). The default lab was brought up and down by the scripts themselves.
 - **Durable evidence.** The run bundles are in `./evidence/`, which is git-ignored and local. The G1 bundles are written to a temporary directory and removed by design, as on Day 1.

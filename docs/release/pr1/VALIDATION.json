@@ -1,0 +1,32 @@
+{
+  "make_check": {
+    "exit": 0,
+    "passed": 1198,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 233.96,
+    "warnings": 1,
+    "docker_tests": 37,
+    "browser_tests": 26
+  },
+  "make_ci": {
+    "exit": 0,
+    "passed": 1161,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 37,
+    "duration_seconds": 101.63
+  },
+  "coverage": {
+    "covered_lines": 5955,
+    "statements": 6214,
+    "covered_branches": 1612,
+    "branches": 1780
+  },
+  "hosted_candidate_ci": "NOT EXECUTED: awaiting explicit push approval",
+  "environment_retry": {
+    "initial_package_and_a16_install": "FAILED: /tmp tmpfs full (ENOSPC)",
+    "resolution": "Removed obsolete task-created venvs only, preserved logs/artifacts, reran fresh on /var/tmp ext4",
+    "final_package_and_a16_install": "PASSED"
+  }
+}

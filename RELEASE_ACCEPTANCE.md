@@ -44,8 +44,8 @@
 | A15 | CI results and limitations | **PASS**, by the criterion's alternative path | Hosted GitHub Actions has **never run**, because push is not approved (A9). This is stated in README, LIMITATIONS and `ci.yml`. The same steps pass locally (`make ci`, G6) |
 | A16 | README quick start verified | **PASS** | Fresh clone: every README command exits 0, no residue. Re-run on the final README: see §4 |
 | A17 | Licence and dependency compliance | **PASS** | Apache-2.0 `LICENSE`. 15 runtime components (MIT, BSD, ISC, PSF-2.0); none copyleft or unknown (`docs/release/sbom.cdx.json`) |
-| A18 | Separate review pass | **CONDITION** | Separate internal review passes at every gate, plus the retrospective audit, all by the agent that wrote the code. **No independent review** (`POST_AUDIT_GATES.md` §5) |
-| A19 | Academic report | **CONDITION** | `docs/report/LinuxForge_Academic_Report.md` has all the MDP sections and only real outputs (6,033 words). Still to do by the student: name, certificate, acknowledgements, adapting the AI-assistance declaration, and rendering to check the ~25-30 page target. Page count not measured |
+| A18 | Separate review pass | **CONDITION** | Separate internal review passes at every gate, plus the retrospective audit, all by the agent that wrote the code. **No independent review** (`docs/history/development/POST_AUDIT_GATES.md` §5) |
+| A19 | Academic report | **CONDITION** | `private academic report (outside the software repository)` has all the MDP sections and only real outputs (6,033 words). Still to do by the student: name, certificate, acknowledgements, adapting the AI-assistance declaration, and rendering to check the ~25-30 page target. Page count not measured |
 | A20 | Live demo rehearsal | **CONDITION** | The scripted rehearsal passed, every step exit 0 (`docs/day7/demo_rehearsal_2026-12-09.txt`). A narrated 5-8 minute rehearsal by the presenter (`docs/day7/DEMO_RUNBOOK.md`) has not been done |
 
 **Totals:** 16 PASS, 4 CONDITION, 0 FAIL. Also in the same run, `make check` on `97f8e59` collected and passed 1103 tests: 0 failed, 0 errors, 0 skipped.
@@ -79,7 +79,7 @@ The remaining conditions are process and academic items, all within the declared
 | `RELEASE_NOTES.md`, `CHANGELOG.md`, `LIMITATIONS.md`, `SECURITY.md` | Present |
 | Academic report, 14-slide presentation, demo runbook | Present (C3, C4) |
 
-The final artifacts and the quick-start re-run on the final README are recorded in `DAY_07_FINAL_REPORT.md` §4.
+The final artifacts and the quick-start re-run on the final README are recorded in `docs/history/development/DAY_07_FINAL_REPORT.md` §4.
 
 ## 5. Owner decisions required, nothing done without them
 

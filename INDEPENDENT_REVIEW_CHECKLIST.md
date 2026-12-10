@@ -8,18 +8,21 @@
 
 | Gate | Criterion | Verification method as written | How it is met under the owner's Option B |
 |---|---|---|---|
-| A11 | No known high-severity safety defects | "Codex security review report" | Owner decision A10 excluded Codex. The method becomes an **independent human security review report** that states whether any Critical or High safety defect is open in the reviewed commit |
+| A11 | No known high-severity safety defects | "Codex security review report" | Original owner decision A10 excluded Codex; the later maintenance authorization does not replace human review. The method remains an **independent human security review report** that states whether any Critical or High safety defect is open in the reviewed commit |
 | A18 | Separate review pass | "Codex review reports for G3/G6/G7 with dispositions" | An **independent human code review** that covers the G3, G6 and G7 scope and gives a **disposition for every finding** |
 
 Both are release blockers (`ACCEPTANCE_CRITERIA.md` §4: A01-A18). Each stays CONDITION until the reviewer's own conclusion exists and every blocking finding is closed and re-inspected.
 
 ## 0. Identity (both reviews)
 
+The values below identify the historical `46e7808` review ZIP. Use the separately recorded commit/tree/hash for a maintenance candidate; never mix the identities. See [maintenance validation](docs/release/pr1/README.md).
+
+
 | # | Item | Result |
 |---|---|---|
-| 0.1 | The archive SHA-256 equals the value given by the owner (`af6f5453…2467`) | |
-| 0.2 | The ZIP comment is `4b0f4a02d3e959ee43696042509e1316d0278e1d` | |
-| 0.3 | The reconstructed tree is `48cf23eaec8916090424b20e4e710ff2710d99ad` | |
+| 0.1 | The archive SHA-256 equals the value given by the owner (`eca590ac…a5e1b8`) | |
+| 0.2 | The ZIP comment is `46e7808d55b32814e848d6b9e9c6de3607e0b412` | |
+| 0.3 | The reconstructed tree is `84bc84a65e7431ee79e7fe72f41a011ffc277ace` | |
 | 0.4 | The commit and tree are recorded in the result form and on every finding | |
 
 ## A11: security review
@@ -33,7 +36,7 @@ Both are release blockers (`ACCEPTANCE_CRITERIA.md` §4: A01-A18). Each stays CO
 | S5 | At least the security, regression and hostile-parameter tests independently executed; commands and results recorded | |
 | S6 | Any lab, LAMP or Docker checks run, or stated as not run (environment-specific) | |
 | S7 | Every new finding recorded in `REVIEW_FINDINGS.csv` with a severity | |
-| S8 | **Conclusion stated:** is any Critical or High safety defect open in commit `4b0f4a0`? | |
+| S8 | **Conclusion stated:** is any Critical or High safety defect open in commit the exact reviewed revision? | |
 
 ## A18: separate code review (G3, G6 and G7 scope, with dispositions)
 

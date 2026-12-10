@@ -75,7 +75,7 @@ incomplete educational snapshot.
 | Criterion | Evidence |
 |---|---|
 | Both PDFs read completely and preserved | `docs/phase0/pdf_checksums.sha256` (verified OK 2026-12-08) |
-| 15 Phase 0 documents exist | `PHASE_0_FINAL_REPORT.md` §1 inventory |
+| 15 Phase 0 documents exist | `docs/history/development/PHASE_0_FINAL_REPORT.md` §1 inventory |
 | Machine-readable requirements and traceability, counts validated | `build_matrices.py --check` exit 0 |
-| Environment assessed read-only, with corrected SELinux detection | `ENVIRONMENT_READINESS.md`, probe evidence, regression test |
-| No host modification by the agent; nothing pushed | `PHASE_0_FINAL_REPORT.md` §7 |
+| Environment assessed read-only, with corrected SELinux detection | `docs/history/development/ENVIRONMENT_READINESS.md`, probe evidence, regression test |
+| No host modification by the agent; nothing pushed | `docs/history/development/PHASE_0_FINAL_REPORT.md` §7 |

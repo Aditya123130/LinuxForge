@@ -41,7 +41,7 @@ Sections 1-6 are reference material compiled by the engineering agent. Sections 
 | Design decisions | `ARCHITECTURE.md` (ADRs) |
 | Safety rules | `SAFETY_BOUNDARIES.md` |
 | Frontend design | `docs/frontend/DESIGN_SYSTEM.md` and `docs/frontend/FRONTEND_REPORT.md` |
-| Risks | `RISK_REGISTER.md` |
+| Risks | `docs/history/development/RISK_REGISTER.md` |
 
 ## 4. Requirement coverage and catalogue
 
@@ -53,7 +53,7 @@ Sections 1-6 are reference material compiled by the engineering agent. Sections 
 | TGT (57) | 20 | 0 | 0 | 1 | 1 | 2 | 31 | 2 |
 | STR (34) | 2 | 1 | 0 | 0 | 0 | 0 | 27 | 4 |
 
-**Open MIN items.** These are explained in `REQUIREMENTS_GAP_CLOSURE.md`:
+**Open MIN items.** These are explained in `docs/history/development/REQUIREMENTS_GAP_CLOSURE.md`:
 - the subsystem roll-ups (SUB-*);
 - SEC-004 (su is verified; sudo is never automated);
 - SVC-11 and SAFE-06 (no legacy-protocol services exist);
@@ -90,8 +90,8 @@ There are also 5 fault scenarios (`linuxforge fault --list`): FLT-01, FLT-02, FL
 | Recovery engine | `core/recovery.py` (REC-001..012) |
 | PASS conditions | PASS requires all of: the target was healthy before; the fault was confirmed by its own operation; the fault was detected within its timeout; recovery restored health (with bounded retries); every functional verify step succeeded; cleanup was verified |
 | Separate timings | Detection, recovery and verification are timed separately |
-| Fault documentation | `DAY_04_FINAL_REPORT.md` |
-| Benchmark method | `benchmarking/campaign.py` and `DAY_05_FINAL_REPORT.md`: monotonic clocks, warm-up excluded, environment stated, no cross-machine claims |
+| Fault documentation | `docs/history/development/DAY_04_FINAL_REPORT.md` |
+| Benchmark method | `benchmarking/campaign.py` and `docs/history/development/DAY_05_FINAL_REPORT.md`: monotonic clocks, warm-up excluded, environment stated, no cross-machine claims |
 | Tracked campaigns | `docs/day5/benchmarks/` |
 | Limits | `LIMITATIONS.md` (environment noise on WSL2) |
 

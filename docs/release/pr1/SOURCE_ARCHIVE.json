@@ -1,0 +1,11 @@
+{
+  "source_commit": "b7831332acb0e848879567f4da9fdbfc68dbbb01",
+  "source_tree": "d667be4a470182d790c6b70d83c057bb0a2cfb22",
+  "file": "LinuxForge_1.0_PR1_Source_b7831332acb0.zip",
+  "sha256": "b91403233a7be7614def6de0529202ef28c38deee89ec72c0cce6a4dea116a46",
+  "files": 527,
+  "bytes": 14446954,
+  "repeat_identical": true,
+  "git_blob_correspondence": true,
+  "official_release": false
+}

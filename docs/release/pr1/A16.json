@@ -1,0 +1,147 @@
+{
+  "commit": "b7831332acb0e848879567f4da9fdbfc68dbbb01",
+  "tree": "d667be4a470182d790c6b70d83c057bb0a2cfb22",
+  "readme_sha256": "a49041ee6d9065cd19e6e7ace37375dd9326529b03676ec787184feca39caeba",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "clone",
+        "--branch",
+        "docs/professionalize-validation",
+        "/tmp/linuxforge-professionalization-20261209",
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "venv",
+        ".venv"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        "requirements.lock"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "-e",
+        ".",
+        "--no-deps"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "--version"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "doctor"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "list"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "run",
+        "EXP-001"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "verify-evidence",
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/evidence/20261209T191900Z-c1f72829"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "report",
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/evidence/20261209T191900Z-c1f72829",
+        "-o",
+        "report.html"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "coverage",
+        "--html",
+        "overview.html"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "make",
+        "lab-images"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "lab",
+        "up"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "run",
+        "--suite",
+        "day3"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "fault",
+        "FLT-01"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "/var/tmp/linuxforge-pr1-a16-20261210-r2/.venv/bin/linuxforge",
+        "lab",
+        "down"
+      ],
+      "exit": 0
+    }
+  ],
+  "all_exit_zero": true
+}

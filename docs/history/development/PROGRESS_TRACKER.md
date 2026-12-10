@@ -27,7 +27,7 @@ Read this first. Claude Code is the sole engineering agent (owner decision A10, 
 | 10 | ACCEPTANCE_CRITERIA.md | DONE |
 | 11 | SAFETY_BOUNDARIES.md | DONE |
 | 12 | TEST_STRATEGY.md | DONE |
-| 13 | DAY_01_EXECUTION_PLAN.md | DONE |
+| 13 | docs/history/development/DAY_01_EXECUTION_PLAN.md | DONE |
 | 14 | PROGRESS_TRACKER.md | DONE |
 | 15 | PHASE_0_FINAL_REPORT.md | DONE |
 | + | CONTRIBUTING.md, .gitignore, LICENSE, docs/phase0/ | DONE |
@@ -67,24 +67,24 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 | D1-DEF-003 | medium | `Workspace.chmod` opened files `O_RDONLY`, so a mode-0000 file could not be restored (EXP-009 ERROR) | FIXED 2026-12-08 (`O_PATH`+`O_NOFOLLOW`) | `tests/unit/test_workspace_guards.py::test_chmod_can_restore_a_mode_0000_file` |
 | D1-DEF-004 | low | VM data-disk check ran `blkid -p` without guest sudo, so "blank" was not evidence | FIXED 2026-12-08 (guest `sudo -n blkid -p`, rc 0/2/other) | corrected re-run in the VM record |
 | D1-DEF-005 | medium | `doctor` showed PASS bundles as previously verified even after the definition or tool version changed | FIXED 2026-12-08 (staleness check) | `tests/cli/test_cli.py::test_doctor_marks_evidence_stale_when_definition_changes` |
-| D2-DEF-001..004 | high..low | See `DAY_02_FINAL_REPORT.md` §6 | FIXED 2026-12-08 | listed there |
+| D2-DEF-001..004 | high..low | See `docs/history/development/DAY_02_FINAL_REPORT.md` §6 | FIXED 2026-12-08 | listed there |
 | D3-DEF-001 | high | Generic `cleanup` would force-remove the Compose lab's containers (selected by the ownership label alone), orphaning its networks/state | FIXED 2026-12-08 (per-run label required) | `tests/docker/test_default_lab.py::test_generic_cleanup_never_touches_the_compose_lab` |
-| D3-DEF-002..004 | low | ssh timeout ignored the step deadline; docs said `docker compose cp`; sqlite connections leaked in two tests | FIXED 2026-12-08 | see `DAY_03_FINAL_REPORT.md` §6 |
+| D3-DEF-002..004 | low | ssh timeout ignored the step deadline; docs said `docker compose cp`; sqlite connections leaked in two tests | FIXED 2026-12-08 | see `docs/history/development/DAY_03_FINAL_REPORT.md` §6 |
 | D4-DEF-001 | high | `lab_service_start` reported ok for a crash-looping service, so FLT-01 cleanup could claim a broken lab was restored | FIXED 2026-12-08 (settle + re-check + raise) | `tests/unit/test_fault_operations.py::test_d4_def_001_crash_looping_service_is_not_reported_started` |
-| D4-DEF-002..004 | high..low | Lab services not restartable (entrypoints, CAP_KILL); probe accepted as recovery action; FIFO could block `replace_content` | FIXED 2026-12-08 | see `DAY_04_FINAL_REPORT.md` §6 |
-| D5-DEF-001..003 | medium..low | Campaign interrupt outside a run left no record; `report -o` traceback; EXP-054 pids probe aborted (busybox) and blocked cleanup | FIXED 2026-12-08 | see `DAY_05_FINAL_REPORT.md` §7 |
+| D4-DEF-002..004 | high..low | Lab services not restartable (entrypoints, CAP_KILL); probe accepted as recovery action; FIFO could block `replace_content` | FIXED 2026-12-08 | see `docs/history/development/DAY_04_FINAL_REPORT.md` §6 |
+| D5-DEF-001..003 | medium..low | Campaign interrupt outside a run left no record; `report -o` traceback; EXP-054 pids probe aborted (busybox) and blocked cleanup | FIXED 2026-12-08 | see `docs/history/development/DAY_05_FINAL_REPORT.md` §7 |
 | D1-DEF-006 | medium | Deeply nested YAML within the size limit crashed the loader with RecursionError | FIXED 2026-12-08 (event-stream depth bound) | `tests/unit/test_yaml_and_schema.py::test_deep_nesting_within_size_limit_is_rejected_not_crashed` |
 
 ## Daily gates
 | Gate | Date | Result | Report |
 |---|---|---|---|
-| G1 | 2026-12-08 | **PASS** (final qualification, internal self-review) | `DAY_01_FINAL_REPORT.md` §11, §14 |
-| G2 | 2026-12-08 | **PASS** (internal self-review) | `DAY_02_FINAL_REPORT.md`; `docs/day2/g2_verification_2026-12-08.txt` |
-| G3 | 2026-12-08 | **PASS** (internal self-review) | `DAY_03_FINAL_REPORT.md`; `docs/day3/g3_verification_2026-12-08.txt` |
-| G4 | 2026-12-08 | **PASS** (internal self-review) | `DAY_04_FINAL_REPORT.md`; `docs/day4/g4_verification_2026-12-08.txt` |
-| G5 | 2026-12-08 / 2026-12-09 | gate checks **PASS** on `948811c`; after the Days 1-5 audit, G1-G5 requalified **PASS** on `db79a8d` and G5 final **PASS** (internal self-review) | `DAY_05_FINAL_REPORT.md`; `POST_AUDIT_GATES.md`; `docs/hardening/g{1..5}_requalification_2026-12-09.txt` |
-| G6 | 2026-12-09 | **PASS** on `6fcbc94` (internal self-review; run 1 FAIL kept) | `DAY_06_FINAL_REPORT.md`; `docs/day6/g6_verification_2026-12-09_r2.txt` |
-| G7 | 2026-12-09 | **CONDITIONAL GO** recommended on `97f8e59`: 16 PASS, 4 CONDITION, 0 FAIL (internal self-review); owner decision pending | `DAY_07_FINAL_REPORT.md`; `RELEASE_ACCEPTANCE.md`; `docs/day7/g7_verification_2026-12-09_r2.txt` |
+| G1 | 2026-12-08 | **PASS** (final qualification, internal self-review) | `docs/history/development/DAY_01_FINAL_REPORT.md` §11, §14 |
+| G2 | 2026-12-08 | **PASS** (internal self-review) | `docs/history/development/DAY_02_FINAL_REPORT.md`; `docs/day2/g2_verification_2026-12-08.txt` |
+| G3 | 2026-12-08 | **PASS** (internal self-review) | `docs/history/development/DAY_03_FINAL_REPORT.md`; `docs/day3/g3_verification_2026-12-08.txt` |
+| G4 | 2026-12-08 | **PASS** (internal self-review) | `docs/history/development/DAY_04_FINAL_REPORT.md`; `docs/day4/g4_verification_2026-12-08.txt` |
+| G5 | 2026-12-08 / 2026-12-09 | gate checks **PASS** on `948811c`; after the Days 1-5 audit, G1-G5 requalified **PASS** on `db79a8d` and G5 final **PASS** (internal self-review) | `docs/history/development/DAY_05_FINAL_REPORT.md`; `POST_AUDIT_GATES.md`; `docs/hardening/g{1..5}_requalification_2026-12-09.txt` |
+| G6 | 2026-12-09 | **PASS** on `6fcbc94` (internal self-review; run 1 FAIL kept) | `docs/history/development/DAY_06_FINAL_REPORT.md`; `docs/day6/g6_verification_2026-12-09_r2.txt` |
+| G7 | 2026-12-09 | **CONDITIONAL GO** recommended on `97f8e59`: 16 PASS, 4 CONDITION, 0 FAIL (internal self-review); owner decision pending | `docs/history/development/DAY_07_FINAL_REPORT.md`; `RELEASE_ACCEPTANCE.md`; `docs/day7/g7_verification_2026-12-09_r2.txt` |
 
 ## Gate reports
 (Appended here from Day 1 using the template in `MASTER_EXECUTION_PLAN.md` §5.)
@@ -94,25 +94,25 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - Next: Rocky VM boot qualification; matrix status update via generator; Day 1 docs; G1.
 
 ### G1 gate report - 2026-12-08
-- Result: **engineering PASS**, all 8 checks (report.html deferred to Day 5, recorded in manifests). Details: `DAY_01_FINAL_REPORT.md`.
+- Result: **engineering PASS**, all 8 checks (report.html deferred to Day 5, recorded in manifests). Details: `docs/history/development/DAY_01_FINAL_REPORT.md`.
 - Verified: EXP-001, EXP-002, EXP-009 (native) with verified evidence from a clean wheel install; rootless Docker enforcement (memory, pids, CPU, network none, read-only rootfs); Rocky 9.9 VM boot, SELinux enforcing, firewalld, blank data disks, storage tooling, clean shutdown.
 - Requirements: 64 VERIFIED, 9 IMPLEMENTED, 6 IN_PROGRESS, 8 DONE, 322 NOT_STARTED (409). Day-1-planned: 51 VERIFIED / 67.
 - Not verified: hosted CI (not run), lock on 3.12/3.13, WSL-restart persistence of rootless Docker and `/dev/kvm`.
-- Next: owner G1 decision; Codex review; then `DAY_02_EXECUTION_PLAN.md`. Day 2 NOT started.
+- Next: owner G1 decision; Codex review; then `docs/history/development/DAY_02_EXECUTION_PLAN.md`. Day 2 NOT started.
 
 ### G1 final qualification - 2026-12-08 - PASS
-- Separate internal review pass (not external): `DAY_01_FINAL_REPORT.md` §14. 16 outstanding Day-1 rows classified; none blocks G1.
+- Separate internal review pass (not external): `docs/history/development/DAY_01_FINAL_REPORT.md` §14. 16 outstanding Day-1 rows classified; none blocks G1.
 - Defects fixed: D1-DEF-005 (stale evidence), D1-DEF-006 (YAML nesting crash). Python 3.12.16/3.13.18/3.14.4 qualified (R-28 closed).
 - `make check` exit 0; pytest 303 collected / 303 passed / 0 failed / 0 skipped; coverage 87%.
 - Requirements: 65 VERIFIED, 7 IMPLEMENTED, 7 IN_PROGRESS, 8 DONE, 322 NOT_STARTED. Traceability regenerated (`--check` OK).
 - Integration: fast-forward of `main` to the qualified `day1/core` head (hash recorded in the Day 2 checkpoint).
-- Next: Day 2 (`DAY_02_EXECUTION_PLAN.md`) on `day2/system`.
+- Next: Day 2 (`docs/history/development/DAY_02_EXECUTION_PLAN.md`) on `day2/system`.
 
 ### Day 2 checkpoint 2026-12-08 (recovery point)
 - Branch `day2/system`. Commits: `d3ebcef` (history, suites, nested workspace), `32ff327` (operations: inspect, files, process, bash_lab, container; 27 Bash lab scripts; LabSession with `--init`; storage guard).
 - `make check` exit 0: 561 passed / 0 failed (including 19 rootless-Docker lab tests); coverage 82%. No owned containers left behind.
 - Lab image `linuxforge/lab-base:1.0` built locally (`make lab-image`; pinned Alpine digest). Nothing pushed.
-- Next exact task: write the Day 2 experiment YAMLs (EXP-003...020, 043...048, 058...060) and Day 2 suites, run them and verify their evidence; EXP-021...026 stay BLOCKED (destructive storage needs owner authorization); then the review pass, G2 evaluation, `DAY_02_FINAL_REPORT.md` and integration.
+- Next exact task: write the Day 2 experiment YAMLs (EXP-003...020, 043...048, 058...060) and Day 2 suites, run them and verify their evidence; EXP-021...026 stay BLOCKED (destructive storage needs owner authorization); then the review pass, G2 evaluation, `docs/history/development/DAY_02_FINAL_REPORT.md` and integration.
 
 ### G2 gate report - 2026-12-08 - PASS
 - `scripts/g2_verify.sh` on clean commit `2a6526d` (exit 0): make check 593/593 passed, coverage 88%; 27 Bash lab scripts clean (25 SCR); storage guard 51 tests; `run --suite day2` PASS=26 (suite run `20261208T093951Z-d62a1240`), 26/26 bundles verified; no container residue; wheel runs a packaged script experiment.
@@ -123,7 +123,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 
 ### Day 3 checkpoint 2026-12-08 (recovery point)
 - `main` fast-forwarded to `a99762b` (G2 PASS integrated). Day 3 branch `day3/lab` created from it. Nothing pushed.
-- Next exact task: write `DAY_03_EXECUTION_PLAN.md` from `MASTER_EXECUTION_PLAN.md` (Day 3 row, G3), then implement `lab up/down` (labelled rootless-Docker network and services built from the pinned Alpine base, ports bound to 127.0.0.1 only), DNS, SSH, Apache, LAMP + HTTPS with a local CA, and EXP-033/034/035.
+- Next exact task: write `docs/history/development/DAY_03_EXECUTION_PLAN.md` from `MASTER_EXECUTION_PLAN.md` (Day 3 row, G3), then implement `lab up/down` (labelled rootless-Docker network and services built from the pinned Alpine base, ports bound to 127.0.0.1 only), DNS, SSH, Apache, LAMP + HTTPS with a local CA, and EXP-033/034/035.
 - Done since: Day 3 plan; five lab images (`make lab-images`); `laboratories/compose.yaml`; `src/linuxforge/lab/`; CLI `lab up/down/status`; `lab_running`; `operations/lab_services.py`; EXP-028/029/033/034/035; tests; `scripts/g3_verify.sh` (commits `a8ad74e`, `1315544`).
 
 ### G3 gate report - 2026-12-08 - PASS
@@ -135,7 +135,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 
 ### Day 4 checkpoint 2026-12-08 (recovery point)
 - `main` fast-forwarded to `b5be69b` (G3 PASS integrated). Day 4 branch `day4/faults` created from it. Nothing pushed. No owned container left in the rootless daemon.
-- Next exact task: write `DAY_04_EXECUTION_PLAN.md` from `MASTER_EXECUTION_PLAN.md` (Day 4 row) and `ACCEPTANCE_CRITERIA.md` G4; design the fault + recovery engine (REC-001...012 phases with separated confirmation/detection/restoration/cleanup timings, bounded retries, a recovery failure forcing FAIL); implement the mandatory faults FLT-01 (stop lab web -> HTTPS health restored), FLT-02 (terminate owned process -> replacement responds), FLT-06 (permissions), FLT-07 (file checksum), FLT-10 (stop owned container -> service functional), then FLT-03...05 if time allows; tests for forced recovery failure -> FAIL and interrupted-run cleanup.
+- Next exact task: write `docs/history/development/DAY_04_EXECUTION_PLAN.md` from `MASTER_EXECUTION_PLAN.md` (Day 4 row) and `ACCEPTANCE_CRITERIA.md` G4; design the fault + recovery engine (REC-001...012 phases with separated confirmation/detection/restoration/cleanup timings, bounded retries, a recovery failure forcing FAIL); implement the mandatory faults FLT-01 (stop lab web -> HTTPS health restored), FLT-02 (terminate owned process -> replacement responds), FLT-06 (permissions), FLT-07 (file checksum), FLT-10 (stop owned container -> service functional), then FLT-03...05 if time allows; tests for forced recovery failure -> FAIL and interrupted-run cleanup.
 - Done since: Day 4 plan; recovery engine, FLT schema and catalogue, probe-flagged operations (`62a3e89`); fault operations, FLT-01/02/06/07/10, `linuxforge fault`, restart-safe lab images, tests (`6ae8f15`); `scripts/g4_verify.sh` (`458f312`).
 
 ### G4 gate report - 2026-12-08 - PASS
@@ -147,7 +147,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 
 ### Day 5 checkpoint 2026-12-08 (recovery point)
 - `main` fast-forwarded to `7f59d2f` (G4 PASS integrated). Day 5 branch `day5/bench` created from it. Nothing pushed. No LinuxForge container, network or responder left.
-- Next exact task: `DAY_05_EXECUTION_PLAN.md` work package 1 (HTML report with Jinja2 autoescape, included in new bundles, `linuxforge report`), then the benchmark engine and the BENCH-01/03/06 campaigns (3 warm-ups + 30 trials, raw CSV), `linuxforge coverage`, case studies, feature freeze and G5.
+- Next exact task: `docs/history/development/DAY_05_EXECUTION_PLAN.md` work package 1 (HTML report with Jinja2 autoescape, included in new bundles, `linuxforge report`), then the benchmark engine and the BENCH-01/03/06 campaigns (3 warm-ups + 30 trials, raw CSV), `linuxforge coverage`, case studies, feature freeze and G5.
 - Done since: Day 5 plan; HTML report and benchmark engine (`63e2a1c`); case studies and campaign raw data (`78e31a5`); `linuxforge coverage`, EXP-053/054 (`f289258`); `scripts/g5_verify.sh` (`759b683`); review fixes D5-DEF-001/002 (`948811c`).
 
 ### Feature freeze (G5) - 2026-12-08 - PROVISIONAL (finalized after the Days 1-5 retrospective audit)
@@ -165,7 +165,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 ### Days 1-5 retrospective hardening audit - 2026-12-08/09 - COMPLETE
 - Branch `hardening/days1-5` from `a864e59`. Internal self-review only: no independent review.
 - **Documents:**
-  - `DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`;
+  - `docs/history/development/DAYS_01_TO_05_COMPREHENSIVE_AUDIT.md`;
   - `SECURITY_ADVERSARIAL_TEST_REPORT.md` (campaigns A-H);
   - `COVERAGE_IMPROVEMENT_REPORT.md`;
   - `DEFECT_CLOSURE_MATRIX.csv` (49 defects, all CLOSED);
@@ -213,7 +213,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - Run 1 FAILED one check: D6-DEF-002, in the qualification script. It was fixed, and the failed record is kept as `docs/day6/g6_verification_2026-12-09.txt`.
 - Internal review: D6-DEF-001 (README was still Phase 0) and D6-DEF-002, both Low, both fixed.
 - Requirements: 244 VERIFIED, 16 DONE, 14 IN_PROGRESS, 9 DOCUMENTED, 1 DEMONSTRATED, 4 IMPLEMENTED, 6 BLOCKED, 115 NOT_STARTED.
-- Report: `DAY_06_FINAL_REPORT.md`. Hosted CI not run (A9). A18 outstanding for owner disposition.
+- Report: `docs/history/development/DAY_06_FINAL_REPORT.md`. Hosted CI not run (A9). A18 outstanding for owner disposition.
 - Integration: `main` fast-forwarded to the Day 6 head. Nothing pushed.
 
 ### Day 7 checkpoint 2026-12-09 (recovery point)
@@ -237,7 +237,7 @@ A1 Phase 0 accepted · A2 baseline commit approved · A3 rootless Docker approve
 - The same run: `make check` 1103/1103; two byte-identical builds; installs on 3.12.16 and 3.14.4 plus the sdist; the whole catalogue re-run on 1.0.0rc1 (36/36 experiments, 5/5 faults, 0 stale); no residue.
 - Run 1 (dirty tree) found D7-DEF-002 (Low, misleading `lab up` message and G7 script line). Fixed in `413d222`; run 1 kept.
 - Defects: 53, all CLOSED. Requirements: 269 VERIFIED, 30 DONE, 19 IN_PROGRESS, 9 DOCUMENTED, 4 IMPLEMENTED, 6 BLOCKED, 1 DEMONSTRATED, 71 NOT_STARTED.
-- After G7 only documents changed. The artifacts and the README quick start were redone on the final commit (`DAY_07_FINAL_REPORT.md` §4).
+- After G7 only documents changed. The artifacts and the README quick start were redone on the final commit (`docs/history/development/DAY_07_FINAL_REPORT.md` §4).
 - Final artifacts: on `421e6b7`, wheel and sdist were built twice byte-identical, checked against `docs/release/SHA256SUMS`, installed and run (`docs/release/artifacts_check_2026-12-09.txt`). The README quick start was re-run from a fresh clone: 12/12 exit 0 (`docs/day7/quickstart_rerun_2026-12-09_r2.txt`). A rebuild at `0c88327` matches the checksums.
 - Integration: `main` fast-forwarded locally to the `day7/release` head, the commit that adds this line (`git rev-parse main`). No LinuxForge container left.
 - **STOP: owner release-approval boundary.** Nothing pushed, tagged or published.

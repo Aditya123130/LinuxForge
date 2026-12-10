@@ -22,7 +22,7 @@ Final artifact hashes are now in `docs/release/SHA256SUMS` and `FINAL_RELEASE_AR
 | P1 | A01-A10, A12-A17 | `FINAL_ACCEPTANCE_MATRIX.csv` | PASS (true today) |
 | P2 | A11 and A18 | Completed `HUMAN_REVIEW_RESULT_FORM.md` from the independent reviewer | Reviewer's decision recorded by the owner; no Critical or High finding open |
 | P3 | Any reviewer finding corrected | New commit + `bash scripts/g7_verify.sh` on it | G7 with no FAIL on the corrected commit; then rebuild the artifacts (`FINAL_RELEASE_ARTIFACTS.md` changes) |
-| P4 | A19 and A20 | `PERSONAL_ACCEPTANCE_INSTRUCTIONS.md` | Your own decision. They are not release blockers (A01-A18 are), but you decide whether to release before them |
+| P4 | A19 and A20 | `docs/release/ACADEMIC_SCOPE.md` | Your own decision. They are not release blockers (A01-A18 are), but you decide whether to release before them |
 | P5 | Public presentation items | `FINAL_RELEASE_GATE_STATUS.md` §3 | Each one resolved or consciously accepted |
 | P6 | Release decision | `RELEASE_ACCEPTANCE.md` | Your GO or CONDITIONAL GO recorded in writing |
 
@@ -225,6 +225,6 @@ Run this from your working repository. Expected: `QUICK START RESULT: every READ
 
 ## 10. Afterwards
 
-- Record the release commit, tag, CI run URL and asset hashes in `RELEASE_ACCEPTANCE.md` and `PROGRESS_TRACKER.md`.
+- Record the release commit, tag, CI run URL and asset hashes in `RELEASE_ACCEPTANCE.md` and `docs/history/development/PROGRESS_TRACKER.md`.
 - Visibility, repository settings (for example private vulnerability reporting, which `SECURITY.md` relies on) and any package-index upload are **separate decisions**. This walkthrough performs none of them.
 - PyPI publication is out of scope here.

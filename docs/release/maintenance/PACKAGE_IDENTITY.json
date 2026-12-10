@@ -1,0 +1,17 @@
+{
+  "source_commit": "370ca95d71c2f45b7efba8e945daa8d325a2ca36",
+  "source_tree": "8f0277a6a7d5dc620b1dbec2fce5dabfaf2e9696",
+  "source_date_epoch": 1700000000,
+  "artifacts": {
+    "linuxforge-1.0.0-py3-none-any.whl": "d30b5ea09de236e1c6fb4c505ad967ed26d07dfb7f5bd7c3a880248677a32c12",
+    "linuxforge-1.0.0.tar.gz": "9d7371198b8fe89e3967eedf556b72866d1d74d91979fd705ef1b3fef96280ea"
+  },
+  "two_builds_identical": true,
+  "runtime_resources_match_source": true,
+  "wheel_install_python": [
+    "3.12.16",
+    "3.13.18",
+    "3.14.4"
+  ],
+  "sdist_install_python": "3.14.4"
+}
