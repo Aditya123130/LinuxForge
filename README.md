@@ -1,14 +1,33 @@
-# LinuxForge 1.0.0
+# LinuxForge
 
-**Build. Break. Recover. Verify.** A Linux experimentation CLI for reproducible experiments, controlled fault recovery and checksummed evidence with offline HTML reports.
+**Reproducible Linux experiments, controlled fault recovery and verifiable evidence from a local command-line toolkit.**
 
-Run read-only host experiments or use an owned workspace; explore DNS, SSH, Apache/PHP and MariaDB in a disposable rootless Docker lab. Experiment YAML binds to typed, allowlisted operations. No arbitrary shell is accepted from YAML.
+[![CI](https://github.com/Aditya123130/LinuxForge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aditya123130/LinuxForge/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![Python 3.12 to 3.14](https://img.shields.io/badge/python-3.12%20to%203.14-blue)
 
-**Status:** educational software, version 1.0.0; no official tag or release. Independent human security and code reviews **A11/A18 remain pending**. The fixed catalogue has 36 implemented experiments, five accepted fault scenarios and seven historically qualified benchmark campaigns. Class C VM topics are guided-only. See [limitations](LIMITATIONS.md).
+LinuxForge runs small, defined Linux experiments, breaks things it owns on purpose, repairs them, and records what happened in checksummed files you can check later.
 
-## Install and run
+> **Status:** version 1.0.0, feature-complete educational software. The source is public, but there is no tagged release yet. Independent human security and code reviews (A11 and A18) are still outstanding.
 
-Use Linux x86_64 and Python 3.12+. The qualified environment is Ubuntu under WSL2. Keep the checkout and evidence on the Linux filesystem, outside protected Windows mounts such as `/mnt/c`. Never run as root.
+![LinuxForge verification overview showing coverage, recovery phases and recent records](docs/images/dashboard-overview.png)
+
+*Real output of `linuxforge coverage --html`, opened from disk. [How the screenshots were made](docs/images/README.md)*
+
+## What it does
+
+- **Experiments as data.** YAML definitions use a closed set of typed operations. No shell command can come from a definition.
+- **Fault, detection, recovery, proof.** A scenario passes only if the fault was confirmed, the service was restored and cleanup was verified.
+- **Evidence you can check.** Each run writes its results, a redacted environment record and SHA-256 checksums.
+- **Offline reports.** HTML pages that need no server, network or external assets.
+- **A local service lab.** DNS, SSH, Apache/PHP and MariaDB in rootless Docker, published only on `127.0.0.1`.
+- **Measured recovery times.** Benchmark campaigns keep every raw trial.
+
+Version 1.0 implements 36 of 60 planned experiments, 5 of 10 fault scenarios and 7 of 8 benchmark campaigns. The rest are listed in the [limitations](docs/limitations.md).
+
+## Quick start
+
+On Linux or WSL2, with Python 3.12 or later, as an ordinary user:
 
 ```bash
 git clone https://github.com/Aditya123130/LinuxForge.git
@@ -16,41 +35,69 @@ cd LinuxForge
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.lock
 .venv/bin/python -m pip install -e . --no-deps
-.venv/bin/linuxforge --version
 .venv/bin/linuxforge doctor
-.venv/bin/linuxforge list
 .venv/bin/linuxforge run EXP-001
+.venv/bin/linuxforge fault FLT-07
 ```
 
-The run prints an evidence directory. Substitute its actual run ID:
+Check the newest evidence and open the reports:
 
 ```bash
-.venv/bin/linuxforge verify-evidence evidence/<run-id>
-.venv/bin/linuxforge report evidence/<run-id> -o report.html
+bundle=$(ls -d evidence/2*/ | tail -1)
+.venv/bin/linuxforge verify-evidence "$bundle"
+.venv/bin/linuxforge report "$bundle" -o report.html
 .venv/bin/linuxforge coverage --html overview.html
 ```
 
-Open these static HTML files locally. Verification proves integrity, not authorship. A failed recovery or unverified cleanup cannot count as PASS.
+No Docker is needed for this. The [quick start guide](docs/quick-start.md) explains each step.
 
-## Architecture
+## Supported environment
+
+| | |
+|---|---|
+| Verified | Ubuntu 26.04 on WSL2, x86_64, Python 3.12 to 3.14, rootless Docker 29.1 |
+| Hosted CI | Ubuntu 24.04, Python 3.12 to 3.14, without Docker and browser tests |
+| Windows | Only inside WSL2, with the checkout in the Linux filesystem |
+| Not verified | Other distributions and architectures |
+
+[Installation](docs/installation.md) covers WSL2, rootless Docker and building a wheel.
+
+## Common commands
+
+| Command | Purpose |
+|---|---|
+| `linuxforge list` | Show the experiment catalogue |
+| `linuxforge inspect EXP-009` | See what an experiment does before running it |
+| `linuxforge run --suite filesystem` | Run a group of experiments |
+| `linuxforge fault --list` | Show the fault scenarios |
+| `linuxforge benchmark BENCH-03` | Measure process recovery over 30 trials |
+| `linuxforge history` | Show recent runs |
+
+All commands and exit codes are in the [CLI reference](docs/cli-reference.md).
+
+## How it works
 
 ```mermaid
 flowchart LR
-  YAML[Experiment YAML] --> Schema[Strict schema and closed registry]
-  Schema --> Lifecycle[Preflight, execute, assert and cleanup]
-  Lifecycle --> Native[Native: read-only host or owned workspace]
-  Lifecycle --> Docker[Rootless Docker: disposable labelled resources]
-  Lifecycle --> Evidence[JSON, CSV and SHA-256 manifest]
-  Evidence --> Report[Verified offline HTML report]
+  YAML[Experiment YAML] --> Check[Strict schema and operation registry]
+  Check --> Run[Preflight, run, assert, recover, clean up]
+  Run --> Native[Host: read-only or private workspace]
+  Run --> Docker[Rootless Docker lab]
+  Run --> Bundle[Evidence bundle with checksums]
+  Bundle --> Pages[Offline reports and overview]
 ```
 
-![Actual LinuxForge 1.0.0 fault report, historical evidence](docs/release/final/screenshots/run_FLT-07_1.0.0_1280.png)
+The [architecture](docs/architecture.md) describes the packages and design decisions.
 
-[More screenshots and provenance](docs/release/final/screenshots/README.md) · [Architecture](ARCHITECTURE.md)
+## Evidence and reports
 
-## Docker and controlled recovery
+![Report of a fault scenario with its recovery phases and assertions](docs/images/recovery-report.png)
 
-Class B experiments need rootless Docker, a `rootless` context and Compose v2. Run from the checkout, with no other LinuxForge session using the lab:
+`linuxforge report` verifies a bundle before it renders the page. A failed recovery or unverified cleanup is never shown as a pass, and missing data is labelled as missing. Checksums prove that files are unchanged, not who created them. See [Dashboard and reports](docs/dashboard.md).
+
+## Service lab
+
+With [rootless Docker](docs/installation.md#rootless-docker-optional) set up, run from the checkout:
 
 ```bash
 make lab-images
@@ -60,38 +107,38 @@ make lab-images
 .venv/bin/linuxforge lab down
 ```
 
-The lab publishes only on loopback. Cleanup checks owned resources; it never performs global Docker prune. Native file recovery is available with `linuxforge fault FLT-07`. Discover benchmarks with `linuxforge benchmark --list`.
+`lab down` removes only LinuxForge's own containers and networks, and checks that none are left.
 
-## Documentation
+## Safety
 
-Start with the [technical documentation index](docs/README.md). The guides and original verification evidence are maintained in this repository.
+LinuxForge refuses to run experiments as root, never uses `sudo`, does not change host settings, and acts only on files, processes and containers it owns. It is learning software, **not** a security sandbox or a production tool. Read the [security policy](SECURITY.md) and [safety boundaries](docs/safety-boundaries.md).
 
-| Topic | Documentation |
-|---|---|
-| Installation and first experiment | [Quick start above](#install-and-run), [supported environments](LIMITATIONS.md) |
-| Architecture | [Implementation and design decisions](ARCHITECTURE.md) |
-| Experiments and laboratory | [Experiment definitions](experiments/), [lab configuration](laboratories/compose.yaml) |
-| Security | [Security policy](SECURITY.md), [safety boundaries](SAFETY_BOUNDARIES.md) |
-| Tests and benchmarks | [Test strategy](TEST_STRATEGY.md), [measured benchmark datasets](docs/day5/benchmarks/INDEX.md) |
-| Review and release status | [Human review handover](FINAL_HUMAN_ACCEPTANCE_GUIDE.md), [current gate status](FINAL_RELEASE_GATE_STATUS.md), [release notes](RELEASE_NOTES.md) |
-
-## Validation and results
-
-Fresh maintenance baseline: **1,196 passed, zero failed or skipped**, including rootless Docker and 26 Chromium tests on Ubuntu 26.04.1 / WSL2 and Python 3.14.4. The [PR #1 validation record](docs/release/pr1/README.md) distinguishes this from the final changed-tree checks, package installs and hosted CI.
+## Tests
 
 ```bash
 make check
 make ci
 ```
 
-Historical benchmark measurements describe one WSL2 host, not fresh timings: process recovery median 51.6 ms; Apache recovery 2170.65 ms. [Raw trials and method](docs/day5/benchmarks/INDEX.md). Maintenance checks independently verified all seven campaign manifests, trial counts and summary arithmetic.
+`make check` runs linting, strict type checks, ShellCheck and the full test suite. `make ci` runs the hosted CI steps locally, without Docker. See [Development](docs/development.md).
 
-## Safety and contribution
+## Documentation
 
-Read [SECURITY.md](SECURITY.md), [safety boundaries](SAFETY_BOUNDARIES.md) and [CONTRIBUTING.md](CONTRIBUTING.md). LinuxForge refuses root execution, protects host storage, confines workspace operations and uses bounded subprocesses. It is not a hardened sandbox or production platform. Other Linux distributions, architectures and VM-only topics are not independently qualified.
+| Topic | Guides |
+|---|---|
+| Start | [Installation](docs/installation.md), [quick start](docs/quick-start.md), [troubleshooting](docs/troubleshooting.md) |
+| Use | [CLI](docs/cli-reference.md), [experiments](docs/experiments.md), [fault recovery](docs/fault-recovery.md), [benchmarks](docs/benchmarks.md), [reports](docs/dashboard.md) |
+| Understand | [Architecture](docs/architecture.md), [safety](docs/safety-boundaries.md), [limitations](docs/limitations.md), [test strategy](docs/test-strategy.md) |
+| Check | [Example evidence](docs/evidence/runs/), [benchmark data](docs/evidence/benchmarks/INDEX.md), [qualification records](docs/release/qualification/README.md) |
 
-Claude Code performed the original engineering under owner direction. Codex subsequently performed authorized repository organization, documentation maintenance and validation. AI checks do not replace the outstanding independent human reviews. Academic deliverables A19/A20 are [outside public software scope](docs/release/ACADEMIC_SCOPE.md).
+The [documentation index](docs/README.md) lists everything.
+
+## Contributing
+
+Version 1.0 has a fixed scope. Reproducible bug reports and documentation fixes are welcome; new features are not planned. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+LinuxForge was built for the ETL403 Skill Lab Linux course under the owner's direction, with extensive use of AI coding agents. AI checks are not a substitute for the outstanding human reviews.
 
 ## License
 
-[Apache-2.0](LICENSE). [Release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Human review handover](FINAL_HUMAN_ACCEPTANCE_GUIDE.md)
+[Apache-2.0](LICENSE)

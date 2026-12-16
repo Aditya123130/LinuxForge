@@ -4,8 +4,17 @@ LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grou
 
 ## 1.0.0 (unreleased; release approval pending)
 
+### Repository and report redesign (2026-12-16)
+No change to commands, experiments, evidence format or safety rules.
+- Reports and the overview share one page layout with navigation, summary cards and a recovery flow (`docs/design-system.md`). The overview adds recent records and a chart of recorded downtimes, filters the catalogue by category, and now reports campaigns that fail verification instead of skipping them.
+- A report inside a bundle says that its checksums were not checked there; `linuxforge report` verifies first and says so.
+- Documentation reorganized by reader need, with new guides for installation, quick start, the CLI, experiments, faults, benchmarks, reports, troubleshooting and development. Root documents moved under `docs/`; old paths are mapped in `docs/history/README.md`.
+- Added a code of conduct, issue forms and a pull request template.
+- Corrected statements that hosted CI had never run.
+- Tests check internal links, named paths and the root directory. All sdist include patterns are anchored.
+
 ### Remediation of the separate AI-assisted A11/A18 review (2026-12-09)
-These findings came from a separate AI-assisted review of the 1.0.0 archive (`ce6235a`). It is not a human attestation; A11 and A18 stay CONDITION. Closure: `FINAL_REVIEW_FINDINGS_CLOSURE.md`.
+These findings came from a separate AI-assisted review of the 1.0.0 archive (`ce6235a`). It is not a human attestation; A11 and A18 stay CONDITION. Closure: `docs/release/qualification/FINAL_REVIEW_FINDINGS_CLOSURE.md`.
 - LF-REV-001 (High): the executor writes stdin non-blocking inside its deadline loop. A child that never reads its input can no longer stall a timeout, whatever the pipe size. Regression: `tests/regression/test_executor_stdin_deadline.py`.
 - LF-REV-002 (High): a type mismatch now fails `not_equals` and `not_contains` instead of passing them. List membership uses the same int/float rule as `equals`. Regression: `tests/regression/test_negative_checks_type_mismatch.py`.
 - LF-REV-003 (Medium): workspace renames are atomic no-replace (`renameat2`), with no replacing fallback. Regression: `tests/regression/test_workspace_rename_noreplace.py`.
@@ -21,30 +30,30 @@ These findings came from a separate AI-assisted review of the 1.0.0 archive (`ce
 - Independent review packages for A11 (security) and A18 (code) in `docs/release/human_review/`; no review conclusion is pre-filled.
 
 ### Frontend redesign (2026-12-09, after G7)
-- Run and campaign reports redesigned (`docs/frontend/DESIGN_SYSTEM.md`): verdict first, failures first, recovery phase rail drawn to scale from `recovery.json`, per-trial benchmark chart from `trials.csv`, no horizontal overflow at 360 px. Same CSP, no script, autoescape unchanged.
+- Run and campaign reports redesigned (`docs/design-system.md`): verdict first, failures first, recovery phase rail drawn to scale from `recovery.json`, per-trial benchmark chart from `trials.csv`, no horizontal overflow at 360 px. Same CSP, no script, autoescape unchanged.
 - New output format: `linuxforge coverage --html FILE` writes a static, offline verification overview (catalogue with search and filters, recovery, benchmarks, last verified lab results). One inline script, allowed only by its SHA-256 hash.
 - Historical evidence bundles are not rewritten; `linuxforge report BUNDLE -o FILE` renders the new view of any bundle.
 - Values outside +/-1e15 (and NaN/inf) in records are shown as recorded but never drawn or computed with (a crash on such records was found by the new hostile tests).
-- Tests: shared HTML audit (`tests/html_audit.py`), report semantics, overview end to end, and `make test-browser` (Playwright + axe-core; skips without Chromium). `scripts/frontend_contrast.py` measures the palette. Report: `docs/frontend/FRONTEND_REPORT.md`.
+- Tests: shared HTML audit (`tests/html_audit.py`), report semantics, overview end to end, and `make test-browser` (Playwright + axe-core; skips without Chromium). `scripts/frontend_contrast.py` measures the palette. Report: `docs/history/frontend/FRONTEND_REPORT.md`.
 
 ### Day 7 (2026-12-09)
 - Version `1.0.0rc1`, the release candidate. Final `1.0.0` only on owner approval; no tag.
-- `RELEASE_NOTES.md`; SBOM (`docs/release/sbom.cdx.json`, `scripts/sbom.py`); release checksums (`docs/release/SHA256SUMS`); six representative evidence bundles (`docs/release/evidence/`).
+- `docs/release/release-notes.md`; SBOM (`docs/release/sbom.cdx.json`, `scripts/sbom.py`); release checksums (`docs/release/SHA256SUMS`); six representative evidence bundles (`docs/evidence/runs/`).
 - README completed: architecture, catalogue, the verified benchmark chart (`scripts/benchmark_chart.py`), CI status, demo, academic context.
-- `ARCHITECTURE.md` section 0, as built (D7-DEF-001).
+- `docs/architecture.md` section 0, as built (D7-DEF-001).
 - `scripts/demo.sh` and the demo runbook; `scripts/quickstart_check.sh` (fresh-clone quick start); `scripts/g7_verify.sh` (A01-A20).
 - Academic report, 14-slide presentation, and the U1 open-source case study (documented).
 - D7-DEF-002 (Low): a refused `lab up` (lab already running) no longer claims the lab was "torn down again"; the running lab was never touched. Regression tests added (1103 tests).
-- G7: A01-A20 evaluated on `97f8e59`: 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL. Recommendation CONDITIONAL GO (`RELEASE_ACCEPTANCE.md`).
+- G7: A01-A20 evaluated on `97f8e59`: 16 PASS, 4 CONDITION (A11, A18, A19, A20), 0 FAIL. Recommendation CONDITIONAL GO (`docs/release/qualification/RELEASE_ACCEPTANCE.md`).
 
 ### Day 6 (2026-12-09)
 - `make ci`: runs the steps of the CI workflow locally (no Docker, no VM). The workflow itself has never run on GitHub.
 - `scripts/g6_verify.sh`: test totals from JUnit, the defect register, wheel and sdist contents, and clean installs on CPython 3.12, 3.13 and 3.14.
-- README rewritten (D6-DEF-001); `SECURITY.md`, `LIMITATIONS.md` and this changelog added to the sdist.
+- README rewritten (D6-DEF-001); `SECURITY.md`, `docs/limitations.md` and this changelog added to the sdist.
 - `scripts/python_compat.sh` also copies `laboratories/` and links ShellCheck (D6-DEF-002).
 
 ### Days 1-5 retrospective hardening (2026-12-08 to 2026-12-09)
-- **Security fixes:** 28 defects found by an internal adversarial audit (HRD-001..028), all closed with regression tests. See `DEFECT_CLOSURE_MATRIX.csv` and `docs/history/development/SECURITY_ADVERSARIAL_TEST_REPORT.md`:
+- **Security fixes:** 28 defects found by an internal adversarial audit (HRD-001..028), all closed with regression tests. See `docs/traceability/DEFECT_CLOSURE_MATRIX.csv` and `docs/history/development/SECURITY_ADVERSARIAL_TEST_REPORT.md`:
   - process-group cleanup and workspace file handling: `O_NOFOLLOW`/`O_NONBLOCK`, and stale workspaces whose ownership is unproven are left in place;
   - strict evidence JSON (duplicate keys, NaN, depth), agreement between the manifest and the record, and IPv6 and MAC redaction;
   - hostile-parameter rejection across every operation;
