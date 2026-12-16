@@ -17,6 +17,7 @@ the report they were written with (it is checksummed); ``linuxforge report BUNDL
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import itertools
 import json
@@ -28,6 +29,9 @@ from typing import Any
 import jinja2
 from markupsafe import Markup
 
+from linuxforge.core.errors import LinuxForgeError
+from linuxforge.core.yamlsafe import load_strict
+from linuxforge.evidence import layout
 from linuxforge.evidence.theme import STYLESHEET
 from linuxforge.evidence.verify import strict_json
 
@@ -47,73 +51,32 @@ ICON = {
 
 _ENV = jinja2.Environment(autoescape=True, undefined=jinja2.StrictUndefined, trim_blocks=True, lstrip_blocks=True)
 
-_BASE = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="{{ csp }}">
-<meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ title }}</title>
-<style>{{ stylesheet }}</style>
-</head>
-<body>
-<header class="band"><div><strong>LinuxForge</strong><span>{{ kind }}</span><span>linuxforge {{ tool_version }}</span>
-</div></header>
-<main>
-{% block body %}{% endblock %}
-</main>
-<footer class="integrity">
-{% block footer %}{% endblock %}
-<p>This page is a view of the evidence records. Integrity is established only by <code>SHA256SUMS</code> and
-<code>linuxforge verify-evidence</code>, which is a checksum list, not a signature. Rendered by LinuxForge
-{{ tool_version }}.</p>
-</footer>
-</body>
-</html>
-"""
-
-_MACROS = """
-{% macro badge(st, large=False) %}<span class="badge s-{{ st }}{{ ' lg' if large else '' }}">\
-<span aria-hidden="true">{{ icon[st] }}</span>{{ st }}</span>{% endmacro %}
-{% macro rail(segments, label, total_s, thin=False) %}
-<div class="rail{{ ' thin' if thin else '' }}">
-<ol class="rail-bar" aria-hidden="true">
-{% for s in segments if s.drawn %}<li class="k-{{ s.kind }}" style="flex:{{ s.grow }} 1 0"></li>{% endfor %}
-</ol>
-<div class="rail-scale" aria-hidden="true"><span>0 s</span><span>{{ total_s }}</span></div>
-<ol class="phases" aria-label="{{ label }}">
-{% for s in segments %}
-<li class="k-{{ s.kind }}"><span class="n">{{ s.name }}</span><span class="t">{{ s.duration }}</span>\
-<span class="o">{{ s.note }}</span></li>
-{% endfor %}
-</ol>
-</div>
-{% endmacro %}
-{% macro table_region(label) %}<div class="tw" role="region" aria-label="{{ label }}" tabindex="0">\
-{{ caller() }}</div>{% endmacro %}
-"""
-
 _RUN = """{% extends "base" %}{% import "macros" as m with context %}
 {% block body %}
-<p class="rid">{{ r.experiment }}</p>
-<h1>{{ r.name }}</h1>
-<p class="verdict">{{ m.badge(status, True) }}<span>{{ r.reason }}</span></p>
-{% if r.status_semantics %}<p class="muted small">{{ r.status_semantics }}</p>{% endif %}
+<div class="top">
+<div><p class="rid">{{ r.experiment }}</p><h1>{{ r.name }}</h1>
+{% if description %}<p class="sub">{{ description }}</p>{% endif %}</div>
+<div class="tags">{{ m.badge(status, True) }}</div>
+</div>
 
-<dl class="facts">
-<div><dt>Assertions</dt><dd>{{ a_passed }} of {{ assertions | length }} passed\
-{% if a_optional %}<span class="small">{{ a_optional }} optional</span>{% endif %}</dd></div>
-<div><dt>Cleanup</dt><dd class="t-{{ 'PASS' if cleanup.verified is true else 'FAIL' }}">\
-<span aria-hidden="true">{{ icon['PASS'] if cleanup.verified is true else icon['FAIL'] }}</span> \
-{{ 'verified' if cleanup.verified is true else 'not verified' }}</dd></div>
-<div><dt>Duration</dt><dd>{{ duration }}</dd></div>
-<div><dt>Backend</dt><dd>{{ r.backend }}</dd></div>
-<div><dt>Started (UTC)</dt><dd>{{ started }}</dd></div>
-<div><dt>Source revision</dt><dd>{% if source.commit %}<code>{{ source.commit }}</code>\
-<span class="small">{{ source.note }}</span>{% else %}not recorded{% endif %}</dd></div>
-<div><dt>Run ID</dt><dd><code>{{ r.run_id }}</code></dd></div>
-{% if r.interrupted %}<div><dt>Interrupted</dt><dd class="t-ERROR">yes</dd></div>{% endif %}
+<dl class="cards" id="overview">
+<div><dt>{{ m.ic("record") }}Result</dt>
+<dd class="v txt t-{{ status }}">{{ m.mark(status) }} {{ status }}</dd><dd class="n">{{ r.reason }}</dd></div>
+<div><dt>{{ m.ic("list") }}Assertions</dt><dd class="v">{{ a_passed }} of {{ assertions | length }}</dd>
+{% if assertions %}{{ m.meter(a_meter) }}{% endif %}
+<dd class="n">passed{% if a_optional %}; {{ a_optional }} optional{% endif %}</dd></div>
+<div><dt>{{ m.ic("refresh") }}Recovery</dt>
+{% if rec %}
+<dd class="v txt t-{{ 'PASS' if rec.complete else 'FAIL' }}">{{ m.mark('PASS' if rec.complete else 'FAIL') }}
+{{ 'Complete' if rec.complete else 'Not complete' }}</dd>
+<dd class="n">Outage observed: {{ rec.outage }}</dd>
+{% else %}<dd class="v txt t-NONE">Not applicable</dd><dd class="n">No fault was injected in this run.</dd>
+{% endif %}</div>
+<div><dt>{{ m.ic("shield") }}Evidence</dt>
+{% if checked %}<dd class="v txt t-PASS">{{ m.mark('PASS') }} Checksums match</dd>
+<dd class="n">Checked before this page was rendered; integrity, not authorship.</dd>
+{% else %}<dd class="v txt t-NONE">Not checked here</dd>
+<dd class="n">Run <code>linuxforge verify-evidence</code> on the bundle.</dd>{% endif %}</div>
 </dl>
 
 {% if problems %}
@@ -123,14 +86,36 @@ _RUN = """{% extends "base" %}{% import "macros" as m with context %}
 </section>
 {% endif %}
 
+<section class="panel">
+{{ m.head("record", "Run details") }}
+<dl class="facts">
+<div><dt>Run ID</dt><dd><code>{{ r.run_id }}</code></dd></div>
+<div><dt>Started (UTC)</dt><dd>{{ started }}</dd></div>
+<div><dt>Duration</dt><dd>{{ duration }}</dd></div>
+<div><dt>Backend</dt><dd>{{ r.backend or "not recorded" }}</dd></div>
+<div><dt>Cleanup</dt><dd class="t-{{ 'PASS' if cleanup.verified is true else 'FAIL' }}">\
+{{ m.mark('PASS' if cleanup.verified is true else 'FAIL') }} \
+{{ 'verified' if cleanup.verified is true else 'not verified' }}</dd></div>
+<div><dt>Recorded by</dt><dd>{{ recorded_by }}</dd></div>
+<div><dt>Source revision</dt><dd>{% if source.commit %}<code>{{ source.commit }}</code>\
+<span class="small">{{ source.note }}</span>{% else %}not recorded{% endif %}</dd></div>
+{% if r.interrupted %}<div><dt>Interrupted</dt><dd class="t-ERROR">{{ m.mark('ERROR') }} yes</dd></div>{% endif %}
+</dl>
+{% if historical %}<p class="note">This is a historical record: LinuxForge {{ source.tool }} recorded it, and this page
+is a newer view of it, rendered by LinuxForge {{ tool_version }}. The recorded bundle is unchanged.</p>{% endif %}
+</section>
+
 {% if recovery.applicable %}
-<h2>Recovery</h2>
-<p class="lead">{{ rec.headline }}</p>
+<section class="panel" id="recovery">
+{{ m.head("refresh", "Recovery", rec.headline) }}
 {% if rec.segments %}
+{{ m.flow(rec, "Fault and recovery steps, with the time since the fault injection began") }}
+<h3>Measured phases, to scale</h3>
 {{ m.rail(rec.segments, "Recovery phases in recorded order", rec.total) }}
 {% if rec.min_width_note %}<p class="muted small">Phases shorter than about 1% of the total are drawn at a minimum
 width; the durations in the list are exact.</p>{% endif %}
 {% else %}<p class="empty">No phase timeline was recorded for this recovery.</p>{% endif %}
+<h3>Outcome</h3>
 <dl class="facts">
 <div><dt>Detected</dt><dd>{{ rec.detected }}</dd></div>
 <div><dt>Recovered</dt><dd>{{ rec.recovered }}</dd></div>
@@ -141,13 +126,18 @@ width; the durations in the list are exact.</p>{% endif %}
 {% if recovery.reason %}<p class="muted">Recorded reason: {{ recovery.reason }}</p>{% endif %}
 {% if rec.detect_note %}<p class="muted small">In a fault run the detection probe is expected to fail: its error
 is the fault being observed.</p>{% endif %}
+</section>
 {% endif %}
 
-<h2>Run timeline</h2>
+<section class="panel" id="timeline">
+{{ m.head("clock", "Run timeline", "The execution lifecycle, in the order it was recorded. A transition with no \
+measured duration is not listed.") }}
 {% if lifecycle %}{{ m.rail(lifecycle, "Run phases in recorded order", lifecycle_total, True) }}
 {% else %}<p class="empty">No lifecycle phases were recorded.</p>{% endif %}
+</section>
 
-<h2>Assertions</h2>
+<section class="panel" id="assertions">
+{{ m.head("check", "Assertions", "Every declared check, failures first.") }}
 {% if assertions %}
 {% call m.table_region("Assertions") %}
 <table class="wide">
@@ -157,8 +147,8 @@ is the fault being observed.</p>{% endif %}
 </thead>
 <tbody>
 {% for a in assertions %}
-<tr{% if a.bad %} class="bad"{% endif %}><td class="t-{{ a.st }}"><span aria-hidden="true">{{ icon[a.st] }}</span>
-{{ a.outcome }}{% if not a.mandatory %} <span class="muted">(optional)</span>{% endif %}</td>
+<tr{% if a.bad %} class="bad"{% endif %}><td class="t-{{ a.st }}">{{ m.mark(a.st) }}
+{{ a.outcome or "not recorded" }}{% if not a.mandatory %} <span class="muted">(optional)</span>{% endif %}</td>
 <th scope="row" class="wrap">{{ a.id }}</th><td><code>{{ a.ref }}</code></td><td>{{ a.check }}</td>
 <td><code>{{ a.expected_text }}</code></td><td><code>{{ a.observed_text }}</code></td><td>{{ a.reason }}</td></tr>
 {% endfor %}
@@ -166,8 +156,10 @@ is the fault being observed.</p>{% endif %}
 </table>
 {% endcall %}
 {% else %}<p class="empty">No assertions were evaluated, so nothing was checked.</p>{% endif %}
+</section>
 
-<h2>Steps</h2>
+<section class="panel" id="steps">
+{{ m.head("list", "Steps", "The registered operations that ran, in order.") }}
 {% if steps %}
 {% call m.table_region("Steps") %}
 <table class="mid">
@@ -186,15 +178,22 @@ is the fault being observed.</p>{% endif %}
 </table>
 {% endcall %}
 {% else %}<p class="empty">No operations were executed.</p>{% endif %}
+</section>
 
-<h2>Cleanup</h2>
-<p class="t-{{ 'PASS' if cleanup.verified is true else 'FAIL' }}"><span aria-hidden="true">\
-{{ icon['PASS'] if cleanup.verified is true else icon['FAIL'] }}</span>
+<section class="panel" id="cleanup">
+{{ m.head("layers", "Cleanup") }}
+<p class="t-{{ 'PASS' if cleanup.verified is true else 'FAIL' }}">\
+{{ m.mark('PASS' if cleanup.verified is true else 'FAIL') }}
 {{ 'Cleanup verified: nothing this run created is left behind.' if cleanup.verified is true
    else 'Cleanup not verified.' }}</p>
 {% if cleanup.problems %}<ul>{% for p in cleanup.problems %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+</section>
 
-<h2>Records</h2>
+<section class="panel" id="evidence">
+{{ m.head("shield", "Evidence", "The records this page was rendered from.") }}
+{{ m.files_table(evidence_files, checked) }}
+{% if r.status_semantics %}<p class="muted small">{{ r.status_semantics }}</p>{% endif %}
+<h3>Records</h3>
 <details><summary>Metrics <span class="muted">({{ metrics | length }})</span></summary><div class="body">
 {% call m.table_region("Metrics") %}
 <table><thead><tr><th scope="col">Metric</th><th scope="col" class="num">Value</th><th scope="col">Unit</th></tr>
@@ -204,12 +203,7 @@ is the fault being observed.</p>{% endif %}
 </tbody></table>
 {% endcall %}</div></details>
 <details><summary>Environment <span class="muted">({{ environment | length }})</span></summary><div class="body">
-{% call m.table_region("Environment") %}
-<table class="kv"><tbody>
-{% for k, v in environment %}<tr><th scope="row" class="wrap">{{ k }}</th><td><code>{{ v }}</code></td></tr>\
-{% endfor %}
-</tbody></table>
-{% endcall %}</div></details>
+{{ m.kv_table("Environment", environment) }}</div></details>
 <details><summary>Traceability</summary><div class="body">
 <dl class="facts">
 <div><dt>Requirements</dt><dd>{{ r.requirements | join(", ") or "none" }}</dd></div>
@@ -220,31 +214,54 @@ is the fault being observed.</p>{% endif %}
 <details><summary>{{ name }} <span class="muted">({{ text.size }})</span></summary><div class="body">
 <pre tabindex="0"><code>{{ text.body }}</code></pre></div></details>
 {% endfor %}
+</section>
 {% endblock %}
 """
 
 _CAMPAIGN = """{% extends "base" %}{% import "macros" as m with context %}
 {% block body %}
-<p class="rid">{{ c.bench_id }}</p>
-<h1>{{ c.title }}</h1>
-<p class="verdict">{{ m.badge(status, True) }}<span>{{ c.qualifying_text }}</span></p>
-{% if c.measures %}<p class="muted">Measures: {{ c.measures }}</p>{% endif %}
+<div class="top">
+<div><p class="rid">{{ c.bench_id }}</p><h1>{{ c.title }}</h1>
+{% if c.measures %}<p class="sub">Measures: {{ c.measures }}</p>{% endif %}</div>
+<div class="tags">{{ m.badge(status, True) }}</div>
+</div>
 
+<dl class="cards" id="overview">
 {% if head %}
-<dl class="facts">
-<div><dt>{{ head.label }}, median</dt><dd>{{ head.median }}</dd></div>
-<div><dt>P95</dt><dd>{{ head.p95 }}</dd></div>
-<div><dt>Range</dt><dd>{{ head.range }}</dd></div>
-<div><dt>Measured trials</dt><dd>{{ head.n }}<span class="small">{{ c.warmups }} warm-ups excluded;
-{{ c.failed_trials }} not PASS</span></dd></div>
-<div><dt>Target</dt><dd>{{ c.target }}</dd></div>
-<div><dt>Campaign ID</dt><dd><code>{{ c.campaign_id }}</code></dd></div>
-</dl>
+<div><dt>{{ m.ic("bars") }}{{ head.label }}, median</dt><dd class="v">{{ head.median }}</dd>
+<dd class="n">over {{ head.n }} measured PASS trials</dd></div>
+<div><dt>{{ m.ic("clock") }}{{ head.label }}, P95</dt><dd class="v">{{ head.p95 }}</dd>
+<dd class="n">range {{ head.range }}</dd></div>
 {% endif %}
+<div><dt>{{ m.ic("list") }}Trials</dt><dd class="v">{{ c.measured_trials_run }}</dd>
+<dd class="n">measured; {{ c.warmups }} warm-ups excluded; {{ c.failed_trials }} not PASS</dd></div>
+<div><dt>{{ m.ic("shield") }}Evidence</dt>
+{% if checked %}<dd class="v txt t-PASS">{{ m.mark('PASS') }} Checksums match</dd>
+<dd class="n">Checked before this page was rendered; integrity, not authorship.</dd>
+{% else %}<dd class="v txt t-NONE">Not checked here</dd>
+<dd class="n">Run <code>linuxforge verify-evidence</code> on the campaign.</dd>{% endif %}</div>
+</dl>
 
-<h2>Trials</h2>
+<section class="panel">
+{{ m.head("record", "Campaign details", c.qualifying_text) }}
+<dl class="facts">
+<div><dt>Campaign ID</dt><dd><code>{{ c.campaign_id }}</code></dd></div>
+<div><dt>Target</dt><dd>{{ c.target or "not recorded" }}</dd></div>
+<div><dt>Started (UTC)</dt><dd>{{ c.started_at or "not recorded" }}</dd></div>
+<div><dt>Finished (UTC)</dt><dd>{{ c.finished_at or "not recorded" }}</dd></div>
+<div><dt>Recorded by</dt><dd>{{ recorded_by }}</dd></div>
+<div><dt>Source revision</dt><dd>{% if source.commit %}<code>{{ source.commit }}</code>\
+<span class="small">{{ source.note }}</span>{% else %}not recorded{% endif %}</dd></div>
+</dl>
+{% if historical %}<p class="note">These are historical measurements: LinuxForge {{ source.tool }} recorded them, and
+this page is a newer view of them, rendered by LinuxForge {{ tool_version }}. They are not fresh timings.</p>{% endif %}
+</section>
+
+<section class="panel" id="trials">
+{{ m.head("bars", "Trials", "Each recorded trial, in run order.") }}
 {% if chart %}
 <figure class="chart" aria-labelledby="chart-title">
+<div class="scroll" role="region" aria-label="Trial chart" tabindex="0">
 <svg viewBox="0 0 {{ chart.w }} {{ chart.h }}" role="img" aria-labelledby="chart-title chart-desc">
 <title id="chart-title">{{ chart.title }}</title>
 <desc id="chart-desc">{{ chart.desc }}</desc>
@@ -268,7 +285,7 @@ _CAMPAIGN = """{% extends "base" %}{% import "macros" as m with context %}
 {% for p in chart.points %}
 <circle class="{{ p.cls }}" cx="{{ p.x }}" cy="{{ p.y }}" r="4.5"><title>{{ p.tip }}</title></circle>
 {% endfor %}
-</svg>
+</svg></div>
 <ul class="key">
 <li><svg width="10" height="10" aria-hidden="true"><circle class="m" cx="5" cy="5" r="4.5"></circle></svg>measured
 trial, PASS</li>
@@ -281,8 +298,10 @@ trial, PASS</li>
 <p class="muted small">{{ chart.axis_note }}</p>
 </figure>
 {% else %}<p class="empty">{{ chart_empty }}</p>{% endif %}
+</section>
 
-<h2>Summary</h2>
+<section class="panel" id="statistics">
+{{ m.head("grid", "Summary", "Statistics of the measured PASS trials.") }}
 {% if summary %}
 {% call m.table_region("Summary of measured trials") %}
 <table class="mid">
@@ -302,25 +321,29 @@ trial, PASS</li>
 <p class="muted small">Values are rounded for display. The exact values are in <code>campaign.json</code>; every
 trial, including warm-ups and failures, is in <code>trials.csv</code>.</p>
 {% else %}<p class="empty">No summary was recorded: no measured trial passed.</p>{% endif %}
+</section>
 
-<h2>Method and context</h2>
+<section class="panel" id="method">
+{{ m.head("book", "Method and limitations") }}
+<details open><summary>Limitations</summary><div class="body"><ul>{% for line in c.limitations %}<li>{{ line }}</li>
+{% endfor %}</ul></div></details>
 <details><summary>Method</summary><div class="body"><ul>{% for line in c.method %}<li>{{ line }}</li>{% endfor %}
 </ul></div></details>
 <details><summary>Environment <span class="muted">({{ environment | length }})</span></summary><div class="body">
-{% call m.table_region("Environment") %}
-<table class="kv"><tbody>
-{% for k, v in environment %}<tr><th scope="row" class="wrap">{{ k }}</th><td><code>{{ v }}</code></td></tr>\
-{% endfor %}
-</tbody></table>
-{% endcall %}</div></details>
-<details open><summary>Limitations</summary><div class="body"><ul>{% for line in c.limitations %}<li>{{ line }}</li>
-{% endfor %}</ul></div></details>
+{{ m.kv_table("Environment", environment) }}</div></details>
+</section>
+
+{% if evidence_files %}
+<section class="panel" id="evidence">
+{{ m.head("shield", "Evidence", "The dataset this page was rendered from.") }}
+{{ m.files_table(evidence_files, checked) }}
+</section>
+{% endif %}
 {% endblock %}
-{% block footer %}<p>Started {{ c.started_at }}, finished {{ c.finished_at }} (UTC). Results describe this host
-only.</p>{% endblock %}
+{% block footer %}<p>Results describe the recorded host only.</p>{% endblock %}
 """
 
-_TEMPLATES: dict[str, str] = {"base": _BASE, "macros": _MACROS, "run": _RUN, "campaign": _CAMPAIGN}
+_TEMPLATES: dict[str, str] = {"base": layout.BASE, "macros": layout.MACROS, "run": _RUN, "campaign": _CAMPAIGN}
 _ENV.loader = jinja2.DictLoader(_TEMPLATES)
 
 
@@ -509,14 +532,73 @@ def _recovery(recovery: Mapping[str, Any], cleanup: Mapping[str, Any]) -> dict[s
         headline = "The service was restored and verified, but cleanup was not verified, so the run cannot pass."
     else:
         headline = "Recovery is not complete: the service was not restored and verified."
+    used = (f"{attempts} of {limits['max_attempts']}" if isinstance(limits.get("max_attempts"), int)
+            and not isinstance(attempts, bool) and isinstance(attempts, int) else _compact(attempts))  # fmt: skip
+    cleaned = cleanup.get("verified") is True
+    flow, span = _flow(recovery.get("phases"), complete=complete, cleaned=cleaned, attempts=used,
+                       cleanup_s=_number(timings.get("cleanup")))  # fmt: skip
     return {
         "segments": segs, "total": total, "min_width_note": min_note, "headline": headline,
+        "flow": flow, "span": span, "complete": complete,
         "detected": _yesno(recovery.get("detected")), "recovered": _yesno(recovery.get("recovered")),
-        "attempts": f"{attempts} of {limits['max_attempts']}" if isinstance(limits.get("max_attempts"), int)
-        and not isinstance(attempts, bool) and isinstance(attempts, int) else _compact(attempts),
+        "attempts": used,
         "outage": fmt_seconds(det + rest) if det is not None and rest is not None else "not recorded",
         "probe": _compact(probe.get("op")) if probe.get("op") else "",
     }  # fmt: skip
+
+
+def _flow(
+    phases: Any, *, complete: bool, cleaned: bool, attempts: str, cleanup_s: float | None
+) -> tuple[list[dict[str, Any]], str]:
+    """The five steps a reader looks for, from the recorded phases: (steps, the line under them).
+
+    Times count from the recorded start of the fault injection. A step is drawn as reached only when its own phase
+    recorded the good outcome; the cleanup has a recorded duration but no offset, so only its duration is shown."""
+    by_key: dict[str, Mapping[str, Any]] = {}
+    for p in _list(phases):
+        if isinstance(p, dict):
+            key = str(p.get("phase", ""))
+            by_key["recover" if key.startswith("recover_attempt_") else key] = p  # the last attempt decides
+    t0 = _number(_map(by_key.get("inject_confirm")).get("start_offset_s"))
+
+    def end(key: str) -> float | None:
+        p = _map(by_key.get(key))
+        start, dur = _number(p.get("start_offset_s")), _number(p.get("duration_s"))
+        return start + dur - t0 if t0 is not None and start is not None and dur is not None else None
+
+    steps: list[dict[str, Any]] = []
+    for key, good, kind, icon, name, bad_name in (
+        ("inject_confirm", "confirmed", "inject", "bolt", "Fault injected", "Fault not confirmed"),
+        ("detect", "detected", "detect", "search", "Detected", "Not detected"),
+        ("recover", "restored", "restore", "refresh", "Restored", "Not restored"),
+        ("verify", "ok", "verify", "check", "Verified", "Not verified"),
+    ):
+        p = _map(by_key.get(key))
+        ok = p.get("outcome") == good and (key != "verify" or complete)
+        at, took = end(key), _number(p.get("duration_s"))
+        if key == "inject_confirm":
+            when, note = ("t = 0" if t0 is not None else "time not recorded"), "confirmed after "
+        else:
+            when, note = (f"t = {fmt_seconds(at)}" if at is not None and at >= 0 else "time not recorded"), "took "
+        note = f"{note}{fmt_seconds(took)}" if took is not None and took >= 0 else "duration not recorded"
+        if key == "recover" and attempts:
+            note += f", attempt {attempts}"
+        if not p:
+            when, note = "not reached", ""
+        steps.append({"kind": kind if ok else "bad", "icon": icon if ok else "cross", "name": name if ok else bad_name,
+                      "at": when, "note": note})  # fmt: skip
+    steps.append({"kind": "clean" if cleaned else "bad", "icon": "layers" if cleaned else "cross",
+                  "name": "Cleanup" if cleaned else "Cleanup not verified",
+                  "at": f"took {fmt_seconds(cleanup_s)}" if cleanup_s is not None and cleanup_s >= 0 else
+                  "duration not recorded", "note": "verified" if cleaned else "NOT verified"})  # fmt: skip
+    total = end("verify")
+    if not complete:
+        line = "No complete recovery was recorded"
+    elif total is None or total < 0:
+        line = "Recovery time not recorded"
+    else:
+        line = f"Fault injection to verified function: {fmt_seconds(total)}"
+    return steps, line
 
 
 def _yesno(v: Any) -> str:
@@ -530,14 +612,54 @@ def _source(r: Mapping[str, Any]) -> dict[str, str]:
     d = d if isinstance(d, str) else ""
     dirty = prov.get("git_dirty")
     note = "with uncommitted changes" if dirty is True else "clean working tree" if dirty is False else ""
-    return {"commit": commit[:12], "note": note, "definition": d}
+    tool = prov.get("tool_version")
+    return {"commit": commit[:12], "note": note, "definition": d, "tool": tool if isinstance(tool, str) else ""}
 
 
-def _common(tool_version: str, kind: str) -> dict[str, Any]:
+def _recorded_by(source: Mapping[str, str], tool_version: str) -> dict[str, Any]:
+    """Which tool version wrote the record, and whether this page is a newer view of an older record."""
+    tool = source["tool"]
+    return {"recorded_by": f"linuxforge {tool}" if tool else "not recorded",
+            "historical": bool(tool) and tool != tool_version}  # fmt: skip
+
+
+def _meter(parts: Sequence[tuple[str, int]], total: int) -> list[dict[str, Any]]:
+    """(css class, count) -> meter parts; what is left of the total is the empty track."""
+    rest = max(0, total - sum(n for _, n in parts))
+    return [{"cls": cls, "grow": f"{n}", "drawn": n > 0} for cls, n in (*parts, ("rest", rest))]
+
+
+def _evidence_files(files: Mapping[str, bytes]) -> list[dict[str, str]]:
+    """Name, size and SHA-256 of each record, computed from the bytes this page was rendered from."""
+    return [{"name": n, "size": _size(files[n]), "sha256": hashlib.sha256(files[n]).hexdigest()} for n in sorted(files)]
+
+
+def _description(definition: bytes | None) -> str:
+    """The description in the bundle's own experiment.yaml (strict, size-bounded parser), or nothing."""
+    try:
+        d = load_strict(definition or b"", "experiment.yaml")
+    except LinuxForgeError:
+        return ""
+    text = d.get("description") if isinstance(d, dict) else None
+    return " ".join(text.split()) if isinstance(text, str) else ""
+
+
+def _duration(r: Mapping[str, Any]) -> str:
+    t0, t1 = _ts(r.get("started_at")), _ts(r.get("finished_at"))
+    try:
+        return fmt_seconds((t1 - t0).total_seconds()) if t0 and t1 and t1 >= t0 else "not recorded"
+    except TypeError:  # one time has a zone and the other does not: they cannot be compared
+        return "not recorded"
+
+
+def _common(
+    tool_version: str, kind: str, nav: Sequence[tuple[str, str, str]], *, checked: bool = False
+) -> dict[str, Any]:
     # The stylesheet is a code constant (no evidence value can reach it), so it is the one thing marked safe:
     # escaping would turn its child selectors and quoted font names into entities.
     sheet = Markup(STYLESHEET)  # noqa: S704 - a code constant, never data
-    return {"csp": CSP, "tool_version": tool_version, "stylesheet": sheet, "icon": ICON, "kind": kind}
+    return {"csp": CSP, "tool_version": tool_version, "stylesheet": sheet, "icon": ICON, "icons": layout.ICONS,
+            "kind": kind, "nav": nav, "checked": checked}  # fmt: skip
 
 
 def _size(data: bytes | None) -> str:
@@ -546,8 +668,16 @@ def _size(data: bytes | None) -> str:
 
 
 # ---------------------------------------------------------------------------------------- run report
-def render_run_report(files: Mapping[str, bytes], tool_version: str) -> bytes:
-    """report.html for one run bundle, from its own records (no other input)."""
+_RUN_NAV = (("overview", "home", "Overview"), ("recovery", "refresh", "Recovery"), ("timeline", "clock", "Timeline"),
+            ("assertions", "check", "Assertions"), ("steps", "list", "Steps"), ("cleanup", "layers", "Cleanup"),
+            ("evidence", "shield", "Evidence"))  # fmt: skip
+
+
+def render_run_report(files: Mapping[str, bytes], tool_version: str, *, checked: bool = False) -> bytes:
+    """report.html for one run bundle, from its own records (no other input).
+
+    ``checked`` states that the caller verified the bundle's checksums first. A page written into a new bundle
+    cannot claim that: the checksum list is written after it, and covers it."""
     r = _json(files.get("result.json"))
     defaults: dict[str, Any] = {"experiment": "?", "name": "", "status": "ERROR", "reason": "", "run_id": "",
                 "backend": "", "started_at": "", "finished_at": "", "cleanup_verified": None, "interrupted": False,
@@ -592,8 +722,8 @@ def render_run_report(files: Mapping[str, bytes], tool_version: str) -> bytes:
         rec["detect_note"] = any(str(s["id"]).startswith("recovery.detect") and s["error"] for s in steps)
     env = _json(files.get("environment.json"))
     lifecycle, lifecycle_total = _lifecycle(r["phases"])
-    t0, t1 = _ts(r["started_at"]), _ts(r["finished_at"])
-    duration = fmt_seconds((t1 - t0).total_seconds()) if t0 and t1 and t1 >= t0 else "not recorded"
+    t0 = _ts(r["started_at"])
+    source = _source(r)
 
     problems: list[str] = []
     if status != "PASS":
@@ -610,14 +740,18 @@ def render_run_report(files: Mapping[str, bytes], tool_version: str) -> bytes:
             problems.append(f"The run ended with status {status} and recorded no reason.")
     logs = [(name, {"body": _text(files.get(name)), "size": _size(files.get(name))})
             for name in ("experiment.yaml", "stdout.log", "stderr.log")]  # fmt: skip
+    a_passed = sum(1 for a in assertions if a["st"] == "PASS")
+    a_failed = sum(1 for a in assertions if a["bad"])
+    nav = [n for n in _RUN_NAV if n[0] != "recovery" or rec]
     html = _ENV.get_template("run").render(
-        **_common(tool_version, "Run report"),
+        **_common(tool_version, "Run report", nav, checked=checked), **_recorded_by(source, tool_version),
         title=f"{r['experiment']} {status}: {r['name']} (LinuxForge run {r['run_id']})",
         r=r, status=status, assertions=assertions, steps=steps, recovery=recovery, rec=rec, cleanup=cleanup,
-        a_passed=sum(1 for a in assertions if a["st"] == "PASS"),
+        a_passed=a_passed, a_meter=_meter([("b-ok", a_passed), ("b-bad", a_failed)], len(assertions)),
         a_optional=sum(1 for a in assertions if not a["mandatory"]),
-        lifecycle=lifecycle, lifecycle_total=lifecycle_total, duration=duration, source=_source(r),
-        started=t0.strftime("%Y-%m-%d %H:%M:%S") if t0 else _compact(r["started_at"]),
+        lifecycle=lifecycle, lifecycle_total=lifecycle_total, duration=_duration(r), source=source,
+        description=_description(files.get("experiment.yaml")), evidence_files=_evidence_files(files),
+        started=t0.strftime("%Y-%m-%d %H:%M:%S") if t0 else _compact(r["started_at"]) or "not recorded",
         problems=problems, metrics=_csv_rows(files.get("metrics.csv")),
         environment=_flatten(env) if isinstance(env, dict) else [], logs=logs,
     )  # fmt: skip
@@ -625,6 +759,8 @@ def render_run_report(files: Mapping[str, bytes], tool_version: str) -> bytes:
 
 
 # ----------------------------------------------------------------------------------- campaign report
+_CAMPAIGN_NAV = (("overview", "home", "Overview"), ("trials", "bars", "Trials"), ("statistics", "grid", "Summary"),
+                 ("method", "book", "Method"), ("evidence", "shield", "Evidence"))  # fmt: skip
 HEADLINE_METRICS = ("downtime_ms", "overhead_ms", "total_ms")
 _METRIC_LABEL = {"downtime_ms": "Downtime", "overhead_ms": "Overhead", "total_ms": "Total time"}
 
@@ -731,9 +867,14 @@ def render_campaign_report(
     summary: Sequence[Mapping[str, Any]],
     tool_version: str,
     trials_csv: bytes | None = None,
+    *,
+    files: Mapping[str, bytes] | None = None,
+    checked: bool = False,
 ) -> bytes:
+    """report.html of one campaign. ``files`` lists the dataset when the caller has it (``linuxforge report``)."""
     c = {"bench_id": "?", "title": "", "status": "ERROR", "qualifying_text": "", "campaign_id": "", "target": "",
-         "warmups": "", "failed_trials": "", "started_at": "", "finished_at": "", "method": [], "limitations": [],
+         "warmups": "0", "failed_trials": "0",
+         "measured_trials_run": "not recorded", "started_at": "", "finished_at": "", "method": [], "limitations": [],
          "measures": "", **dict(campaign)}  # fmt: skip
     for k in ("method", "limitations"):
         c[k] = [_compact(x) for x in c[k]] if isinstance(c[k], list) else [_compact(c[k])]
@@ -756,11 +897,14 @@ def render_campaign_report(
         chart = _chart(_trials(trials_csv, metric), head, unit, head["label"])
     elif rows:
         chart_empty = "No headline metric (downtime, overhead or total time) was recorded for this campaign."
+    source = _source({"provenance": _map(env).get("linuxforge")})
+    nav = [n for n in _CAMPAIGN_NAV if n[0] != "evidence" or files]
     html = _ENV.get_template("campaign").render(
-        **_common(tool_version, "Benchmark campaign"),
+        **_common(tool_version, "Benchmark campaign", nav, checked=checked), **_recorded_by(source, tool_version),
         title=f"{c['bench_id']} {_status(c['status'])}: {c['title']} (LinuxForge benchmark {c['campaign_id']})",
         c=c, status=_status(c["status"]), summary=table, head=head, chart=chart, chart_empty=chart_empty,
-        environment=_flatten(env) if isinstance(env, Mapping) else [],
+        environment=_flatten(env) if isinstance(env, Mapping) else [], source=source,
+        evidence_files=_evidence_files(files) if files else [],
     )  # fmt: skip
     return html.encode("utf-8")
 
@@ -769,7 +913,7 @@ def render_campaign_report(
 def run_report_from_files(files: Mapping[str, bytes], fmt: str, tool_version: str) -> bytes:
     """`linuxforge report` for a verified run bundle: the HTML view, or a JSON summary."""
     if fmt == "html":
-        return render_run_report(files, tool_version)
+        return render_run_report(files, tool_version, checked=True)  # the command verified the bundle first
     r = _json(files.get("result.json"))
     a = _json(files.get("assertions.json")).get("assertions", [])
     rec = _json(files.get("recovery.json"))
@@ -793,5 +937,5 @@ def campaign_report_from_files(files: Mapping[str, bytes], fmt: str, tool_versio
     if fmt == "html":
         return render_campaign_report(campaign if isinstance(campaign, dict) else {},
                                       summary if isinstance(summary, list) else [], tool_version,
-                                      files.get("trials.csv"))  # fmt: skip
+                                      files.get("trials.csv"), files=files, checked=True)  # fmt: skip
     return (json.dumps({"kind": "campaign", **campaign}, indent=2, sort_keys=True) + "\n").encode("utf-8")
