@@ -138,7 +138,7 @@ The [documentation index](docs/README.md) lists everything.
 
 Version 1.0 has a fixed scope. Reproducible bug reports and documentation fixes are welcome; new features are not planned. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-LinuxForge was built for the ETL403 Skill Lab Linux course under the owner's direction, with extensive use of AI coding agents. AI checks are not a substitute for the outstanding human reviews.
+LinuxForge was built for the ETL403 Skill Lab Linux course, with AI assistance.
 
 ## License
 

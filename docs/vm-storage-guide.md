@@ -4,7 +4,7 @@
 
 Running any of them needs two things that do not exist yet:
 
-- owner authorization for destructive storage operations (CLAUDE.md, docs/safety-boundaries.md);
+- owner authorization for destructive storage operations (docs/safety-boundaries.md);
 - the VM storage backend, which is Day 3+ work.
 
 This document describes how the experiments will run once both are in place. It is a plan, not evidence.

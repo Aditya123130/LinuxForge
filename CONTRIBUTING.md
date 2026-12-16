@@ -38,7 +38,7 @@ Tags, releases and package uploads are made only by the project owner.
 ## How LinuxForge was developed
 
 - **Direction.** The project owner set the scope, made the approval decisions and controlled every privileged or public action.
-- **AI-assisted engineering.** Claude Code did the original implementation, testing and documentation, and later the report and repository redesign. Codex did an authorized round of repository maintenance and validation.
+- **AI assistance.** AI tools were used for implementation, testing and documentation.
 - **Review.** Engineering reviews were internal self-reviews. A separate AI-assisted review found LF-REV-001 to LF-REV-005, all [corrected with regression tests](docs/release/qualification/FINAL_REVIEW_FINDINGS_CLOSURE.md). None of this is an independent human review; A11 and A18 are still pending.
 
 Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
