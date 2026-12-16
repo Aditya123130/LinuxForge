@@ -2,7 +2,8 @@
 
 The allowlists are deliberate: a new tag or attribute in a template must be added here on purpose. Attribute
 *values* that could carry behaviour are checked too: ``style`` may only hold numeric flex values, ``href`` only a
-relative link to a bundle's ``report.html`` (no scheme), and numeric SVG geometry must be numbers.
+fragment that exists on the page (and, in the overview, a relative link to a bundle's ``report.html``; no scheme),
+numeric SVG geometry must be numbers and icon paths must be path data.
 """
 
 from __future__ import annotations
@@ -26,23 +27,27 @@ HOSTILE = [
     "javascript:alert(1)",
 ]
 DOC_TAGS = {
-    "html", "head", "meta", "title", "style", "body", "header", "main", "footer", "section", "div", "span", "strong",
+    "html", "head", "meta", "title", "style", "body", "header", "nav", "main", "footer", "section", "div", "span",
+    "strong", "a",
     "h1", "h2", "h3", "p", "ul", "ol", "li", "dl", "dt", "dd", "pre", "code", "details", "summary",
     "table", "caption", "thead", "tbody", "tr", "th", "td", "figure",
 }  # fmt: skip
-SVG_TAGS = {"svg", "title", "desc", "line", "text", "circle", "g"}
-OVERVIEW_TAGS = {"a", "label", "input", "select", "option", "fieldset", "legend", "script"}
+SVG_TAGS = {"svg", "title", "desc", "line", "text", "circle", "g", "path"}
+OVERVIEW_TAGS = {"label", "input", "select", "option", "fieldset", "legend", "script"}
 ALLOWED_ATTRS = {
     "lang", "charset", "http-equiv", "content", "name", "class", "colspan", "id", "role", "tabindex", "scope", "open",
     "aria-label", "aria-labelledby", "aria-hidden", "aria-describedby", "style",
     "viewbox", "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "width", "height", "text-anchor",
+    "d", "href",
 }  # fmt: skip
-OVERVIEW_ATTRS = {"href", "type", "value", "checked", "for", "autocomplete", "hidden", "aria-live",
-                  "data-text", "data-group", "data-kind", "data-cls"}  # fmt: skip
+OVERVIEW_ATTRS = {"type", "value", "checked", "for", "autocomplete", "hidden", "aria-live",
+                  "data-text", "data-group", "data-cat", "data-cls"}  # fmt: skip
 NUMERIC = {"x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "width", "height"}
 NUM_RE = re.compile(r"^-?[0-9]+(\.[0-9]+)?$")
 STYLE_RE = re.compile(r"^flex:[0-9]+(\.[0-9]+)? 1 0$")
 HREF_RE = re.compile(r"^(\.\./)*([A-Za-z0-9._%-]+/)*[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}/report\.html$")
+FRAGMENT_RE = re.compile(r"^#[a-z]+$")
+PATH_RE = re.compile(r"^[MmLlHhVvCcSsQqTtAaZz0-9 ,.-]+$")
 CLASS_RE = re.compile(r"^[A-Za-z0-9 _-]*$")
 
 
@@ -95,7 +100,10 @@ def audit(html: bytes, csp: str, *, overview: bool = False) -> Audit:
         if k == "style":
             assert STYLE_RE.match(v), f"style attribute carries more than a number: {v!r}"
         if k == "href":
-            assert HREF_RE.match(v) and ":" not in v, f"unexpected link target: {v!r}"
+            fragment = FRAGMENT_RE.match(v) is not None and ("id", v[1:]) in a.attrs
+            assert fragment or (overview and HREF_RE.match(v) and ":" not in v), f"unexpected link target: {v!r}"
+        if k == "d":
+            assert PATH_RE.match(v), f"not path data: {v!r}"
         if k in NUMERIC:
             assert NUM_RE.match(v), f"{k}={v!r} is not a number"
         if k == "class":
