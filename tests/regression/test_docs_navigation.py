@@ -60,6 +60,6 @@ def test_repository_paths_named_in_current_documents_exist() -> None:
 
 def test_root_holds_only_conventional_files() -> None:
     _current()
-    allowed = {"README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md", "CLAUDE.md"}
+    allowed = {"README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md"}
     assert {p.name for p in REPO.glob("*.md")} <= allowed
     assert not list(REPO.glob("*.csv"))

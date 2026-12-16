@@ -47,4 +47,4 @@ To use the Docker lab, clone the repository and follow the [installation guide](
 - 24 planned experiments, 5 fault scenarios and one benchmark are not implemented. Most need a virtual machine.
 - Checksums show that files are unchanged, not who made them.
 
-The [limitations](https://github.com/Aditya123130/LinuxForge/blob/v1.0.0/docs/limitations.md) page has the full list. LinuxForge was developed under its owner's direction with extensive use of AI coding agents.
+The [limitations](https://github.com/Aditya123130/LinuxForge/blob/v1.0.0/docs/limitations.md) page has the full list. LinuxForge was developed with AI assistance.

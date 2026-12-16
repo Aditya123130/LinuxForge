@@ -1,6 +1,6 @@
 # LinuxForge 1.0 — Case studies and guided demonstrations
 
-Status vocabulary (`CLAUDE.md`): these documents are **DOCUMENTED** (case studies) or **DEMONSTRATED** (guided demonstrations). They are never counted as VERIFIED. LinuxForge does not execute these technologies, and no result here comes from an experiment run.
+These documents are **DOCUMENTED** (case studies) or **DEMONSTRATED** (guided demonstrations). They are never counted as VERIFIED. LinuxForge does not execute these technologies, and no result here comes from an experiment run.
 
 | ID | Document | Kind | Syllabus scope (SYL p.3; MDP p.9) |
 |---|---|---|---|
