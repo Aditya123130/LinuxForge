@@ -39,7 +39,7 @@
 | 24 | Status | Can an internal error be reported as PASS or FAIL rather than ERROR? | | |
 | 25 | Redaction | Do host name, user, home, IPs or MACs appear in a bundle or a tracked file? | | |
 | 26 | Supply chain | Does the build reproduce? Are dependencies pinned? Is the SBOM accurate? | | |
-| 27 | Documentation | Do `SECURITY.md`, `LIMITATIONS.md` and the threat model claim anything the code does not do? | | |
+| 27 | Documentation | Do `SECURITY.md`, `docs/limitations.md` and the threat model claim anything the code does not do? | | |
 
 **Areas not examined, and why:** ______________________________________________
 

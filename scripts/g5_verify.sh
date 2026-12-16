@@ -2,11 +2,11 @@
 # LinuxForge G5 gate verification (Day 5: benchmarks, HTML report, coverage, freeze). Re-runs every
 # G5 check and prints a redacted record with exit codes:
 #
-#   bash scripts/g5_verify.sh > docs/day5/g5_verification_<date>.txt
+#   bash scripts/g5_verify.sh > docs/history/day5/g5_verification_<date>.txt
 #
 #  1. make check (ruff, mypy --strict, ShellCheck + bash -n, matrices --check, full pytest incl. docker);
 #  2. report-escaping and benchmark tests by name (P99 refusal, failed trials kept, tamper detection);
-#  3. the tracked Day 5 campaign directories (docs/day5/benchmarks/): integrity, 3 warm-ups + 30
+#  3. the tracked Day 5 campaign directories (docs/evidence/benchmarks/): integrity, 3 warm-ups + 30
 #     measured rows each in trials.csv, PASS and qualifying;
 #  4. the three minimum campaigns (BENCH-01, 03, 06) re-run now on this commit, 3 + 30 each;
 #  5. `run --suite virtualization` (EXP-053, EXP-054) + verify-evidence;
@@ -54,7 +54,7 @@ EOF
 }
 
 echo "LinuxForge G5 verification - $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/day5/g5_verification_*') ]] && echo yes || echo no)"
+echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/history/day5/g5_verification_*') ]] && echo yes || echo no)"
 echo "python: $($PY --version)  linuxforge: $($LF --version)  docker context: rootless"
 
 echo; echo "== 1. make check"
@@ -69,16 +69,16 @@ $PY -m pytest -v -p no:cacheprovider tests/security/test_report_escaping.py test
 $PY -m pytest -q -p no:cacheprovider tests/security/test_report_escaping.py tests/unit/test_benchmark.py 2>&1 | tail -1 | redact
 check report_and_benchmark_tests "${PIPESTATUS[0]}"
 
-echo; echo "== 3. tracked Day 5 campaigns (docs/day5/benchmarks)"
+echo; echo "== 3. tracked Day 5 campaigns (docs/evidence/benchmarks)"
 n=0; bad=0
-for d in docs/day5/benchmarks/*/; do
+for d in docs/evidence/benchmarks/*/; do
     n=$((n + 1))
     if ! $LF verify-evidence "$d" > /dev/null 2>&1; then bad=$((bad + 1)); echo "  verify failed: $d"; fi
 done
 echo "campaign directories=$n integrity failures=$bad"
 check tracked_campaigns_integrity "$(( bad != 0 || n < 3 ))"
 # shellcheck disable=SC2046
-campaign_table $(ls -d docs/day5/benchmarks/*/); check tracked_campaigns_qualifying $?
+campaign_table $(ls -d docs/evidence/benchmarks/*/); check tracked_campaigns_qualifying $?
 
 echo; echo "== 4. minimum campaigns re-run on this commit (BENCH-01, BENCH-03, BENCH-06)"
 dirs=()

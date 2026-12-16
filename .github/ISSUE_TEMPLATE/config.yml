@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/Aditya123130/LinuxForge/blob/main/SECURITY.md
+    about: Please report vulnerabilities privately, not in an issue.
+  - name: Scope of version 1.0
+    url: https://github.com/Aditya123130/LinuxForge/blob/main/docs/limitations.md
+    about: Version 1.0 has a fixed scope. New features are not planned.

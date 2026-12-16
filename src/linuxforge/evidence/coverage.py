@@ -7,7 +7,7 @@
 
 Syllabus coverage is derived from the ``syllabus:`` lists of implemented definitions. The
 project-wide status (including guided demonstrations and case studies, which never count as
-verified) lives in ``SYLLABUS_TRACEABILITY_MATRIX.md``; this command reports only what this host can
+verified) lives in ``docs/traceability/SYLLABUS_TRACEABILITY_MATRIX.md``; this command reports only what this host can
 prove from its own evidence.
 """
 
@@ -78,7 +78,7 @@ def coverage(
         "ids_referenced_by_implemented_definitions": len(srows),
         "ids_referenced_by_an_item_verified_here": sum(1 for r in srows if r["verified_by"]),
         "caveat": "a reference is not full coverage of that syllabus item (some are partial or guided); "
-        "see SYLLABUS_TRACEABILITY_MATRIX.md",
+        "see docs/traceability/SYLLABUS_TRACEABILITY_MATRIX.md",
     }
     return {
         "evidence_root": str(evidence_root),
@@ -88,5 +88,5 @@ def coverage(
         "scan_problems": scan_problems,
         "note": "verified_here = an integrity-verified PASS bundle in this evidence root, recorded with the "
         "current definition and tool version; implemented = a valid definition exists (not verified); "
-        "project-wide status: SYLLABUS_TRACEABILITY_MATRIX.md",
+        "project-wide status: docs/traceability/SYLLABUS_TRACEABILITY_MATRIX.md",
     }

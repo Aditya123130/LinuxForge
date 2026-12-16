@@ -2,7 +2,7 @@
 # LinuxForge G2 gate verification (Day 2). Re-runs every G2 check from scratch and prints a redacted
 # record with exit codes:
 #
-#   bash scripts/g2_verify.sh > docs/day2/g2_verification_<date>.txt
+#   bash scripts/g2_verify.sh > docs/history/day2/g2_verification_<date>.txt
 #
 #  1. make check (ruff, mypy --strict, ShellCheck + bash -n, matrices --check, full pytest);
 #  2. Bash lab script count and per-script ShellCheck/bash -n results;
@@ -26,7 +26,7 @@ check() { # check NAME RC
 }
 
 echo "LinuxForge G2 verification - $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/day2/g2_verification_*') ]] && echo yes || echo no)"
+echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/history/day2/g2_verification_*') ]] && echo yes || echo no)"
 echo "python: $($PY --version)  linuxforge: $($LF --version)"
 
 echo; echo "== 1. make check"

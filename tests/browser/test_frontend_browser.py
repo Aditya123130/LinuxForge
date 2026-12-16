@@ -8,6 +8,7 @@ request at all.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -24,11 +25,11 @@ pytestmark = [pytest.mark.browser]
 playwright_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed (dev extra)")
 axe_api = pytest.importorskip("axe_playwright_python.sync_playwright", reason="axe-playwright-python not installed")
 
-WIDTHS = (360, 768, 1280, 1920)
+WIDTHS = (360, 390, 768, 1280, 1440, 1920)
 BUNDLES = {
-    "run_lamp": REPO / "docs/release/evidence/20261209T015709Z-598ef43b",
-    "run_fault": REPO / "docs/release/evidence/20261209T015711Z-88f7e9a2",
-    "campaign": REPO / "docs/day5/benchmarks/20261208T122918Z-2cda4439",
+    "run_lamp": REPO / "docs/evidence/runs/20261209T015709Z-598ef43b",
+    "run_fault": REPO / "docs/evidence/runs/20261209T015711Z-88f7e9a2",
+    "campaign": REPO / "docs/evidence/benchmarks/20261208T122918Z-2cda4439",
 }
 runner = CliRunner()
 
@@ -131,7 +132,7 @@ def test_overview_search_and_filters(browser: Any, pages: dict[str, Path]) -> No
         assert visible.count() >= 1
         assert all(g == "verified" for g in visible.evaluate_all("rs => rs.map(r => r.dataset.group)"))
         pg.click("label[for=st-all]")
-        pg.select_option("#kind", "fault")
+        pg.select_option("#category", "faults")
         assert count.inner_text() == "Showing 10 of 70"
         pg.select_option("#cls", "C")
         assert all(c == "C" for c in visible.evaluate_all("rs => rs.map(r => r.dataset.cls)"))
@@ -157,7 +158,7 @@ def test_keyboard_reaches_controls_regions_and_links_with_visible_focus(browser:
     try:
         pg = s.open(pages["overview"])
         seen: list[dict[str, str]] = []
-        for _ in range(12):
+        for _ in range(40):
             pg.keyboard.press("Tab")
             if pg.evaluate("document.activeElement === document.body"):
                 break  # past the last stop
@@ -168,7 +169,8 @@ def test_keyboard_reaches_controls_regions_and_links_with_visible_focus(browser:
                 return {tag: e.tagName, id: e.id, role: e.getAttribute('role') || '',
                         outline: cs.outlineStyle, ring: ls ? ls.boxShadow : 'none'}; }""")
             )
-        assert seen[0]["id"] == "q"  # the search field is the first stop
+        assert seen[0]["tag"] == "A"  # the skip link comes first, then the section navigation
+        assert any(x["id"] == "q" for x in seen)
         assert any(x["tag"] == "INPUT" and x["id"].startswith("st-") for x in seen)
         assert any(x["role"] == "region" for x in seen)  # the scrollable table can be focused and scrolled
         for x in seen:  # every stop shows focus (an outline, or the segmented control's inset ring)
@@ -190,6 +192,74 @@ def test_run_report_details_open_with_the_keyboard(browser: Any, pages: dict[str
         summary.focus()
         pg.keyboard.press("Enter")
         assert pg.locator("details", has=summary).get_attribute("open") is not None
+    finally:
+        s.close()
+
+
+def _long_files() -> dict[str, bytes]:
+    """A failed fault run whose IDs, values and errors are far longer than any column."""
+    word, text = "x" * 400, "a long error message that keeps going " * 60
+    result = {"experiment": "FLT-99", "name": word, "status": "FAIL", "reason": text, "run_id": word, "backend": word,
+              "started_at": "2099-01-01T00:00:00Z", "finished_at": "2099-01-01T00:00:02Z", "requirements": [word],
+              "syllabus": [word], "steps": [{"id": word, "op": word, "outcome": "error", "error": text}],
+              "provenance": {"git_commit": word, "tool_version": word}}  # fmt: skip
+    assertion = {
+        "id": word,
+        "ref": word,
+        "check": word,
+        "expected": word,
+        "observed": text,
+        "outcome": "fail",
+        "reason": text,
+    }
+    recovery = {"applicable": True, "reason": text, "probe": {"op": word}, "attempts_used": word,
+                "phases": [{"phase": "detect", "outcome": word, "duration_s": 1}]}  # fmt: skip
+    return {"result.json": json.dumps(result).encode(), "recovery.json": json.dumps(recovery).encode(),
+            "assertions.json": json.dumps({"assertions": [assertion]}).encode(), "stdout.log": word.encode(),
+            "cleanup.json": json.dumps({"verified": False, "problems": [word, text]}).encode(),
+            "environment.json": json.dumps({word: word}).encode()}  # fmt: skip
+
+
+@pytest.mark.parametrize("width", [390, 768, 1440])
+def test_long_ids_and_errors_never_widen_the_page(browser: Any, tmp_path: Path, width: int) -> None:
+    page = tmp_path / "long.html"
+    page.write_bytes(rep.render_run_report(_long_files(), "test"))
+    s = _Session(browser, width)
+    try:
+        pg = s.open(page)
+        assert pg.evaluate("document.documentElement.scrollWidth") <= width
+        assert pg.get_by_text("Not complete", exact=False).first.is_visible() and s.console == []
+    finally:
+        s.close()
+
+
+def test_navigation_reaches_every_section_and_marks_it(browser: Any, pages: dict[str, Path]) -> None:
+    s = _Session(browser, 1440, javascript=True)
+    try:
+        pg = s.open(pages["overview"])
+        links = pg.locator("nav a")
+        assert links.count() == 8
+        for i in range(links.count()):
+            target = links.nth(i).get_attribute("href")
+            links.nth(i).click()
+            assert pg.locator(target).is_visible()
+            weights = links.evaluate_all("as => as.map(a => getComputedStyle(a).fontWeight)")
+            assert [j for j, w in enumerate(weights) if w == "600"] == [i]  # only the section jumped to
+        assert s.console == []
+    finally:
+        s.close()
+
+
+@pytest.mark.parametrize(("width", "stacked"), [(390, True), (1280, False)])
+def test_recovery_flow_stacks_on_a_narrow_screen(
+    browser: Any, pages: dict[str, Path], width: int, stacked: bool
+) -> None:
+    s = _Session(browser, width)
+    try:
+        tops = s.open(pages["overview"]).eval_on_selector_all(
+            "#recovery .flow .box", "bs => bs.slice(0, 5).map(b => Math.round(b.getBoundingClientRect().top))"
+        )
+        assert len(tops) == 5 and (len(set(tops)) == 5) is stacked
     finally:
         s.close()
 

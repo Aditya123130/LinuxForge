@@ -1,4 +1,4 @@
-"""WCAG 2.2 contrast ratios for the LinuxForge report palette (docs/frontend/DESIGN_SYSTEM.md §3).
+"""WCAG 2.2 contrast ratios for the LinuxForge report palette (docs/design-system.md §3).
 
 Reads the colour tokens from linuxforge.evidence.theme (the single source used by the reports) and prints the
 ratio of every text/background pair the pages use. Exit 1 if any text pair is below 4.5:1 (AA, normal text) or

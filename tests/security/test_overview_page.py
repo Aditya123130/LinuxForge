@@ -62,12 +62,17 @@ def evidence(tmp_path_factory: pytest.TempPathFactory) -> Path:
     # An EXP-002 run turned into a FAIL with a hostile reason (manifest status rewritten too: it verifies).
     failed = Path(_run(["run", "EXP-002", "--evidence-dir", ev])["evidence"])
     res = json.loads((failed / "result.json").read_text())
-    res["status"], res["reason"] = "FAIL", H
+    res["status"], res["reason"], res["name"] = "FAIL", H, H  # both also appear among the recent records
     full_rewrite(failed, "result.json", json.dumps(res).encode(), manifest_status="FAIL")
     # A tampered copy of the first fault run (integrity broken): never linked, counted as failing.
     tampered = root / "20990101T000000Z-deadbeef"
     shutil.copytree(fault, tampered)
     (tampered / "stdout.log").write_bytes(b"<script>tampered</script>")
+    # A tampered copy of the campaign: reported, never counted or linked.
+    campaign = next(p for p in (root / "benchmarks").iterdir() if (p / "campaign.json").is_file())
+    bad_campaign = root / "benchmarks" / "20990101T000000Z-deadbeef"
+    shutil.copytree(campaign, bad_campaign)
+    (bad_campaign / "trials.csv").write_text("trial,phase,status\n")
     assert verify_bundle(hostile).ok and verify_bundle(failed).ok and not verify_bundle(tampered).ok
     return root
 
@@ -91,7 +96,7 @@ def test_overview_is_inert_escaped_and_runs_only_its_hashed_script(page: tuple[P
 def test_links_point_only_at_verified_run_reports(page: tuple[Path, str], evidence: Path) -> None:
     out, _ = page
     a = audit(out.read_bytes(), CSP, overview=True)
-    hrefs = [v for k, v in a.attrs if k == "href" and v]
+    hrefs = [v for k, v in a.attrs if k == "href" and v and not v.startswith("#")]  # the rest is in-page
     assert hrefs and all(h.endswith("/report.html") and ":" not in h for h in hrefs)
     assert not any("20990101T000000Z-deadbeef" in h for h in hrefs)  # the tampered bundle is never linked
     for h in hrefs:  # every link resolves to a report inside a bundle that verifies
@@ -112,6 +117,20 @@ def test_recovery_and_benchmark_sections_come_from_the_records(page: tuple[Path,
     assert "BENCH-06" in text and "File restoration" in text
     flat = " ".join(text.split())
     assert "last <strong>verified results</strong>, not the lab's current state" in flat  # never presented as live
+
+
+def test_tampered_campaign_is_reported_and_not_counted(page: tuple[Path, str]) -> None:
+    _, text = page
+    flat = " ".join(text.split())
+    assert "benchmarks/20990101T000000Z-deadbeef: integrity check failed" in flat
+    assert "1 verified campaign in this evidence root" in flat
+    assert "No qualifying downtime campaign" in flat  # three trials never qualify, so nothing is charted
+
+
+def test_failed_run_is_listed_as_failed_among_the_recent_records(page: tuple[Path, str]) -> None:
+    _, text = page
+    recent = text.split('id="records"', 1)[1].split("</section>", 1)[0]
+    assert "s-FAIL" in recent and "EXP-002" in recent and "20990101T000000Z-deadbeef" not in recent
 
 
 def test_overview_refuses_overwrite_and_bundle_targets(evidence: Path, tmp_path: Path) -> None:

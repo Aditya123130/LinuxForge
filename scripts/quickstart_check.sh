@@ -29,15 +29,18 @@ cd "$T/LinuxForge" || exit 3
 echo "fresh clone of commit $(git rev-parse --short HEAD); README sha256 $(sha256sum README.md | cut -c1-16)"
 
 TAIL=2 run python3 -m venv .venv
-TAIL=3 run bash -c ".venv/bin/pip install -q -r requirements.lock && .venv/bin/pip install -q -e . --no-deps"
+TAIL=3 run .venv/bin/python -m pip install -r requirements.lock
+TAIL=3 run .venv/bin/python -m pip install -e . --no-deps
 echo "installed: $(.venv/bin/linuxforge --version 2>/dev/null) (version of the clone; informational, not a README command)"
 TAIL=6 run .venv/bin/linuxforge doctor
-TAIL=4 run .venv/bin/linuxforge list
 run .venv/bin/linuxforge run EXP-001
-bundle=$(find evidence -mindepth 1 -maxdepth 1 -type d -name '2*' | head -1)
+run .venv/bin/linuxforge fault FLT-07
+# shellcheck disable=SC2012  # exactly the README command
+bundle=$(ls -d evidence/2*/ | tail -1)
 run .venv/bin/linuxforge verify-evidence "$bundle"
 run .venv/bin/linuxforge report "$bundle" -o report.html
-echo "report.html: $(wc -c < report.html) bytes"
+run .venv/bin/linuxforge coverage --html overview.html
+echo "report.html: $(wc -c < report.html) bytes; overview.html: $(wc -c < overview.html) bytes"
 TAIL=3 run make lab-images
 TAIL=8 run .venv/bin/linuxforge lab up
 TAIL=12 run .venv/bin/linuxforge run --suite day3

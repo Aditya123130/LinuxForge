@@ -1,6 +1,6 @@
 # A11 security review scope
 
-**Criterion (ACCEPTANCE_CRITERIA.md §4).** A11: "No known high-severity safety defects". The verification method there is an independent security review report.
+**Criterion (docs/release/qualification/ACCEPTANCE_CRITERIA.md §4).** A11: "No known high-severity safety defects". The verification method there is an independent security review report.
 
 **System.** LinuxForge 1.0.0 is a single-user CLI tool. It runs educational Linux experiments, fault injection and recovery checks:
 - on the user's own host, read-only or inside an owned workspace;
@@ -41,4 +41,4 @@ It is not a network service, not a multi-tenant sandbox, and not a production to
 
 ## Claims made (for the reviewer to test, not to accept)
 
-These are in `SECURITY.md`, `SAFETY_BOUNDARIES.md` and `THREAT_MODEL.md` §4.
+These are in `SECURITY.md`, `docs/safety-boundaries.md` and `THREAT_MODEL.md` §4.

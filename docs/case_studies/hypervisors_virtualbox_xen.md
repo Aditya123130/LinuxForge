@@ -62,7 +62,7 @@ The classification is a simplification. **KVM** turns the Linux kernel itself in
 | Fit for a disposable lab | Heavy | Easy on a desktop | Used in LinuxForge (`scripts/vm_rocky_qualify.sh`) |
 
 ## 6. Containers are not VMs
-Containers (Docker, Podman) share the host kernel and isolate with namespaces and cgroups. VMs run their own kernel on virtual hardware. LinuxForge therefore keeps two rules (the environment classes in `SAFETY_BOUNDARIES.md`):
+Containers (Docker, Podman) share the host kernel and isolate with namespaces and cgroups. VMs run their own kernel on virtual hardware. LinuxForge therefore keeps two rules (the environment classes in `docs/safety-boundaries.md`):
 
 - class B work, which needs a kernel interface but no kernel changes, runs in rootless containers;
 - class C work, which changes kernel-level or system configuration (SELinux, firewalld, partitioning, network configuration), runs only in a disposable VM.

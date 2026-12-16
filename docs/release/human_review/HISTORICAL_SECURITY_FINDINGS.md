@@ -1,13 +1,13 @@
 # Historical security and safety findings (internal)
 
-All 61 defects found during development are listed, with root cause, correction commit and regression evidence, in `DEFECT_CLOSURE_MATRIX.csv`. Every one is CLOSED.
+All 61 defects found during development are listed, with root cause, correction commit and regression evidence, in `docs/traceability/DEFECT_CLOSURE_MATRIX.csv`. Every one is CLOSED.
 
 They were found by:
 - internal testing;
 - internal self-review passes;
 - gate runs.
 
-None was found by an independent *human* reviewer. Four (LF-REV-001..004) came from a separate AI-assisted source review of the 1.0.0 archive (`ce6235a`). That review is not an attestation. Its findings and their closure are in `FINAL_REVIEW_FINDINGS_CLOSURE.md` for the reviewer to re-inspect.
+None was found by an independent *human* reviewer. Four (LF-REV-001..004) came from a separate AI-assisted source review of the 1.0.0 archive (`ce6235a`). That review is not an attestation. Its findings and their closure are in `docs/release/qualification/FINAL_REVIEW_FINDINGS_CLOSURE.md` for the reviewer to re-inspect.
 
 **Severity distribution:**
 
@@ -66,7 +66,7 @@ None was found by an independent *human* reviewer. Four (LF-REV-001..004) came f
 **FIN-DEF-001.** On `34aa28d` (before the fix):
 
 ```bash
-git clone --no-local . /tmp/c && cd /tmp/c && python3 -m venv .venv && .venv/bin/pip install -q -r requirements.lock && .venv/bin/pip install -q -e . --no-deps && .venv/bin/linuxforge verify-evidence docs/release/evidence/*/
+git clone --no-local . /tmp/c && cd /tmp/c && python3 -m venv .venv && .venv/bin/pip install -q -r requirements.lock && .venv/bin/pip install -q -e . --no-deps && .venv/bin/linuxforge verify-evidence docs/evidence/runs/*/
 ```
 - Before the fix: verification fails because `stdout.log` and `stderr.log` are missing.
 - After the fix: `tests/regression/test_tracked_evidence_complete.py` passes.

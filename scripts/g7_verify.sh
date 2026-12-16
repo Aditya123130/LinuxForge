@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LinuxForge G7 release-acceptance verification: evaluates A01-A20 (ACCEPTANCE_CRITERIA.md §4) with the
+# LinuxForge G7 release-acceptance verification: evaluates A01-A20 (docs/release/qualification/ACCEPTANCE_CRITERIA.md §4) with the
 # verification method given there, builds the release artifacts and writes their checksums. Prints a
 # redacted record; every item ends PASS, FAIL or CONDITION (needs an owner decision; never counted as PASS):
 #
@@ -27,7 +27,7 @@ verdict() { # verdict ID RC [condition-text]
 owned() { "${DOCKER[@]}" "$1" ls -q --filter label=io.linuxforge.owned=true 2>/dev/null | wc -l; }
 
 echo "LinuxForge G7 release-acceptance verification - $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/day7/g7_verification_*' ':!docs/release/final/g7_verification_*' ':!docs/release/SHA256SUMS') ]] && echo yes || echo no)"
+echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/history/day7/g7_verification_*' ':!docs/release/final/g7_verification_*' ':!docs/release/SHA256SUMS') ]] && echo yes || echo no)"
 echo "python: $($PY --version)  linuxforge: $($LF --version)  docker context: $(docker context show 2>/dev/null)"
 
 echo; echo "== full quality gate (make check)"
@@ -151,9 +151,9 @@ verdict A08 "$rc"
 
 echo; echo "== A12 evidence integrity (release evidence + tracked campaigns verify; tamper detected)"
 ok=0; n=0
-for b in docs/release/evidence/2* docs/day5/benchmarks/2*; do n=$((n + 1)); $LF verify-evidence "$b" > /dev/null 2>&1 || { echo "FAILED: $b"; ok=1; }; done
+for b in docs/evidence/runs/2* docs/evidence/benchmarks/2*; do n=$((n + 1)); $LF verify-evidence "$b" > /dev/null 2>&1 || { echo "FAILED: $b"; ok=1; }; done
 echo "verified $n bundles/campaigns"
-cp -a "$(find docs/release/evidence -mindepth 1 -maxdepth 1 -type d | head -1)" "$T/tamper"
+cp -a "$(find docs/evidence/runs -mindepth 1 -maxdepth 1 -type d | head -1)" "$T/tamper"
 printf 'x' >> "$T/tamper/result.json"
 if $LF verify-evidence "$T/tamper" > "$T/tamper.log" 2>&1; then echo "tampered copy VERIFIED (wrong)"; ok=1; else echo "tampered copy rejected: $(head -1 "$T/tamper.log" | redact | cut -c1-120)"; fi
 verdict A12 "$ok"
@@ -163,7 +163,7 @@ $PY - <<'EOF'; rc=$?
 import csv, json, sys
 from pathlib import Path
 q = 0
-for d in sorted(Path("docs/day5/benchmarks").glob("2*")):
+for d in sorted(Path("docs/evidence/benchmarks").glob("2*")):
     c = json.loads((d / "campaign.json").read_text())
     rows = list(csv.DictReader((d / "trials.csv").open()))
     w = sum(1 for r in rows if r.get("phase") == "warmup"); m = sum(1 for r in rows if r.get("phase") == "measured")
@@ -175,25 +175,25 @@ EOF
 verdict A13 "$rc"
 
 echo; echo "== A14 syllabus mapping and honest statuses"
-$PY docs/phase0/build_matrices.py --check | tail -1; rc=${PIPESTATUS[0]}
+$PY scripts/build_matrices.py --check | tail -1; rc=${PIPESTATUS[0]}
 $PY - <<'EOF'
 import csv, collections
-print("syllabus rows:", dict(collections.Counter(r["actual_status"] for r in csv.DictReader(open("SYLLABUS_TRACEABILITY_MATRIX.csv")))))
-print("requirements:", dict(collections.Counter(r["status"] for r in csv.DictReader(open("REQUIREMENTS_MATRIX.csv")))))
+print("syllabus rows:", dict(collections.Counter(r["actual_status"] for r in csv.DictReader(open("docs/traceability/SYLLABUS_TRACEABILITY_MATRIX.csv")))))
+print("requirements:", dict(collections.Counter(r["status"] for r in csv.DictReader(open("docs/traceability/REQUIREMENTS_MATRIX.csv")))))
 EOF
 verdict A14 "$rc"
 
 echo; echo "== A15 CI results and limitations"
-grep -l "never run on GitHub\|NOT RUN on hosted\|never run on hosted\|has never run on GitHub" README.md LIMITATIONS.md .github/workflows/ci.yml | tr '\n' ' '; echo
-grep -h 'RESULT\|make_ci' docs/day6/g6_verification_2026-12-09_r2.txt | head -3
-echo "note: hosted GitHub Actions never ran (push not authorized); the local run of the same steps passed; the limitation is stated (the criterion's alternative path)"
-verdict A15 0
+grep -h 'Hosted runners' docs/limitations.md; rc=$?
+grep -h 'RESULT\|make_ci' docs/history/day6/g6_verification_2026-12-09_r2.txt | head -3
+echo "note: hosted results are not queried here (no network); see the repository's Actions page for the exact commit. The recorded local run of the same steps passed and the limits of hosted runs are stated"
+verdict A15 "$rc"
 
 echo; echo "== A16 README quick start verified from a fresh clone"
-# The newest recorded re-run (docs/day7, then docs/release/final) whose README hash is the current README's
+# The newest recorded re-run (docs/history/day7, then docs/release/final) whose README hash is the current README's
 # and, where the record states it, whose installed version is the current version. Records are never edited.
 cur=$(sha256sum README.md | cut -c1-16); ver=$($LF --version | awk '{print $2}'); rec=""
-for r in docs/day7/quickstart_rerun_*.txt docs/release/final/quickstart_*.txt; do
+for r in docs/history/day7/quickstart_rerun_*.txt docs/release/final/quickstart_*.txt; do
     [[ -f "$r" ]] || continue
     grep -q "README sha256 $cur" "$r" || continue
     if grep -q '^installed: ' "$r" && ! grep -q "^installed: linuxforge $ver " "$r"; then continue; fi
@@ -223,13 +223,13 @@ verdict A17 "$rc"
 echo; echo "== A10 / A11 defects"
 $PY - <<'EOF'; rc=$?
 import csv, collections, sys
-rows = list(csv.DictReader(open("DEFECT_CLOSURE_MATRIX.csv")))
+rows = list(csv.DictReader(open("docs/traceability/DEFECT_CLOSURE_MATRIX.csv")))
 print("defects:", len(rows), dict(collections.Counter(r["Severity"] for r in rows)), "| not closed:", [r["Defect ID"] for r in rows if r["Final status"] != "CLOSED"] or "none")
 sys.exit(0 if all(r["Final status"] == "CLOSED" for r in rows) else 1)
 EOF
 rc10=$rc
 verdict A10 "$rc10"
-nhigh=$($PY -c "import csv; print(sum(r['Severity'].startswith(('High', 'Critical')) for r in csv.DictReader(open('DEFECT_CLOSURE_MATRIX.csv'))))")
+nhigh=$($PY -c "import csv; print(sum(r['Severity'].startswith(('High', 'Critical')) for r in csv.DictReader(open('docs/traceability/DEFECT_CLOSURE_MATRIX.csv'))))")
 verdict A11 "$rc10" "no known open high-severity safety defect (all $nhigh High/Critical defects are closed), but the criterion's method is an independent human security review; only internal self-review and a separate AI-assisted review (LF-REV-*, not an attestation) exist. Package for a human reviewer: docs/release/human_review/ (not yet reviewed)"
 
 echo; echo "== A09 cleanup verification (after every suite: no labelled containers/networks/volumes, no workspace residue)"
@@ -247,14 +247,14 @@ echo; echo "== A19 academic report"
 verdict A19 0 "owner-managed academic deliverable outside the public software release; not inspected or marked complete (docs/release/ACADEMIC_SCOPE.md)"
 
 echo; echo "== A20 live demo rehearsal"
-grep -h 'DEMO RESULT\|command execution time' docs/day7/demo_rehearsal_2026-12-09.txt
-verdict A20 "$(( $(grep -c 'every step exit 0' docs/day7/demo_rehearsal_2026-12-09.txt) != 1 ))" "the scripted rehearsal passed; a narrated 5-8 min rehearsal by the presenter (docs/day7/DEMO_RUNBOOK.md) is still to be done and recorded"
+grep -h 'DEMO RESULT\|command execution time' docs/history/day7/demo_rehearsal_2026-12-09.txt
+verdict A20 "$(( $(grep -c 'every step exit 0' docs/history/day7/demo_rehearsal_2026-12-09.txt) != 1 ))" "the scripted rehearsal passed; a narrated 5-8 min rehearsal by the presenter (docs/demo-runbook.md) is still to be done and recorded"
 
 echo; echo "== make check (from the start of this run)"
 verdict quality_gate "$CHECK_RC"
 
 echo
 if [[ $FAIL -ne 0 ]]; then echo "G7 RESULT: at least one acceptance item FAILED"
-elif [[ $COND -ne 0 ]]; then echo "G7 RESULT: no item FAILED; items marked CONDITION need the owner's disposition (see RELEASE_ACCEPTANCE.md)"
+elif [[ $COND -ne 0 ]]; then echo "G7 RESULT: no item FAILED; items marked CONDITION need the owner's disposition (see docs/release/qualification/RELEASE_ACCEPTANCE.md)"
 else echo "G7 RESULT: all items PASS"; fi
 exit $FAIL

@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in LinuxForge 1.0 does not work as documented
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security problems here. Follow SECURITY.md instead.
+        Evidence is redacted, but check any output for private details before you paste it.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `linuxforge --version`, and the commit if you use a checkout
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Distribution, Python version, WSL2 or not, rootless Docker or not
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      description: The exact command and what it printed
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true

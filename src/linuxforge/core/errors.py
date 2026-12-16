@@ -20,7 +20,7 @@ class UnknownExperimentError(LinuxForgeError):
 
 
 class SafetyViolation(LinuxForgeError):
-    """A request would cross a safety boundary (SAFETY_BOUNDARIES.md)."""
+    """A request would cross a safety boundary (docs/safety-boundaries.md)."""
 
 
 class OperationError(LinuxForgeError):

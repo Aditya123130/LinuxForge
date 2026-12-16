@@ -2,7 +2,7 @@
 # Nothing here uses sudo, touches system configuration, or contacts a remote repository.
 PY      ?= .venv/bin/python
 SHELLCHECK ?= .venv/bin/shellcheck
-SCRIPTS := docs/phase0/env_probe.sh docs/phase0/test_env_probe.sh docs/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh scripts/g1_verify.sh scripts/g2_verify.sh scripts/g3_verify.sh scripts/g4_verify.sh scripts/g5_verify.sh scripts/g6_verify.sh scripts/g7_verify.sh scripts/demo.sh scripts/quickstart_check.sh scripts/review_archive.sh $(wildcard scripts/bash_lab/*.sh)
+SCRIPTS := docs/history/phase0/env_probe.sh docs/history/phase0/test_env_probe.sh docs/history/phase0/readiness_probe.sh scripts/day1_demo.sh scripts/vm_rocky_qualify.sh scripts/python_compat.sh scripts/g1_verify.sh scripts/g2_verify.sh scripts/g3_verify.sh scripts/g4_verify.sh scripts/g5_verify.sh scripts/g6_verify.sh scripts/g7_verify.sh scripts/demo.sh scripts/quickstart_check.sh scripts/review_archive.sh $(wildcard scripts/bash_lab/*.sh)
 LAB_IMAGE ?= linuxforge/lab-base:1.0
 
 .PHONY: test-browser help venv install lint format typecheck test test-fast test-docker shellcheck matrices check ci build clean-install demo clean lab-image lab-images
@@ -42,10 +42,10 @@ test-docker:  ## Rootless Docker smoke + enforcement tests only
 shellcheck:  ## ShellCheck all project scripts (incl. Bash lab), bash -n, and the SELinux regression script
 	$(SHELLCHECK) $(SCRIPTS)
 	for s in $(SCRIPTS); do bash -n "$$s" || exit 1; done
-	bash docs/phase0/test_env_probe.sh
+	bash docs/history/phase0/test_env_probe.sh
 
 matrices:  ## Verify generated matrices are up to date
-	$(PY) docs/phase0/build_matrices.py --check
+	$(PY) scripts/build_matrices.py --check
 
 check: lint typecheck shellcheck matrices test  ## Every local quality gate
 	git diff --check
@@ -85,5 +85,5 @@ demo:  ## Run EXP-001/002 and verify their evidence (writes ./evidence/)
 	.venv/bin/linuxforge run EXP-002
 	for d in evidence/2*/; do .venv/bin/linuxforge verify-evidence "$$d" || exit 1; done
 
-clean:  ## Remove build outputs (never evidence or VM data)
+clean:  ## Remove build outputs and dist/ (never evidence or VM data)
 	rm -rf build dist .pytest_cache .mypy_cache .ruff_cache .coverage

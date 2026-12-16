@@ -30,4 +30,4 @@ Additional remarks:
 
 Signature / attributable identifier: ____________________ Date: __________
 
-_The owner records this conclusion in `RELEASE_ACCEPTANCE.md` and `FINAL_ACCEPTANCE_MATRIX.csv`. The engineering agent must not complete, alter or paraphrase it._
+_The owner records this conclusion in `docs/release/qualification/RELEASE_ACCEPTANCE.md` and `docs/release/qualification/FINAL_ACCEPTANCE_MATRIX.csv`. The engineering agent must not complete, alter or paraphrase it._

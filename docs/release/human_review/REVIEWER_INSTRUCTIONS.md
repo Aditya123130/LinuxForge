@@ -8,7 +8,7 @@
 |---|---|---|
 | `LinuxForge_1.0.0_Independent_Review_Source.zip` | (the archive) | The source: a `git archive` of one commit |
 | `LinuxForge_1.0.0_Independent_Review_Source.zip.sha256` | no | The archive's SHA-256. Compare it with the value the owner gives you through a second channel |
-| `FINAL_RELEASE_ARTIFACTS.md` | no | Commit, tree, archive SHA-256, and wheel and sdist hashes, written after the archive was built |
+| `docs/release/qualification/FINAL_RELEASE_ARTIFACTS.md` | no | Commit, tree, archive SHA-256, and wheel and sdist hashes, written after the archive was built |
 | `review_archive_manifest.txt` | no | The archive builder's own verification output |
 | `HANDOVER_SHA256SUMS` | no | SHA-256 of the four files above |
 
@@ -28,7 +28,7 @@ An archive cannot contain its own hash, so the last three files are outside it b
    unzip -q LinuxForge_1.0.0_Independent_Review_Source.zip -d review && cd review/LinuxForge-1.0.0
    git init -q && git add -A -f && git write-tree
    ```
-   The printed tree hash must equal the tree in `FINAL_RELEASE_ARTIFACTS.md`, or the one the owner states. Then remove the temporary repository with `rm -rf .git`.
+   The printed tree hash must equal the tree in `docs/release/qualification/FINAL_RELEASE_ARTIFACTS.md`, or the one the owner states. Then remove the temporary repository with `rm -rf .git`.
 4. If you were given repository access instead, check out that commit. Confirm that `git rev-parse HEAD` and `git rev-parse HEAD^{tree}` match, and that `git status --short` is empty.
 
 Record the commit hash (and the tree hash) on every finding and in the attestation. A conclusion about any other revision does not count.

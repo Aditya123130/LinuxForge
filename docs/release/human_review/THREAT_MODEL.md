@@ -61,7 +61,7 @@ Written for the reviewer. It states what the design *claims* so the review can t
 
 ## 5. Accepted limitations (not to be counted as findings unless the reviewer disagrees with the acceptance)
 
-These are documented in `LIMITATIONS.md` and `SECURITY.md`:
+These are documented in `docs/limitations.md` and `SECURITY.md`:
 - same-user TOCTOU races on the workspace are narrowed, not eliminated;
 - bundles are not signed;
 - dependencies are pinned by version, not by hash, and no vulnerability database was scanned;
