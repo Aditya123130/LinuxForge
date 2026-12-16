@@ -105,7 +105,7 @@ _RUN = """{% extends "base" %}{% import "macros" as m with context %}
 is a newer view of it, rendered by LinuxForge {{ tool_version }}. The recorded bundle is unchanged.</p>{% endif %}
 </section>
 
-{% if recovery.applicable %}
+{% if rec %}
 <section class="panel" id="recovery">
 {{ m.head("refresh", "Recovery", rec.headline) }}
 {% if rec.segments %}
@@ -480,6 +480,8 @@ def _lifecycle(phases: Any) -> tuple[list[dict[str, Any]], str]:
             pts.append((str(p.get("phase")), t))
     raw: list[tuple[str, float | None, str, str]] = []
     for (name, t0), (_, t1) in itertools.pairwise(pts):
+        if (t0.tzinfo is None) != (t1.tzinfo is None):
+            continue  # one time has a zone and the other does not: no duration can be computed
         secs = (t1 - t0).total_seconds()
         if secs <= 0:
             continue  # an instantaneous transition has no duration to draw or list
@@ -883,7 +885,7 @@ def render_campaign_report(
     table = [{"metric": _compact(s.get("metric", "")), "unit": _compact(s.get("unit", "")),
               "n": _compact(s.get("n", "")), **{k: fmt_value(s.get(k)) for k in ("median", "p95", "min", "max")}}
              for s in rows]  # fmt: skip
-    by_metric = {s.get("metric"): s for s in rows}
+    by_metric = {_compact(s.get("metric", "")): s for s in rows}
     metric = next((m for m in HEADLINE_METRICS if m in by_metric), None)
     head: dict[str, Any] = {}
     chart, chart_empty = None, "No trials were recorded in trials.csv, so there is nothing to draw."

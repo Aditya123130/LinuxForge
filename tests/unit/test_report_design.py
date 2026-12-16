@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from tests.conftest import REPO
 from tests.html_audit import audit
 from typer.testing import CliRunner
 
@@ -17,6 +18,7 @@ from linuxforge.evidence import overview
 from linuxforge.evidence import report as rep
 
 pytestmark = pytest.mark.unit
+FLT01 = REPO / "docs/evidence/runs/20261209T015711Z-88f7e9a2"
 PHASES = [
     {"phase": "baseline", "outcome": "healthy", "duration_s": 0.01, "start_offset_s": 0},
     {"phase": "inject_confirm", "outcome": "confirmed", "duration_s": 0.2, "start_offset_s": 0.01},
@@ -168,3 +170,23 @@ def test_summary_is_one_bounded_sentence() -> None:
     assert overview._summary("Report the kernel.\n  Then more.") == "Report the kernel."
     long = overview._summary("word " * 200)
     assert len(long) <= overview.MAX_SUMMARY and long.endswith("…")
+
+
+# ---- malformed records (checksum-valid, but not what LinuxForge writes) never crash a page
+@pytest.mark.parametrize("applicable", [1.5, "yes", [1], None])
+def test_a_recovery_record_without_a_true_applicable_flag_still_renders(applicable: Any) -> None:
+    files = {f.name: f.read_bytes() for f in FLT01.iterdir()}
+    files["recovery.json"] = json.dumps({**json.loads(files["recovery.json"]), "applicable": applicable}).encode()
+    page = rep.render_run_report(files, "1.0.0").decode()
+    assert '<a href="#recovery">' not in page
+
+
+def test_lifecycle_times_with_and_without_a_zone_are_not_subtracted() -> None:
+    phases = [{"phase": "CREATED", "at": "2026-12-09T01:02:03"}, {"phase": "EXECUTING", "at": "2026-12-09T01:02:04Z"}]
+    assert rep._lifecycle(phases) == ([], "")
+
+
+@pytest.mark.parametrize("metric", [["downtime_ms"], {"a": 1}, None])
+def test_a_campaign_metric_that_is_not_text_still_renders(metric: Any) -> None:
+    page = rep.render_campaign_report({"bench_id": "BENCH-X", "status": "PASS"}, [{"metric": metric, "n": 1}], "1.0.0")
+    assert b"BENCH-X" in page

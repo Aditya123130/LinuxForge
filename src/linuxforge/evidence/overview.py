@@ -401,7 +401,7 @@ def _benchmarks(root: Path, out_dir: Path) -> tuple[list[dict[str, Any]], list[s
         if not isinstance(c, dict):
             problems.append(f"benchmarks/{name}: integrity check failed or not a campaign; not counted")
             continue
-        summary = {s.get("metric"): s for s in rep._list(c.get("summary")) if isinstance(s, dict)}
+        summary = {rep._compact(s.get("metric", "")): s for s in rep._list(c.get("summary")) if isinstance(s, dict)}
         metric = next((m for m in rep.HEADLINE_METRICS if m in summary), None)
         s = summary.get(metric, {}) if metric else {}
         unit = rep._compact(s.get("unit", ""))
