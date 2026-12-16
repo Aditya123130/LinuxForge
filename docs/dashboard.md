@@ -29,7 +29,7 @@ Denominators are the fixed plan: 60 experiments and 10 fault scenarios. Records 
 
 The report starts with the outcome and its reason, followed by the recovery phases, assertions (failures first), steps, cleanup and raw records.
 
-![Recovery phases and assertions of a fault scenario](images/recovery-report.png)
+![Recovery section of a fault scenario report, with each measured phase](images/recovery-report.png)
 
 - A value that was not recorded is shown as "Not recorded" or "Not applicable", never as a success.
 - `linuxforge report` verifies the bundle before rendering and says so on the page. The `report.html` inside a bundle cannot check itself, so it says "Not checked here".

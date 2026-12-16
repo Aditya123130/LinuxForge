@@ -82,8 +82,8 @@ flowchart LR
   YAML[Experiment YAML] --> Check[Strict schema and operation registry]
   Check --> Run[Preflight, run, assert, recover, clean up]
   Run --> Native[Host: read-only or private workspace]
-  Run --> Docker[Rootless Docker lab]
   Run --> Bundle[Evidence bundle with checksums]
+  Run --> Docker[Rootless Docker lab]
   Bundle --> Pages[Offline reports and overview]
 ```
 
@@ -91,7 +91,7 @@ The [architecture](docs/architecture.md) describes the packages and design decis
 
 ## Evidence and reports
 
-![Report of a fault scenario with its recovery phases and assertions](docs/images/recovery-report.png)
+![Recovery section of a fault scenario report, with each measured phase](docs/images/recovery-report.png)
 
 `linuxforge report` verifies a bundle before it renders the page. A failed recovery or unverified cleanup is never shown as a pass, and missing data is labelled as missing. Checksums prove that files are unchanged, not who created them. See [Dashboard and reports](docs/dashboard.md).
 

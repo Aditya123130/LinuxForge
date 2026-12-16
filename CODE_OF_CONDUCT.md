@@ -16,6 +16,6 @@ LinuxForge is a small learning project. Everyone is welcome here, whatever their
 
 ## Reporting
 
-Contact the repository owner privately through their [GitHub profile](https://github.com/Aditya123130). Reports are handled confidentially. The owner may edit or remove content, and may block people who break these rules.
+Tell the repository owner privately with the [private report form](https://github.com/Aditya123130/LinuxForge/security/advisories/new); say that it is about conduct. Only the owner reads it. To report a user to GitHub, see [reporting abuse](https://docs.github.com/en/communities/maintaining-your-community-safely/reporting-abuse-or-spam). The owner may edit or remove content, and may block people who break these rules.
 
 This applies to issues, pull requests and every other project space.

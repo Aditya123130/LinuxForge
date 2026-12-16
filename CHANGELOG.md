@@ -10,6 +10,7 @@ No change to commands, experiments, evidence format or safety rules.
 - A report inside a bundle says that its checksums were not checked there; `linuxforge report` verifies first and says so.
 - Documentation reorganized by reader need, with new guides for installation, quick start, the CLI, experiments, faults, benchmarks, reports, troubleshooting and development. Root documents moved under `docs/`; old paths are mapped in `docs/history/README.md`.
 - Added a code of conduct, issue forms and a pull request template.
+- Security problems can be reported privately through GitHub. CI runs once for each pull request and on `main`.
 - Corrected statements that hosted CI had never run.
 - Reports and the overview no longer crash on checksum-valid records with a malformed recovery flag, mixed time zones or a metric name that is not text.
 - Tests check internal links, named paths and the root directory. All sdist include patterns are anchored.
