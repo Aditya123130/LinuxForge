@@ -35,6 +35,7 @@ echo "installed: $(.venv/bin/linuxforge --version 2>/dev/null) (version of the c
 TAIL=6 run .venv/bin/linuxforge doctor
 run .venv/bin/linuxforge run EXP-001
 run .venv/bin/linuxforge fault FLT-07
+# shellcheck disable=SC2012  # exactly the README command
 bundle=$(ls -d evidence/2*/ | tail -1)
 run .venv/bin/linuxforge verify-evidence "$bundle"
 run .venv/bin/linuxforge report "$bundle" -o report.html
