@@ -2,7 +2,7 @@
 # LinuxForge G4 gate verification (Day 4: fault injection and recovery). Re-runs every G4 check from
 # scratch and prints a redacted record with exit codes:
 #
-#   bash scripts/g4_verify.sh > docs/day4/g4_verification_<date>.txt
+#   bash scripts/g4_verify.sh > docs/history/day4/g4_verification_<date>.txt
 #
 #  1. make check (ruff, mypy --strict, ShellCheck + bash -n, matrices --check, full pytest incl. the
 #     docker-marked FLT-10 and default-lab FLT-01 tests);
@@ -76,7 +76,7 @@ EOF
 }
 
 echo "LinuxForge G4 verification - $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/day4/g4_verification_*') ]] && echo yes || echo no)"
+echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/history/day4/g4_verification_*') ]] && echo yes || echo no)"
 echo "python: $($PY --version)  linuxforge: $($LF --version)  docker context: rootless"
 
 read -r c n r <<< "$(residue)"

@@ -27,17 +27,21 @@ def package_source(tmp_path: Path) -> Path:
         "pyproject.toml",
         "README.md",
         "SECURITY.md",
-        "LIMITATIONS.md",
+        "docs/limitations.md",
         "CHANGELOG.md",
         "LICENSE",
         "Makefile",
         "requirements.lock",
         ".gitignore",
     ):
+        (source / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO / name, source / name)
-    record = source / "docs/release/pr1/README.md"
+    record = source / "docs/history/pr1/README.md"
     record.parent.mkdir(parents=True)
     record.write_text("Qualification record: not a distribution input\n")
+    for nested in ("docs/history/SECURITY.md", "docs/history/tests/notes.txt"):
+        (source / nested).parent.mkdir(parents=True, exist_ok=True)
+        (source / nested).write_text("Nested file with the name of a packaged one\n")
     return source
 
 
@@ -71,13 +75,13 @@ def test_sdist_keeps_root_readme_and_runtime_assets_without_review_record(packag
     assert files["laboratories/compose.yaml"] == (package_source / "laboratories/compose.yaml").read_bytes()
     assert any(name.endswith("EXP-001.yaml") for name in files)
     assert any(name.startswith("scripts/bash_lab/") and name.endswith(".sh") for name in files)
-    assert "docs/release/pr1/README.md" not in files
+    assert [name for name in files if name.startswith("docs/")] == ["docs/limitations.md"]
 
 
 def test_sdist_hash_changes_for_packaged_readme_but_not_review_record(package_source: Path, tmp_path: Path) -> None:
     baseline = build_sdist(package_source, tmp_path / "baseline")
     original_hash = hashlib.sha256(baseline.read_bytes()).hexdigest()
-    (package_source / "docs/release/pr1/README.md").write_text("Updated results and artifact hashes\n")
+    (package_source / "docs/history/pr1/README.md").write_text("Updated results and artifact hashes\n")
     records_changed = build_sdist(package_source, tmp_path / "records-changed")
     assert hashlib.sha256(records_changed.read_bytes()).hexdigest() == original_hash
     root_readme = package_source / "README.md"

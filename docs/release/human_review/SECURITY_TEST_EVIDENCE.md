@@ -13,14 +13,14 @@ Everything below was run **internally by the engineering agent** (Claude Code). 
 ```bash
 .venv/bin/python -m pytest -q -p no:cacheprovider -m "not docker and not vm"
 ```
-- What it is: the full suite without Docker (1,114 tests on `086ce87`, all passed; the full suite on the final source `a4366b7` is 1,196, see `FINAL_TEST_SUMMARY.md`).
+- What it is: the full suite without Docker (1,114 tests on `086ce87`, all passed; the full suite on the final source `a4366b7` is 1,196, see `docs/release/qualification/FINAL_TEST_SUMMARY.md`).
 
 ```bash
 .venv/bin/python -m pytest -q -p no:cacheprovider tests/regression
 ```
 - What it is: regression tests for defects closed in the final campaign (FIN-DEF-001 and FIN-DEF-002).
 
-The final run counts for the reviewed revision are in `docs/release/final/g7_verification_1.0.0_*.txt` and `FINAL_TEST_SUMMARY.md`.
+The final run counts for the reviewed revision are in `docs/release/final/g7_verification_1.0.0_*.txt` and `docs/release/qualification/FINAL_TEST_SUMMARY.md`.
 
 ## 2. Docker isolation (environment-specific: rootless Docker)
 
@@ -100,7 +100,7 @@ git grep -n -I -i 'passw' -- laboratories src/linuxforge/lab
 Manual tamper check:
 
 ```bash
-cp -r docs/release/evidence/<bundle> /tmp/b
+cp -r docs/evidence/runs/<bundle> /tmp/b
 sed -i s/PASS/FAIL/ /tmp/b/result.json
 .venv/bin/linuxforge verify-evidence /tmp/b
 ```

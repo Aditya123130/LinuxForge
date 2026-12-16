@@ -23,7 +23,7 @@ classifiers = [
     "Topic :: Education",
     "Topic :: System :: Systems Administration",
 ]
-# Lower bounds = versions validated in Phase 0 (docs/phase0/python_dependency_validation.txt).
+# Lower bounds = versions validated in Phase 0 (docs/history/phase0/python_dependency_validation.txt).
 dependencies = [
     "typer>=0.29",
     "rich>=15",
@@ -65,18 +65,18 @@ packages = ["src/linuxforge"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "src/linuxforge",
-    "experiments",
-    "scripts/bash_lab",
-    "laboratories",
-    "tests",
-    "/README.md",  # Root only: an unanchored pattern also includes nested qualification READMEs.
-    "SECURITY.md",
-    "LIMITATIONS.md",
-    "CHANGELOG.md",
-    "LICENSE",
-    "Makefile",
-    "requirements.lock",
+    "/src/linuxforge",
+    "/experiments",
+    "/scripts/bash_lab",
+    "/laboratories",
+    "/tests",
+    "/README.md",  # Anchored like every entry: an unanchored pattern also matches nested files.
+    "/SECURITY.md",
+    "/docs/limitations.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/Makefile",
+    "/requirements.lock",
 ]
 
 [tool.pytest.ini_options]

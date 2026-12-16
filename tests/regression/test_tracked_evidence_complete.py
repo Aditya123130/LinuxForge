@@ -1,6 +1,6 @@
 """FIN-DEF-001: every evidence bundle tracked in git must verify in a clean clone.
 
-The release bundles under docs/release/evidence list stdout.log and stderr.log in their SHA256SUMS, but a
+The release bundles under docs/evidence/runs list stdout.log and stderr.log in their SHA256SUMS, but a
 global ``*.log`` ignore rule kept those two files out of git: the working tree verified, a fresh clone did
 not (and neither did any archive made from git). This checks git's own view of the tree, not the disk.
 """
@@ -26,7 +26,7 @@ def _tracked() -> set[str]:
 def test_every_file_listed_by_a_tracked_bundle_is_tracked() -> None:
     tracked = _tracked()
     sums = [p for p in tracked if p.endswith("/SHA256SUMS")]
-    bundles = sorted({p.rsplit("/", 1)[0] for p in sums if "/evidence/" in p or p.startswith("docs/day5/benchmarks/")})
+    bundles = sorted({p.rsplit("/", 1)[0] for p in sums if p.startswith("docs/evidence/")})
     assert bundles, "no tracked evidence bundle found"
     missing = []
     for b in bundles:

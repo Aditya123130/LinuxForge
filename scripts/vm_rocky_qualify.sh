@@ -9,7 +9,7 @@
 #   bash scripts/vm_rocky_qualify.sh all        # all of the above in order
 #   bash scripts/vm_rocky_qualify.sh destroy    # delete the instance directory (base image is kept)
 #
-# Safety (SAFETY_BOUNDARIES.md, owner approval A5):
+# Safety (docs/safety-boundaries.md, owner approval A5):
 # * everything lives in ${XDG_DATA_HOME:-~/.local/share}/linuxforge/vm/ (mode 0700); the verified base image is
 #   read-only and only ever used as a qcow2 backing file;
 # * data disks are qcow2 *files*; no host block device is attached or touched;

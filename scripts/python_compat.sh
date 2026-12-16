@@ -44,8 +44,8 @@ for py in "$@"; do
     mkdir -p "$work"
     cp -r "$repo/tests" "$work/tests"
     cp "$repo/pyproject.toml" "$work/pyproject.toml"
-    mkdir -p "$work/docs/phase0"
-    cp "$repo/docs/phase0/env_probe.sh" "$work/docs/phase0/"
+    mkdir -p "$work/docs/history/phase0"
+    cp "$repo/docs/history/phase0/env_probe.sh" "$work/docs/history/phase0/"
     # Static lab files read by the Compose security tests (tests/security/test_lab_compose.py); D6-DEF-002.
     cp -r "$repo/laboratories" "$work/laboratories"
     # The ShellCheck cases look for .venv/bin/shellcheck next to tests/; without it they skip.

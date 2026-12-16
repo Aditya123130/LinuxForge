@@ -2,7 +2,7 @@
 # LinuxForge G1 gate verification: the command list of docs/history/development/DAY_01_EXECUTION_PLAN.md ("G1 verification
 # script"), scripted for requalification. Prints a redacted record with exit codes:
 #
-#   bash scripts/g1_verify.sh > docs/hardening/g1_requalification_<date>.txt
+#   bash scripts/g1_verify.sh > docs/history/hardening/g1_requalification_<date>.txt
 #
 #  1. a fresh venv outside the repository; `pip install -e .` of this checkout;
 #  2. --version, --help, list;

@@ -1,7 +1,7 @@
 """PH0-DEF-001 regression: an empty /sys/fs/selinux directory is not evidence that SELinux is enabled.
 
 The Python port must agree fact-for-fact with the corrected shell implementation in
-docs/phase0/env_probe.sh (differential test over the same synthetic fixtures).
+docs/history/phase0/env_probe.sh (differential test over the same synthetic fixtures).
 """
 
 from __future__ import annotations
@@ -94,7 +94,7 @@ def test_cases(tmp_path: Path, case: str, expected: dict[str, str]) -> None:
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="bash not available")
 def test_python_port_matches_shell_implementation(tmp_path: Path) -> None:
-    probe = REPO / "docs/phase0/env_probe.sh"
+    probe = REPO / "docs/history/phase0/env_probe.sh"
     for case, (fs, mounts, kconfig, lsm) in fixtures(tmp_path).items():
         script = (
             f'source "{probe}"; PROBE_SELINUXFS="{fs}" PROBE_MOUNTS="{mounts}" '

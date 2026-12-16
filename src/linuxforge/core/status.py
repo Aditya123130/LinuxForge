@@ -1,4 +1,4 @@
-"""Experiment outcome statuses, their precedence and CLI exit codes (ARCHITECTURE.md ADR-10, MDP p.4).
+"""Experiment outcome statuses, their precedence and CLI exit codes (docs/architecture.md ADR-10, MDP p.4).
 
 Meaning of each terminal status:
 

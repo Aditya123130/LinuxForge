@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Draw the verified recovery-downtime chart (README, REL-01) from the tracked Day 5 campaigns.
 
-Usage: scripts/benchmark_chart.py [OUT.svg]   (default: docs/day7/benchmark_downtime.svg)
+Usage: scripts/benchmark_chart.py [OUT.svg]   (default: docs/history/day7/benchmark_downtime.svg)
 
-Reads only docs/day5/benchmarks/*/campaign.json and summary.csv (3 warm-ups + 30 measured trials each,
+Reads only docs/evidence/benchmarks/*/campaign.json and summary.csv (3 warm-ups + 30 measured trials each,
 this WSL2 host only, BM-10). One measure (downtime_ms = detection + restoration, BM-08) for the five fault
 campaigns, on one logarithmic axis: median (dot), min-max (line), P95 (tick). Every mark has a <title>
 tooltip. Execution overhead (BENCH-01) and report generation (BENCH-08) measure other things and stay in
@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "docs" / "day5" / "benchmarks"
+SRC = ROOT / "docs" / "evidence" / "benchmarks"
 
 
 def load() -> list[dict[str, Any]]:
@@ -106,14 +106,14 @@ def svg(rows: list[dict[str, Any]]) -> str:
         out.append("</g>")
     out.append(
         f'<text class="t2" x="24" y="{h - 14}" font-size="11">Downtime = detection + restoration (BM-08), '
-        "bounded by the probe poll interval. This host only (BM-10). Data: docs/day5/benchmarks/.</text>"
+        "bounded by the probe poll interval. This host only (BM-10). Data: docs/evidence/benchmarks/.</text>"
     )
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
 
 def main(argv: list[str]) -> int:
-    out = Path(argv[0]) if argv else ROOT / "docs" / "day7" / "benchmark_downtime.svg"
+    out = Path(argv[0]) if argv else ROOT / "docs" / "history" / "day7" / "benchmark_downtime.svg"
     rows = load()
     if not rows:
         print("no qualifying downtime campaigns found", file=sys.stderr)

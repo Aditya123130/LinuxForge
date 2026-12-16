@@ -1,7 +1,7 @@
 """Design tokens and the shared stylesheet of LinuxForge's offline HTML pages.
 
 One source for the run report, the benchmark campaign report and the verification overview
-(``docs/frontend/DESIGN_SYSTEM.md``). The stylesheet is a constant: no value in it ever comes from evidence,
+(``docs/design-system.md``). The stylesheet is a constant: no value in it ever comes from evidence,
 and it contains no ``url(`` and no ``@import``, so a page that embeds it loads nothing.
 ``scripts/frontend_contrast.py`` measures the colour pairs listed in ``CONTRAST_PAIRS``.
 """

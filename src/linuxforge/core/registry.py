@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 SideEffect = Literal["read_only", "workspace", "lab", "vm"]
 Backend = Literal["native", "docker", "vm"]
 
-# Which side-effect classes each backend may perform (SAFETY_BOUNDARIES.md section 2).
+# Which side-effect classes each backend may perform (docs/safety-boundaries.md section 2).
 BACKEND_ALLOWED_EFFECTS: Mapping[str, frozenset[str]] = {
     "native": frozenset({"read_only", "workspace"}),
     "docker": frozenset({"read_only", "lab"}),

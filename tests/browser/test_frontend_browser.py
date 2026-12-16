@@ -27,9 +27,9 @@ axe_api = pytest.importorskip("axe_playwright_python.sync_playwright", reason="a
 
 WIDTHS = (360, 390, 768, 1280, 1440, 1920)
 BUNDLES = {
-    "run_lamp": REPO / "docs/release/evidence/20261209T015709Z-598ef43b",
-    "run_fault": REPO / "docs/release/evidence/20261209T015711Z-88f7e9a2",
-    "campaign": REPO / "docs/day5/benchmarks/20261208T122918Z-2cda4439",
+    "run_lamp": REPO / "docs/evidence/runs/20261209T015709Z-598ef43b",
+    "run_fault": REPO / "docs/evidence/runs/20261209T015711Z-88f7e9a2",
+    "campaign": REPO / "docs/evidence/benchmarks/20261208T122918Z-2cda4439",
 }
 runner = CliRunner()
 

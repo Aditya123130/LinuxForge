@@ -3,7 +3,7 @@
 Status: **DEMONSTRATED** (guided demonstration). The KVM capability probe and the Rocky Linux 9 guest boot have recorded host evidence (below). The guided steps are for students to repeat; they are **not** a LinuxForge experiment and are **not** counted as VERIFIED.
 
 ## 1. What was actually executed on this host (evidence)
-- **Capability probe.** `linuxforge doctor` probes `/dev/kvm` read/write access. The Phase 0 record `docs/phase0/closure_verification_2026-12-08.txt` shows `/dev/kvm` as `root:kvm 0660`, `open(O_RDWR)` OK, and nested virtualization enabled (`kvm_amd.nested=1`).
+- **Capability probe.** `linuxforge doctor` probes `/dev/kvm` read/write access. The Phase 0 record `docs/history/phase0/closure_verification_2026-12-08.txt` shows `/dev/kvm` as `root:kvm 0660`, `open(O_RDWR)` OK, and nested virtualization enabled (`kvm_amd.nested=1`).
 - **Guest boot.** `scripts/vm_rocky_qualify.sh boot|check|shutdown` boots a disposable Rocky Linux 9.9 guest on a qcow2 overlay of the checksummed GenericCloud image. It uses:
 
   ```text
@@ -13,7 +13,7 @@ Status: **DEMONSTRATED** (guided demonstration). The KVM capability probe and th
     -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:PORT-:22   # SSH on loopback only
   ```
 
-  The record `docs/day1/rocky_vm_qualification_2026-12-08.txt` contains:
+  The record `docs/history/day1/rocky_vm_qualification_2026-12-08.txt` contains:
   - the first boot failure ("No bootable device", D1-DEF-002) and its fix (`bootindex=0`, `-boot strict=on`);
   - boot in 45 s;
   - SELinux enforcing in the guest;

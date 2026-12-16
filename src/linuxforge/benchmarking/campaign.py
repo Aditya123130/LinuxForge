@@ -1,7 +1,7 @@
 """Benchmark campaigns (BENCH-01...08, BM-01...10, EVD-008, CLI-12).
 
 A campaign repeats one fixed target through the normal runner (so every trial is a real, verifiable
-run) or, for BENCH-08, renders the report of one bundle. The method follows TEST_STRATEGY.md §5:
+run) or, for BENCH-08, renders the report of one bundle. The method follows docs/test-strategy.md §5:
 
 * 3 warm-ups (run and recorded, never summarised) and N measured trials (30 by default);
 * ``time.monotonic_ns()`` for every elapsed time; UTC wall clock only for labels;

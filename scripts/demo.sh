@@ -2,7 +2,7 @@
 # LinuxForge 1.0 live-demo rehearsal (MDP p.21, REL-14/REL-16, A20). Runs the prescribed sequence with
 # the project venv and prints a redacted, timed transcript:
 #
-#   bash scripts/demo.sh > docs/day7/demo_rehearsal_<date>.txt
+#   bash scripts/demo.sh > docs/history/day7/demo_rehearsal_<date>.txt
 #
 #  1. doctor (read-only capability discovery);
 #  2. filesystem and Bash tests: `run --suite filesystem`, `run --suite bash`;
@@ -74,8 +74,8 @@ run "$LF" verify-evidence "$flt01"
 
 echo; echo "## 6. Benchmarks: a short live run, then the tracked qualifying campaigns"
 run "$LF" benchmark BENCH-02 --warmups 3 --repeat 5 --evidence-dir "$EV"
-step "cat docs/day5/benchmarks/INDEX.md (headline rows)"
-grep -E '^\| BENCH-' docs/day5/benchmarks/INDEX.md | cut -d'|' -f2,6,8
+step "cat docs/evidence/benchmarks/INDEX.md (headline rows)"
+grep -E '^\| BENCH-' docs/evidence/benchmarks/INDEX.md | cut -d'|' -f2,6,8
 
 echo; echo "## 7. Honest coverage on this host"
 run "$LF" coverage
@@ -87,6 +87,6 @@ echo "LinuxForge containers left: $r"; [[ $r -eq 0 ]] || FAIL=1
 
 total=$(( $(date +%s) - START ))
 echo
-echo "command execution time: $((total / 60)) min $((total % 60)) s (the 5-8 min of MDP p.21 is the narrated live demo; see docs/day7/DEMO_RUNBOOK.md)"
+echo "command execution time: $((total / 60)) min $((total % 60)) s (the 5-8 min of MDP p.21 is the narrated live demo; see docs/demo-runbook.md)"
 if [[ $FAIL -eq 0 ]]; then echo "DEMO RESULT: every step exit 0"; else echo "DEMO RESULT: at least one step failed"; fi
 exit $FAIL

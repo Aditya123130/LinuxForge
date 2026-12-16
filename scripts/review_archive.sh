@@ -12,7 +12,7 @@
 #   - prints a redacted manifest.
 # It writes only into OUT_DIR. No network, no push, no tag.
 #
-# After the manifest and FINAL_RELEASE_ARTIFACTS.md are committed, assemble the reviewer's handover kit
+# After the manifest and docs/release/qualification/FINAL_RELEASE_ARTIFACTS.md are committed, assemble the reviewer's handover kit
 # (LF-REV-004: those two records name the archive's hash, so they cannot be inside it):
 #
 #   bash scripts/review_archive.sh --kit OUT_DIR
@@ -28,7 +28,7 @@ if [[ $# -eq 2 && $1 == --kit ]]; then
     [[ ${#zips[@]} -eq 1 && -f ${zips[0]} ]] || { echo "expected exactly one review ZIP in $kit" >&2; exit 2; }
     zip=$(basename "${zips[0]}")
     sha=$(sha256sum "$kit/$zip" | cut -d' ' -f1)
-    for rec in FINAL_RELEASE_ARTIFACTS.md docs/release/final/review_archive_manifest.txt; do
+    for rec in docs/release/qualification/FINAL_RELEASE_ARTIFACTS.md docs/release/final/review_archive_manifest.txt; do
         grep -q "$sha" "$rec" || { echo "$rec does not name the archive SHA-256 $sha" >&2; exit 3; }
         cp "$rec" "$kit/"
     done

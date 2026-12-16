@@ -53,7 +53,7 @@ def selinux_report(
     kconfig: Path = Path("/proc/config.gz"),
     lsm: Path = Path("/sys/kernel/security/lsm"),
 ) -> dict[str, str]:
-    """Six separate SELinux facts; same semantics as docs/phase0/env_probe.sh revision 2.
+    """Six separate SELinux facts; same semantics as docs/history/phase0/env_probe.sh revision 2.
 
     The existence of the mount-point directory is never treated as evidence of a mount.
     """

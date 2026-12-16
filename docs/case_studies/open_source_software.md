@@ -57,7 +57,7 @@ Modern open-source development is a bazaar with tooling:
 
 LinuxForge follows the same mechanics locally:
 - version control with reviewed commits;
-- a CI workflow (`.github/workflows/ci.yml`, run locally as `make ci`; never on GitHub, because publication is not approved);
+- a CI workflow (`.github/workflows/ci.yml`, also run locally as `make ci`);
 - an Apache-2.0 licence;
 - a `CONTRIBUTING.md`.
 

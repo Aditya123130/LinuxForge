@@ -1,4 +1,4 @@
-"""`linuxforge coverage --html FILE`: a static, offline verification overview (docs/frontend/DESIGN_SYSTEM.md).
+"""`linuxforge coverage --html FILE`: a static, offline verification overview (docs/design-system.md).
 
 The page is a *snapshot of recorded evidence* in one evidence root, built from:
 

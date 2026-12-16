@@ -35,7 +35,7 @@ from linuxforge.safety.storage import reject_host_storage_args
 
 CATEGORY_RE_CHARS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_-")
 
-# The fixed 60-experiment plan (MDP p.11-12; REQUIREMENTS_MATRIX.csv EXP-001..060).
+# The fixed 60-experiment plan (MDP p.11-12; docs/traceability/REQUIREMENTS_MATRIX.csv EXP-001..060).
 PLANNED: tuple[tuple[str, str, str], ...] = tuple(
     (f"EXP-{i:03d}", title, cls)
     for i, (title, cls) in enumerate(
@@ -105,7 +105,7 @@ PLANNED: tuple[tuple[str, str, str], ...] = tuple(
     )
 )
 
-# The fixed fault-scenario plan (MDP p.8; REQUIREMENTS_MATRIX.csv FLT-01..10): ID, title, class.
+# The fixed fault-scenario plan (MDP p.8; docs/traceability/REQUIREMENTS_MATRIX.csv FLT-01..10): ID, title, class.
 PLANNED_FAULTS: tuple[tuple[str, str, str], ...] = (
     ("FLT-01", "Stop test web service -> HTTP health restored", "B"),
     ("FLT-02", "Terminate owned process -> replacement process responds", "A"),

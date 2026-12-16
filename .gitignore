@@ -3,7 +3,7 @@
 # personal host details, run artifacts, virtual disks or the governing PDFs.
 
 # --- Governing specifications: kept locally, never tracked --------------------
-# Integrity is recorded in docs/phase0/pdf_checksums.sha256 (tracked).
+# Integrity is recorded in docs/history/phase0/pdf_checksums.sha256 (tracked).
 /LinuxForge_1.0_Master_Development_Plan*.pdf
 /Skill Lab - Linux.pdf
 /docs/input/
@@ -63,14 +63,14 @@ laboratories/**/private/
 /logs/
 *.log
 # Tracked evidence bundles list their logs in SHA256SUMS: the logs must be tracked too or a clone cannot verify (FIN-DEF-001)
-!/docs/release/evidence/*/stdout.log
-!/docs/release/evidence/*/stderr.log
+!/docs/evidence/runs/*/stdout.log
+!/docs/evidence/runs/*/stderr.log
 /reports/generated/
 /benchmarks/results/raw/
 
 # Phase 0 raw evidence that contains unredacted host network identifiers.
-# Preserved locally unmodified; its SHA-256 is recorded in docs/phase0/SHA256SUMS.
-/docs/phase0/environment_probe.txt
+# Preserved locally unmodified; its SHA-256 is recorded in docs/history/phase0/SHA256SUMS.
+/docs/history/phase0/environment_probe.txt
 
 # --- Virtual machines and disk images --------------------------------------------
 *.qcow2

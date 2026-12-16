@@ -1,4 +1,4 @@
-"""Experiment definition schema, version 1 (ARCHITECTURE.md section 5, MDP p.13).
+"""Experiment definition schema, version 1 (docs/architecture.md section 5, MDP p.13).
 
 Every model forbids unknown fields and is immutable. Cross-field rules (unique step IDs,
 resolvable assertion references, per-check required parameters) are enforced here;
@@ -21,7 +21,7 @@ ExperimentId = Annotated[str, StringConstraints(pattern=r"^(EXP-[0-9]{3}|FLT-[0-
 StepId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,31}$")]
 OpName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{2,47}$")]
 CapabilityName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31}$")]
-# Trace IDs from SYLLABUS_TRACEABILITY_MATRIX.csv and requirement IDs from REQUIREMENTS_MATRIX.csv
+# Trace and requirement IDs: SYLLABUS_TRACEABILITY_MATRIX.csv and REQUIREMENTS_MATRIX.csv in docs/traceability/
 TraceId = Annotated[str, StringConstraints(pattern=r"^(U[1-6]|LAB(0[1-9]|1[0-3])|CP|TW|LO)-[0-9]{2}$")]
 RequirementId = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,5}-([A-Z]?[0-9]{2,3}|[A-Z]{2,4})$")]  # also SCR-COV
 # step.output or step.output.key (one level into a mapping output such as a script's key=value results)

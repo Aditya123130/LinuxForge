@@ -1,4 +1,4 @@
-"""What the redesigned reports *say* (docs/frontend/DESIGN_SYSTEM.md): truthful verdicts, failures first,
+"""What the redesigned reports *say* (docs/design-system.md): truthful verdicts, failures first,
 recovery never shown as successful unless restored, verified and cleaned up, charts drawn only from records."""
 
 from __future__ import annotations
@@ -16,9 +16,9 @@ from linuxforge.evidence.verify import verify_bundle
 
 pytestmark = pytest.mark.unit
 
-EXP035 = REPO / "docs/release/evidence/20261209T015709Z-598ef43b"
-FLT01 = REPO / "docs/release/evidence/20261209T015711Z-88f7e9a2"
-BENCH04 = REPO / "docs/day5/benchmarks/20261208T122918Z-2cda4439"
+EXP035 = REPO / "docs/evidence/runs/20261209T015709Z-598ef43b"
+FLT01 = REPO / "docs/evidence/runs/20261209T015711Z-88f7e9a2"
+BENCH04 = REPO / "docs/evidence/benchmarks/20261208T122918Z-2cda4439"
 
 
 def _flat(html: bytes) -> str:

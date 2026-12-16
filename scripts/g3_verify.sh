@@ -2,7 +2,7 @@
 # LinuxForge G3 gate verification (Day 3). Re-runs every G3 check from scratch and prints a redacted
 # record with exit codes:
 #
-#   bash scripts/g3_verify.sh > docs/day3/g3_verification_<date>.txt
+#   bash scripts/g3_verify.sh > docs/history/day3/g3_verification_<date>.txt
 #
 #  1. make check (ruff, mypy --strict, ShellCheck + bash -n, matrices --check, full pytest incl. the
 #     docker-marked default-lab tests);
@@ -43,7 +43,7 @@ cleanup_on_exit() {
 trap cleanup_on_exit EXIT
 
 echo "LinuxForge G3 verification - $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/day3/g3_verification_*') ]] && echo yes || echo no)"
+echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/history/day3/g3_verification_*') ]] && echo yes || echo no)"
 echo "python: $($PY --version)  linuxforge: $($LF --version)  docker context: rootless"
 
 read -r c n <<< "$(lab_residue)"

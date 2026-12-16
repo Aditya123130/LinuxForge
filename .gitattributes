@@ -1,7 +1,7 @@
 # Phase 0 probe outputs are verbatim command output (e.g. lsblk/ip pad columns with
 # trailing spaces; Rich tables pad lines). They are preserved evidence and must not be reformatted.
-docs/phase0/*.txt -whitespace
-docs/day1/*.txt -whitespace
+docs/history/phase0/*.txt -whitespace
+docs/history/day1/*.txt -whitespace
 # Gate, quick-start and archive records are verbatim tool output (Rich tables pad lines); preserved as evidence.
-docs/day7/*.txt -whitespace
+docs/history/day7/*.txt -whitespace
 docs/release/final/*.txt -whitespace

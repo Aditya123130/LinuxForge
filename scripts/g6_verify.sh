@@ -2,7 +2,7 @@
 # LinuxForge G6 gate verification (Day 6: integration, negative, security and regression tests; clean
 # installation; CI workflow locally; defects; SECURITY/LIMITATIONS/CHANGELOG). Prints a redacted record:
 #
-#   bash scripts/g6_verify.sh docs/day6/ci_local_<date>.txt > docs/day6/g6_verification_<date>.txt
+#   bash scripts/g6_verify.sh docs/history/day6/ci_local_<date>.txt > docs/history/day6/g6_verification_<date>.txt
 #
 #  1. defect register: no open Critical/High defect (ACCEPTANCE_CRITERIA G6, A10, A11);
 #  2. make check with a JUnit report: collected / passed / failed / errors / skipped (TST-08), per marker,
@@ -30,13 +30,13 @@ redact() { sed -e "s#$HOME#<home>#g" -e "s#$T#<tmp>#g" -e "s#\b$(id -un)\b#<user
 check() { if [[ "$2" -eq 0 ]]; then echo "CHECK $1: PASS"; else echo "CHECK $1: FAIL (exit $2)"; FAIL=1; fi; }
 
 echo "LinuxForge G6 verification - $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/day6/g6_verification_*' ':!docs/day6/ci_local_*') ]] && echo yes || echo no)"
+echo "branch: $(git rev-parse --abbrev-ref HEAD)  commit: $(git rev-parse --short HEAD)  dirty: $([[ -n $(git status --porcelain -- . ':!docs/history/day6/g6_verification_*' ':!docs/history/day6/ci_local_*') ]] && echo yes || echo no)"
 echo "python: $($PY --version)  linuxforge: $(.venv/bin/linuxforge --version)  docker context: $(docker context show 2>/dev/null)"
 
-echo; echo "== 1. defect register (DEFECT_CLOSURE_MATRIX.csv)"
+echo; echo "== 1. defect register (docs/traceability/DEFECT_CLOSURE_MATRIX.csv)"
 $PY - <<'EOF'; check no_open_critical_high_defect $?
 import csv, collections, sys
-rows = list(csv.DictReader(open("DEFECT_CLOSURE_MATRIX.csv", encoding="utf-8")))
+rows = list(csv.DictReader(open("docs/traceability/DEFECT_CLOSURE_MATRIX.csv", encoding="utf-8")))
 by = collections.Counter((r["Severity"], r["Final status"]) for r in rows)
 print("defects:", len(rows), dict(sorted(by.items())))
 open_ = [r["Defect ID"] for r in rows if r["Final status"] != "CLOSED"]
@@ -70,7 +70,7 @@ make ci > "$T/ci.log" 2>&1; rc=$?
 grep -E '(passed|failed|deselected).* in [0-9.]+s' "$T/ci.log" | redact
 grep -E '^TOTAL' "$T/ci.log"
 desel=$(grep -oE '[0-9]+ deselected' "$T/ci.log" | head -1)
-echo "Docker/VM tests on the CI path: ${desel:-none} (deselected, not passed); hosted GitHub Actions: NOT RUN (push not approved)"
+echo "Docker/VM tests on the CI path: ${desel:-none} (deselected, not passed); hosted GitHub Actions: not queried here"
 if [[ -n "$CILOG" ]]; then redact < "$T/ci.log" > "$CILOG"; echo "CI log kept: ${CILOG}"; fi
 check make_ci "$rc"
 
@@ -92,7 +92,7 @@ sh = sum(1 for n in w if n.startswith("linuxforge/_bash_lab/") and n.endswith(".
 print(f"wheel: {len(want)} expected data files, missing {missing or 'none'}; "
       f"{exp} EXP and {flt} FLT definitions, {sh} Bash lab scripts")
 s = tarfile.open(glob.glob("dist/linuxforge-*.tar.gz")[0]).getnames()
-docs = [d for d in ("README.md", "SECURITY.md", "LIMITATIONS.md", "CHANGELOG.md", "LICENSE") if any(n.endswith("/" + d) for n in s)]
+docs = [d for d in ("README.md", "SECURITY.md", "docs/limitations.md", "CHANGELOG.md", "LICENSE") if any(n.endswith("/" + d) for n in s)]
 print("sdist docs:", docs, "| test files in sdist:", sum(1 for n in s if "/tests/" in n and n.endswith(".py")))
 sys.exit(0 if not missing and len(docs) == 5 else 1)
 EOF
@@ -116,13 +116,13 @@ check sdist_install_run_verify "$rc"
 
 echo; echo "== 6. documents and residue"
 missing=0
-for d in README.md ARCHITECTURE.md SECURITY.md CONTRIBUTING.md LIMITATIONS.md CHANGELOG.md LICENSE; do
+for d in README.md docs/architecture.md SECURITY.md CONTRIBUTING.md docs/limitations.md CHANGELOG.md LICENSE; do
     if [[ -s "$d" ]]; then echo "  present: $d"; else echo "  MISSING: $d"; missing=1; fi
 done
-if [[ -s RELEASE_NOTES.md ]]; then
-    echo "  present: RELEASE_NOTES.md"
+if [[ -s docs/release/release-notes.md ]]; then
+    echo "  present: docs/release/release-notes.md"
 else
-    echo "  pending: RELEASE_NOTES.md (Day 7 deliverable; not a G6 check)"
+    echo "  pending: docs/release/release-notes.md (Day 7 deliverable; not a G6 check)"
 fi
 check release_documents "$missing"
 r=$(docker --context rootless ps -a --filter label=io.linuxforge.owned=true -q 2>/dev/null | wc -l)

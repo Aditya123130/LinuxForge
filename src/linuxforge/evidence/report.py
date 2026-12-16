@@ -10,7 +10,7 @@ output, observed values). The renderer therefore:
 * truncates large logs for display (the full, checksummed files stay in the bundle).
 
 The report is a *view*; integrity comes from ``SHA256SUMS`` and ``linuxforge verify-evidence``.
-Design: ``docs/frontend/DESIGN_SYSTEM.md`` (tokens in ``linuxforge.evidence.theme``). Historical bundles keep
+Design: ``docs/design-system.md`` (tokens in ``linuxforge.evidence.theme``). Historical bundles keep
 the report they were written with (it is checksummed); ``linuxforge report BUNDLE -o FILE`` renders this view.
 """
 
