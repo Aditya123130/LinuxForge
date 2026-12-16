@@ -1,8 +1,8 @@
 # Changelog
 
-LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grouped by campaign day. The source was published to GitHub after the final 1.0.0 qualification; no `v1.0.0` release tag has been created yet.
+LinuxForge 1.0 is the fixed result of a seven-day campaign. The entries are grouped by campaign day. Version 1.0.0 is the first release.
 
-## 1.0.0 (unreleased; release approval pending)
+## 1.0.0 (2026-12-16)
 
 ### Repository and report redesign (2026-12-16)
 No change to commands, experiments, evidence format or safety rules.

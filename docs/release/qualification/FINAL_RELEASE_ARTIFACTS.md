@@ -1,5 +1,7 @@
 # LinuxForge 1.0.0: final release artifacts
 
+> **Historical record.** This page describes the build qualified on 2026-12-09, before the release. The published files and their checksums are on the [1.0.0 release page](https://github.com/Aditya123130/LinuxForge/releases/tag/v1.0.0) and in [SHA256SUMS](../SHA256SUMS).
+
 > Historical qualification/archive identities below are preserved. Current documentation maintenance has a separate [validation and artifact record](../../history/pr1/README.md); do not apply an old package or archive hash to the changed tree.
 
 Built on the release host. The packages are not uploaded to any package index. No `v1.0.0` tag or GitHub release exists yet.
