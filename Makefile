@@ -85,5 +85,5 @@ demo:  ## Run EXP-001/002 and verify their evidence (writes ./evidence/)
 	.venv/bin/linuxforge run EXP-002
 	for d in evidence/2*/; do .venv/bin/linuxforge verify-evidence "$$d" || exit 1; done
 
-clean:  ## Remove build outputs (never evidence or VM data)
+clean:  ## Remove build outputs and dist/ (never evidence or VM data)
 	rm -rf build dist .pytest_cache .mypy_cache .ruff_cache .coverage

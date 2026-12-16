@@ -47,6 +47,12 @@ dev = [
     "axe-playwright-python>=0.1.10",
 ]
 
+[project.urls]
+Repository = "https://github.com/Aditya123130/LinuxForge"
+Documentation = "https://github.com/Aditya123130/LinuxForge/blob/main/docs/README.md"
+Issues = "https://github.com/Aditya123130/LinuxForge/issues"
+Changelog = "https://github.com/Aditya123130/LinuxForge/blob/main/CHANGELOG.md"
+
 [project.scripts]
 linuxforge = "linuxforge.cli:main"
 

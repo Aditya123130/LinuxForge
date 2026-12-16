@@ -27,6 +27,8 @@ Educational Linux experimentation, fault-injection, recovery-benchmarking and va
 - Docker: use the `rootless` context only (`unix:///run/user/1000/docker.sock`); never the rootful daemon, never the `docker` group. No io.max/cpuset support.
 - KVM: `/dev/kvm` currently `root:kvm` and usable; may revert to `sgx` after a WSL restart (do not fix it yourself; report). VM data lives in `~/.local/share/linuxforge/vm/`.
 
+- Repository polish (2026-12-16, local branch `maintenance/1.0-repository-polish`): report redesign (`evidence/theme.py`, `layout.py`, `report.py`, `overview.py`; rules in `docs/design-system.md`), documents moved under `docs/` (old-to-current path map in `docs/history/README.md`), user guides, screenshots in `docs/images/`. `docs/evidence/` and `docs/history/` are records: never edit their contents. `make clean` (also run by G7) wipes `dist/`, including a review kit in `dist/review/`.
+
 ## Where things are
 - Plan and gates: `docs/history/development/MASTER_EXECUTION_PLAN.md`, `docs/release/qualification/ACCEPTANCE_CRITERIA.md`, `docs/history/development/DAY_01_EXECUTION_PLAN.md`.
 - Design: `docs/architecture.md` (ADRs; PCR-04 rootless Docker APPROVED; PCR-01/02/03 pending review — do not adopt). Safety: `docs/safety-boundaries.md`.
