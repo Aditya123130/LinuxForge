@@ -54,16 +54,17 @@ make lab-image
 
 `lab-images` builds the five service images; `lab-image` builds the base image used by the single-container experiments. The first build downloads pinned Alpine images and packages.
 
-## Install from a built package
+## Install the released package
 
-There is no package on PyPI and no GitHub release yet. You can build and install a wheel from the checkout:
+Use this if you do not need the Docker lab or the source. LinuxForge is not on PyPI; install the wheel from the [1.0.0 release](https://github.com/Aditya123130/LinuxForge/releases/tag/v1.0.0):
 
 ```bash
-.venv/bin/python -m build
-python3 -m venv /tmp/linuxforge-venv
-/tmp/linuxforge-venv/bin/python -m pip install dist/linuxforge-1.0.0-py3-none-any.whl
-/tmp/linuxforge-venv/bin/linuxforge list
+python3 -m venv linuxforge-env
+linuxforge-env/bin/python -m pip install https://github.com/Aditya123130/LinuxForge/releases/download/v1.0.0/linuxforge-1.0.0-py3-none-any.whl
+linuxforge-env/bin/linuxforge list
 ```
+
+To build it yourself from a checkout, run `make build`; the files are written to `dist/`.
 
 The wheel contains the experiment definitions, the Bash lab scripts and the Compose file. The image build sources are only in the repository, so build lab images from a checkout.
 

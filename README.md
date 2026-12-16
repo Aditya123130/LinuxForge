@@ -3,12 +3,13 @@
 **Reproducible Linux experiments, controlled fault recovery and verifiable evidence from a local command-line toolkit.**
 
 [![CI](https://github.com/Aditya123130/LinuxForge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aditya123130/LinuxForge/actions/workflows/ci.yml)
+[![Release 1.0.0](https://img.shields.io/badge/release-1.0.0-blue)](https://github.com/Aditya123130/LinuxForge/releases/tag/v1.0.0)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Python 3.12 to 3.14](https://img.shields.io/badge/python-3.12%20to%203.14-blue)
 
 LinuxForge runs small, defined Linux experiments, breaks things it owns on purpose, repairs them, and records what happened in checksummed files you can check later.
 
-> **Status:** version 1.0.0, feature-complete educational software. The source is public, but there is no tagged release yet. Independent human security and code reviews (A11 and A18) are still outstanding.
+> **Status:** [version 1.0.0](https://github.com/Aditya123130/LinuxForge/releases/tag/v1.0.0), feature-complete educational software. Independent human security and code reviews (A11 and A18) are still outstanding.
 
 ![LinuxForge verification overview showing coverage, recovery phases and recent records](docs/images/dashboard-overview.png)
 
