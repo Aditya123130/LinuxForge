@@ -1,11 +1,11 @@
 # Screenshots
 
-Unedited captures of LinuxForge 1.0.0 pages, made on 2026-12-16 from commit `b73992d` with a clean working tree.
+Captures of LinuxForge 1.0.0 pages, cropped where noted and not otherwise edited, made on 2026-12-16 from commit `b73992d` with a clean working tree.
 
 | Image | Page | Size |
 |---|---|---|
 | `dashboard-overview.png` | Overview, first screen | 1440 × 900 |
-| `recovery-report.png` | FLT-01 run report, from Recovery to Assertions | 1280 px viewport |
+| `recovery-report.png` | FLT-01 run report, Recovery section | 1280 px viewport |
 | `coverage-overview.png` | Overview, Coverage section | 1280 px viewport |
 
 ## Data

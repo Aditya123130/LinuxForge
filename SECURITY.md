@@ -32,9 +32,13 @@ The independent human reviews A11 and A18 are still pending; their material is t
 
 ## Reporting a vulnerability
 
-Do not open a public issue for a security problem. Contact the project owner privately through the repository owner's GitHub profile, with:
-- the LinuxForge commit;
-- the command run;
-- what happened versus what you expected.
+Do not open a public issue for a security problem. Use GitHub's private form instead: [Report a vulnerability](https://github.com/Aditya123130/LinuxForge/security/advisories/new). Only the repository owner and people they invite can read it.
+
+Please include:
+- the LinuxForge version or commit;
+- the command you ran;
+- what happened and what you expected.
+
+This is a small project maintained by one person, so there is no guaranteed response time.
 
 Never test against systems you do not own.
